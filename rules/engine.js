@@ -1,0 +1,1682 @@
+// Hollowmarch rules engine: pure and seeded (no DOM, no Math.random).
+// The playable board (ui.js), the Lab tab and the command-line lab (lab.mjs) all call these functions,
+// so a rule you test in simulation is exactly the rule you play.
+
+// ---------------------------------------------------------------- rules (every one is an experiment knob)
+export const RULES = {
+  doubleAt: 4, // strike twice when your speed beats the foe's by this much (99 = never)
+  triangle: true, // sword beats axe, axe beats lance, lance beats sword
+  triHit: 15, // hit bonus (and penalty) from the triangle
+  triDmg: 1, // damage bonus (and penalty) from the triangle
+  counter: true, // a defender strikes back when the attacker is inside its weapon range
+  critMult: 3, // damage multiplier on a critical hit
+  hitRoll: '2rn', // '1rn' one d100 | '2rn' average of two d100 (high odds hit more, low odds less) | 'fixed' hit iff >= 50%
+  defMode: 'flat', // 'flat' damage = power - armour | 'pct' damage = power * 20 / (20 + armour)
+  minDmg: 0, // the least a landed hit deals
+  bowMelee: false, // bows can also shoot at range 1
+  fortHeal: 0.2, // share of max HP a fort restores at the start of its holder's phase
+  healPower: 10, // a staff heals the mender's magic plus this
+  turnLimit: 25, // after this many turns the battle is a draw
+  siege: false, // forts stop healing a unit while an enemy stands next to it
+  economy: 'map', // 'map' uses the map's own setting | false | true: villages pay gold each turn; spend it recruiting at castles and forts you hold
+  kits: 'basic', // basic: one weapon each. full: a second, situational weapon and a vulnerary
+  commander: true, // each army's first unit leads it (+6 HP, +2 Def, +2 Res): only it can seize, and if it falls the army loses
+  seize: 2, // 0 rout only | 1 win by ending an action on the enemy keep | 2 win by holding it until your next phase
+  fog: false, // fog of war: each side sees only what its units can see (a story chapter can turn it on with scenario.fog)
+};
+
+export const RULE_INFO = {
+  doubleAt: { label: 'Double attack at speed lead', values: [2, 3, 4, 5, 6, 99], fmt: (v) => (v === 99 ? 'never' : `+${v}`) },
+  triangle: { label: 'Weapon triangle', values: [false, true] },
+  triHit: { label: 'Triangle hit bonus', values: [0, 10, 15, 25] },
+  triDmg: { label: 'Triangle damage bonus', values: [0, 1, 2, 3] },
+  counter: { label: 'Counterattacks', values: [false, true] },
+  critMult: { label: 'Critical damage', values: [1.5, 2, 3], fmt: (v) => `×${v}` },
+  hitRoll: { label: 'Hit roll', values: ['1rn', '2rn', 'fixed'], fmt: (v) => ({ '1rn': 'one roll', '2rn': 'two-roll average', fixed: 'no dice' })[v] },
+  defMode: { label: 'Armour', values: ['flat', 'pct'], fmt: (v) => (v === 'flat' ? 'subtracts' : 'percent') },
+  minDmg: { label: 'Minimum damage', values: [0, 1, 2] },
+  bowMelee: { label: 'Bows at range 1', values: [false, true] },
+  fortHeal: { label: 'Fort healing', values: [0, 0.1, 0.2, 0.3], fmt: (v) => `${v * 100}%` },
+  healPower: { label: 'Staff heal bonus', values: [5, 10, 15] },
+  turnLimit: { label: 'Turn limit', values: [15, 20, 25, 30] },
+  siege: { label: 'Siege stops fort healing', values: [false, true] },
+  commander: { label: 'Commanders', values: [false, true] },
+  kits: { label: 'Starting kits', values: ['basic', 'full', 'scout'] },
+  economy: { label: 'Villages and recruiting', values: ['map', false, true], fmt: (v) => (v === 'map' ? 'map default' : v ? 'on' : 'off') },
+  seize: { label: 'Seize the keep', values: [0, 1, 2], fmt: (v) => ['off', 'occupy', 'hold a turn'][v] },
+  fog: { label: 'Fog of war', values: [false, true] },
+};
+export const fmtRule = (k, v) => (RULE_INFO[k].fmt ? RULE_INFO[k].fmt(v) : v === true ? 'on' : v === false ? 'off' : String(v));
+
+// ---------------------------------------------------------------- data
+export const TERRAIN = {
+  '.': { name: 'Plain', def: 0, avo: 0 },
+  f: { name: 'Forest', def: 1, avo: 20, cover: true },
+  h: { name: 'Hill', def: 2, avo: 30, cover: true },
+  F: { name: 'Fort', def: 2, avo: 20, cover: true, heal: true },
+  '~': { name: 'River', def: 0, avo: 0 },
+  '=': { name: 'Bridge', def: 0, avo: 0 },
+  s: { name: 'Ford', def: 0, avo: -10 },
+  M: { name: 'Mountain', def: 2, avo: 40, cover: true },
+  '^': { name: 'Peak', def: 3, avo: 50, cover: true },
+  v: { name: 'Village', def: 1, avo: 10, cover: true, heal: true },
+  '-': { name: 'Road', def: 0, avo: 0 },
+  C: { name: 'Castle', def: 3, avo: 30, cover: true, heal: true },
+  '#': { name: 'Wall', def: 0, avo: 0 },
+  d: { name: 'Sand', def: 0, avo: 5 },
+  o: { name: 'Flagstones', def: 0, avo: 0 },
+  r: { name: 'Rubble', def: 1, avo: 15, cover: true },
+  T: { name: 'Shrine', def: 2, avo: 20, cover: true, heal: true },
+};
+const X = Infinity;
+export const COST = {
+  foot: { '.': 1, f: 2, h: 3, F: 1, '~': X, '=': 1, s: 3, M: 4, '^': X, v: 1, '-': 1, C: 1, '#': X, d: 2, o: 1, r: 2, T: 1 },
+  armor: { '.': 1, f: 3, h: X, F: 1, '~': X, '=': 1, s: 4, M: X, '^': X, v: 1, '-': 1, C: 1, '#': X, d: 3, o: 1, r: 3, T: 1 },
+  horse: { '.': 1, f: 3, h: X, F: 1, '~': X, '=': 1, s: X, M: X, '^': X, v: 1, '-': 1, C: 1, '#': X, d: 3, o: 1, r: 4, T: 1 },
+};
+/**
+ * Weapons. `eff` names a movement type the weapon is made to break (armour, horse): against it, might
+ * counts triple. Tomes carry an element with its own triangle: Ember burns Gale, Gale scatters Thunder,
+ * Thunder breaks Ember. The first six are the classes' standard issue.
+ */
+export const WEAPONS = {
+  sword: { name: 'Steel Sword', kind: 'sword', mt: 5, hit: 90, crit: 0, rng: [1, 1], note: 'Reliable. Beats axes.' },
+  lance: { name: 'Iron Lance', kind: 'lance', mt: 7, hit: 80, crit: 0, rng: [1, 1], note: 'Beats swords.' },
+  axe: { name: 'War Axe', kind: 'axe', mt: 8, hit: 70, crit: 0, rng: [1, 1], note: 'Heavy. Beats lances.' },
+  bow: { name: 'Longbow', kind: 'bow', mt: 6, hit: 85, crit: 0, rng: [2, 2], note: 'Range 2 only.' },
+  tome: { name: 'Ember Tome', kind: 'tome', elem: 'ember', mt: 5, hit: 85, crit: 0, rng: [1, 2], magic: true, note: 'Fire. Beats Gale.' },
+  staff: { name: 'Mend Staff', kind: 'staff', heal: true, rng: [1, 1], note: 'Heals an adjacent ally.' },
+  armorslayer: { name: 'Armorslayer', kind: 'sword', mt: 4, hit: 75, crit: 0, rng: [1, 1], eff: 'armor', note: 'Triple might against armour.' },
+  killing: { name: 'Killing Edge', kind: 'sword', mt: 5, hit: 80, crit: 30, rng: [1, 1], note: '+30 critical.' },
+  javelin: { name: 'Javelin', kind: 'lance', mt: 5, hit: 65, crit: 0, rng: [1, 2], note: 'Thrown: range 1-2.' },
+  horseslayer: { name: 'Horseslayer', kind: 'lance', mt: 4, hit: 70, crit: 0, rng: [1, 1], eff: 'horse', note: 'Triple might against cavalry.' },
+  hammer: { name: 'Hammer', kind: 'axe', mt: 4, hit: 55, crit: 0, rng: [1, 1], eff: 'armor', note: 'Triple might against armour.' },
+  handaxe: { name: 'Hand Axe', kind: 'axe', mt: 6, hit: 60, crit: 0, rng: [1, 2], note: 'Thrown: range 1-2.' },
+  shortbow: { name: 'Shortbow', kind: 'bow', mt: 4, hit: 95, crit: 5, rng: [2, 2], note: 'Light and accurate.' },
+  gale: { name: 'Gale Tome', kind: 'tome', elem: 'gale', mt: 4, hit: 95, crit: 5, rng: [1, 2], magic: true, note: 'Wind. Beats Thunder.' },
+  thunder: { name: 'Thunder Tome', kind: 'tome', elem: 'thunder', mt: 7, hit: 70, crit: 10, rng: [1, 2], magic: true, note: 'Lightning. Beats Ember.' },
+  silver: { name: 'Silver Sword', kind: 'sword', mt: 9, hit: 85, crit: 0, rng: [1, 1], note: 'A knight\'s blade.' },
+  gilded: { name: 'Gilded Lance', kind: 'lance', mt: 10, hit: 75, crit: 5, rng: [1, 1], note: 'Plated with melted royal coin.' },
+  mercy: { name: 'Veyrian Mercy', kind: 'sword', mt: 4, hit: 90, crit: 0, rng: [1, 1], mercy: true, note: 'Never deals a killing blow: leaves the foe at 1 HP.', // mt 4, lighter than steel: restraint costs something
+    lore: 'Under the old laws of Veyr, a man who turned his back had surrendered his honour, not his life. The law was repealed in the last year of King Oderic\'s reign. The smiths kept making the blades.' },
+  wardlance: { name: 'Marshal\'s Lance', kind: 'lance', mt: 9, hit: 80, crit: 0, rng: [1, 1], note: 'A heavy lance of the western marshals.',
+    lore: 'Issued to the marshals of western Avarre, who were permitted to disobey their king but never to abandon their men. Only one marshal came home from the northern campaign. This is not his lance.' },
+  lamplight: { name: 'Lamplight', kind: 'tome', elem: 'ember', mt: 8, hit: 90, crit: 5, rng: [1, 2], magic: true, note: 'Fire. Beats Gale. A Lamp of the College\'s own.',
+    lore: 'The College lit nine lamps for the nine kingdoms whose scholars studied at Avel. Seven of the kingdoms no longer exist. The College still trims all nine wicks every night.' },
+  refusal: { name: 'Edric\'s Refusal', kind: 'sword', mt: 4, hit: 85, crit: 0, rng: [1, 1], eff: 'boss', note: '×3 might against anyone who would be king: bosses and commanders.',
+    lore: 'The sword of the king who was asked and would not sit. Its grip was never wrapped; it was never carried at a coronation. Somebody hid it in the cellars rather than melt it down, which is the nearest anyone came to remembering him.' },
+  oathblade: { name: 'Oathblade', kind: 'sword', mt: 8, hit: 90, crit: 10, rng: [1, 1], note: 'Garran\'s sword, sworn to Aldren III.' },
+};
+/** Things a unit carries that aren't weapons. Using one is the unit's action. */
+export const ITEMS = {
+  vulnerary: { name: 'Vulnerary', heal: 10, uses: 3, note: 'Restores 10 HP. Using it ends the unit\'s action.' },
+  elixir: { name: 'Elixir', heal: 99, uses: 1, note: 'Restores all HP.' },
+  // for fog: light and distance
+  torch: { name: 'Torch', torch: 3, uses: 3, note: 'Lit: +3 sight until the end of your next phase. The enemy can see the bearer too. Lighting it ends the unit\'s action.' },
+  flare: { name: 'Signal Flare', flare: 4, reach: 6, uses: 1, note: 'Fired toward the enemy keep, it bursts 6 tiles out and lights everything within 4 tiles of the burst until the end of your next phase, for both sides. Forests still hide. Firing it ends the unit\'s action.' },
+  spyglass: { name: 'Spyglass', sight: 2, tool: true, note: '+2 sight while carried. Never used up.' },
+  // relics: carried, never used up. Their effects work from the bag.
+  seal: { name: 'Seal of the Last Marshal', relic: true, note: 'Allies next to the bearer get +2 Def and +2 Res.',
+    lore: 'A silver signet worn smooth. The marshals sealed their orders with it so their men would know an order came from someone who would be standing beside them when it was carried out.' },
+  sovereign: { name: 'Uncrowned Sovereign', relic: true, note: 'While carried, villages and recruiting pay you 40 more gold a turn.',
+    lore: 'A gold coin bearing a king who is missing from every surviving royal genealogy. More of them were minted than of any recognised king. Morna\'s moneychangers still take them at full weight.' },
+  ring: { name: 'The Hollow Ring', relic: true, regalia: true, note: 'Regalia. The bearer recovers 5 HP at the start of each of its phases.',
+    lore: 'A plain iron ring, heavier than iron should be. The Hollow Folk kept it for forty-one years in a village that the census stopped counting. They say it hums when the King\'s Star is up.' },
+  crown: { name: 'Crown of Avarre', relic: true, regalia: true, note: 'Regalia. The bearer and allies within 2 tiles get +10 hit.',
+    lore: 'Dull gold, unjewelled, older than Avarre. Thale carried it twelve years wrapped in a dead queen\'s cloak. Soldiers follow it without being told to; that has always been the trouble with it.' },
+  sceptre: { name: 'Sceptre of Avarre', relic: true, regalia: true, note: 'Regalia. The bearer gets +3 Def and +3 Res.',
+    lore: 'Black wood cased in old gold. The gold is not Avarran: it is older than the kingdom\'s first mint, and the College has never matched its purity. Morna bought it from someone who did not know what it was.' },
+};
+/** Every item's display data, weapon or not. */
+export const itemInfo = (id) => WEAPONS[id] || ITEMS[id];
+const carries = (u, id) => u.items.some((it) => it.id === id);
+/** Relics that change a unit's numbers while it fights: the sceptre on its bearer, the Seal on the bearer's neighbours. */
+function relicBonus(B, u) {
+  let d = carries(u, 'sceptre') ? 3 + (B.depth || 0) : 0;
+  if (B.units) for (const v of B.units) if (v !== u && !v.dead && v.side === u.side && carries(v, 'seal') && manhattan(v.x, v.y, u.x, u.y) === 1) { d += 2; break; }
+  return d;
+}
+/** How many pieces of the regalia u carries. */
+export const regaliaOf = (u) => u.items.filter((it) => ITEMS[it.id]?.regalia).length;
+/** The crown: its bearer and allies within 2 tiles strike truer. */
+function crownBonus(B, u) {
+  if (!B.units) return 0;
+  return B.units.some((v) => !v.dead && v.side === u.side && carries(v, 'crown') && manhattan(v.x, v.y, u.x, u.y) <= 2) ? 10 + 2 * (B.depth || 0) : 0;
+}
+/** The band of starlight coming down the shaft this turn: [axis, lo, hi], or null. */
+export function starBand(B) {
+  const st = B.star;
+  if (!st) return null;
+  const L = Math.max(2, B.R.turnLimit), t = Math.min(B.turn, L), c = Math.round(st.from + ((st.to - st.from) * (t - 1)) / (L - 1)), h = (st.width || 3) >> 1;
+  return [st.axis || 'y', c - h, c + h];
+}
+export const inStar = (B, x, y) => { const b = starBand(B); if (!b) return false; const v = b[0] === 'y' ? y : x; return v >= b[1] && v <= b[2]; };
+export const isWeapon = (id) => !!WEAPONS[id];
+/** What each class can wield. */
+export const WIELD = {
+  duelist: ['sword'], warden: ['lance'], reaver: ['axe'], archer: ['bow'], arcanist: ['tome'], rider: ['lance', 'sword'], mender: ['staff'],
+  // promoted classes
+  blademaster: ['sword'], bastion: ['lance', 'axe'], ravager: ['axe', 'sword'], marksman: ['bow'], magister: ['tome'], paladin: ['lance', 'sword', 'axe'], hierarch: ['staff'],
+};
+/** Starting kits: `basic` is the standard weapon alone; `full` adds a situational weapon and a vulnerary; `scout` is `full` plus a torch, flare or spyglass, for fog. */
+export const KITS = {
+  basic: {},
+  full: { duelist: ['armorslayer', 'vulnerary'], warden: ['javelin', 'vulnerary'], reaver: ['hammer', 'vulnerary'], archer: ['vulnerary'], arcanist: ['thunder', 'vulnerary'], rider: ['javelin', 'vulnerary'], mender: ['vulnerary'] },
+  scout: { duelist: ['armorslayer', 'vulnerary', 'torch'], warden: ['javelin', 'vulnerary', 'torch'], reaver: ['hammer', 'vulnerary', 'torch'], archer: ['vulnerary', 'spyglass'], arcanist: ['thunder', 'vulnerary', 'flare'], rider: ['javelin', 'vulnerary', 'spyglass'], mender: ['vulnerary', 'torch'] },
+};
+export const CLASSES = {
+  duelist: { name: 'Duelist', w: 'sword', move: 'foot', mov: 5, hp: 20, str: 6, mag: 0, skl: 11, spd: 12, def: 4, res: 2, crit: 10, value: 10, cost: 300 },
+  warden: { name: 'Warden', w: 'lance', move: 'armor', mov: 4, hp: 26, str: 8, mag: 0, skl: 5, spd: 2, def: 11, res: 1, crit: 0, value: 10, cost: 350 },
+  reaver: { name: 'Reaver', w: 'axe', move: 'foot', mov: 5, hp: 28, str: 10, mag: 0, skl: 4, spd: 6, def: 4, res: 0, crit: 0, value: 10, cost: 300 },
+  archer: { name: 'Archer', w: 'bow', move: 'foot', mov: 5, hp: 20, str: 7, mag: 0, skl: 8, spd: 7, def: 4, res: 2, crit: 0, value: 10, cost: 300 },
+  arcanist: { name: 'Arcanist', w: 'tome', move: 'foot', mov: 5, hp: 18, str: 0, mag: 9, skl: 6, spd: 7, def: 2, res: 8, crit: 0, value: 11, cost: 400 },
+  rider: { name: 'Rider', w: 'lance', move: 'horse', mov: 7, hp: 24, str: 8, mag: 0, skl: 6, spd: 8, def: 6, res: 2, crit: 0, value: 10, cost: 400 },
+  mender: { name: 'Mender', w: 'staff', move: 'foot', mov: 5, hp: 18, str: 0, mag: 7, skl: 5, spd: 6, def: 2, res: 8, crit: 0, value: 14, cost: 350 },
+  // promoted classes (tier 2): reached at level 10, never recruited. Their numbers are the base class's plus the promotion's gains.
+  blademaster: { name: 'Blademaster', tier: 2, feat: 'Critical hits come far more often.', w: 'sword', move: 'foot', mov: 6, hp: 24, str: 8, mag: 0, skl: 14, spd: 14, def: 6, res: 4, crit: 25, value: 14, cost: 900 },
+  bastion: { name: 'Bastion', tier: 2, feat: 'Takes up axes as well as lances.', w: 'lance', move: 'armor', mov: 5, hp: 31, str: 10, mag: 0, skl: 7, spd: 3, def: 14, res: 4, crit: 0, value: 14, cost: 900 },
+  ravager: { name: 'Ravager', tier: 2, feat: 'Takes up swords, and strikes critically.', w: 'axe', move: 'foot', mov: 6, hp: 33, str: 13, mag: 0, skl: 6, spd: 8, def: 6, res: 1, crit: 15, value: 14, cost: 900 },
+  marksman: { name: 'Marksman', tier: 2, feat: 'Bows reach three tiles.', reach: { bow: 1 }, w: 'bow', move: 'foot', mov: 6, hp: 24, str: 9, mag: 0, skl: 11, spd: 9, def: 6, res: 4, crit: 15, value: 14, cost: 900 },
+  magister: { name: 'Magister', tier: 2, feat: 'Tomes reach three tiles.', reach: { tome: 1 }, w: 'tome', move: 'foot', mov: 6, hp: 22, str: 0, mag: 12, skl: 8, spd: 9, def: 4, res: 11, crit: 0, value: 15, cost: 1000 },
+  paladin: { name: 'Paladin', tier: 2, feat: 'Rides further, and takes up axes.', w: 'lance', move: 'horse', mov: 8, hp: 29, str: 10, mag: 0, skl: 8, spd: 10, def: 8, res: 4, crit: 0, value: 14, cost: 1000 },
+  hierarch: { name: 'Hierarch', tier: 2, feat: 'Heals from two tiles away.', healRange: 2, w: 'staff', move: 'foot', mov: 6, hp: 22, str: 0, mag: 10, skl: 7, spd: 8, def: 3, res: 11, crit: 0, value: 18, cost: 1000 },
+};
+/** Each base class's promotion. */
+export const PROMOTE = { duelist: 'blademaster', warden: 'bastion', reaver: 'ravager', archer: 'marksman', arcanist: 'magister', rider: 'paladin', mender: 'hierarch' };
+/** The classes an army can field or recruit: the base ones. */
+export const CLASS_IDS = Object.keys(CLASSES).filter((c) => !CLASSES[c].tier);
+/** The promoted classes, in the same order as their base classes. */
+export const PROMOTED_IDS = CLASS_IDS.map((c) => PROMOTE[c]);
+/** Which classes a random army or a lab run draws from: 'base' (the default), 'promoted', or 'mixed' (all fourteen). */
+export const TIERS = { base: CLASS_IDS, promoted: PROMOTED_IDS, mixed: [...CLASS_IDS, ...PROMOTED_IDS] };
+/** The base class a class grew from (itself for a base class). */
+export const baseClass = (cls) => Object.keys(PROMOTE).find((b) => PROMOTE[b] === cls) || cls;
+/** Growth rates: the percent chance each stat rises by 1 on a level-up. */
+export const GROWTH = {
+  duelist: { hp: 60, str: 40, mag: 5, skl: 55, spd: 60, def: 20, res: 25 },
+  warden: { hp: 80, str: 45, mag: 0, skl: 35, spd: 20, def: 55, res: 15 },
+  reaver: { hp: 85, str: 55, mag: 0, skl: 30, spd: 30, def: 30, res: 10 },
+  archer: { hp: 55, str: 45, mag: 5, skl: 55, spd: 40, def: 20, res: 20 },
+  arcanist: { hp: 45, str: 5, mag: 55, skl: 40, spd: 40, def: 15, res: 45 },
+  rider: { hp: 65, str: 45, mag: 5, skl: 40, spd: 40, def: 30, res: 20 },
+  mender: { hp: 50, str: 0, mag: 55, skl: 30, spd: 40, def: 15, res: 50 },
+};
+for (const [b, p] of Object.entries(PROMOTE)) GROWTH[p] = GROWTH[b]; // a promoted unit keeps its growth rates
+export const STATS = ['hp', 'str', 'mag', 'skl', 'spd', 'def', 'res'];
+/** 100 experience is a level; levels stop at 20; at level 10 a unit promotes. */
+export const LEVEL = { per: 100, cap: 20, promote: 10 };
+for (const c of CLASS_IDS) KITS.basic[c] = [];
+/** Economy: starting gold, income each phase (base plus per village held), and how far past its starting size an army may grow. */
+export const ECON = { start: 300, base: 75, village: 50, extra: 8 };
+const CAPTURE = new Set(['v', 'F', 'C', 'T']); // tiles that change hands when a unit ends its action on them
+const RECRUIT = new Set(['F', 'C']); // tiles you can recruit at, if you hold them
+
+// Two kinds of map. A *mirror* map is given by its top half; the bottom half is the top rotated 180°,
+// so both armies get the same ground and the Lab can measure balance on it. A *scenario* map gives every
+// row, its own deploy slots and keep for each side, and usually its own armies: built for playing, not measuring.
+export const MAPS = {
+  ford: {
+    name: 'Twin Fords',
+    note: 'A small mirror map: one river, two fords, two bridges.',
+    half: ['..f..h~~..f...', '.F..ff~~.h....', '....f.==..ff..', '..h...ss....h.', '.f..f.~~.f.F..'],
+    deploy: [[1, 4], [1, 5], [0, 3], [0, 6], [3, 3], [2, 6]], // blue's slots; red's are rotated
+    keep: [2, 5], // blue's keep (a fort); red's is rotated
+    armies: { blue: ['warden', 'duelist', 'archer', 'arcanist', 'rider', 'mender'], red: ['reaver', 'warden', 'archer', 'arcanist', 'rider', 'mender'] },
+  },
+  crownfall: {
+    name: 'Crownfall Vale',
+    note: 'A large mirror map. Walled castles at either end, a winding river with five crossings, mountain flanks, and villages that pay for reinforcements.',
+    economy: true,
+    half: [
+      '^^MMMff...h..~~.hh...ff....MM^',
+      '^MM...ffv..f.ss.hhh......fffMM',
+      'M#####.....h.~~..f....v......M',
+      'M#...#.......~~....ff.....hh.M',
+      'M#.C.---------==-------F......',
+      '.#...#..ffh...~~..fff.........',
+      '.##-##..f.....~~..d.d...hh....',
+      '...-...M...ff.~~...d.dd....v..',
+      '.hh-..vMM...f.~~.~~~....ff....',
+      'ff.-.....h....ss.~~~h....f....',
+    ],
+    deploy: [[3, 4], [2, 3], [3, 3], [4, 3], [2, 4], [4, 4], [2, 5], [3, 5], [4, 5], [6, 4]],
+    keep: [3, 4],
+    armies: {
+      blue: ['warden', 'duelist', 'duelist', 'archer', 'archer', 'arcanist', 'rider', 'rider', 'reaver', 'mender'],
+      red: ['warden', 'duelist', 'reaver', 'archer', 'archer', 'arcanist', 'rider', 'rider', 'reaver', 'mender'],
+    },
+  },
+  greywater: {
+    name: 'Siege of Greywater',
+    note: 'A scenario. Your ten storm a moated castle held by twelve, who keep to their posts until you come close. Take the keep before the turn limit.',
+    hold: ['red'], // red's AI defends its posts instead of marching out
+    rows: [
+      '^^MM.....................h',
+      'M^M.............~~~~~~~~~h',
+      'MM.............f~#######~.',
+      'M...-v.........f~#.....#~.',
+      '....-.....f...hh~#..C..#~.',
+      '....-..fff.h.h..~#.....#~.',
+      '.h..-.ffff..F...~###-###~.',
+      '..h.-..fff.h....~~~~=~~~~.',
+      '....-..fff..........-.....',
+      '~~~~=~~~s~...ff.....-...ff',
+      '....-.........f..f..-...f.',
+      '..f.-....v..........-.....',
+      '.f..-----------------.F...',
+      '..........................',
+      '...F.....ddddd............',
+      '......h..ddddf..v.......v~',
+      '.......h..ddf.........~~~~',
+      '......................~~~~',
+    ],
+    deploy: {blue: [[3, 14], [2, 13], [3, 13], [4, 13], [2, 14], [4, 14], [2, 15], [3, 15], [4, 15], [5, 14]], red: [[20, 4], [19, 3], [21, 3], [19, 5], [21, 5], [18, 4], [22, 4], [20, 8], [12, 6], [11, 6], [22, 12], [21, 11]]},
+    keep: {blue: [3, 14], red: [20, 4]},
+    armies: {
+      blue: ['duelist', 'rider', 'rider', 'arcanist', 'warden', 'archer', 'archer', 'arcanist', 'mender', 'reaver'],
+      red: ['warden', 'warden', 'archer', 'archer', 'arcanist', 'reaver', 'reaver', 'rider', 'duelist', 'mender', 'arcanist', 'archer'],
+    },
+  },
+};
+MAPS.saltmere = {
+  name: 'Saltmere Harbor',
+  note: 'A scenario: a walled port at night. Get your commander along the streets and onto the ship at the middle pier.',
+  rows: [
+      'h.#f......-........d~~~~',
+      '..#.#####.-.######.d~~~~',
+      '..#.#####f-.######.d~~~~',
+      '..#.#####.-f######.d==~~',
+      '..#.#####.-.######Fd~~~~',
+      '..#.##v##.-.##v###.d~~~~',
+      '..#.......-........d~~~~',
+      '-------------------d==~~',
+      '..#.......-........d~~~~',
+      '..#.##v##.-.###v##.d~~~~',
+      '..#.#####.-f######Fd~~~~',
+      '....#####f-.######.d==~~',
+      '..#.#####.-.######.d~~~~',
+      'h.#f......-........d~~~~',
+  ],
+  deploy: {blue: [[0, 7], [0, 6], [1, 6], [0, 8], [1, 8], [1, 7]], red: [[19, 7], [10, 7], [9, 6], [11, 8], [18, 4], [18, 10], [13, 6], [15, 8], [3, 4], [10, 12]]},
+  keep: {blue: [0, 7], red: [21, 7]},
+  armies: { blue: ['rider', 'warden', 'duelist', 'archer', 'arcanist', 'mender'], red: ['duelist', 'warden', 'reaver', 'archer', 'archer', 'rider', 'reaver', 'arcanist', 'duelist', 'warden'] },
+};
+// ---- act III maps (painted by a script; see ../hollowmarch/docs/STORY.md)
+MAPS.capital = {
+  name: "The Capital of Avarre",
+  note: "A scenario: the surface. Streets round an execution square, and the Regent's empty palace.",
+  rows: [
+    'oooooooo-oooooooooooo#######',
+    'oo#####o-####oo####oo#fooof#',
+    'oo#####o-####oo####oo#ooCoo#',
+    'oo#####o-####oo####oooooooo#',
+    'oo##v##o-##v#oo#v##oo#ooooo#',
+    'ooooooor-oooooooooooo#fooof#',
+    'oooooooo-ooooroooooro###o###',
+    'oo#####o-ooooooooooooooooooo',
+    'oo####vo-ooroooorooo#####ooo',
+    'oo#####o-ooooFoooooo#####roo',
+    'oo#####o-ooroooorooov####ooo',
+    'oooooooo-ooooorooooo#####ooo',
+    '----------------------------',
+    'ffffooro-ooooooooooooooooooo',
+    'oooooooo-##v##oo##v#oo##v##o',
+    'oToooooo-#####oo####oo#####o',
+    'oooooooo-#####oo####oo#####o',
+    'ffffoooo-ooooooooooooooooooo',
+  ],
+  deploy: {blue: [[1, 15], [13, 9], [2, 15], [1, 14], [2, 14], [0, 15], [1, 16], [2, 16], [0, 14], [3, 15], [0, 16], [3, 14], [2, 13], [3, 16]], red: [[24, 2], [12, 9], [14, 9], [13, 8], [23, 3], [25, 3], [24, 5], [19, 12], [26, 12], [8, 6], [14, 6], [7, 12], [22, 7]]},
+  keep: {blue: [1, 15], red: [24, 2]},
+  armies: {'blue':  ['duelist', 'arcanist', 'rider', 'archer', 'arcanist', 'mender', 'reaver', 'archer', 'warden', 'archer', 'duelist', 'rider'], 'red':  ['warden', 'duelist', 'duelist', 'archer', 'warden', 'archer', 'arcanist', 'rider', 'rider', 'reaver', 'duelist', 'archer', 'reaver']},
+};
+MAPS.cellars = {
+  name: "The Royal Cellars",
+  note: "A scenario: vaults under the palace. Doors open by themselves.",
+  rows: [
+    '##########################',
+    '#oooooo#oooo##ooooooo#ooo#',
+    '#oooooo#oToo##orooooo#oTo#',
+    '#oooooo#oooo##oooooro#ooo#',
+    '#oooooo#oooo##ooooooo#ooo#',
+    '###oo############o########',
+    '#oooooooooooroooooooooooo#',
+    '#oooooroooooooooooooooooo#',
+    '##########o##########oo###',
+    '########oFooo########oo###',
+    '#ooooo##ooooo##oooooooooo#',
+    '#ooooo##orooo##oroooooooT#',
+    '#ooooo##ooooooooooooooooo#',
+    '#ooooo##ooooo##oooooooooo#',
+    '#ooooo##ooooo##oooooCoooo#',
+    '#oTooo##oooro##ooooooooro#',
+    '#ooooo##ooooo##oooooooooo#',
+    '##########################',
+  ],
+  deploy: {blue: [[3, 2], [2, 2], [4, 2], [2, 3], [3, 3], [4, 3], [5, 2], [5, 3], [1, 2], [1, 3], [2, 1], [3, 1], [4, 1], [5, 1]], red: [[20, 14], [19, 14], [21, 13], [18, 12], [22, 12], [16, 15], [10, 12], [9, 14], [17, 3], [15, 1], [22, 7], [14, 6], [7, 7]]},
+  keep: {blue: [3, 2], red: [20, 14]},
+  armies: {'blue':  ['duelist', 'rider', 'arcanist', 'archer', 'mender', 'reaver', 'archer', 'arcanist', 'warden', 'archer', 'duelist', 'rider'], 'red':  ['arcanist', 'warden', 'duelist', 'archer', 'archer', 'reaver', 'duelist', 'warden', 'reaver', 'archer', 'rider', 'arcanist', 'duelist']},
+};
+MAPS.charter = {
+  name: "The Charter Halls",
+  note: "A scenario: the scholars' halls under the capital, older than Avarre. Two wings, one common room.",
+  rows: [
+    '###########oooooo###########',
+    '###########oooooo###########',
+    '###########oooooo###########',
+    '###########oooooo###########',
+    '##oooroooooooooooooooooooo##',
+    '##oooooooooooooooooooorooo##',
+    '##oT####o##########o####To##',
+    '##oo##ooooo######ooooo##oo##',
+    '##oo##oTooo#oooo#oooTo##oo##',
+    '##oo##ooooo#ooro#ooooo##oo##',
+    '##ooooooooo#oToo#ooooooooo##',
+    '##oo##ooooo#oooo#ooooo##oo##',
+    '##oo##oooro#oooo#orooo##oo##',
+    '##ro##ooooo#oooo#ooooo##or##',
+    '##oo####o###oooo###o####oo##',
+    '##oo####o###oooo###o####oo##',
+    '##oooooooooooCoorooooooooo##',
+    '############oooo############',
+  ],
+  deploy: {blue: [[13, 1], [14, 1], [12, 1], [15, 1], [13, 2], [14, 2], [12, 2], [15, 2], [13, 0], [14, 0], [12, 0], [15, 0], [11, 1], [16, 1]], red: [[13, 16], [14, 16], [12, 15], [15, 15], [13, 11], [8, 10], [19, 10], [3, 12], [24, 12], [7, 4], [20, 4], [8, 15], [19, 15], [13, 14]]},
+  keep: {blue: [13, 1], red: [13, 16]},
+  armies: {'blue':  ['duelist', 'rider', 'arcanist', 'archer', 'mender', 'reaver', 'archer', 'arcanist', 'warden', 'archer', 'duelist', 'rider'], 'red':  ['rider', 'warden', 'duelist', 'archer', 'arcanist', 'reaver', 'duelist', 'archer', 'archer', 'warden', 'warden', 'reaver', 'duelist', 'arcanist']},
+};
+MAPS.kings = {
+  name: "The Hall of Kings Who Were Asked",
+  note: "A scenario: a nave going down, lined with the statues of everyone who ever held the regalia.",
+  rows: [
+    '#######oooooo#######',
+    '#######oooooo#######',
+    '#######oooooo#######',
+    '#######oooooo#######',
+    '######oooooooo######',
+    '######oooroooo######',
+    '##oo##TooooooT##oo##',
+    '##oo##oooooooo##oo##',
+    '##oo##oorooooo##oo##',
+    '##oo##oooooooo##oo##',
+    '##oo##TooooooT##oo##',
+    '##oo##oooooooo##oo##',
+    '##oo##oooooroo##oo##',
+    '##oo##oooooooo##oo##',
+    '##oo##TooooooT##oo##',
+    '##oo##oooooooo##oo##',
+    '##oo##oorooooo##oo##',
+    '##oo##oooooooo##oo##',
+    '##oo##TooooooT##oo##',
+    '##oo##oooooooo##oo##',
+    '##oo##oooooroo##oo##',
+    '######oooooooo######',
+    '######oooooooo######',
+    '########oooo########',
+    '########oToo########',
+    '########oooo########',
+  ],
+  deploy: {blue: [[9, 1], [10, 1], [8, 1], [11, 1], [9, 2], [10, 2], [8, 2], [11, 2], [9, 0], [10, 0], [8, 0], [11, 0], [7, 1], [12, 1]], red: [[10, 24], [8, 24], [7, 6], [12, 6], [7, 10], [12, 10], [7, 14], [12, 14], [7, 18], [12, 18], [9, 22], [10, 22], [2, 13], [17, 13]]},
+  keep: {blue: [9, 1], red: [9, 24]},
+  armies: {'blue':  ['duelist', 'rider', 'arcanist', 'archer', 'mender', 'reaver', 'archer', 'arcanist', 'warden', 'archer', 'duelist', 'rider'], 'red':  ['arcanist', 'warden', 'warden', 'warden', 'warden', 'warden', 'warden', 'warden', 'warden', 'warden', 'duelist', 'reaver', 'archer', 'archer']},
+};
+MAPS.star = {
+  name: "The Shaft of the King's Star",
+  note: "A scenario: ledges spiralling down a shaft to the Throne, under a light that comes down with the turns.",
+  rows: [
+    '########oooooooo########',
+    '########oooooooo########',
+    '########oooooooo########',
+    '########oooooooo########',
+    '##TooorooooooooooooooT##',
+    '##oooooooooooooooroooo##',
+    '##oo################oo##',
+    '##oo################oo##',
+    '##oooooooooooooooooooo##',
+    '##or#####oooooo#####oo##',
+    '##oo################ro##',
+    '##oo################oo##',
+    '##oooooorooooooooooooo##',
+    '##oooooooooooooroooooo##',
+    '######oo########oo######',
+    '######oo########or######',
+    '######oooooooooooo######',
+    '######oo##oooo##oo######',
+    '######ro########oo######',
+    '######oo########oo######',
+    '##oooooooooooooooorooo##',
+    '##oooroooooooooooooooo##',
+    '##oo################oo##',
+    '##oo################or##',
+    '##ro################oo##',
+    '##oo################oo##',
+    '##oooooooooooooooooooo##',
+    '##oooorooooooooooroooo##',
+    '##oooooooorooroooooooo##',
+    '##oooooooooTCooooooooo##',
+    '##TooooooroooorooooooT##',
+    '########################',
+  ],
+  deploy: {blue: [[11, 1], [12, 1], [10, 1], [13, 1], [11, 2], [12, 2], [10, 2], [13, 2], [11, 0], [12, 0], [9, 1], [14, 1], [8, 1], [15, 1]], red: [[12, 29], [11, 28], [12, 28], [10, 29], [13, 29], [4, 27], [19, 27], [3, 20], [20, 20], [11, 12], [12, 13], [6, 16], [17, 16], [3, 6], [20, 6], [11, 26]]},
+  keep: {blue: [11, 1], red: [12, 29]},
+  armies: {'blue':  ['duelist', 'rider', 'arcanist', 'archer', 'mender', 'reaver', 'archer', 'arcanist', 'warden', 'archer', 'duelist', 'rider'], 'red':  ['arcanist', 'warden', 'warden', 'duelist', 'arcanist', 'archer', 'archer', 'reaver', 'reaver', 'warden', 'warden', 'duelist', 'duelist', 'archer', 'archer', 'rider']},
+};
+// ---- end act III maps
+// ---- act II maps (painted by a script; see ../hollowmarch/docs/STORY.md)
+MAPS.hollowwood = {
+  name: "Hollowwood",
+  note: "A scenario: a hidden village deep in the wood, and the hunters who found it.",
+  rows: [
+    'fffffffffff~ffffffffffffff',
+    'fffffffffff~f.....ffff....',
+    'fff.....rff~f.....fhff....',
+    'ffh........s......ffff....',
+    'fff...r..ff~fff.........ff',
+    'fff......ff~fff.v....v..ff',
+    'fffff.fffff~fff...f.....ff',
+    '.......ffff~............ff',
+    '...........~.h.....F....hf',
+    '-----.--...=.....f......hf',
+    '...........~..h.....f...ff',
+    '.......ffff~............ff',
+    'fffff.fffff~fff.v....v..ff',
+    'fff....h..f~fff.........ff',
+    'fff.......f~.......fff....',
+    'fffT.......s......hfff....',
+    'fff.r.....f~.......fff....',
+    'fffffffffff~ffffffffff....',
+  ],
+  deploy: {blue: [[1, 9], [0, 8], [1, 8], [0, 10], [1, 10], [2, 9], [2, 8], [2, 10], [0, 9], [3, 9]], red: [[19, 8], [18, 8], [20, 8], [15, 9], [24, 2], [25, 3], [24, 15], [25, 14], [13, 2], [14, 16], [23, 1], [9, 9]]},
+  keep: {blue: [1, 9], red: [19, 8]},
+  armies: {'blue':  ['duelist', 'rider', 'archer', 'arcanist', 'mender', 'reaver', 'warden', 'archer', 'rider', 'duelist'], 'red':  ['archer', 'reaver', 'warden', 'archer', 'duelist', 'reaver', 'rider', 'archer', 'reaver', 'duelist', 'rider', 'arcanist']},
+};
+MAPS.avel = {
+  name: "Ruins of Avel",
+  note: "A scenario: the burned scholars' city. Hold the library in the middle; enemies come from every side.",
+  rows: [
+    'ffffooooooooooooooooooooffff',
+    'ffffooooooroooooooooooooffff',
+    'ffffo#####oooooooo#####offff',
+    'ffffo#oToooorooooo#oTo#ooooo',
+    '...oo#oor#oooooooo#roooooooo',
+    '...oo##o##oooooooo##o##ooooo',
+    '...oooooooo###o##ooooooorooo',
+    '...ooooooof#oooo#ooooooooooo',
+    '...roooooooroCoo#ooooooooToo',
+    '...oooooooo#ooCorooooooooooo',
+    '...oooooooo#oooo#foooooooooo',
+    '...oooooooo##o###ooooooorooo',
+    '..foo##o##oooooooo##o##ooooo',
+    '...oo#roo#ooooooooooor#oooro',
+    'fffffooTo#oooooroo#oTo#ooooo',
+    'fffff#####oooooooo#####fffff',
+    'fffffoooooooooooorooooffffff',
+    'fffffoooooooooooooooooffffff',
+  ],
+  deploy: {blue: [[13, 8], [14, 9], [12, 7], [15, 7], [12, 10], [15, 10], [13, 9], [14, 8], [12, 8], [15, 9]], red: [[25, 8], [24, 8], [25, 7], [25, 9], [26, 8], [23, 3], [23, 14], [1, 5], [1, 12], [13, 1], [14, 16], [26, 1], [26, 16], [10, 16]]},
+  keep: {blue: [13, 8], red: [25, 8]},
+  armies: {'blue':  ['duelist', 'arcanist', 'rider', 'archer', 'warden', 'reaver', 'mender', 'arcanist', 'archer', 'duelist'], 'red':  ['arcanist', 'duelist', 'reaver', 'archer', 'warden', 'duelist', 'arcanist', 'rider', 'rider', 'reaver', 'archer', 'duelist', 'reaver', 'archer']},
+};
+MAPS.cassiel = {
+  name: "Cassiel",
+  note: "A scenario: Morna's port of moneychangers. The vault stands on the hill above the town. Counting houses pay; watch posts recruit.", economy: true,
+  rows: [
+    'ff.......##########.......ff',
+    'f.....f..#TooooooT#..f.....f',
+    '..h......#oooCoooo#......h..',
+    '.....F...#oooooooo#...F.....',
+    '.........#oooooooo#.........',
+    '...h.....####--####.....h...',
+    '.......h.....--.....h.......',
+    '.............--.............',
+    '----------------------------',
+    '.#v#-.##v##..--.##v###.-#v#.',
+    '.###-.#####dd--dd#####.-###.',
+    '.###-.#####dd--dd#####.-###.',
+    '.###-.##v##dd--dd##v##.-###.',
+    '.F..-........--........-..F.',
+    'dddddddddddddddddddddddddddd',
+    '~~~~=~~~~~~~=~~~~~~~=~~~~~~~',
+    '~~~~=~~~~~~~=~~~~~~~=~~~~~~~',
+    '~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
+  ],
+  deploy: {blue: [[12, 13], [11, 13], [13, 13], [14, 13], [15, 13], [16, 13], [11, 14], [12, 14], [13, 14], [14, 14], [15, 14]], red: [[13, 2], [14, 3], [12, 3], [13, 4], [10, 1], [17, 1], [5, 3], [22, 3], [13, 8], [8, 7], [19, 7], [2, 7], [25, 7], [3, 4]]},
+  keep: {blue: [12, 13], red: [13, 2]},
+  armies: {'blue':  ['duelist', 'rider', 'arcanist', 'archer', 'warden', 'reaver', 'mender', 'archer', 'rider', 'duelist', 'arcanist'], 'red':  ['warden', 'archer', 'archer', 'warden', 'arcanist', 'arcanist', 'rider', 'rider', 'reaver', 'duelist', 'duelist', 'reaver', 'archer', 'mender']},
+};
+MAPS.throne = {
+  name: "The Throne Below",
+  note: "A scenario: halls cut in the rock beneath the capital, rising to the Throne.",
+  rows: [
+    '##########################',
+    '##########################',
+    '##TooooooooooooooooooooT##',
+    '##oooooooooooooooooooooo##',
+    '##oooo##ooooTToooo##oooo##',
+    '##oroo##ooooCooooo##ooro##',
+    '##oooo##orooooooro##oooo##',
+    '##oooo##oooooooooo##oooo##',
+    '##oooo##############oooo##',
+    '##ooooooooooddoooooooooo##',
+    '##oooooooooroorooooooooo##',
+    '##oooo#o#oooooooo#o#oooo##',
+    '##orooo####oooo####oooro##',
+    '##oooooooooooooooooooooo##',
+    '##oooooooooooooooooooooo##',
+    '##oooooorooooooooroooooo##',
+    '##TooooooooooooooooooooT##',
+    '##########oooooo##########',
+  ],
+  deploy: {blue: [[12, 16], [13, 16], [11, 16], [14, 16], [12, 15], [13, 15], [11, 15], [14, 15], [10, 17], [15, 17], [12, 17], [13, 17], [11, 14], [14, 14]], red: [[12, 4], [13, 4], [11, 5], [14, 5], [12, 6], [13, 6], [3, 9], [22, 9], [9, 9], [16, 9], [4, 4], [21, 4], [7, 14], [18, 14]]},
+  keep: {blue: [12, 16], red: [12, 4]},
+  armies: {'blue':  ['duelist', 'rider', 'arcanist', 'archer', 'warden', 'reaver', 'mender', 'archer', 'arcanist', 'duelist', 'warden', 'reaver'], 'red':  ['arcanist', 'warden', 'warden', 'archer', 'archer', 'arcanist', 'duelist', 'reaver', 'duelist', 'reaver', 'archer', 'arcanist', 'mender', 'warden']},
+};
+// ---- end act II maps
+export function buildMap(id) {
+  const def = MAPS[id];
+  let rows, deploy, keeps;
+  if (def.rows) {
+    rows = def.rows;
+    deploy = def.deploy;
+    keeps = def.keep;
+  } else {
+    rows = [...def.half, ...def.half.slice().reverse().map((r) => [...r].reverse().join(''))];
+    const w = rows[0].length, h = rows.length, rot = ([x, y]) => [w - 1 - x, h - 1 - y];
+    deploy = { blue: def.deploy, red: def.deploy.map(rot) };
+    keeps = { blue: def.keep, red: rot(def.keep) };
+  }
+  const w = rows[0].length, h = rows.length;
+  for (const r of rows) if (r.length !== w) throw new Error(`map ${id}: ragged row "${r}"`);
+  for (const c of rows.join('')) if (!TERRAIN[c]) throw new Error(`map ${id}: unknown terrain "${c}"`);
+  return { id, name: def.name, w, h, t: rows.join(''), deploy, keeps, mirror: !def.rows, armies: def.armies, hold: def.hold || [] };
+}
+
+// ---------------------------------------------------------------- dice
+export function makeRng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+/** The battle's own dice. Tests load `B.dice` with values in [0, 1) to fix rolls. */
+export function rand(B) {
+  if (B.dice && B.dice.length) return B.dice.shift();
+  return B.rng();
+}
+const d100 = (B) => Math.floor(rand(B) * 100);
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+
+const TWO_RN = Array.from({ length: 101 }, (_, h) => {
+  let n = 0;
+  for (let a = 0; a < 100; a++) n += clamp(2 * h - a, 0, 100);
+  return n / 10000;
+});
+/** The real chance that a shown hit rate lands, under the hit-roll rule. */
+export function hitChance(R, hit) {
+  if (R.hitRoll === 'fixed') return hit >= 50 ? 1 : 0;
+  if (R.hitRoll === '1rn') return hit / 100;
+  return TWO_RN[hit];
+}
+function rollHit(B, hit) {
+  if (B.R.hitRoll === 'fixed') return hit >= 50;
+  if (B.R.hitRoll === '1rn') return d100(B) < hit;
+  return d100(B) + d100(B) < 2 * hit;
+}
+
+// ---------------------------------------------------------------- battle state
+/** A unit of class `cls`. `items` replaces the standard weapon; `extra` adds to it (the kit). */
+function makeUnit(id, side, cls, x, y, extra = [], items = null) {
+  const c = CLASSES[cls];
+  const ids = items || [c.w, ...extra];
+  return {
+    id, side, cls, x, y, hp: c.hp, maxhp: c.hp, str: c.str, mag: c.mag, skl: c.skl, spd: c.spd, def: c.def, res: c.res, mov: c.mov,
+    moved: false, dead: false, st: { dealt: 0, taken: 0, kills: 0, healed: 0 }, level: 1, xp: 0, gains: {},
+    // an item is an id (full uses) or { id, uses } (carried over from an earlier battle)
+    items: ids.map((k) => (typeof k === 'object' ? { id: k.id, uses: k.uses ?? null } : { id: k, uses: ITEMS[k]?.uses ?? null })),
+    eq: Math.max(0, ids.findIndex((k) => isWeapon(typeof k === 'object' ? k.id : k) && WIELD[cls]?.includes(WEAPONS[typeof k === 'object' ? k.id : k].kind))),
+  };
+}
+/** An army entry is a class id, or a spec: { cls, name, items, extra, boost: {hp, str, ...}, look, boss, quote }. */
+function fromSpec(B, id, side, spec, x, y) {
+  const o = typeof spec === 'string' ? { cls: spec } : spec;
+  const u = makeUnit(id, side, o.cls, x, y, o.extra || KITS[B.R.kits]?.[o.cls] || KITS[B.R.kits]?.[baseClass(o.cls)] || [], o.items || null); // a promoted class takes its base class's kit
+  for (const [k, v] of Object.entries(o.boost || {})) { u[k] += v; if (k === 'hp') u.maxhp += v; }
+  for (const k of ['name', 'look', 'boss', 'quote', 'tag', 'stay', 'talk', 'guest', 'bound']) if (o[k] != null) u[k] = o[k];
+  if (u.bound) u.moved = true; // in chains: can't act until an ally reaches them
+  if (o.level != null) u.level = o.level;
+  else if (side === 'red' && B.foeLevel) u.level = B.foeLevel + (o.boss ? 3 : 0);
+  if (side === 'red' && B.foeGrowth) for (const k of STATS) { // veteran enemies: the growth of a few levels, at its expected value
+    const n = Math.round((GROWTH[u.cls][k] * B.foeGrowth) / 100);
+    u[k] += n; if (k === 'hp') u.maxhp += n;
+  }
+  if (o.xp != null) u.xp = o.xp;
+  if (o.gains) u.gains = { ...o.gains }; // a record of past level-ups; the stats themselves come in through boost
+  if (B.levels && u.level >= B.promoteAt && PROMOTE[u.cls]) promote(u); // a veteran of level 10 or more has already promoted
+  return u;
+}
+/** Can u talk to t from where u stands? t must be waiting for u by name, and next to it. */
+/** Some foes only listen once they are losing: talk.wounded means below half HP. */
+export const willListen = (t) => !!t.talk && (!t.talk.wounded || t.hp * 2 <= t.maxhp);
+export const canTalk = (u, t) => willListen(t) && !t.dead && t.side !== u.side && t.talk.by === u.name && manhattan(u.x, u.y, t.x, t.y) === 1;
+/** The foes u could talk to from tile (x, y). */
+export const talkTargets = (B, u, x, y) => B.units.filter((t) => !t.dead && willListen(t) && t.side !== u.side && t.talk.by === u.name && manhattan(x, y, t.x, t.y) === 1);
+/** The unit's usable weapons, as item slots. */
+export const weaponSlots = (u) => u.items.map((it, k) => k).filter((k) => isWeapon(u.items[k].id) && WIELD[u.cls].includes(WEAPONS[u.items[k].id].kind));
+export const itemSlots = (u) => u.items.map((it, k) => k).filter((k) => ITEMS[u.items[k].id] && !ITEMS[u.items[k].id].relic && !ITEMS[u.items[k].id].tool && u.items[k].uses > 0);
+/**
+ * scenario (optional, for story chapters): { seizers: sides that may take a keep, anySeize: sides whose every unit may (not just the commander), gold: starting gold by side,
+ * reinforce: [{ turn, side, at: [x, y], units: [spec...] }] that arrive at the start of that side's phase and act the next,
+ * raze: the turn from which red units burn the villages they stop on (their visit is lost; true = from the start), protect: names whose death loses the battle, timeWin: who wins when the
+ * turns run out (else a draw), visits: [{ at: [x, y], item, text, shift? }] that the first blue unit to stop there collects (a shift there changes the ground, like
+ * a turn's shift: { id, tiles, to, note }); a foe's talk may carry a shift too, made when it is won over;
+ * promoteAt: the level at which units promote on their own (default LEVEL.promote; Infinity when the story promotes them) }.
+ */
+export function newBattle({ map = 'ford', blue, red, rules = {}, seed = 1, first = 'blue', scenario = {} }) {
+  blue = blue || MAPS[map].armies.blue;
+  red = red || MAPS[map].armies.red;
+  const M = buildMap(map);
+  const R = { ...RULES, ...rules };
+  if (R.economy === 'map') R.economy = !!MAPS[map].economy;
+  const B = { R, M, units: [], side: first, first, turn: 1, rng: makeRng(seed), dice: null, over: null, reason: null, cover: 0, ends: 0, cache: new Map(), threat: null, kf: {}, seizers: scenario.seizers || ['blue', 'red'], anySeize: scenario.anySeize || [], reinforce: scenario.reinforce || [], raze: scenario.raze === true ? 1 : scenario.raze || 0, protect: scenario.protect || [], shifts: scenario.shifts || [], star: scenario.star || null, depth: scenario.depth || 0, fog: !!scenario.fog, memo: { blue: {}, red: {} }, levels: !!scenario.levels, foeLevel: scenario.foeLevel || 0, foeGrowth: scenario.foeGrowth || 0, lvRng: makeRng((seed ^ 0x5bd1e995) >>> 0), timeWin: scenario.timeWin || null, promoteAt: scenario.promoteAt ?? LEVEL.promote, visits: {}, gold: { blue: ECON.start, red: ECON.start }, own: {}, cap: {}, recruits: { blue: 0, red: 0 } };
+  Object.assign(B.gold, scenario.gold || {});
+  for (const v of scenario.visits || []) B.visits[v.at[1] * M.w + v.at[0]] = { item: v.item, text: v.text, title: v.title, ev: v.ev, shift: v.shift };
+  for (const [side, army] of [['blue', blue], ['red', red]]) {
+    const slots = M.deploy[side];
+    B.cap[side] = slots.length + ECON.extra;
+    B.own[keepOf(B, side)] = side;
+    army.slice(0, slots.length).forEach((c, i) => { const u = fromSpec(B, B.units.length, side, c, slots[i][0], slots[i][1]); u.post = [slots[i][0], slots[i][1]]; u.lead = i === 0; if (u.lead && B.R.commander) { u.hp += 6; u.maxhp += 6; u.def += 2; u.res += 2; } B.units.push(u); });
+  }
+  return B;
+}
+export const tileAt = (B, x, y) => B.M.t[y * B.M.w + x];
+
+// ---------------------------------------------------------------- fog of war
+/** Is fog on in this battle (the Lab's rule, or the chapter's)? */
+export const fogOn = (B) => !!(B.fog || B.R.fog);
+/** Where a flare fired by u bursts: `reach` steps along the line to the enemy keep (at the keep, if that's nearer). */
+export function flarePoint(B, u, reach = ITEMS.flare.reach) {
+  const [kx, ky] = B.M.keeps[u.side === 'blue' ? 'red' : 'blue'];
+  if (manhattan(u.x, u.y, kx, ky) <= reach) return { x: kx, y: ky };
+  let x = u.x, y = u.y;
+  for (let k = 0; k < reach; k++) { // step along whichever axis is further behind the straight line
+    const dx = kx - x, dy = ky - y;
+    if (Math.abs(dx) * Math.abs(ky - u.y) >= Math.abs(dy) * Math.abs(kx - u.x) && dx) x += Math.sign(dx); else y += Math.sign(dy);
+  }
+  return { x, y };
+}
+/** Is u carrying a lit torch? It burns through the end of its side's next phase. */
+export const isLit = (B, u) => u.lit != null && (B.ph || 0) <= u.lit;
+/** How far u sees: 3 tiles; archers 5, riders 4; one more from a hill, two from a mountain; +3 with a lit torch, +2 with a spyglass. */
+export function sightOf(B, u) {
+  const c = baseClass(u.cls), t = tileAt(B, u.x, u.y);
+  let r = 3 + (c === 'archer' ? 2 : c === 'rider' ? 1 : 0) + (t === 'h' ? 1 : t === 'M' ? 2 : 0) + (isLit(B, u) ? ITEMS.torch.torch : 0);
+  for (const it of u.items || []) r += ITEMS[it.id]?.sight || 0;
+  return r;
+}
+/** Every tile `side` can see, as a mask: those within sight of one of its living units. */
+export function sightMask(B, side) {
+  const { w, h } = B.M, m = new Uint8Array(w * h);
+  for (const u of B.units) {
+    if (u.dead || u.side !== side) continue;
+    const r = sightOf(B, u);
+    for (let dy = -r; dy <= r; dy++) {
+      const y = u.y + dy, k = r - Math.abs(dy);
+      if (y < 0 || y >= h) continue;
+      for (let x = Math.max(0, u.x - k); x <= Math.min(w - 1, u.x + k); x++) m[y * w + x] = 1;
+    }
+  }
+  for (const f of B.flares || []) { // a flare lights the ground for everyone
+    for (let dy = -f.r; dy <= f.r; dy++) {
+      const y = f.y + dy, k = f.r - Math.abs(dy);
+      if (y < 0 || y >= h) continue;
+      for (let x = Math.max(0, f.x - k); x <= Math.min(w - 1, f.x + k); x++) m[y * w + x] = 1;
+    }
+  }
+  return m;
+}
+/** The path u would really take to `to`, planned from what its side can see: it stops short of the first unseen foe in the way (`by`), and never on an ally. */
+export function ambushPath(B, u, to) {
+  const V = view(B, u.side);
+  let path = pathTo(V, reach(V, u), to), by = null;
+  const k = path.findIndex(([x, y]) => { const o = unitAt(B, x, y); return o && o.side !== u.side; });
+  if (k >= 0) {
+    by = unitAt(B, path[k][0], path[k][1]);
+    path = path.slice(0, k);
+    while (path.length && unitAt(B, path.at(-1)[0], path.at(-1)[1])) path.pop();
+  }
+  return { path, by };
+}
+/** Can `side` see unit v? Its own always; a foe in sight, unless it hides in a forest (then only from next to it). A unit that fought stays seen until its side moves again. */
+export function seenBy(B, side, v, mask = sightMask(B, side)) {
+  if (!fogOn(B) || v.side === side || v.exposed || isLit(B, v)) return true; // a torch shows its bearer to everyone
+  if (!mask[v.y * B.M.w + v.x]) return false;
+  if (tileAt(B, v.x, v.y) === 'f') return B.units.some((o) => !o.dead && o.side === side && manhattan(o.x, o.y, v.x, v.y) === 1);
+  return true;
+}
+/**
+ * The battle as `side` knows it. Without fog that is B itself. With fog, foes it can't see are left out (dead, in a copy),
+ * and `rumors` lists where they were last seen, so an army still knows roughly where to look.
+ */
+export function view(B, side) {
+  if (!fogOn(B)) return B;
+  const mask = sightMask(B, side), memo = (B.memo || (B.memo = { blue: {}, red: {} }))[side];
+  let hid = false;
+  const units = B.units.map((v) => {
+    if (v.dead || seenBy(B, side, v, mask)) { if (!v.dead && v.side !== side) memo[v.id] = [v.x, v.y, B.turn, v.hp]; else if (v.dead) delete memo[v.id]; return v; }
+    hid = true;
+    return { ...v, dead: true, hidden: true };
+  });
+  for (const id of Object.keys(memo)) if (units[id].hidden && mask[memo[id][1] * B.M.w + memo[id][0]]) delete memo[id]; // looked again: not there
+  const rumors = Object.entries(memo).filter(([id]) => units[id].hidden).map(([id, [x, y, turn, hp]]) => ({ id: +id, x, y, turn, hp }));
+  if (!hid) return B;
+  return { ...B, units, cache: new Map(), threat: null, kf: {}, rumors, sight: mask, real: B };
+}
+export const unitAt = (B, x, y) => B.units.find((v) => !v.dead && v.x === x && v.y === y);
+export const weaponOf = (u) => (u.items && WEAPONS[u.items[u.eq]?.id]) || WEAPONS[CLASSES[u.cls].w];
+/** The keep `side` defends, as a tile index. */
+export const keepOf = (B, side) => B.M.keeps[side][1] * B.M.w + B.M.keeps[side][0];
+const other = (side) => (side === 'blue' ? 'red' : 'blue');
+/** Can u take a keep? Anyone, unless the commander rule is on. */
+export const canSeize = (B, u) => (!B.seizers || B.seizers.includes(u.side)) && (!B.R.commander || !!u.lead || (B.anySeize || []).includes(u.side));
+/** The enemy unit standing on the keep that `side` defends, if it could take it. */
+export const keepRaider = (B, side) => { const [x, y] = B.M.keeps[side], v = unitAt(B, x, y); return v && v.side !== side && canSeize(B, v) ? v : null; };
+/** The side's commander, if the rule is on and it is alive. */
+/** Tiles where `side` can recruit right now: held castles and forts with nobody on them. */
+export function recruitSites(B, side) {
+  if (!B.R.economy) return [];
+  const out = [];
+  for (const [k, v] of Object.entries(B.own)) {
+    const i = +k;
+    if (v === side && RECRUIT.has(B.M.t[i]) && !unitAt(B, i % B.M.w, (i / B.M.w) | 0)) out.push(i);
+  }
+  return out;
+}
+export const armySize = (B, side) => B.units.filter((v) => v.side === side && !v.dead).length;
+export function canRecruit(B, side, cls, at) {
+  return !!B.R.economy && B.side === side && !B.over && B.gold[side] >= CLASSES[cls].cost && armySize(B, side) < B.cap[side] && recruitSites(B, side).includes(at);
+}
+export const villagesOf = (B, side) => Object.entries(B.own).filter(([i, v]) => v === side && B.M.t[+i] === 'v').length;
+export const incomeOf = (B, side) => ECON.base + ECON.village * villagesOf(B, side) + 40 * B.units.filter((v) => v.side === side && !v.dead && carries(v, 'sovereign')).length;
+export const commanderOf = (B, side) => (B.R.commander ? B.units.find((v) => v.lead && v.side === side && !v.dead) : null);
+export const foesOf = (B, side) => B.units.filter((v) => !v.dead && v.side !== side);
+export const manhattan = (ax, ay, bx, by) => Math.abs(ax - bx) + Math.abs(ay - by);
+
+export function rangeOf(B, u, w = weaponOf(u)) {
+  const more = ((CLASSES[u.cls] && CLASSES[u.cls].reach) || {})[w.kind] || 0; // a promoted class's longer reach (marksman, magister)
+  return [w.kind === 'bow' && B.R.bowMelee ? 1 : w.rng[0], w.rng[1] + more];
+}
+/** how far u's staff reaches: 1, or a hierarch's 2 */
+export const healRange = (u) => (CLASSES[u.cls] && CLASSES[u.cls].healRange) || 1;
+/** can healer m mend t from (x, y)? */
+export const canMend = (m, t, x, y) => { const d = manhattan(t.x, t.y, x, y); return d >= 1 && d <= healRange(m); };
+/** Can u strike at this distance with the weapon it holds (this is what counters use)? */
+export function canHit(B, u, dist, w = weaponOf(u)) {
+  if (w.heal) return false;
+  const [a, b] = rangeOf(B, u, w);
+  return dist >= a && dist <= b;
+}
+/** The weapon slots u could attack with at this distance. */
+export const armsFor = (B, u, dist) => (weaponOf(u).heal ? [] : weaponSlots(u).filter((k) => canHit(B, u, dist, WEAPONS[u.items[k].id])));
+
+// ---------------------------------------------------------------- movement
+const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+/** A min-heap of tile indices keyed by `dist`; stale entries are skipped on pop. */
+function heapPush(h, d, i, key) {
+  h.push(i); d.push(key);
+  let k = h.length - 1;
+  while (k > 0) {
+    const p = (k - 1) >> 1;
+    if (d[p] <= d[k]) break;
+    [h[p], h[k]] = [h[k], h[p]]; [d[p], d[k]] = [d[k], d[p]];
+    k = p;
+  }
+}
+function heapPop(h, d) {
+  const top = h[0], key = d[0], li = h.pop(), lk = d.pop();
+  if (h.length) {
+    h[0] = li; d[0] = lk;
+    let k = 0;
+    for (;;) {
+      const l = 2 * k + 1, r = l + 1;
+      let m = k;
+      if (l < h.length && d[l] < d[m]) m = l;
+      if (r < h.length && d[r] < d[m]) m = r;
+      if (m === k) break;
+      [h[m], h[k]] = [h[k], h[m]]; [d[m], d[k]] = [d[k], d[m]];
+      k = m;
+    }
+  }
+  return [top, key];
+}
+/** Tiles `u` can end its move on. Allies can be walked through, foes block. */
+export function reach(B, u) {
+  const { w, h, t } = B.M, cost = COST[CLASSES[u.cls].move];
+  const occ = new Map();
+  for (const v of B.units) if (!v.dead) occ.set(v.y * w + v.x, v);
+  const dist = new Array(w * h).fill(Infinity), prev = new Int16Array(w * h).fill(-1);
+  const s = u.y * w + u.x;
+  dist[s] = 0;
+  const q = [], qd = [];
+  heapPush(q, qd, s, 0);
+  while (q.length) {
+    const [c, cd] = heapPop(q, qd);
+    if (cd > dist[c]) continue;
+    const cx = c % w, cy = (c / w) | 0;
+    for (const [dx, dy] of DIRS) {
+      const nx = cx + dx, ny = cy + dy;
+      if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+      const n = ny * w + nx, o = occ.get(n);
+      if (o && o.side !== u.side) continue;
+      const nd = dist[c] + cost[t[n]];
+      if (nd <= u.mov && nd < dist[n]) {
+        dist[n] = nd;
+        prev[n] = c;
+        heapPush(q, qd, n, nd);
+      }
+    }
+  }
+  const tiles = [];
+  for (let i = 0; i < w * h; i++) if (dist[i] <= u.mov && (!occ.has(i) || occ.get(i) === u)) tiles.push(i);
+  return { tiles, dist, prev, start: s };
+}
+export function pathTo(B, r, i) {
+  const w = B.M.w, out = [];
+  for (let c = i; c !== -1 && c !== r.start; c = r.prev[c]) out.push([c % w, (c / w) | 0]);
+  return out.reverse();
+}
+/** Tiles `u` could strike this phase: everything in weapon range of a tile it can reach. */
+export function attackCover(B, u, r = reach(B, u)) {
+  const { w, h } = B.M, mask = new Uint8Array(w * h);
+  if (weaponOf(u).heal) return mask;
+  const ok = [], ws = weaponSlots(u).map((k) => WEAPONS[u.items[k].id]);
+  for (const wp of ws.length ? ws : [weaponOf(u)]) { const [lo, hi] = rangeOf(B, u, wp); for (let d = lo; d <= hi; d++) ok[d] = true; }
+  const b = ok.length - 1;
+  for (const i of r.tiles) {
+    const x = i % w, y = (i / w) | 0;
+    for (let dy = -b; dy <= b; dy++) for (let dx = -b; dx <= b; dx++) {
+      const d = Math.abs(dx) + Math.abs(dy), nx = x + dx, ny = y + dy;
+      if (ok[d] && nx >= 0 && ny >= 0 && nx < w && ny < h) mask[ny * w + nx] = 1;
+    }
+  }
+  return mask;
+}
+
+// ---------------------------------------------------------------- combat
+/** Two triangles: steel (sword > axe > lance > sword) and magic (Ember > Gale > Thunder > Ember). */
+export const BEATS = { sword: 'axe', axe: 'lance', lance: 'sword', ember: 'gale', gale: 'thunder', thunder: 'ember' };
+export function triangle(B, a, d) {
+  if (!B.R.triangle) return 0;
+  const wa = weaponOf(a), wd = weaponOf(d), A = wa.elem || wa.kind, D = wd.elem || wd.kind;
+  return BEATS[A] === D ? 1 : BEATS[D] === A ? -1 : 0;
+}
+/** Does a's weapon break d's kind (armour, horse)? */
+export const effective = (a, d) => { const e = weaponOf(a).eff; return !!e && (e === 'boss' ? !!(d.boss || d.lead) : e === CLASSES[d.cls].move); };
+/** One strike by `a` on `d`, who stands on terrain `dCh`: damage, shown hit %, crit %. */
+export function strikeStats(B, a, d, dCh) {
+  const R = B.R, w = weaponOf(a), T = TERRAIN[dCh], tri = triangle(B, a, d);
+  const power = (w.magic ? a.mag : a.str) + w.mt * (effective(a, d) ? 3 : 1) + tri * R.triDmg;
+  const armour = (w.magic ? d.res : d.def) + T.def + relicBonus(B, d);
+  const raw = R.defMode === 'pct' ? Math.round((power * 20) / (20 + armour)) : power - armour;
+  return {
+    mercy: !!w.mercy,
+    dmg: Math.max(R.minDmg, raw),
+    hit: clamp(w.hit + a.skl * 2 + tri * R.triHit + crownBonus(B, a) - (d.spd * 2 + T.avo), 0, 100),
+    crit: clamp(w.crit + (CLASSES[a.cls].crit || 0) + (a.skl >> 1) - (d.skl >> 1), 0, 100),
+  };
+}
+/** Both sides of an exchange: A is the attacker's strike, D the counter (null if none). */
+export function forecastAt(B, a, aCh, d, dCh, dist) {
+  const R = B.R, A = strikeStats(B, a, d, dCh);
+  A.n = a.spd - d.spd >= R.doubleAt ? 2 : 1;
+  let D = null;
+  if (R.counter && canHit(B, d, dist)) {
+    D = strikeStats(B, d, a, aCh);
+    D.n = d.spd - a.spd >= R.doubleAt ? 2 : 1;
+  }
+  return { A, D };
+}
+export const forecast = (B, a, x, y, d) => forecastAt(B, a, tileAt(B, x, y), d, tileAt(B, d.x, d.y), manhattan(x, y, d.x, d.y));
+function sequence(f) {
+  const s = ['A'];
+  if (f.D) s.push('D');
+  if (f.A.n > 1) s.push('A');
+  if (f.D && f.D.n > 1) s.push('D');
+  return s;
+}
+/** Exact odds of an exchange: kill chance, death chance, expected damage dealt and taken. */
+export function odds(B, f, aHp, dHp) {
+  const R = B.R, seq = sequence(f);
+  const pr = (s) => {
+    const h = hitChance(R, s.hit), c = s.crit / 100;
+    return [[1 - h, 0], [h * (1 - c), s.dmg], [h * c, Math.floor(s.dmg * R.critMult)]];
+  };
+  const PA = pr(f.A), PD = f.D && pr(f.D);
+  const o = { kill: 0, die: 0, dealt: 0, taken: 0 };
+  const rec = (i, ah, dh, p) => {
+    if (p === 0) return;
+    if (ah <= 0 || dh <= 0 || i === seq.length) {
+      o.dealt += p * (dHp - Math.max(0, dh));
+      o.taken += p * (aHp - Math.max(0, ah));
+      if (dh <= 0) o.kill += p;
+      if (ah <= 0) o.die += p;
+      return;
+    }
+    if (seq[i] === 'A') for (const [q, dm] of PA) rec(i + 1, ah, f.A.mercy ? Math.max(Math.min(dh, 1), dh - dm) : dh - dm, p * q);
+    else for (const [q, dm] of PD) rec(i + 1, f.D.mercy ? Math.max(Math.min(ah, 1), ah - dm) : ah - dm, dh, p * q);
+  };
+  rec(0, aHp, dHp, 1);
+  return o;
+}
+/** Roll an exchange for real. Returns strike and death events. */
+export function exchange(B, a, d, f) {
+  if (fogOn(B)) a.exposed = d.exposed = true; // fighting gives a unit away until its side moves again
+  const ev = [];
+  for (const who of sequence(f)) {
+    if (a.dead || d.dead) break;
+    const [s, src, dst] = who === 'A' ? [f.A, a, d] : [f.D, d, a];
+    const hit = rollHit(B, s.hit);
+    const crit = hit && s.crit > 0 && d100(B) < s.crit;
+    const dmg = hit ? Math.min(s.mercy ? Math.max(0, dst.hp - 1) : dst.hp, crit ? Math.floor(s.dmg * B.R.critMult) : s.dmg) : 0;
+    dst.hp -= dmg;
+    src.st.dealt += dmg;
+    dst.st.taken += dmg;
+    const wk = weaponOf(src); // for the presentation layer only: how the blow is drawn and heard
+    ev.push({ type: 'strike', src: src.id, dst: dst.id, hit, crit, dmg, hp: dst.hp, kind: wk.kind, elem: wk.elem || null, magic: !!wk.magic, from: [src.x, src.y], to: [dst.x, dst.y] });
+    if (dst.hp <= 0) {
+      dst.dead = true;
+      src.st.kills++;
+      ev.push({ type: 'die', uid: dst.id });
+    }
+  }
+  if (B.levels) {
+    const dealt = (x) => ev.reduce((n, e) => n + (e.type === 'strike' && e.src === x.id ? e.dmg : 0), 0);
+    const struck = (x) => ev.some((e) => e.type === 'strike' && e.src === x.id);
+    for (const [x, y] of [[a, d], [d, a]]) if (struck(x)) ev.push(...gainXp(B, x, xpFor(x, y, dealt(x), y.dead, !!y.boss || (B.R.commander && !!y.lead))));
+  }
+  return ev;
+}
+export const healAmount = (B, m, t) => Math.min(t.maxhp - t.hp, m.mag + B.R.healPower);
+
+// ---------------------------------------------------------------- levels and experience
+/** Experience for one exchange against foe: more for a stronger foe, much more for felling it, most for a boss or commander. */
+export function xpFor(u, foe, dealt, killed, big = !!foe.boss) {
+  const diff = (foe.level || 1) - (u.level || 1);
+  if (killed) return Math.max(5, 25 + 2 * diff) + Math.max(1, 10 + diff) + (big ? 30 : 0);
+  return dealt > 0 ? Math.min(30, Math.max(1, 10 + diff)) : 1;
+}
+/** Promote u to its class's promotion: stats rise to at least the promoted class's (each by the difference between the classes), and so does movement. */
+export function promote(u) {
+  const from = u.cls, to = PROMOTE[from];
+  if (!to) return null;
+  const A = CLASSES[from], P = CLASSES[to], gains = {};
+  for (const k of STATS) {
+    const d = P[k] - A[k];
+    if (!d) continue;
+    u[k] += d; gains[k] = d;
+    if (k === 'hp') u.maxhp += d;
+  }
+  u.mov += P.mov - A.mov;
+  u.cls = to;
+  if (!weaponSlots(u).includes(u.eq)) u.eq = Math.max(0, weaponSlots(u)[0] ?? 0);
+  return { type: 'promote', uid: u.id, from, to, gains, mov: P.mov - A.mov };
+}
+/** Give u experience; every 100 is a level-up that rolls its class's growth rates. Story battles only, blue only, never guests. */
+export function gainXp(B, u, n) {
+  if (!B.levels || u.side !== 'blue' || u.guest || u.dead || n <= 0 || u.level >= LEVEL.cap) return [];
+  const ev = [{ type: 'xp', uid: u.id, amt: n }];
+  u.xp += n;
+  while (u.xp >= LEVEL.per && u.level < LEVEL.cap) {
+    u.xp -= LEVEL.per;
+    u.level++;
+    const G = GROWTH[u.cls], up = {};
+    for (const k of STATS) if (B.lvRng() * 100 < G[k]) up[k] = 1;
+    if (!Object.keys(up).length) up[STATS.reduce((a, k) => (G[k] > G[a] ? k : a))] = 1; // never an empty level
+    for (const [k, v] of Object.entries(up)) { u[k] += v; if (k === 'hp') u.maxhp += v; u.gains[k] = (u.gains[k] || 0) + v; }
+    ev.push({ type: 'level', uid: u.id, level: u.level, gains: up });
+    if (u.level >= B.promoteAt && PROMOTE[u.cls]) ev.push(promote(u));
+  }
+  if (u.level >= LEVEL.cap) u.xp = 0;
+  ev.at(-1).xp = u.xp;
+  ev[0].xp = u.xp;
+  return ev;
+}
+/** A story unit as it walks into its next chapter: the chapter's spec, raised by its own past level-ups.
+ *  A spec's actGrowth is the growth the story assumes between acts. It is a floor on the total: a unit that has earned
+ *  fewer points is topped up to it, in the act's proportions, and every point earned beyond it is kept where it was earned. */
+export function veteran(spec, rec) {
+  if (!rec || !rec.gains) return spec;
+  const base = spec.boost || {}, act = spec.actGrowth || {}, boost = {};
+  const sum = (o) => STATS.reduce((n, k) => n + (o[k] || 0), 0), tAct = sum(act), short = Math.max(0, tAct - sum(rec.gains));
+  for (const k of STATS) {
+    const v = (base[k] || 0) - (act[k] || 0) + (rec.gains[k] || 0) + (tAct ? Math.round(((act[k] || 0) * short) / tAct) : 0);
+    if (v) boost[k] = v;
+  }
+  return { ...spec, boost, level: Math.max(spec.level || 1, rec.level || 1), xp: rec.xp || 0, gains: { ...rec.gains } };
+}
+
+// ---------------------------------------------------------------- turn flow
+/** act = { uid, to: tile index, kind: 'attack' | 'heal' | 'item' | 'wait', target: unit id, weapon: item slot to attack with, item: item slot to use } */
+export function apply(B, act) {
+  if (act.kind === 'recruit') {
+    const side = B.side, w = B.M.w;
+    if (!canRecruit(B, side, act.cls, act.to)) return [];
+    B.gold[side] -= CLASSES[act.cls].cost;
+    const u = fromSpec(B, B.units.length, side, act.cls, act.to % w, (act.to / w) | 0);
+    u.moved = true; // fresh troops act next phase
+    u.post = [u.x, u.y];
+    u.lead = false;
+    u.recruit = true;
+    B.units.push(u);
+    B.recruits[side]++;
+    B.threat = null;
+    B.cache.clear();
+    return [{ type: 'recruit', uid: u.id, cost: CLASSES[act.cls].cost, gold: B.gold[side] }];
+  }
+  const u = B.units[act.uid], w = B.M.w, ev = [];
+  let talkedDown = null, ambush = null;
+  if (act.to !== u.y * w + u.x) {
+    let path;
+    if (fogOn(B)) ({ path, by: ambush } = ambushPath(B, u, act.to));
+    else path = pathTo(B, reach(B, u), act.to);
+    if (path.length) {
+      ev.push({ type: 'move', uid: u.id, path });
+      [u.x, u.y] = path.at(-1);
+    }
+    if (ambush) {
+      ambush.exposed = true;
+      ev.push({ type: 'ambush', uid: u.id, by: ambush.id });
+      act = { ...act, kind: 'wait', target: null };
+      B.threat = null;
+      B.cache.clear();
+    }
+  }
+  if (act.weapon != null && weaponSlots(u).includes(act.weapon) && act.weapon !== u.eq) { u.eq = act.weapon; ev.push({ type: 'equip', uid: u.id, weapon: u.items[u.eq].id }); B.threat = null; }
+  if (act.kind === 'attack') ev.push(...exchange(B, u, B.units[act.target], forecast(B, u, u.x, u.y, B.units[act.target])));
+  else if (act.kind === 'item' && itemSlots(u).includes(act.item)) {
+    const it = u.items[act.item], I = ITEMS[it.id], n = I.heal ? Math.min(u.maxhp - u.hp, I.heal) : 0;
+    u.hp += n;
+    if (I.torch) u.lit = (B.ph || 0) + 2; // this phase, the enemy's, and your next
+    let burst = null;
+    if (I.flare) {
+      burst = flarePoint(B, u, I.reach);
+      (B.flares || (B.flares = [])).push({ ...burst, r: I.flare, side: u.side, until: (B.ph || 0) + 2 });
+    }
+    if (I.torch || I.flare) { B.threat = null; B.cache.clear(); }
+    it.uses--;
+    ev.push({ type: 'item', uid: u.id, item: it.id, amt: n, hp: u.hp, left: it.uses, ...(I.torch ? { torch: true } : {}), ...(I.flare ? { flare: { ...burst, r: I.flare } } : {}) });
+    if (!it.uses) u.items.splice(act.item, 1), (u.eq = u.eq > act.item ? u.eq - 1 : u.eq);
+  }
+  else if (act.kind === 'talk' && canTalk(u, B.units[act.target])) {
+    const t = B.units[act.target], from = t.side, lines = t.talk.lines || [], opens = t.talk.shift || null; // a foe won over may open something for us
+    if (B.R.commander && t.lead) talkedDown = t; // a commander talked down: its army has no one left to follow
+    t.side = u.side;
+    t.talk = null;
+    t.stay = false;
+    t.lead = false;
+    t.moved = true;
+    t.post = [t.x, t.y];
+    B.threat = null;
+    B.cache.clear();
+    ev.push({ type: 'talk', src: u.id, dst: t.id, from, lines });
+    if (opens) ev.push(shift(B, opens));
+    ev.push(...gainXp(B, u, 25));
+  }
+  else if (act.kind === 'heal') {
+    const t = B.units[act.target], n = healAmount(B, u, t);
+    t.hp += n;
+    u.st.healed += n;
+    ev.push({ type: 'heal', src: u.id, dst: t.id, amt: n, hp: t.hp });
+    ev.push(...gainXp(B, u, 20 + Math.min(15, n))); // a mender learns from every wound it closes
+  }
+  u.moved = true;
+  const here = u.y * w + u.x;
+  if (!u.dead) for (const v of B.units) {
+    if (!v.bound || v.dead || v.side !== u.side || manhattan(u.x, u.y, v.x, v.y) !== 1) continue;
+    v.bound = false;
+    v.moved = false; // the chains are off: they can act this phase
+    B.threat = null;
+    ev.push({ type: 'free', src: u.id, dst: v.id });
+  }
+  if (B.R.economy && !u.dead && CAPTURE.has(B.M.t[here]) && B.own[here] !== u.side) {
+    const from = B.own[here] || null;
+    B.own[here] = u.side;
+    ev.push({ type: 'capture', uid: u.id, at: here, from });
+  }
+  const visit = B.visits && B.visits[here];
+  if (visit && !u.dead && u.side === 'red' && B.raze && B.turn >= B.raze && B.M.t[here] === 'v') {
+    delete B.visits[here];
+    ev.push({ type: 'raze', uid: u.id, at: here, title: visit.title });
+  }
+  if (visit && !u.dead && u.side === 'blue') {
+    delete B.visits[here];
+    const full = !!visit.item && u.items.length >= 5;
+    if (visit.item && !full) u.items.push({ id: visit.item, uses: ITEMS[visit.item] ? ITEMS[visit.item].uses ?? null : null });
+    ev.push({ type: 'visit', uid: u.id, at: here, item: visit.item, text: visit.text, title: visit.title, full, ev: visit.ev || null });
+    if (visit.shift) ev.push(shift(B, visit.shift)); // a door that changes the ground: a sluice, a lever, a gate
+  }
+  B.ends++;
+  if (!u.dead && TERRAIN[tileAt(B, u.x, u.y)].cover) B.cover++;
+  const alive = (s) => B.units.some((v) => v.side === s && !v.dead);
+  const fallen = B.R.commander ? B.units.find((v) => v.lead && v.dead && ev.some((e) => e.type === 'die' && e.uid === v.id)) : null;
+  if (!alive('red')) { B.over = 'blue'; B.reason = 'rout'; }
+  else if (!alive('blue')) { B.over = 'red'; B.reason = 'rout'; }
+  else if (fallen) { B.over = other(fallen.side); B.reason = 'commander'; }
+  else if (talkedDown) { B.over = u.side; B.reason = 'talk'; }
+  else if (B.protect.length && B.units.some((v) => v.dead && B.protect.includes(v.name) && ev.some((e) => e.type === 'die' && e.uid === v.id))) { B.over = 'red'; B.reason = 'protect'; }
+  else if (B.R.seize === 1 && !u.dead && canSeize(B, u) && u.y * w + u.x === keepOf(B, other(u.side))) { B.over = u.side; B.reason = 'seize'; ev.push({ type: 'seize', uid: u.id }); }
+  return ev;
+}
+/** The place itself moves: tiles change (walls slide open). Occupied tiles are left alone. */
+function shift(B, sh) {
+  const w = B.M.w, t = [...B.M.t], done = [];
+  for (const [x, y] of sh.tiles) if (!unitAt(B, x, y)) { t[y * w + x] = sh.to || 'o'; done.push([x, y]); }
+  B.M = { ...B.M, t: t.join('') };
+  B.kf = {};
+  B.threat = null;
+  B.cache.clear();
+  return { type: 'shift', tiles: done, to: sh.to || 'o', note: sh.note || null, id: sh.id || null };
+}
+/** Bring a wave of reinforcements onto the free tiles nearest r.at. They act from the next phase on. */
+function arrive(B, r) {
+  const { w, h } = B.M, ev = [];
+  const free = [];
+  for (let i = 0; i < w * h; i++) {
+    const x = i % w, y = (i / w) | 0;
+    if (COST.foot[B.M.t[i]] !== Infinity && !unitAt(B, x, y)) free.push([manhattan(x, y, r.at[0], r.at[1]), i]);
+  }
+  free.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  r.units.forEach((spec, k) => {
+    if (!free[k]) return;
+    const i = free[k][1], u = fromSpec(B, B.units.length, r.side, spec, i % w, (i / w) | 0);
+    if (COST[CLASSES[u.cls].move][B.M.t[i]] === Infinity) return;
+    u.moved = true;
+    u.post = [u.x, u.y];
+    u.lead = false;
+    B.units.push(u);
+    ev.push({ type: 'arrive', uid: u.id, note: k === 0 ? r.note : null });
+  });
+  B.threat = null;
+  B.cache.clear();
+  return ev;
+}
+export function endPhase(B) {
+  if (B.over) return [];
+  for (const v of B.units) v.moved = !!v.bound;
+  B.ph = (B.ph || 0) + 1; // phases played: torches and flares burn out by it
+  if (B.flares) B.flares = B.flares.filter((f) => f.until >= B.ph);
+  B.side = B.side === 'blue' ? 'red' : 'blue';
+  for (const v of B.units) if (v.side === B.side) v.exposed = false; // moving again: back into the fog
+  if (B.side === B.first) B.turn++;
+  B.threat = null;
+  B.cache.clear();
+  // hold rule: a unit that stood on the enemy keep through their whole phase takes it
+  const raider = B.R.seize === 2 ? keepRaider(B, other(B.side)) : null;
+  if (raider) {
+    B.over = B.side;
+    B.reason = 'seize';
+    return [{ type: 'seize', uid: raider.id }];
+  }
+  if (B.turn > B.R.turnLimit) {
+    B.over = B.timeWin || 'draw';
+    B.reason = B.timeWin ? 'survive' : 'time';
+    return [];
+  }
+  const ev = [];
+  for (const sh of B.shifts) if (sh.turn === B.turn && (sh.side || 'blue') === B.side) ev.push(shift(B, sh));
+  for (const r of B.reinforce) if (r.turn === B.turn && r.side === B.side) ev.push(...arrive(B, r));
+  if (B.star) {
+    // the Star's light: whoever carries the regalia is heard; whoever carries none is burned
+    for (const v of B.units) {
+      if (v.dead || v.side !== B.side || v.tag === 'throne' || !inStar(B, v.x, v.y)) continue;
+      if (regaliaOf(v)) { const n = Math.min(5, v.maxhp - v.hp); if (n) { v.hp += n; ev.push({ type: 'heal', src: null, dst: v.id, amt: n, hp: v.hp, by: 'star' }); } }
+      else { const n = Math.min(3, v.hp - 1); if (n > 0) { v.hp -= n; ev.push({ type: 'scorch', uid: v.id, amt: n, hp: v.hp }); } }
+    }
+  }
+  if (B.R.economy) {
+    const amt = incomeOf(B, B.side);
+    B.gold[B.side] += amt;
+    ev.push({ type: 'income', side: B.side, amt, gold: B.gold[B.side], villages: villagesOf(B, B.side) });
+  }
+  for (const v of B.units) {
+    if (v.dead || v.side !== B.side || v.hp >= v.maxhp || !carries(v, 'ring')) continue;
+    const n = Math.min(5 + (B.depth || 0), v.maxhp - v.hp);
+    v.hp += n;
+    ev.push({ type: 'heal', src: null, dst: v.id, amt: n, hp: v.hp, by: 'ring' });
+  }
+  if (B.R.fortHeal) {
+    for (const v of B.units) {
+      if (v.dead || v.side !== B.side || v.hp >= v.maxhp || !TERRAIN[tileAt(B, v.x, v.y)].heal) continue;
+      if (B.R.siege && B.units.some((e) => !e.dead && e.side !== v.side && manhattan(e.x, e.y, v.x, v.y) === 1)) continue;
+      const n = Math.min(v.maxhp - v.hp, Math.ceil(v.maxhp * B.R.fortHeal));
+      v.hp += n;
+      ev.push({ type: 'heal', src: null, dst: v.id, amt: n, hp: v.hp });
+    }
+  }
+  return ev;
+}
+
+// ---------------------------------------------------------------- AI players
+export const POLICIES = {
+  // dark: in fog, how much unseen ground nearby is feared (0 = not at all; then it marches blind)
+  tactician: { label: 'Tactician', risk: 1, kill: 12, death: 14, terrain: 1, advance: 0.8, seize: 1, econ: 1, dark: 1 },
+  aggressive: { label: 'Aggressive', risk: 0.35, kill: 12, death: 6, terrain: 0.4, advance: 1.2, seize: 1.3, econ: 0.6, dark: 0.5 },
+  cautious: { label: 'Cautious', risk: 1.4, kill: 10, death: 20, terrain: 1.6, advance: 0.6, seize: 0.7, econ: 1.2, dark: 1.2 },
+  random: { label: 'Random', random: true },
+};
+
+/** Per foe of the side to move: the tiles it could strike next phase. Cached for the phase. */
+function threatMaps(B) {
+  if (B.threat) return B.threat;
+  B.threat = foesOf(B, B.side).filter((e) => !weaponOf(e).heal).map((e) => ({ e, mask: attackCover(B, e) }));
+  // in fog: a foe seen lately and since lost is still out there, about where it was
+  for (const r of B.rumors || []) {
+    if (B.turn - r.turn > 2) continue;
+    const e = { ...B.units[r.id], x: r.x, y: r.y, hp: r.hp ?? B.units[r.id].hp, dead: false, hidden: false, ghost: true };
+    if (!weaponOf(e).heal) B.threat.push({ e, mask: attackCover(B, e) });
+  }
+  return B.threat;
+}
+/**
+ * In fog: for every tile, how much of the ground within striking distance (6 tiles) the side can't see, 0 to 1.
+ * Standing at the edge of the dark is a risk; walking deep into it is a bigger one.
+ */
+function darkField(B) {
+  const key = 'dark';
+  let f = B.cache.get(key);
+  if (f) return f;
+  const { w, h, t } = B.M, m = B.sight, R = 6;
+  f = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let n = 0, dark = 0;
+    for (let dy = -R; dy <= R; dy++) {
+      const yy = y + dy, k = R - Math.abs(dy);
+      if (yy < 0 || yy >= h) continue;
+      for (let xx = Math.max(0, x - k); xx <= Math.min(w - 1, x + k); xx++) {
+        const j = yy * w + xx;
+        if (COST.foot[t[j]] === Infinity) continue; // walls and water hide nobody
+        n++;
+        if (!m[j]) dark += 1 - (Math.abs(dy) + Math.abs(xx - x)) / (R + 1); // near dark counts more than far dark
+      }
+    }
+    f[y * w + x] = n ? dark / n : 0;
+  }
+  B.cache.set(key, f);
+  return f;
+}
+/**
+ * What standing on tile i should cost u next phase: for the two foes that would hurt it most, their
+ * expected damage minus u's expected counter. Negative when u wins the trade (a Warden on a fort).
+ */
+function threatAt(B, u, i, maps) {
+  const ch = B.M.t[i], hits = [];
+  for (const { e, mask } of maps) {
+    if (e.dead || !mask[i]) continue;
+    const key = `t${e.id},${u.id},${ch}`;
+    let v = B.cache.get(key);
+    if (v === undefined) {
+      const f = forecastAt(B, e, tileAt(B, e.x, e.y), u, ch, rangeOf(B, e)[1]);
+      const ev = (s) => (s ? hitChance(B.R, s.hit) * s.dmg * s.n : 0);
+      v = ev(f.A) - 0.8 * ev(f.D);
+      B.cache.set(key, v);
+    }
+    hits.push(v);
+  }
+  hits.sort((a, b) => b - a);
+  return Math.max(-5, Math.min((hits[0] || 0) + Math.max(0, hits[1] || 0), u.hp * 1.5));
+}
+const FAR = 9999; // 'no route' in a distance field
+/** Movement-cost distance from every tile to the nearest goal, ignoring units. */
+function field(B, u, goals) {
+  const { w, h, t } = B.M, cost = COST[CLASSES[u.cls].move];
+  const dist = new Array(w * h).fill(FAR), q = [], qd = [];
+  for (const g of goals) { const i = g.y * w + g.x; dist[i] = 0; heapPush(q, qd, i, 0); }
+  while (q.length) {
+    const [c, cd] = heapPop(q, qd);
+    if (cd > dist[c] || cost[t[c]] === Infinity) continue;
+    const cx = c % w, cy = (c / w) | 0;
+    for (const [dx, dy] of DIRS) {
+      const nx = cx + dx, ny = cy + dy;
+      if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+      const n = ny * w + nx, nd = dist[c] + cost[t[c]];
+      if (nd < dist[n]) { dist[n] = nd; heapPush(q, qd, n, nd); }
+    }
+  }
+  return dist;
+}
+/** Distance to the enemy keep for u's movement type; terrain never changes, so it lives for the battle. */
+function keepField(B, u) {
+  const key = `${CLASSES[u.cls].move}>${u.side}`;
+  if (!B.kf[key]) { const [x, y] = B.M.keeps[other(u.side)]; B.kf[key] = field(B, u, [{ x, y }]); }
+  return B.kf[key];
+}
+/** Distance from `side`'s own keep for u's movement type. */
+function homeField(B, u) {
+  const key = `${CLASSES[u.cls].move}<${u.side}`;
+  if (!B.kf[key]) { const [x, y] = B.M.keeps[u.side]; B.kf[key] = field(B, u, [{ x, y }]); }
+  return B.kf[key];
+}
+/**
+ * How `side` covers its keep this phase: `danger` is how many of its own moves the fastest foe needs to
+ * reach it (ignoring blockers), and `garrison` the unit that stays within a move of home while danger is near.
+ */
+function keepWatch(B, side) {
+  const key = `watch${side}`;
+  let v = B.cache.get(key);
+  if (v === undefined) {
+    let danger = 99;
+    for (const e of foesOf(B, side)) if (canSeize(B, e)) danger = Math.min(danger, keepField(B, e)[e.y * B.M.w + e.x] / e.mov);
+    let garrison = null, gd = Infinity;
+    for (const u of B.units) {
+      if (u.dead || u.side !== side || weaponOf(u).heal) continue;
+      const d = homeField(B, u)[u.y * B.M.w + u.x] / u.mov;
+      if (d < gd) { gd = d; garrison = u.id; }
+    }
+    v = { danger, garrison };
+    B.cache.set(key, v);
+  }
+  return v;
+}
+function cachedOdds(B, u, ch, e, d) {
+  const key = `o${u.id},${u.hp},${u.eq},${e.id},${e.hp},${e.eq},${ch},${d}`;
+  let o = B.cache.get(key);
+  if (!o) {
+    o = odds(B, forecastAt(B, u, ch, e, tileAt(B, e.x, e.y), d), u.hp, e.hp);
+    B.cache.set(key, o);
+  }
+  return o;
+}
+function planUnit(B, u, P, foes, maps) {
+  const w = B.M.w, r = reach(B, u), cls = CLASSES[u.cls], healer = weaponOf(u).heal;
+  const friends = B.units.filter((v) => !v.dead && v.side === u.side && v !== u && !weaponOf(v).heal);
+  let goal;
+  const holding = B.M.hold.includes(u.side) || !!u.stay;
+  if (holding) {
+    // a holding army returns to its posts; it still strikes whatever comes within reach
+    const key = `post${u.id}`;
+    goal = B.kf[key] || (B.kf[key] = field(B, u, [{ x: u.post[0], y: u.post[1] }]));
+  } else if (healer && friends.length) goal = field(B, u, friends);
+  else {
+    const key = `g${CLASSES[u.cls].move}:${foes.map((e) => e.id).join(',')}`;
+    goal = B.cache.get(key);
+    if (!goal) {
+      // in fog: also the places foes were last seen, and failing all else the enemy keep
+      const [kx, ky] = B.M.keeps[other(u.side)];
+      const aims = B.rumors ? [...foes, ...B.rumors, ...(foes.length || B.rumors.length ? [] : [{ x: kx, y: ky }])] : foes;
+      goal = field(B, u, aims);
+      B.cache.set(key, goal);
+    }
+  }
+  const push = P.advance * (1 + B.turn / 8); // impatience grows, so cautious armies don't stall forever
+  // the objective: drift toward the enemy keep, take it, and stand on your own when a foe could reach it
+  const S = B.R.seize, ws = holding || !canSeize(B, u) ? 0 : P.seize ?? 1, kf = S ? keepField(B, u) : null;
+  // a commander is the army: it moves as if every threat counts double
+  // a commander is the army; a unit the battle says must live counts the same
+  const lead = (B.R.commander && u.lead) || (B.protect || []).includes(u.name), care = lead ? 5 : 1;
+  const ek = S ? keepOf(B, other(u.side)) : -1, hk = S ? keepOf(B, u.side) : -1, watch = S ? keepWatch(B, u.side) : null, guard = S && watch.danger <= 1;
+  const hf = watch && watch.garrison === u.id && watch.danger <= 2 ? homeField(B, u) : null;
+  // in fog: unseen ground near a tile might hide anything; a sturdy unit minds it less than a frail one
+  const dark = B.sight && P.dark ? darkField(B) : null, fear = dark ? P.dark * 20 * Math.min(1, 12 / Math.max(1, u.def + u.res / 2 + u.hp / 4)) : 0;
+  const pos = (i) => {
+    const T = TERRAIN[B.M.t[i]];
+    let s = -push * 0.6 * goal[i] * (lead ? 0.5 : 1) - care * P.risk * 0.5 * threatAt(B, u, i, maps) + P.terrain * 0.6 * (T.def + T.avo / 10);
+    if (dark) s -= care * P.risk * fear * dark[i] * (T.cover ? 0.7 : 1);
+    if (S) {
+      s -= ws * push * 0.3 * kf[i];
+      if (i === ek && ws) s += S === 1 ? 1000 : 30 * ws;
+      if (i === hk && guard) s += 25 * (P.seize ?? 1);
+      if (hf) s -= 5 * Math.max(0, hf[i] - u.mov); // the garrison stays within a move of home
+    }
+    if (B.visits && B.visits[i] && u.side === 'blue') s += 12 * (lead ? 0.5 : 1); // someone is waiting to talk
+    if (B.units.some((v) => v.bound && !v.dead && v.side === u.side && manhattan(v.x, v.y, i % w, (i / w) | 0) === 1)) s += 40; // strike off the chains
+    if (B.star && !regaliaOf(u) && u.tag !== 'throne' && inStar(B, i % w, (i / w) | 0)) s -= 2; // the light burns
+    if (B.raze && B.turn >= B.raze && B.visits && B.visits[i] && u.side === 'red' && B.M.t[i] === 'v' && !holding) s += 8; // the hunters' orders: burn it all
+    // ground that pays: villages bring gold every turn, forts and castles let you recruit
+    if (B.R.economy && !holding && CAPTURE.has(B.M.t[i]) && B.own[i] !== u.side) s += (P.econ ?? 1) * (B.M.t[i] === 'v' ? 10 : 7) * (lead ? 0.3 : 1);
+    return s;
+  };
+  let wait = null;
+  for (const i of r.tiles) {
+    const s = pos(i);
+    if (!wait || s > wait.score) wait = { uid: u.id, to: i, kind: 'wait', score: s };
+  }
+  let best = wait;
+  for (const i of r.tiles) {
+    const x = i % w, y = (i / w) | 0, p = pos(i);
+    if (healer) {
+      for (const t of B.units) {
+        if (t.dead || t.side !== u.side || t === u || t.hp >= t.maxhp || !canMend(u, t, x, y)) continue;
+        const s = healAmount(B, u, t) * 1.2 + (t.hp / t.maxhp < 0.5 ? 6 : 0) + p;
+        if (s > best.score) best = { uid: u.id, to: i, kind: 'heal', target: t.id, score: s };
+      }
+      continue;
+    }
+    for (const e of foes) {
+      if (e.talk && !e.talk.wounded && B.units.some((v) => !v.dead && v.side === u.side && v.name === e.talk.by)) continue; // someone is coming to talk to it
+      if (e.bound) continue; // a prisoner in chains is worth more alive
+      const d = manhattan(e.x, e.y, x, y);
+      for (const k of armsFor(B, u, d)) {
+      const eq0 = u.eq;
+      u.eq = k;
+      const o = cachedOdds(B, u, B.M.t[i], e, d);
+      u.eq = eq0;
+      // felling the enemy commander wins outright; losing ours loses
+      const vE = (CLASSES[e.cls].value / 10) * (B.R.commander && e.lead ? 6 : (B.protect || []).includes(e.name) ? 3 : 1) * (B.depth ? 1 + 0.4 * regaliaOf(e) : 1), vU = (cls.value / 10) * (lead ? 8 : 1);
+      // a foe holding our keep wins at the start of its phase unless it falls now
+      const raid = S === 2 && e.y * w + e.x === hk ? 60 * o.kill + 45 * Math.min(1, o.dealt / e.hp) : 0;
+      // a foe blocking their own keep is the door to winning by seizure: break it
+      const door = S && e.y * w + e.x === ek ? 25 * o.kill + 15 * Math.min(1, o.dealt / e.hp) : 0;
+      const s = o.dealt * vE + P.kill * o.kill * vE - P.risk * (o.taken + P.death * o.die * vU) + raid + door + p;
+      if (s > best.score) best = { uid: u.id, to: i, kind: 'attack', target: e.id, weapon: k, score: s };
+      }
+    }
+  }
+  // talk a waiting foe over to our side: worth more than any strike
+  if (!healer) for (const i of r.tiles) {
+    const x = i % w, y = (i / w) | 0;
+    for (const t of talkTargets(B, u, x, y)) {
+      const s = 60 + pos(i);
+      if (s > best.score) best = { uid: u.id, to: i, kind: 'talk', target: t.id, score: s };
+    }
+  }
+  // in fog with nothing in sight: fire a flare, or light a torch where the dark is thickest
+  if (dark && !foes.length) {
+    const flare = itemSlots(u).find((k) => ITEMS[u.items[k].id].flare);
+    const torch = itemSlots(u).find((k) => ITEMS[u.items[k].id].torch);
+    const lit = (B.flares || []).some((f) => f.side === u.side);
+    if (flare != null && !lit) { const s = wait.score + 12; if (s > best.score) best = { uid: u.id, to: wait.to, kind: 'item', item: flare, score: s }; }
+    else if (torch != null && !isLit(B, u) && !lead && dark[wait.to] > 0.3) { const s = wait.score + 4; if (s > best.score) best = { uid: u.id, to: wait.to, kind: 'item', item: torch, score: s }; }
+  }
+  // drink a vulnerary where it would otherwise just wait, if the wound is worth it
+  const potion = itemSlots(u).find((k) => ITEMS[u.items[k].id].heal);
+  if (potion != null && u.hp < u.maxhp && !waitingToTalk(B, u, wait.to)) {
+    const n = Math.min(u.maxhp - u.hp, ITEMS[u.items[potion].id].heal);
+    const s = wait.score + n * 1.1 * (lead ? 2 : 1) + (u.hp / u.maxhp < 0.5 ? 6 : 0) - 4;
+    if (s > best.score) best = { uid: u.id, to: wait.to, kind: 'item', item: potion, score: s };
+  }
+  return { ...best, gain: best.score - wait.score, dist: goal[u.y * w + u.x] };
+}
+/** A foe who will only listen once losing (talk.wounded) does not drink its wounds away while the one it would listen to
+ *  can reach it next phase: it is waiting to be talked to (Seraphine at Crownfall, waiting for Wren). at: the tile it
+ *  would stand on. */
+export function waitingToTalk(B, u, at = u.y * B.M.w + u.x) {
+  if (!u.talk || !u.talk.wounded || !willListen(u)) return false;
+  const w = B.M.w, x = at % w, y = (at / w) | 0;
+  const by = B.units.find((v) => !v.dead && v.side !== u.side && v.name === u.talk.by); if (!by) return false;
+  return reach(B, by).tiles.some((i) => manhattan(i % w, (i / w) | 0, x, y) === 1);
+}
+function randomAction(B, u) {
+  const w = B.M.w, r = reach(B, u), to = r.tiles[Math.floor(rand(B) * r.tiles.length)];
+  const x = to % w, y = (to / w) | 0, heal = weaponOf(u).heal;
+  const opts = B.units.filter((v) => !v.dead && (heal ? v.side === u.side && v !== u && v.hp < v.maxhp && canMend(u, v, x, y) : v.side !== u.side && canHit(B, u, manhattan(v.x, v.y, x, y))));
+  if (opts.length && rand(B) < 0.8) return { uid: u.id, to, kind: heal ? 'heal' : 'attack', target: opts[Math.floor(rand(B) * opts.length)].id };
+  return { uid: u.id, to, kind: 'wait' };
+}
+/**
+ * What to buy: the class whose expected trades against the foes now on the field are best per gold,
+ * placed at the keep if it is threatened, else at the site nearest the enemy. Null if nothing to buy.
+ */
+function planRecruit(B, P) {
+  const side = B.side, sites = recruitSites(B, side);
+  if (!sites.length || armySize(B, side) >= B.cap[side]) return null;
+  const gold = B.gold[side], foes = foesOf(B, side);
+  const ev = (st) => (st ? hitChance(B.R, st.hit) * st.dmg * st.n : 0);
+  const mine = B.units.filter((v) => !v.dead && v.side === side);
+  let best = null;
+  for (const c of CLASS_IDS) {
+    if (CLASSES[c].cost > gold) continue;
+    let score;
+    if (WEAPONS[CLASSES[c].w].heal) score = mine.some((v) => weaponOf(v).heal) || mine.length < 4 ? -1 : 6;
+    else {
+      const t = makeUnit(-1, side, c, 0, 0, KITS[B.R.kits]?.[c] || []);
+      score = 0;
+      for (const e of foes) {
+        const [lo, hi] = rangeOf(B, t);
+        let d = lo;
+        for (let k = lo; k <= hi; k++) if (!canHit(B, e, k)) d = k;
+        const f = forecastAt(B, t, '.', e, '.', d);
+        score += ev(f.A) - 0.8 * ev(f.D);
+      }
+      score = (score / Math.max(1, foes.length)) * 10;
+    }
+    score = score / (CLASSES[c].cost / 100);
+    if (!best || score > best.score) best = { cls: c, score };
+  }
+  if (!best || best.score <= 0) return null;
+  const keep = keepOf(B, side), threatened = B.R.seize && keepWatch(B, side).danger <= 2;
+  let at = threatened && sites.includes(keep) ? keep : null;
+  if (at == null) {
+    let bd = Infinity;
+    for (const i of sites) {
+      const x = i % B.M.w, y = (i / B.M.w) | 0;
+      const d = Math.min(...foes.map((e) => manhattan(e.x, e.y, x, y)));
+      if (d < bd) { bd = d; at = i; }
+    }
+  }
+  return { kind: 'recruit', cls: best.cls, to: at };
+}
+/** The AI's next action for the side to move, or null when every unit has acted. */
+export function aiAction(B, P) {
+  return B.over ? null : aiPlan(fogOn(B) ? view(B, B.side) : B, P);
+}
+function aiPlan(B, P) {
+  if (B.over) return null;
+  if (B.R.economy && !P.random) { const r = planRecruit(B.real || B, P); if (r) return r; } // a castle's own tile is never in doubt
+  const mine = B.units.filter((v) => !v.dead && v.side === B.side && !v.moved);
+  if (!mine.length) return null;
+  if (P.random) return randomAction(B, mine[Math.floor(rand(B) * mine.length)]);
+  const foes = foesOf(B, B.side), maps = threatMaps(B);
+  let best = null;
+  for (const u of mine) {
+    const plan = planUnit(B, u, P, foes, maps);
+    // act where it helps most first; units that only reposition go last, front-most first
+    const pri = plan.kind === 'wait' ? -1000 - plan.dist : plan.gain;
+    if (!best || pri > best.pri) best = { ...plan, pri };
+  }
+  return { uid: best.uid, to: best.to, kind: best.kind, target: best.target, weapon: best.weapon, item: best.item };
+}
+
+// ---------------------------------------------------------------- simulation
+export function randomArmy(rng, n = 6, tier = 'base') {
+  const ids = TIERS[tier] || CLASS_IDS;
+  return Array.from({ length: n }, () => ids[Math.floor(rng() * ids.length)]);
+}
+/** Play one AI-vs-AI battle to the end and return its record. */
+export function playOut({ map = 'ford', blue, red, pBlue, pRed, rules, seed, tag }) {
+  const B = newBattle({ map, blue, red, rules, seed });
+  const P = { blue: POLICIES[pBlue], red: POLICIES[pRed] };
+  while (!B.over) {
+    const a = aiAction(B, P[B.side]);
+    if (a) apply(B, a);
+    else endPhase(B);
+  }
+  return {
+    winner: B.over, reason: B.reason, first: B.first, aSide: tag, recruits: B.recruits.blue + B.recruits.red, turns: Math.min(B.turn, B.R.turnLimit), cover: B.cover, ends: B.ends,
+    units: B.units.map((u) => ({ side: u.side, cls: u.cls, dealt: u.st.dealt, kills: u.st.kills, healed: u.st.healed, alive: !u.dead })),
+  };
+}
+/**
+ * One seed, played twice with the armies swapped, so first-move advantage and map side cancel out
+ * when comparing armies or policies. Army X always plays policy A.
+ */
+export function simulatePair({ seed, map = 'ford', armies = 'random', tier = 'base', policies = ['tactician', 'tactician'], rules = {}, setup }) {
+  const rng = makeRng(seed * 7919 + 17), M = buildMap(map), n = Math.min(M.deploy.blue.length, M.deploy.red.length);
+  let Xa, Ya;
+  if (armies === 'random') { Xa = randomArmy(rng, n, tier); Ya = randomArmy(rng, n, tier); }
+  else if (armies === 'mirror') { Xa = randomArmy(rng, n, tier); Ya = Xa; }
+  else if (armies === 'map') { Xa = M.armies.blue; Ya = M.armies.red; }
+  else { Xa = setup.blue; Ya = setup.red; }
+  const [pA, pB] = policies;
+  return [
+    playOut({ map, blue: Xa, red: Ya, pBlue: pA, pRed: pB, rules, seed, tag: 'blue' }),
+    playOut({ map, blue: Ya, red: Xa, pBlue: pB, pRed: pA, rules, seed, tag: 'red' }),
+  ];
+}
+export function summarize(recs) {
+  const n = recs.length || 1;
+  let first = 0, draw = 0, turns = 0, cover = 0, ends = 0, aWin = 0, seized = 0, felled = 0, recruits = 0;
+  const cls = Object.fromEntries(Object.keys(CLASSES).map((c) => [c, { apps: 0, score: 0, dealt: 0, kills: 0, healed: 0, alive: 0 }]));
+  for (const r of recs) {
+    if (r.reason === 'seize') seized++;
+    if (r.reason === 'commander') felled++;
+    recruits += r.recruits || 0;
+    if (r.winner === 'draw') draw++;
+    else if (r.winner === r.first) first++;
+    turns += r.turns;
+    cover += r.cover;
+    ends += r.ends;
+    aWin += r.winner === 'draw' ? 0.5 : r.winner === r.aSide ? 1 : 0;
+    for (const u of r.units) {
+      const c = cls[u.cls];
+      c.apps++;
+      c.score += r.winner === 'draw' ? 0.5 : r.winner === u.side ? 1 : 0;
+      c.dealt += u.dealt;
+      c.kills += u.kills;
+      c.healed += u.healed;
+      c.alive += u.alive ? 1 : 0;
+    }
+  }
+  const classes = {};
+  for (const [k, c] of Object.entries(cls)) {
+    if (!c.apps) continue;
+    classes[k] = { units: c.apps, win: c.score / c.apps, dealt: c.dealt / c.apps, kills: c.kills / c.apps, healed: c.healed / c.apps, survive: c.alive / c.apps };
+  }
+  const wins = Object.values(classes).map((c) => c.win);
+  return {
+    games: recs.length, first: first / n, second: (recs.length - first - draw) / n, draw: draw / n, turns: turns / n,
+    cover: ends ? cover / ends : 0, aWin: aWin / n, seized: seized / n, felled: felled / n, recruits: recruits / n, spread: wins.length ? Math.max(...wins) - Math.min(...wins) : 0, classes,
+  };
+}
+/**
+ * Combat lab: class A strikes first, then they trade full exchanges in the open until one falls
+ * (10 rounds, then a draw). Each side picks the range where the other can't strike back, if it has one.
+ */
+export function duels(rules = {}, trials = 300, seed = 1, tier = 'base') {
+  const ids = (TIERS[tier] || CLASS_IDS).filter((c) => !WEAPONS[CLASSES[c].w].heal);
+  const B = { R: { ...RULES, ...rules }, rng: makeRng(seed), dice: null };
+  const pickDist = (a, d) => {
+    const [lo, hi] = rangeOf(B, a);
+    for (let k = lo; k <= hi; k++) if (!canHit(B, d, k)) return k;
+    return lo;
+  };
+  const table = {};
+  for (const a of ids) {
+    table[a] = {};
+    for (const d of ids) {
+      let win = 0, drawn = 0;
+      for (let t = 0; t < trials; t++) {
+        const A = makeUnit(0, 'blue', a, 0, 0), D = makeUnit(1, 'red', d, 0, 0);
+        let round = 0;
+        for (; round < 20 && !A.dead && !D.dead; round++) {
+          const [att, def] = round % 2 ? [D, A] : [A, D];
+          exchange(B, att, def, forecastAt(B, att, '.', def, '.', pickDist(att, def)));
+        }
+        if (D.dead) win++;
+        else if (!A.dead) drawn++;
+      }
+      table[a][d] = { win: win / trials, draw: drawn / trials };
+    }
+  }
+  return { ids, table };
+}

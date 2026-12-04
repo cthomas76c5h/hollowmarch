@@ -1,0 +1,108 @@
+// Crownfall (Chapter 3), as the march plays it: the end of Act I, and Seraphine's introduction.
+// The sisters' alliance has to be earned through respect, not blood or a shared enemy, and neither sister is simply
+// right (docs/STORY.md). So the chapter opens with a parley under truce, not a sighting across a battlefield: Seraphine
+// argues the national cost of the Interregnum, Wren the local one. And it can end three ways, each one a different
+// first meeting:
+//   held    hold until the King's Star sets: she withdraws on her own schedule, and writes instead of coming
+//   parley  wound her, then reach her with Wren through her guard: she stands her army down, and comes to talk
+//   fell    strike her down: her guard carries her off alive, and an officer brings her words
+// After the battle, at the fallen head of Crownfall, the sisters meet (or don't), and Garran learns who carried the
+// other child out of Saltmere. Canon: a Veyrian woman who had served at the Avarran court (here, Odile Fane); the
+// childless king of Veyr raised her; Morvane always knew what she was.
+
+export const VALE = {
+  goal: "Hold out until the King's Star sets (survive 14 turns), or fell Princess Seraphine, or wound her and reach her with Wren: she came to talk once. If any Veyrian holds your castle through a whole phase, the vale is lost. Villages pay for your own reinforcements.",
+  intro: [
+    [null, "Crownfall Vale, the old border between Avarre and Veyr. The King's Star is bright enough now to cast shadows at noon."],
+    [null, "Under a flag of truce, at the fallen head of Crownfall, the princess of Veyr comes to meet the captain of Hollowmarch. She brings two guards. Wren brings Garran and Tamsin."],
+    ['seraphine', "You're the one the march calls Wren. You broke Odo Brask, and took Greywater with farmers. I wanted to see you."],
+    ['wren', "You've seen me. Take your army home."],
+    ['seraphine', "In twelve years without a king, Avarran lords have crossed this border forty-one times. I have the name of every Veyrian village they burned. You have one march."],
+    ['wren', "And I keep it. Nobody else ever has."],
+    // Morvane, first named: sincere, and wrong about what a desperate yes is worth (DIRECTION.md, second pass)
+    ['seraphine', "My father's Chancellor taught me to keep that list. Morvane. He says a realm that cannot stop burning should be asked, once, what it wants, and then held to the answer."],
+    ['wren', 'Held by whom?'],
+    ['seraphine', "...Keep your march, then. Veyr will hold this vale until the King's Star sets, so that no Avarran with a crown reaches the capital while it's overhead. Your march won't go hungry for it. We pay for what we take."],
+    ['garran', 'The shepherds say so. It frightens them.'],
+    ['seraphine', "...Who cuts your hair?"],
+    ['wren', "Maud. With the shears she uses on the sheep."],
+    ['seraphine', 'Of course she does.'],
+    ['tamsin', 'Wren. Look at her hand.'],
+    [null, "A silver mark on the back of the princess's left hand. The same as the one on Wren's."],
+    ['seraphine', "Whatever you think you see, don't. Not here, in front of my soldiers. Hold the vale if you can."],
+    [null, 'She pulls her glove on and walks back to her lines without looking round.'],
+    ['garran', "We hold until the Star sets. Their mages draw on its light: when it goes down, they'll turn for home. Hold the villages, Wren. They'll pay for every soldier we can muster."],
+    ['tamsin', "Or thin her guard and go and talk to her. She came to talk once. People who do that usually mean to again."],
+  ],
+  // on the princess herself: Wren can talk her down once she is losing (the engine ends the battle: a commander won over)
+  talk: { by: 'Wren', wounded: true, lines: [
+    ['wren', 'Seraphine! Enough. Look at the field.'],
+    ['seraphine', "I am looking at it. Half of it is mine."],
+    ['wren', "And half of them will die for a vale neither of us lives in."],
+    ['seraphine', "...You'd say that to my face, with my guard round me?"],
+    ['wren', 'I came through your guard to say it.'],
+    ['seraphine', 'So you did. VANGUARD! Stand down! Hold where you are!'],
+  ] },
+  /** B.reason -> how the battle ended */
+  how: (reason) => (reason === 'talk' ? 'parley' : reason === 'survive' ? 'held' : 'fell'),
+  /** what is said on the field as it ends */
+  win: {
+    parley: [
+      [null, 'The Veyrian horns sound the halt. Across the vale, two armies lower their weapons and look at each other.'],
+      ['seraphine', "You fight like someone who has never had a choice about it."],
+      ['wren', 'I had one. I made it at the fords.'],
+      ['seraphine', "Then let me make one. Veyr withdraws to the pass. Not because you've beaten me. Because you came through my guard to talk instead of to kill."],
+    ],
+    held: [
+      [null, "The King's Star touches the western hills. The Veyrian mages' fire gutters, and the horns sound the withdrawal."],
+      ['seraphine', 'You held. That is all you did, and it was enough. Fall back!'],
+    ],
+    fell: [
+      [null, 'Princess Seraphine goes down among her pavilions. Her guard closes over her before anyone can reach her, and carries her off the field alive.'],
+      ['seraphine', '(through her teeth) Fall back. All of you. Fall back!'],
+    ],
+  },
+  winTail: [
+    [null, 'The vanguard withdraws under violet banners. Above the vale, the King\'s Star burns, a little closer every night.'],
+  ],
+  /** the sisters, after: at the fallen head of Crownfall (a scene on the field, like a camp) */
+  after: {
+    parley: [
+      [null, "Evening, at the fallen head of Crownfall. Seraphine comes alone, without her glove."],
+      ['seraphine', "What does a march eat in the winter? Nobody in Veyr could tell me. They looked at me as if I'd asked what colour the wind is."],
+      ['wren', 'Oats. Whatever the snares bring. Turnips, until you hate them.'],
+      ['seraphine', "What's a snare?"],
+      ['wren', '...I could show you. It takes a morning.'],
+      ['seraphine', "I've never had a morning. Every day in Veyr, forty people tell me what I want before I want it."],
+      ['seraphine', "The woman who carried me to Veyr was named Odile Fane. She had been our mother's lady at your court. She died when I was nine. She never told me there were two of us."],
+      ['garran', '(from the dark) ...Odile Fane.'],
+      ['garran', "I saw her on the back stair that night with a bundle in her arms. I thought she'd taken the silver. I let her go."],
+      ['seraphine', 'Then you let me go. Thank you, Sir Garran.'],
+      ['wren', 'What does your Chancellor want with you?'],
+      ['seraphine', "Morvane has always known what I am. He told me when I was twelve: a princess with two kingdoms' blood is a door that opens both ways. He wants me in the Throne when the Star stands over it."],
+      ['wren', "Then we want the same thing. The Throne kept from the wrong people."],
+      ['seraphine', "No. You want it kept from the wrong people. I want it kept from everyone. Including you."],
+      ['wren', '...Including you?'],
+      ['seraphine', 'Especially me. Find the regalia before he does, sister. Or before I must.'],
+      ['seraphine', "And tell Maud the sheep shears are a crime."],
+    ],
+    held: [
+      [null, 'Night, at the fallen head of Crownfall. A Veyrian rider comes up the valley road under a white cloth, leaves a letter on the stone, and goes.'],
+      ['tamsin', '(reading) "You held. That is all you did, and it was enough. Veyr\'s generals would like to know who taught a march to hold a line. I would like to know who cuts your hair, and I already do."'],
+      ['tamsin', '"The woman who carried me to Veyr was Odile Fane, our mother\'s lady. She never told me there were two of us. My father\'s Chancellor did. He wants me in the Throne Below when the Star is over it."'],
+      ['tamsin', '"Find the regalia before he does, sister. Or before I must. S."'],
+      ['garran', '...Odile Fane. I saw her on the back stair that night with a bundle in her arms. I thought it was the silver.'],
+      ['wren', 'It was the rest of the family silver, Garran.'],
+    ],
+    fell: [
+      [null, "Night, at the fallen head of Crownfall. Wren hasn't spoken since the pavilions."],
+      ['wren', 'I put my sister on a stretcher.'],
+      ['garran', "You didn't know."],
+      ['wren', 'I knew. Tamsin showed me her hand before it started.'],
+      [null, 'A Veyrian officer comes up the valley road under a white cloth, alone.'],
+      [null, '"The princess lives. She says: well struck. She says the woman who carried her to Veyr was Odile Fane, your mother\'s lady. And she says: find the regalia before the Chancellor does. Or before she must."'],
+      ['garran', "...Odile Fane. I saw her on the back stair that night with a bundle. I thought she'd taken the silver."],
+      ['wren', "Next time I'll talk first, Garran. Whatever it costs."],
+    ],
+  },
+};

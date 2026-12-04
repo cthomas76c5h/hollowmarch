@@ -1,0 +1,493 @@
+// Hollowmarch: the open-world game. Screens: the title, the prologue at Saltmere, and the march itself.
+// The rules are rules/engine.js; the chapters and cast are rules/campaign.js; the art is art/ (painted in code).
+import * as E from './rules/engine.js';
+import { CHAPTERS } from './rules/campaign.js';
+import { PLACES, BANDS, regionOf } from './world.js';
+import { FIELDS, registerField } from './fields.js';
+import { Tactics } from './tactics.js';
+import { Dialogue, setAbsent } from './dialogue.js';
+import { Overworld } from './overworld.js';
+import { sfx } from './stage/audio.js';
+import { placeLines, stageOf } from './march.js';
+import { PEOPLE, GONE, PEACE, bandArmy } from './bands.js';
+import { freshChronicle, battleLog, observe, commit } from './chronicle.js';
+import { available, nextTalk } from './company.js';
+import { Campfire } from './campfire.js';
+import { SIEGE } from './siege.js';
+import { VALE } from './vale.js';
+import { hiddenLines, visit, goatLines, earlyLines } from './explore.js';
+import { Interior } from './interior.js';
+import { ROOMS } from './rooms.js';
+import { fielded, keep, spoils, giftsAt, stow, initKit, note, share, SHARE } from './progress.js';
+import { CompanyView } from './companyview.js';
+import { Shop } from './shop.js';
+import { MODES, isClassic, absent, fieldable, bury, lost, LAST_WORDS } from './classic.js';
+
+const HM = window.HM;
+const cv = document.getElementById('screen'), ctx = cv.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+
+// whole-number scaling to the window
+function fit() {
+  const s = Math.max(1, Math.floor(Math.min(innerWidth / 320, innerHeight / 180)));
+  cv.style.width = 320 * s + 'px'; cv.style.height = 180 * s + 'px';
+}
+addEventListener('resize', fit); fit();
+
+// ---------------------------------------------------------------- the prologue, on the painted harbour
+function prologue() {
+  const ch = CHAPTERS.find((c) => c.id === 'prologue'), f = FIELDS.saltmere;
+  const visits = ch.scenario.visits.map((v) => ({ ...v, at: f.visitAt[v.title] || v.at }));
+  return {
+    ...ch,
+    scenario: { ...ch.scenario, visits },
+    rules: { ...ch.rules },
+  };
+}
+
+// ---------------------------------------------------------------- screens
+let screen = null;
+const title = {
+  t: 0,
+  update(dt) { this.t += dt; },
+  draw(c, now) {
+    HM.drawField(c, now, 2);
+    HM.drawFront(c, 2);
+    c.fillStyle = HM.P.K; c.globalAlpha = 0.55; c.fillRect(0, 0, 320, 180); c.globalAlpha = 1;
+    const p = new HM.Pix(320, 180);
+    const big = 'HOLLOWMARCH';
+    // the title in doubled letters: each font pixel drawn as 2×2
+    let x = 160 - HM.textWidth(big); const tp = new HM.Pix(160, 12); HM.text(tp, big, 0, 0, 'w');
+    for (let j = 0; j < 12; j++) for (let i = 0; i < 160; i++) if (tp.get(i, j)) { p.rect(x + i * 2 + 1, 52 + j * 2 + 1, 2, 2, 'K'); p.rect(x + i * 2, 52 + j * 2, 2, 2, 'w'); }
+    const sub = 'the ash crown'; HM.text(p, sub, 160 - HM.textWidth(sub) / 2, 74, 'a', 'K');
+    if (hasSave) { // continue the march, or begin again from Saltmere
+      this.items().forEach(([s], i) => {
+        const x = 160 - HM.textWidth(s) / 2, y = 112 + i * 13;
+        HM.text(p, s, x, y, i === this.i ? 'w' : 'L', 'K');
+        if (i === this.i && Math.floor(now / 400) % 2) { HM.text(p, '>', x - 10, y, 'V', 'K'); }
+      });
+    } else if (Math.floor(now / 500) % 2) { const s = 'press z or click'; HM.text(p, s, 160 - HM.textWidth(s) / 2, 120, 'V', 'K'); }
+    const k = 'arrows move  z confirm  x back'; HM.text(p, k, 160 - HM.textWidth(k) / 2, 166, 'L', 'K');
+    p.draw(c, 0, 0);
+  },
+  i: 0,
+  items() { return [['continue', () => startWorld(resumeLines())], ['new game', () => { screen = modeSelect(); }]]; },
+  confirm() { if (hasSave) this.items()[this.i][1](); else screen = modeSelect(); },
+  cancel() {},
+  move(dx, dy) { if (hasSave && dy) this.i = (this.i + dy + 2) % 2; },
+  point(x, y) { if (hasSave) { const k = Math.floor((y - 110) / 13); if (k === 0 || k === 1) this.i = k; } },
+};
+/** a new march: classic or casual, chosen once (classic.js). The harness picks by setting i before it confirms. */
+function modeSelect() {
+  return {
+    i: 0, t: 0, modes: MODES,
+    items() { return MODES.map((m) => [m.name, () => { resetSave(); save.mode = m.id; startPrologue(); }]); },
+    update(dt) { this.t += dt; },
+    draw(c, now) {
+      title.draw.call({ ...title, items: () => [] }, c, now); // the harbour and the name, without the menu
+      const p = new HM.Pix(320, 180);
+      HM.panel(p, 60, 98, 200, 62);
+      HM.text(p, 'how will you march?', 70, 104, 'K');
+      MODES.forEach((m, k) => {
+        const x = 78 + k * 90, on = k === this.i;
+        HM.text(p, m.name, x, 118, on ? 'K' : 'x');
+        if (on) { p.hline(x, x + HM.textWidth(m.name), 127, 'K'); if (Math.floor(now / 400) % 2) HM.text(p, '>', x - 8, 118, 'K'); }
+      });
+      const ls = []; let line = '';
+      for (const w of MODES[this.i].says.split(' ')) { const t = line ? `${line} ${w}` : w; if (HM.textWidth(t) > 180 && line) { ls.push(line); line = w; } else line = t; }
+      ls.push(line); ls.forEach((l, k) => HM.text(p, l, 70, 134 + k * 10, 'k'));
+      p.draw(c, 0, 0);
+    },
+    confirm() { sfx.play('ui-ok'); this.items()[this.i][1](); },
+    cancel() { screen = title; },
+    move(dx, dy) { const d = dx || dy; if (d) { this.i = (this.i + d + MODES.length) % MODES.length; sfx.play('ui-move'); } },
+    point(x, y) { if (y > 112 && y < 130) this.i = x < 160 ? 0 : 1; },
+  };
+}
+/** a line to come back to: where the company stands, and what is still ahead */
+function resumeLines() {
+  const next = ['smoke', 'greywater', 'crownfall'].find((id) => !save.flags[id]);
+  const ahead = { smoke: 'The Twin Fords are still held by the Grey Pennants.', greywater: "Greywater still flies its false king's banner.", crownfall: 'Over the Spine, Veyr is marching on Crownfall vale.' };
+  return [[null, next ? ahead[next] : 'Act I is done. The march is quiet, for now.']];
+}
+
+function startPrologue() {
+  const map = registerField('saltmere');
+  screen = new Tactics({ field: FIELDS.saltmere, map, chapter: prologue(), seed: 7, onEnd: (who) => {
+    if (who === 'blue') screen = interlude([[null, 'Twelve years later.']], () => enterRoom('hollowmarch'));
+    else startPrologue();
+  } });
+}
+
+// ---------------------------------------------------------------- the march: one save, kept across battles
+// roster: each company member's own level-ups ({ level, xp, gains }), earned in any battle and carried into every next one.
+// bands: where each roaming band is, and whether it has been beaten.
+// It lives in the browser's storage: written whenever the company stands on the map (after every step and every battle),
+// so a reload, or a battle abandoned halfway, picks the march up where the company last stood.
+/** which build this is: 'dev' here; tools/build_playtest.py stamps a frozen copy (shown in the tab title, kept in the save) */
+const BUILD = 'dev';
+if (BUILD !== 'dev') document.title = `Hollowmarch · ${BUILD}`;
+const SAVE_KEY = 'hollowmarch-world/save', SAVE_V = 1;
+const fresh = () => ({ at: [9, 5], flags: {}, seen: {}, roster: {}, bands: {}, steps: 0, chron: freshChronicle(), talks: {}, stores: 6, supplied: {}, mapped: '', found: {}, packs: [], record: {}, got: {}, campAt: 0, coin: 300, bought: {}, mode: 'casual' });
+const save = fresh();
+function loadSave() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY); if (!raw) return false;
+    const d = JSON.parse(raw);
+    if (!d || d.v !== SAVE_V || !Array.isArray(d.at) || d.at.length !== 2) return false;
+    const f = fresh();
+    for (const k of Object.keys(f)) if (d[k] != null && typeof d[k] === typeof f[k]) save[k] = d[k];
+    setAbsent(absent(save)); return true;
+  } catch { return false; } // storage blocked, or a save from something else: start afresh
+}
+function writeSave() {
+  setAbsent(absent(save));
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ v: SAVE_V, build: BUILD, ...save })); } catch { /* private mode: the march just isn't kept */ }
+}
+/** Forget the march in memory (the stored save is only replaced once the new one reaches the map). */
+function resetSave() { for (const k of Object.keys(save)) delete save[k]; Object.assign(save, fresh()); setAbsent([]); }
+let hasSave = loadSave();
+// the fords, as the company comes down to them from the hearing (the village itself has already said who they are)
+const FORDS_INTRO = [[null, 'The Twin Fords. On the east bank the mill is burning, and grey rags are moving between the smoke and the water.']];
+// what a battle place says once its battle is won (everything else speaks from march.js)
+const LINES = {
+  fords: () => [[null, "The Twin Fords. Odo Brask's grey rag is gone from the fort. The road south is open."]],
+  crownfall: () => [[null, 'Crownfall Vale. The great stone head lies where it fell, and someone has hung a Mist pennant from its crown.']],
+  greywater: () => [[null, 'Greywater. The grey banner is down from the keep, and the tenants are taking the old coin back out of the furnace.']],
+};
+const BATTLES = {
+  smoke: { field: 'ford', march: 'march on the fords', after: [[null, 'The fords are held. The road south is open.'], [null, 'The company turns for home at dusk, carrying its wounded.']] },
+  greywater: { field: 'greywater', march: 'lay siege to greywater', after: [[null, 'Greywater has fallen. The Spine checkpoint stands unguarded, and beyond it, Crownfall vale.']] },
+  crownfall: { field: 'crownfall', march: 'hold the vale', after: [[null, "Crownfall is held. The violet banners are gone over the border, and the King's Star stands a little higher every night."], [null, 'The company has one more night in Hollowmarch before the road to the capital.']] },
+};
+const places = {
+  band: (b) => startBand(b),
+  bandLines: (b) => PEOPLE[b.id].meet(marchCtx()).filter(Boolean),
+  bandChoices: (b) => bandChoices(b),
+  bandTitle: (b) => `${PEOPLE[b.id].title}  ${b.size} strong`,
+  arrive: (pl) => arrive(pl),
+  /** what the map remembers as seen: a place's id, and the version of what it has to say */
+  seenKey: (pl) => {
+    if (pl.hidden) return `${pl.id}@${(save.found || {})[pl.secret || pl.id] ? 1 : 0}`;
+    const m = placeLines(pl.id, save); return m ? `${pl.id}@${m.key}${pl.id === 'shrine-hill' && !(save.found || {}).goat ? '+goat' : ''}${pl.id === 'mill' && (save.found || {}).millTurning ? '+turning' : ''}` : pl.id;
+  },
+  /** a battle is offered only in story order: the land opens out of order, the story doesn't */
+  has: (pl) => !!BATTLES[pl.chapter] && pl.chapter === (['smoke', 'greywater', 'crownfall'].find((id) => !save.flags[id]) || null),
+  early: (pl) => earlyLines(pl),
+  /** the hidden places you can walk into: what to call going in, or null if it won't have you */
+  inside: (pl) => (pl.id === 'wellcity' ? 'walk into the city' : pl.id === 'court' && fate('b5') === 'beaten' ? 'go down the stair' : pl.id === 'hollowmarch' ? 'walk into hollowmarch' : null),
+  enter: (pl) => enterRoom(pl.id === 'wellcity' ? 'city' : pl.id === 'hollowmarch' ? 'hollowmarch' : 'court'),
+  /** what the march gives here, now (asked before the company's arrival changes what it has found) */
+  gifts: (pl) => giftsAt(save, pl.id, { ...marchCtx(), fate, found: save.found || {}, flags: save.flags, revisit: !!(save.found || {})[pl.secret || pl.id] }),
+  /** said once at a battle place before the march menu */
+  preBattle: (pl) => (pl.id === 'crownfall' && save.flags.greywater && !save.seen['head@word'] ? (save.seen['head@word'] = 1, headLines()) : null),
+  run: (pl) => startChapter(pl.chapter, BATTLES[pl.chapter].field),
+  lines: (pl) => {
+    if (pl.hidden) return hiddenLines(pl.id, { ...marchCtx(), fate, found: save.found || {}, flags: save.flags });
+    if (pl.id === 'hollowmarch') return [[null, 'Hollowmarch. The wisteria over the gate, and the smoke of a dozen chimneys.']];
+    const fd = (save.found = save.found || {});
+    if (pl.id === 'mill' && fd.wheel != null && fd.wheel !== save.steps) fd.millTurning = 1; // come back another day: it turns
+    const m = placeLines(pl.id, save);
+    if (pl.id === 'mill' && marchCtx().w.has('corlis') && fd.wheel == null) fd.wheel = save.steps; // the wheel goes back up
+    if (m && pl.id === 'shrine-hill') return [...m.lines, ...goatLines({ found: save.found || {} })];
+    if (m) return m.lines;
+    if (LINES[pl.id]) return LINES[pl.id]();
+    return [[null, `${pl.name}. There is nothing here yet: this part of the march is still being built.`]];
+  },
+};
+/** the fallen head of Crownfall, close to: the word round its crown (the nameless city's word, if the company saw it) */
+function headLines() {
+  const w = marchCtx().w, plate = (save.record || {}).plate;
+  const out = [
+    [null, 'Close to, the fallen head of Crownfall is not a king anyone remembers. Round the band of its crown runs a single word, cut deep, in letters nobody uses any more.'],
+    w.has('tamsin') ? ['tamsin', "The coronation rite's word for king. Built backwards: passive. 'The one who is answered'."] : ['maud', 'Somebody was proud of that word. Nobody can read it.'],
+    plate ? ['wren', "That's the word on the plate. In the city with no name."] : null,
+    plate ? ['tamsin', "Then this wasn't a king of Avarre, or of Veyr. It's older than both. Somebody carved a giant of the one who was answered, and we've been fighting over the vale it fell in."] : null,
+    w.has('tamsin') && !plate ? ['tamsin', "Not a name. A title, from before there were kings. Somebody was answered, once, and the realm cut him in stone to say so."] : null,
+  ].filter(Boolean);
+  if (w.has('tamsin')) { const n = note(save, 'head'); if (n) out.push(n); }
+  return out;
+}
+for (const k of Object.keys(BATTLES)) { const pl = Object.values(PLACES).find((p) => p.chapter === k); if (pl) pl.march = BATTLES[k].march; }
+
+// ---------------------------------------------------------------- the company, as it stands now
+/** A chapter's company, each member raised by the level-ups they have earned so far. */
+function veterans(blue) {
+  const list = [...blue.filter((sp) => !sp.optional)];
+  // the old road guard's sergeant, if he came over: he fights with the company from then on
+  if (save.bands.b4 && save.bands.b4.fate === 'joined' && !list.some((sp) => sp.name === TOLLEY.name)) list.push(TOLLEY);
+  return list.filter(fieldable(save)).map((sp) => fielded(sp, save.roster[sp.name], save));
+}
+/** the specs a chapter is written with (before the company's own history raises them): what keep() reads as issued */
+function raw(blue) { const list = blue.filter((sp) => !sp.optional); if (save.bands.b4 && save.bands.b4.fate === 'joined' && !list.some((sp) => sp.name === TOLLEY.name)) list.push(TOLLEY); return list.filter(fieldable(save)); }
+const STORY = { levels: true, promoteAt: Infinity }; // rank is the company's to give (progress.js), never automatic
+const TOLLEY = { cls: 'warden', name: 'Sergeant Bram Tolley', look: 'guard', items: ['lance', 'javelin', 'vulnerary'], boost: { hp: 4, def: 1, skl: 2 }, level: 4 };
+/** Remember what the company earned in a battle it won; in classic, what it lost in it. Returns the lines that say so. */
+function remember(B, specs) { keep(save, B, specs); const gone = bury(save, B, specs); setAbsent(absent(save)); return gone; }
+/** in classic, what someone says as they fall (classic.js) */
+const lastWords = (u) => (isClassic(save) && u.side === 'blue' && u.name && !u.guest && u.name !== 'Wren' ? LAST_WORDS[u.name] || null : null);
+/** the company as it stands, for a share: named, not guests */
+const statsOf = (sp) => (sp.maxhp != null ? { ...Object.fromEntries(E.STATS.map((k) => [k, sp[k]])), hp: sp.maxhp } // a unit, as the battle left it
+  : Object.fromEntries(E.STATS.map((k) => [k, E.CLASSES[sp.cls][k] + ((sp.boost || {})[k] || 0)]))); // a spec, as the next battle fields it
+const sharers = (list) => list.filter((sp) => sp.name && !sp.guest && !lost(save, sp.name)).map((sp) => ({ name: sp.name, cls: sp.cls, look: sp.look, level: sp.level, stats: statsOf(sp) }));
+/** coin: what a victory pays (the quartermaster's only currency; nothing repeatable pays it) */
+const CHAPTER_COIN = { smoke: [400, "Odo's strongbox"], greywater: [800, "Vantry's treasury, in the old coin"], crownfall: [500, "the Veyrian paymaster's chest"] };
+function earn(n, from) { save.coin = (save.coin || 0) + n; return [[null, `(+${n} coin, from ${from}. The quartermaster in Hollowmarch will take it.)`]]; }
+const chapterCoin = (id) => (CHAPTER_COIN[id] ? earn(...CHAPTER_COIN[id]) : []);
+const CHAPTER_SHARE = { smoke: 'Everyone who held the fords', greywater: 'Everyone who took Greywater', crownfall: 'Everyone who held the vale' };
+/** a chapter won: everyone it deployed shares in it, fallen or not (after remember(), which writes their levels) */
+function chapterShare(id, B, specs) {
+  if (!CHAPTER_SHARE[id]) return [];
+  const there = B.units.filter((u) => u.side === 'blue' && u.name && !u.guest && specs.some((s) => s.name === u.name));
+  return share(save, sharers(there), SHARE.chapter, CHAPTER_SHARE[id]);
+}
+/** a band answered without a fight: the whole company as it stands */
+const bandShare = () => share(save, sharers(company()), SHARE.band, 'Settled without a blow');
+/** the chronicle listens to the rules; so do the packs (something found with full hands goes into them) */
+function listen(log) { return (B, ev) => { observe(log, B, ev); for (const e of ev) if (e.type === 'visit' && e.full && e.item) stow(save, e.item); }; }
+/** Who walks the road between chapters: the company the next chapter will field. */
+/** who walks with Wren between battles: the fords' company until Greywater, then the one that marches on Crownfall
+ *  (Greywater's own roster lends the siege its allies: Ree and the Hollow Shield stay with their city) */
+function standing() { return CHAPTERS.find((c) => c.id === (save.flags.greywater ? 'crownfall' : 'smoke')); }
+function company() { return veterans(standing().blue); }
+
+// ---------------------------------------------------------------- the roaming bands of Grey Pennants
+const BAND_MOOD = { north: 'day', south: 'dusk', forest: 'deep', vale: 'day' };
+/** what the bands, the places and the camp need to know about the march so far */
+function marchCtx() {
+  const s = stageOf(save.flags), beaten = Object.values(save.bands).filter((b) => b && b.beaten).length;
+  const gone = absent(save);
+  return { s, w: new Set(['wren', 'garran', 'maud', 'ansel', ...(s >= 2 ? ['tamsin', 'corlis'] : [])].filter((k) => !gone.has(k))), beaten,
+    record: beaten + (save.flags.smoke ? 1 : 0) + (save.flags.greywater ? 1 : 0), stores: save.stores };
+}
+/** settle a band without a battle (or after one): where it goes, what the road looks like after */
+function settle(id, fate) {
+  const b = save.bands[id]; b.fate = fate;
+  if (GONE.has(fate)) b.gone = true;
+  if (PEACE.has(fate)) b.peace = true;
+  if (fate === 'beaten') b.beaten = true;
+}
+/** the company's answers to a band on the road: the band's own, a fight, or slipping away */
+function bandChoices(d) {
+  const P = PEOPLE[d.id], c = marchCtx(), b = save.bands[d.id], out = [];
+  for (const o of P.options) {
+    if (o.when && !o.when(c)) continue;
+    const short = o.cost > save.stores;
+    out.push([o.cost ? `${o.label}  (${o.cost} stores)` : o.label, () => {
+      const ow = screen;
+      if (short) { ow.say([['maud', "We haven't got it to give. Not unless we stop eating."]], () => ow.meetAgain(d)); return; }
+      save.stores -= o.cost; settle(d.id, o.fate); const got = [...spoils(save, `band:${d.id}:${o.fate}`), ...bandShare()]; writeSave();
+      ow.say([...o.lines(c), ...got]);
+    }]);
+  }
+  if (!P.peaceful) out.push(['fight', () => startBand(d)]);
+  out.push([P.peaceful ? 'walk on' : 'slip away', () => { b.rest = 6; writeSave(); }]);
+  return out;
+}
+
+/** a band, fought. opts: { intro, goal, then(lines) } for a band met in the story rather than on the road (Jory's ambush) */
+function startBand(band, opts = {}) {
+  const def = BANDS.find((b) => b.id === band.id), P = PEOPLE[def.id], id = 'camp-' + BAND_MOOD[def.home], f = FIELDS[id], map = registerField(id);
+  const army = bandArmy(def.id, regionOf(def.at[0], def.at[1]).level);
+  save.bands[def.id] = save.bands[def.id] || { x: def.at[0], y: def.at[1] };
+  const specs = raw(standing().blue);
+  const chapter = {
+    id: `band:${def.id}`, blue: company(), red: army.red, foeLevel: army.foeLevel, foe: army.foe || undefined,
+    rules: { seize: 0, commander: true, economy: false, turnLimit: 20 },
+    scenario: { promoteAt: Infinity, ...(P.cart ? { visits: [{ at: P.cart.at, title: P.cart.title, text: P.cart.text }] } : {}) },
+    goal: opts.goal || (P.cart && P.cart.goal) || `Fell ${P.leader.name}, or rout the band.${P.talk && !lost(save, P.talk.by) ? ` ${P.talk.by === 'Sir Garran Vale' ? 'Garran' : P.talk.by.split(' ')[0]} could talk ${P.leader.name} down${P.talk.wounded ? ', once they are losing' : ''}.` : ''} Wren commands: if Wren falls, the company falls back.`,
+    intro: opts.intro || (P.cart && P.cart.intro) || [['wren', 'Shields up. Nobody chases them into the trees.']],
+    win: [], lose: [[null, 'The company falls back up the road, carrying its wounded.']], fall: lastWords, restart: () => startBand(band, opts),
+  };
+  const log = battleLog('band', def.id), then = opts.then || ((lines) => startWorld(afterBattle(lines)));
+  screen = new Tactics({ field: f, map, chapter, seed: 23 + BANDS.indexOf(def), onEvents: listen(log), onEnd: (who, B) => {
+    const s = save.bands[def.id];
+    commit(save.chron, log, who === 'blue', B);
+    if (who !== 'blue') { s.rest = 8; then([]); return; }
+    const gone = remember(B, specs);
+    if (B.reason === 'talk' && P.talk) { settle(def.id, P.talk.fate); then([...gone, ...TALKED[P.talk.fate](P), ...spoils(save, `band:${def.id}:${P.talk.fate}`), ...bandShare()]); return; }
+    settle(def.id, 'beaten');
+    const loot = P.loot || 1; save.stores = Math.min(STORES_MAX, save.stores + loot);
+    const opened = P.cart && log.visits.some(([t]) => t === P.cart.title);
+    if (P.cart) save.found[opened ? 'cartOpened' : 'cartLost'] = 1;
+    const cart = P.cart ? (opened ? [...P.cart.opened, [null, P.cart.won]] : P.cart.shut) : [];
+    then([...cart, [null, P.win], ...gone, [null, `The band's stores go into the company's packs (+${loot}).`], ...earn(P.coin || 200, `${P.leader.name}'s purse`), ...spoils(save, `band:${def.id}:beaten`)]);
+  } });
+}
+/** the road home from the fords: Odo's last foragers, frightened, between the company and Hollowmarch. The first
+ *  fight the company can end without winning it (DIRECTION.md, second pass: teach restraint before Crownfall). */
+function joryAmbush(before) {
+  const P = PEOPLE.b1;
+  // classic: if Maud fell at the fords, it is Wren who knows him, and he has nobody's name to plead with
+  const intro = lost(save, 'Maud Fenner') ? P.ambush.intro.map(([who, t]) => (who === 'maud' ? ['wren', "That's Jory Pask. Weaver's son, from the ford hamlet."] : [who, t.replace(" Don't make me, Maud.", '')])) : P.ambush.intro;
+  startBand({ id: 'b1' }, { intro: [...before, ...intro], goal: P.ambush.goal, then: (lines) => {
+    if (fate('b1') === 'fed') { const n = Math.min(2, save.stores); save.stores -= n; lines.push([null, `Wren gives them ${n ? "two days' meal" : 'what the company has, which is nothing'} for the road.`]); }
+    enterRoom('hollowmarch', lines);
+  } });
+}
+// what a band talked down mid-battle does next
+const TALKED = {
+  fed: (P) => [[null, `${P.leader.name}'s people throw down their spears and their grey rags in the road.`]],
+  spared: (P) => [[null, `${P.leader.name}'s band goes back to keeping its road. They give the company a wide berth, and a nod.`]],
+  joined: (P) => [[null, `${P.leader.name} and what is left of the road guard fall in behind the company.`]],
+  sent: (P) => [[null, `${P.leader.name}'s carts turn east, for Wennick.`]],
+};
+
+// ---------------------------------------------------------------- provisions: what the company carries to give away
+// Nobody starves on the road: there is no food clock. Provisions are what the company can share:
+// with Jory's hungry farmers, with the Ferrier's carts, with whoever asks. Villages and the court refill them.
+const STORES_MAX = 8;
+/** villages feed the company: home fills the packs, the hamlets spare what they can once each stage */
+const SUPPLY = { hollowmarch: 'all', 'hamlet-east': 2, 'hamlet-vale': 2, 'hamlet-coast': 2 };
+const fate = (id) => (save.bands[id] && save.bands[id].fate) || null;
+function arrive(pl) {
+  visit(pl.id, save, fate); // a hidden place found, a secret way opened
+  const give = SUPPLY[pl.id]; if (!give || save.stores >= STORES_MAX) return null;
+  const st = stageOf(save.flags), key = `${pl.id}@${st}`;
+  save.supplied = save.supplied || {};
+  if (give === 'all') { const n = STORES_MAX - save.stores; save.stores = STORES_MAX; return [[null, `Hollowmarch fills the company's packs (+${n} stores).`]]; }
+  if (save.supplied[key]) return null;
+  if (pl.id === 'hamlet-coast' && fate('b3') === 'driven') return [[null, 'Greywater Point has nothing to spare. The raiders saw to that.']];
+  save.supplied[key] = 1; const n = Math.min(give, STORES_MAX - save.stores); save.stores += n;
+  return [[null, `${pl.name} spares what it can (+${n} stores).`]];
+}
+
+/** Greywater as a siege: the bridge up, three ways in, Vantry's hired Pennants on the road behind (siege.js) */
+function siege(ch) {
+  const red = ch.red.map((sp, k) => (k === 8 ? SIEGE.turncoat : sp)); // the captain at the bridge foot
+  const at = ch.intro.findIndex(([who, text]) => who === 'wren' && /from Hollowmarch/.test(text));
+  const intro = at < 0 ? [...ch.intro, ...SIEGE.intro] : [...ch.intro.slice(0, at + 1), ...SIEGE.intro, ...ch.intro.slice(at + 1)];
+  const s = ch.scenario;
+  return { ...ch, red, intro, goal: SIEGE.goal, rules: { ...ch.rules, turnLimit: SIEGE.turnLimit },
+    scenario: { ...s, visits: [...SIEGE.visits, ...s.visits], shifts: [...(s.shifts || []), ...SIEGE.shifts], reinforce: [...s.reinforce, ...SIEGE.reinforce] } };
+}
+
+/** Crownfall as Act I's close: a parley first, three ways to end it, the sisters after (vale.js) */
+function vale(ch) {
+  const red = ch.red.map((sp, k) => (k === 0 ? { ...sp, talk: VALE.talk } : sp)); // the princess will listen to Wren, once she's losing
+  return { ...ch, red, intro: VALE.intro, goal: VALE.goal, win: (B) => [...VALE.win[VALE.how(B.reason)], ...VALE.winTail] };
+}
+// the fallen head of Crownfall, for the sisters' scene: Wren west of the head, Seraphine east, the others behind
+const HEAD_SEATS = [[12.2, 7.2, 1], [15.4, 7.0, -1], [11.6, 8.3, 1], [12.4, 8.6, 1], [15.8, 8.2, -1]];
+const HEAD_VIEW = [136, 60];
+
+function startChapter(id, fieldId) {
+  const ch = CHAPTERS.find((c) => c.id === id), f = FIELDS[fieldId], map = registerField(fieldId);
+  // the chapter's visits, moved onto this field's own doors
+  const visits = (ch.scenario.visits || []).map((v) => ({ ...v, at: f.visitAt[v.title] || v.at }));
+  // and its columns, onto this field's own passes and roads
+  const reinforce = (ch.scenario.reinforce || []).map((r, k) => ({ ...r, at: (f.reinforceAt || [])[k] || r.at }));
+  const log = battleLog('chapter', id);
+  let chapter = { ...ch, fall: lastWords, restart: () => startChapter(id, fieldId), blue: veterans(ch.blue), scenario: { ...ch.scenario, visits, reinforce, promoteAt: Infinity }, rules: { ...ch.rules } };
+  if (id === 'smoke') chapter.intro = [...FORDS_INTRO, ...ch.intro.slice(2)]; // the village has already seen the smoke
+  const specs = raw(ch.blue);
+  if (id === 'greywater') chapter = siege(chapter);
+  if (id === 'crownfall') chapter = vale(chapter);
+  screen = new Tactics({ field: f, map, chapter, seed: 11, onEvents: listen(log), onEnd: (who, B) => {
+    commit(save.chron, log, who === 'blue', B);
+    if (who === 'blue' && id === 'greywater') { // the march remembers how the company got in
+      const how = SIEGE.how(log.shifts); save.flags.greywaterHow = how;
+      const gone = remember(B, specs); save.flags[id] = true; startWorld(afterBattle([...SIEGE.after[how], ...gone, ...BATTLES[id].after, ...chapterShare(id, B, specs), ...chapterCoin(id), ...spoils(save, 'chapter:greywater')])); return;
+    }
+    if (who === 'blue' && id === 'crownfall') { // the sisters, after: at the fallen head of Crownfall
+      const how = VALE.how(B.reason); save.flags.crownfallHow = how;
+      const gone = remember(B, specs); const shared = [...gone, ...chapterShare(id, B, specs), ...chapterCoin(id)]; save.flags[id] = true; writeSave();
+      screen = new Campfire({ lines: VALE.after[how], field: 'crownfall', seats: HEAD_SEATS, view: HEAD_VIEW, done: () => startWorld(afterBattle([...BATTLES[id].after, ...shared])) });
+      return;
+    }
+    if (who === 'blue' && id === 'smoke') { const gone = remember(B, specs); save.flags[id] = true; save.at = [9, 5]; joryAmbush([...BATTLES.smoke.after, ...gone, ...chapterShare(id, B, specs), ...chapterCoin(id), ...spoils(save, 'chapter:smoke')]); return; }
+    if (who === 'blue') { const gone = remember(B, specs); save.flags[id] = true; startWorld(afterBattle([...gone, ...BATTLES[id].after])); }
+    else startChapter(id, fieldId);
+  } });
+}
+
+/** the road straight after a battle: what it left behind, then the one thing the company most needs to say about it */
+function afterBattle(lines = []) {
+  save.campAt = save.steps || 0;
+  const t = nextTalk(save, { onlyAfter: true });
+  const all = [...lines, ...(t || [])];
+  return all.length ? all : null;
+}
+/** making camp: the next thing the company has to say to itself */
+const DAY = 20; // steps: a day's walk
+const rested = () => (save.steps || 0) - (save.campAt || 0) >= DAY;
+const camp = {
+  waiting: () => (rested() ? available(save).length : 0),
+  run: () => {
+    const lines = nextTalk(save); if (!lines) return;
+    save.campAt = save.steps || 0;
+    const mood = regionOf(save.at[0], save.at[1]).name === 'the old forest' ? 'deep' : 'dusk';
+    screen = new Campfire({ lines, mood, done: () => startWorld() });
+  },
+  company: () => { screen = new CompanyView({ save, members: company, done: () => startWorld() }); },
+};
+
+function enterRoom(id, before = null) {
+  initKit(save); writeSave();
+  const ctx = { ...marchCtx(), fate, found: save.found, flags: save.flags, save, before, place: () => placeLines('hollowmarch', save),
+    shop: () => { const back = screen; screen = new Shop({ save, stage: stageOf(save.flags), members: company, done: () => { writeSave(); screen = back; } }); } };
+  screen = new Interior({ room: ROOMS[id], ctx, onExit: (lines) => {
+    if (id === 'hollowmarch' && !save.flags.smoke) { startChapter('smoke', 'ford'); return; } // the hearing is over: the smoke
+    startWorld(id === 'hollowmarch' && before ? afterBattle(lines || []) : lines); // home from the road: the night's talk waits outside
+  } });
+}
+
+function startWorld(intro = null) {
+  sfx.ambience(['wind']);
+  writeSave(); hasSave = true;
+  screen = new Overworld({ state: save, onPlace: places, intro, onStep: writeSave, camp });
+}
+
+function interlude(lines, then) {
+  const d = new Dialogue(lines, { dim: 1 });
+  return {
+    update(dt) { d.update(dt); },
+    draw(c, now) { c.fillStyle = HM.P.K; c.fillRect(0, 0, 320, 180); d.draw(c, now); },
+    confirm() { d.confirm(); if (d.done) { if (then) then(); else screen = title; } }, cancel() {}, move() {},
+  };
+}
+
+screen = title;
+
+// ---------------------------------------------------------------- input
+const KEYS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] };
+const CONFIRM = ['z', 'Z', 'Enter', ' '];
+addEventListener('keydown', (e) => {
+  sfx.unlock(); // the browser lets sound start only from a key or a click
+  if (KEYS[e.key]) { screen.move(...KEYS[e.key]); e.preventDefault(); }
+  else if (CONFIRM.includes(e.key)) { if (!e.repeat) screen.confirm(); screen.hold && screen.hold(true); e.preventDefault(); }
+  else if (['x', 'X', 'Escape', 'Backspace'].includes(e.key)) { screen.cancel(); e.preventDefault(); }
+  else if (e.key === 'f' || e.key === 'F') { screen.cycleSpeed && screen.cycleSpeed(); }      // battle animation: normal, fast, instant
+  else if (e.key === 'r' || e.key === 'R') { screen.replay && screen.replay(); }              // watch the last action again
+  else if (e.key === 'm' || e.key === 'M') { sfx.unlock(); sfx.toggle(); }                    // sound on and off
+});
+addEventListener('keyup', (e) => {
+  if (KEYS[e.key] && screen.release) screen.release(...KEYS[e.key]);
+  if (CONFIRM.includes(e.key) && screen.hold) screen.hold(false);
+});
+const toScreen = (e) => { const r = cv.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * 320, ((e.clientY - r.top) / r.height) * 180]; };
+cv.addEventListener('mousemove', (e) => { const [x, y] = toScreen(e); screen.point && screen.point(x, y); });
+cv.addEventListener('mousedown', (e) => {
+  sfx.unlock(); screen.hold && screen.hold(true); // a held button hurries a performance along
+  const [x, y] = toScreen(e);
+  if (e.button === 2) { screen.cancel(); return; }
+  if (screen.pointMenu && screen.pointMenu(x, y)) { screen.confirm(); return; }
+  screen.point && screen.point(x, y);
+  if (screen.click && screen.click()) return;
+  screen.confirm();
+});
+cv.addEventListener('mouseup', () => { screen.hold && screen.hold(false); });
+cv.addEventListener('contextmenu', (e) => e.preventDefault());
+
+// ---------------------------------------------------------------- the clock
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(100, now - last); last = now;
+  screen.update(dt);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  screen.draw(ctx, now);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.hollowmarch = { get screen() { return screen; }, set screen(v) { screen = v; }, enterRoom, startChapter, siege, vale, HEAD_SEATS, HEAD_VIEW, startWorld, startBand, joryAmbush, company, save, writeSave, SAVE_KEY, camp, Campfire, CompanyView };
+window.ready = true;

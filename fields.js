@@ -1,0 +1,110 @@
+// Painted battlefields. Each is one composed picture (see art/) over a rules grid the engine reads.
+// A field registers itself with the engine as a map, so battles on it are played by the same rules as everywhere else.
+import * as E from './rules/engine.js';
+import { drawFord, OX as FORD_X, OY as FORD_Y, rows as FORD_ROWS } from './ford.js';
+import { drawGreywater, OY as GREY_Y, rows as GREY_ROWS } from './greywater.js';
+import { drawCamp, OY as CAMP_Y, rows as CAMP_ROWS, DEPLOY as CAMP_DEPLOY, KEEP as CAMP_KEEP } from './camp.js';
+import { drawCrownfall, OY as CROWN_Y, rows as CROWN_ROWS, ENTRIES as CROWN_ENTRIES } from './crownfall.js';
+
+const HM = window.HM;
+
+export const FIELDS = {
+  saltmere: {
+    name: 'Saltmere Harbor',
+    rows: HM.saltmere.rows,
+    y0: 2, // the picture sits 2px down on the 180px screen
+    draw: (c, t) => HM.drawField(c, t, 2),
+    front: (c) => HM.drawFront(c, 2),
+    ambience: { weather: ['embers'], smoke: [[70, 10], [150, 6], [182, 9]], wind: 0.3,
+      lights: [{ x: 226, y: 68, r: 14, c: 'F', flicker: 0.15 }, { x: 244, y: 78, r: 14, c: 'F', flicker: 0.15 }, { x: 194, y: 100, r: 14, c: 'F', flicker: 0.15 }, { x: 170, y: 132, r: 14, c: 'F', flicker: 0.15 }] },
+    deploy: {
+      blue: [[1, 3], [3, 4], [2, 2], [0, 4], [1, 6], [2, 4]],
+      red: [[12, 5], [15, 5], [9, 3], [8, 2], [16, 2], [11, 8], [6, 7], [13, 3], [5, 9], [15, 4]],
+    },
+    keep: { blue: [1, 3], red: [17, 5] }, // red's "keep" is the end of the pier: the ship
+    places: {
+      '1,1': "A baker's door", '9,1': "The chandler's", '3,6': 'A shuttered house', '15,1': 'The harbour shrine',
+      '17,5': 'The ship', '7,5': 'The old well', '10,9': 'The stone hand', '11,9': 'The stone hand',
+    },
+    // visits re-placed onto the painted town (the chapter's text, this map's doors)
+    visitAt: { "A baker's door": [1, 1], "The chandler's": [9, 1], 'A shuttered house': [3, 6], 'The harbour shrine': [15, 1] },
+  },
+  ford: {
+    name: 'The Twin Fords',
+    rows: FORD_ROWS,
+    x0: FORD_X, y0: FORD_Y, // a 14×10 grid set in a 320×180 picture of the country around it
+    draw: (c, t) => drawFord(c, t),
+    front: () => {},
+    ambience: { weather: ['pollen'], smoke: [[296, 50]], lights: [{ x: 296, y: 58, r: 16, c: 'E', flicker: 0.25 }], wind: 0.5 },
+    deploy: { blue: [[1, 4], [1, 5], [0, 3], [0, 6], [3, 3], [2, 6]], red: [[12, 5], [12, 4], [13, 6], [13, 3], [10, 6], [11, 3]] },
+    keep: { blue: [2, 5], red: [11, 4] }, // the engine's mirror map, unfolded
+    places: {},
+    visitAt: {},
+  },
+  greywater: {
+    name: 'Greywater',
+    rows: GREY_ROWS,
+    y0: GREY_Y,
+    draw: (c, t, B) => drawGreywater(c, t, B), // the siege changes the ground: the bridge, the moat
+    front: () => {},
+    ambience: { weather: ['rain'], wind: 0.6 }, // Greywater: the grey water, and the rain on it
+    hold: ['red'], // the garrison keeps to its posts until the company comes close
+    deploy: {
+      blue: [[2, 9], [1, 9], [3, 9], [2, 8], [1, 8], [3, 8], [0, 9], [1, 10], [2, 10], [3, 10], [0, 8]],
+      // Vantry on his keep, the household in the courtyard, a warden on the gate, a duelist at the bridge foot,
+      // an arcanist in the south wood and an archer on the hill by the moat
+      red: [[15, 3], [14, 3], [16, 3], [13, 2], [17, 2], [13, 4], [17, 4], [15, 5], [14, 7], [15, 2], [12, 8], [10, 0]],
+    },
+    keep: { blue: [2, 9], red: [15, 3] },
+    places: {
+      '15,3': "The false king's keep", '15,5': 'The gatehouse', '15,6': 'The drawbridge', '18,7': 'The sluice-gate', '16,7': 'The gate-stone', '14,7': 'The bridge foot', '7,2': "The miller's widow",
+      '10,4': 'A Lamp safehouse', '9,9': 'A tenant farm', '17,9': "A fishers' hamlet",
+    },
+    visitAt: { 'The sluice-gate': [18, 7], 'The gate-stone': [16, 7], 'A tenant farm': [9, 9], "The miller's widow": [7, 2], 'A Lamp safehouse': [10, 4], "A fishers' hamlet": [17, 9] },
+  },
+  crownfall: {
+    name: 'Crownfall Vale',
+    rows: CROWN_ROWS,
+    y0: CROWN_Y,
+    draw: (c, t) => drawCrownfall(c, t),
+    front: () => {},
+    ambience: { weather: ['pollen'], wind: 0.7 },
+    deploy: {
+      blue: [[3, 5], [2, 4], [3, 4], [4, 4], [2, 5], [4, 5], [2, 6], [3, 6], [5, 5]], // inside the castle, and one in the gate
+      red: [[17, 5], [16, 4], [18, 4], [16, 5], [18, 6], [15, 6], [17, 6], [18, 5], [16, 6], [17, 4]], // round the princess's pavilion
+    },
+    keep: { blue: [3, 5], red: [17, 5] },
+    reinforceAt: CROWN_ENTRIES, // the chapter's columns, in order, come in here
+    places: {
+      '3,5': 'The castle keep', '5,5': 'The castle gate', '17,5': "The princess's pavilion", '12,3': 'The imperial bridge', '11,6': 'The ford',
+      '10,9': 'The valley bridge', '9,3': 'The old watchtower', '13,7': 'The head of Crownfall', '14,7': 'The crown of Crownfall', '14,8': 'The crown of Crownfall', '8,0': 'The north pass',
+      '6,1': 'Border shepherds', '7,7': 'The old watch house', '16,2': 'A Veyrian deserter', '16,8': 'A hilltop shrine',
+    },
+    visitAt: { 'Border shepherds': [6, 1], 'The old watch house': [7, 7], 'A Veyrian deserter': [16, 2], 'A hilltop shrine': [16, 8] },
+  },
+};
+
+// a roaming band's camp by the road, in the light of the region where the company meets it
+for (const [mood, name] of [['day', 'A Pennant camp'], ['dusk', 'A Pennant camp at dusk'], ['deep', 'A Pennant camp in the old forest']]) {
+  FIELDS['camp-' + mood] = {
+    name, rows: CAMP_ROWS, y0: CAMP_Y,
+    draw: (c, t) => drawCamp(c, t, mood), front: () => {},
+    ambience: { // the cook fire smokes and lights the ground round it; fireflies come out as the light goes
+      smoke: [[16 * 16 + 8, CAMP_Y + 5 * 16 + 4]], lights: [{ x: 16 * 16 + 8, y: CAMP_Y + 5 * 16 + 10, r: mood === 'day' ? 16 : 30, c: 'E', flicker: 0.2 }],
+      fireflies: mood === 'day' ? 0 : mood === 'dusk' ? 8 : 16, wind: 0.3 },
+    deploy: CAMP_DEPLOY, keep: CAMP_KEEP,
+    places: { '16,5': 'The cook fire', '12,5': 'The brook bridge', '12,2': 'The upper ford', '12,8': 'The lower ford', '15,3': 'The waystation', '17,3': 'The waystation', '15,6': 'The waystation' },
+    visitAt: {},
+  };
+}
+
+export function registerField(id) {
+  const f = FIELDS[id];
+  E.MAPS['field-' + id] = { name: f.name, rows: f.rows, deploy: f.deploy, keep: f.keep, hold: f.hold, armies: { blue: [], red: [] } };
+  // a slot on a wall or in the sea is an authoring error: say so loudly
+  for (const side of ['blue', 'red']) for (const [x, y] of f.deploy[side]) {
+    const c = f.rows[y][x];
+    if (!Number.isFinite(E.COST.foot[c])) console.error(`${id}: ${side} slot ${x},${y} is on "${c}"`);
+  }
+  return 'field-' + id;
+}

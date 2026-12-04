@@ -1,0 +1,281 @@
+// Hollowmarch benchmark: battlefield (map) sprites, facing right, feet on the bottom rows, Dusk outline. 24×24, except Wren:
+// the first 32×32 sprite, the benchmark the rest of the cast will be redrawn to. Renderers centre a sprite on its tile by its size.
+// Designed from the archetypes in STYLE.md §5; all eight redrawn (v2) to the phase-2 standard. Frame 1 of each is frame 0 with the upper body settled 1px.
+(function () {
+  const HM = window.HM;
+  // Breath: everything above row s sinks by one pixel (row s is dropped, the top gains an empty row).
+  const bob = (g, s) => g.map((r, j) => (j === 0 ? '.'.repeat(r.length) : j <= s ? g[j - 1] : r));
+
+  // The fallen knight (v2, art direction phase 2): a bay warhorse, long in the face, its head hanging; a real neck, chest,
+  // four jointed legs and a tail. Garran upright but bowed, faded Mist cloak over the croup, worn Star on the tabard, lance upright.
+  const garran = [
+    '..............W.........',
+    '.............KwK........',
+    '.............KUK........',
+    '.........KKK.KxK........',
+    '........KmmLKKxK........',
+    '........KLLPPKxK........',
+    '........KLpPPKxK........',
+    '.........KqpPKxK.KK.....',
+    '.......KtKqqKKxKKRRK....',
+    '......KtTmVVmPPKkRRRK...',
+    '.....KtTTmVYVmPPkRKRRK..',
+    '....KtTTTKVVVKKKkRRRRRRK',
+    '...KtTTTTKkkkKRRkRRKKrSK',
+    '..KtTTTtKRRRRRRRRRRKKsK.',
+    '.KtTTttKRRRkRRRRRRRK....',
+    'KkKttKrrRRRKRRRRRRK.....',
+    'KkKKrrrrRRRRRRRRrrK.....',
+    'KkKKsrrrrrrrrrrrrsK.....',
+    'KkKKrrKsK..KsK.KrrK.....',
+    'KK.KrKKsK..KsK..KrK.....',
+    '..KrK.KsK..KsK..KrK.....',
+    '..KsK..KsK.KsK..KsK.....',
+    '..KxK..KxK.KxK..KxK.....',
+    '..KKK..KKK.KKK..KKK.....',
+  ];
+
+  // The reluctant heir: slight, one oversized steel pauldron chased in gold, a too-big Sage cloak, short blade low.
+  const wren = [
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........KKKK............',
+    '.......KQqQQK...........',
+    '......KQqQqQQK..........',
+    '......KQQqPPPK..........',
+    '......KgQqPPKPK.........',
+    '......KgKQPPPpK.........',
+    '.....KggKQPppK..........',
+    '...KgGgKYmLLLYK.........',
+    '...KgGGgKYlllYK.........',
+    '..KgGGgKrRRrKgK.........',
+    '..KhgGgKrRRrKgK.........',
+    '.KhhgGgKkkykKgK.........',
+    '.KhhggKKrRrrKPPK........',
+    '.KhhgK.KrKKrrK.yK.......',
+    '.KhhK..KrK.KrK..wK......',
+    '..KhK..KsK.KrK...wK.....',
+    '..KK...KsK..KsK...UK....',
+    '......KQQK..KsK.........',
+    '.....KQQQK..KQQK........',
+    '.....KKKKK..KKKK........',
+  ];
+
+  // The other twin: Wren's face and hair, but the hair grown long under a silver circlet, a Veyrian gown in violet with a
+  // gold seam, a high ivory collar, a tome held out, and on the hand that holds it the same silver mark. Upright where
+  // Wren slouches under a borrowed cloak: raised to be looked at.
+  const seraphine = [
+    '........................',
+    '........................',
+    '........................',
+    '........KKKK............',
+    '.......KwYwYK...........',
+    '......KQqQQQK...........',
+    '......KQqQPPPK..........',
+    '.....KQQqPPKPK..........',
+    '.....KQqQPPPpK..........',
+    '.....KQqQKPpK...........',
+    '.....KQqKwqqwK..........',
+    '....KQqKZAwwAZK.........',
+    '....KQqKAAYAAAKKKKK.....',
+    '....KQKZAAYAAKPKVYVK....',
+    '....KqKZAAYAAKwKVVVK....',
+    '.....KKZAAYAAKKKvvvK....',
+    '......KkkYkkkkK.KKKK....',
+    '......KZAAYAAZK.........',
+    '.....KZAAAYAAAZK........',
+    '.....KZAAAYAAAZK........',
+    '....KZAAAAYAAAAZK.......',
+    '....KZAAAAYAAAAZK.......',
+    '....KwYwYwYwYwYwK.......',
+    '....KKKKKKKKKKKKK.......',
+  ];
+
+  // The wandering scholar (v2): bottom-heavy tiered Lilac robes, an ivory collar, the scroll-case pack rising above her
+  // head, brass spectacles, a quill in the bun. Neck craned forward; a brass ring instrument swings from her hand; a lamp at the hip.
+  const tamsin = [
+    '........................',
+    '........................',
+    '....KYKYK...............',
+    '....KrKrK...............',
+    '....KrKrK.KKKw..........',
+    '...KsrrrsKIkkIK.........',
+    '...KsrRrsKkIPPPK........',
+    '...KsrRrsKkPYKYPK.......',
+    '...KsrrrsKKPPPPpK.......',
+    '...KsYrrsKKkPppK........',
+    '...KssssKKVVpK..........',
+    '....KKKKlLVVLK..........',
+    '......KlLLmmLLLK........',
+    '.....KlLLmmmLKPK........',
+    '.....KlLLmmmLK.x........',
+    '....KlLLmmmLLKKYK.......',
+    '....KlLLmFmLLKY.Y.......',
+    '...KvVVVVVVVVKKYK.......',
+    '...KlLLLlLLLlK..........',
+    '..KlLLLLlLLLLK..........',
+    '..KlLLlLLLlLLK..........',
+    '..KIlllIllllIK..........',
+    '....KkkK.KkkK...........',
+    '....KKKK.KKKK...........',
+  ];
+
+  // The old-world guardian (v2): a column. an ivory plume in a gold socket, an open archaic helm, level pauldrons with gold
+  // seams, a sunken Star on the breastplate, mail at the arm and thigh, a narrow tower shield and a lance upright behind it.
+  const ysolde = [
+    '.........KKKKK..........',
+    '........KVwVwVK..KwK....',
+    '........KvVYVvK..KUK....',
+    '.........KYYYK...KxK....',
+    '........KVVVVVK..KxK....',
+    '.......KVwVVVVK..KxK....',
+    '.......KVVVPPVK..KxK....',
+    '.......KvVVPKVKKKKK.....',
+    '.......KvvVPPVKyYYyK....',
+    '.....KVwVVVVwVKyVVyK....',
+    '...KtTKyYyYyYKKyVVyK....',
+    '...KtTKlKVVTVVKyVVyK....',
+    '...KtTKlKVTTTVKyTTyK....',
+    '...KtTKlKvVTVvKyTTyK....',
+    '...KtTKqKvvVvvKyTTyK....',
+    '...KtTKYyYyYyYKyVVyK....',
+    '...KtTKlllKlllKyVVyK....',
+    '...KtTKllKKllKKyVVyK....',
+    '...KtTKVvKKVvKKyVVyK....',
+    '...KttKvxKKvxKKyvvyK....',
+    '....KKKVvKKVvK.KyyK.....',
+    '......KVvKKVvK..KK......',
+    '.....KxxxKKxxxK.........',
+    '.....KKKKKKKKKK.........',
+  ];
+
+  // The mercenary captain (v2): hip cocked, chin up, a wide dusky felt hat with a gold band and a trophy feather, a gold earring, a spiked plate
+  // pauldron over a rust coat hung with coins; hand on his hip, sword sheathed at the back, the grey rag on its pole.
+  const rhosk = [
+    '.....KyK................',
+    'KLLLLKxK................',
+    'KlLLlKxK..KKKK..........',
+    '.KlKlKxKwKIiiIK.........',
+    '.....KxKVKIiYiIK........',
+    '.....KxKIIIIIIIK........',
+    '.....KxK.KQqqqIK........',
+    '.....KxK.KQqqKqK........',
+    '.....KxK.KYqqqpK........',
+    '.....KxK.KKqKKKw........',
+    '.....KxKssRRRLLLK.......',
+    '.....KxKsRRSRRLLK.......',
+    '.....KxKrRRYRRKrK.......',
+    '......KrRRRRRKrK........',
+    '....yKKkkkykkqK.........',
+    '...Kk.KrRKssKRK.........',
+    '..Kk..KrRKssKRrK........',
+    '.Kk...KrKsKKsKrK........',
+    '.yK....KKsK.KsK.........',
+    '........KsK.KsK.........',
+    '........KkK..KkK........',
+    '........KkK..KkK........',
+    '.......KkkK..KkkK.......',
+    '.......KKKK..KKKK.......',
+  ];
+
+  // The forgotten pilgrim (v2): tall and narrow, head bowed in a deep rounded hood of undyed wool; only the chin and a white
+  // beard catch the light. A Sage stole with gold Stars, a darned hem, hands folded on a ring-headed staff hung with tokens.
+  const ansel = [
+    '...............KYK......',
+    '..............KYKYK.....',
+    '...............KYK......',
+    '.........KKK..RKxKL.....',
+    '........KVVVK..KxK......',
+    '.......KvVVVwK.KxK......',
+    '......KvVVVVVwKKxK......',
+    '......KvvVVVkkKKxK......',
+    '......KxvVVkkqKKxK......',
+    '......KxvvVkqwKKxK......',
+    '......KxvVVVwwKKxK......',
+    '......KxvVVgGK.KxK......',
+    '......KxvVVgYKqqqK......',
+    '......KxvVVgGKqqqK......',
+    '......KxvVVgGK.KxK......',
+    '......KxvVVgGK.KxK......',
+    '......KxvVVgYK.KxK......',
+    '......KxvVVgGK.KxK......',
+    '.....KxvVVVgGK.KxK......',
+    '.....KxvVVVgYK.KxK......',
+    '.....KxvVVVgGK.KxK......',
+    '.....KxvVVVgGK.KxK......',
+    '.....KxvxvxgxK.KxK......',
+    '.....KKKKKKKKK.KKK......',
+  ];
+
+  // A Grey Pennant footman (v2): a dented kettle hat with the company's grey rag tied to it, a rust quilted gambeson
+  // under a grey sash, rust hose. Weight on the back foot, spear leaned forward: a hired man, not a soldier.
+  const pennant = [
+    '..................KWK...',
+    '..................KwK...',
+    '..................KUK...',
+    '........KKKK.....KxK....',
+    '.....KLKlLmLK....KxK....',
+    '....KlKKlllllKK..KxK....',
+    '....K.KlKpPPPlK..KxK....',
+    '........KqPKPK..KxK.....',
+    '........KqqPPK..KxK.....',
+    '........KKqqK...KxK.....',
+    '......KrRRRLLK.KxK......',
+    '.....KrRRRLLRRKKxK......',
+    '.....KrRLLRRRKRPPK......',
+    '.....KrLLRRrRK.KxK......',
+    '.....KkkkykkkKKxK.......',
+    '.....KrRRrRRrKKxK.......',
+    '.....KrRrKrRrKKxK.......',
+    '......KrK.KrrKxK........',
+    '......KrK.KrrKxK........',
+    '.....KrK...KrKxK........',
+    '.....KsK...KsKxK........',
+    '....KkkK...KkkK.........',
+    '...KkkkK...KkkkK........',
+    '...KKKKK...KKKKK........',
+  ];
+
+  // A Grey Pennant crossbowman (v2): kneeling to shoot, so he never reads as the footman. A grey liripipe hood trailing
+  // behind, the rust gambeson, a quiver of bolts at the hip, the crossbow levelled at the cheek.
+  const bowman = [
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '.........KKKK...........',
+    '........KlLLLK..........',
+    '.......KlLLLkPK...KK....',
+    '...KlK.KlLLkPPK..KLK....',
+    '..KlK.KlLlKqKKKKKKLK....',
+    '.KlK.KrRRRPrrrrrrrrrwK..',
+    '.KK..KrRSRKKKKKKKLKKK...',
+    '...KwKrRSRRK.....KLK....',
+    '...KxKRSRRK.......KK....',
+    '...KxKkkykK.............',
+    '...KxKrRRrRK............',
+    '....KKrrKKrrrrrK........',
+    '.....KrrK....KrK........',
+    '.....KrrK....KsK........',
+    '.....KsrK....KsK........',
+    '.KkkkksK.....KkkK.......',
+    '.KKKKKKK.....KKKKK......',
+  ];
+
+  HM.units = {
+    garran: [garran, bob(garran, 12)],
+    wren: [wren, bob(wren, 12)],
+    seraphine: [seraphine, bob(seraphine, 12)],
+    tamsin: [tamsin, bob(tamsin, 12)],
+    ysolde: [ysolde, bob(ysolde, 9)],
+    rhosk: [rhosk, bob(rhosk, 13)],
+    ansel: [ansel, bob(ansel, 11)],
+    pennant: [pennant, bob(pennant, 13)],
+    bowman: [bowman, bob(bowman, 13)],
+  };
+})();

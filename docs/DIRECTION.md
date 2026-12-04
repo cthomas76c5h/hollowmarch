@@ -1,0 +1,416 @@
+# Hollowmarch: direction
+
+*The director's decisions of 4 December 2026, recorded as settled: the ten decisions, then the second pass, which settles what the first left open. They replace the re-evaluation proposal that stood here before. Where STORY.md or CAMPAIGN_OVERVIEW.md disagree with this file, this file wins.*
+
+> The deeper the player descends, the more they discover that previous civilizations were not simply more powerful. They knew things about living together that the present world has forgotten. Not everything they knew deserves recovering. Discovering which parts do is the adventure.
+
+> Grow deeper rather than wider. We are making a world worth inheriting, not merely a kingdom worth saving.
+
+## The game
+
+**An exploration tactics RPG of 10–20 hours.** You walk an unknown world that opens as you explore it. You find hidden places and the history under the kingdom, and you meet people with reasons of their own. At the story's turning points you fight tactical battles, and talking can count as much as winning.
+
+- **Tone:** melancholy and whimsical.
+  - The melancholy belongs to the war and the politics.
+  - The whimsy belongs to the Hollow Folk, the Well-City relics and ordinary life.
+  - Whimsy never undercuts a battle or a death.
+- **The test of the slice:** if the main quest disappeared for an hour, would the player still want to explore Hollowmarch?
+
+**The three pillars:**
+
+| Pillar | What it is |
+|---|---|
+| Exploration | curiosity and discovery |
+| Tactics | conflict and consequence |
+| Narrative | people and inheritance |
+
+## What each act asks
+
+| | Name | The question |
+|---|---|---|
+| Act I | *Belonging* | What is worth protecting? |
+| Act II | *Inheritance* | What have we inherited? |
+| Act III | *Responsibility* | What will we leave behind? |
+| Epilogue | *Home* | Wren calls Garran father. |
+
+## The ten decisions
+
+### 1. One game
+
+`hollowmarch/` is the game. (Until 4 December 2026 it was `hollowmarch-world/`; older notes use that name.)
+- **The game is self-contained** (settled 2026-12-04, at the user's direction): the rules engine and chapter data are in `rules/`, the art scripts in `art/`, and the engine tests in `test/`. They were copied in from `hollowmarch-archive/`, which the game no longer reads.
+- `hollowmarch-archive/` is kept outside this folder as a reference: the Lab and simulators, the art build tools, and the original front end. Anything needed from it is copied in, not linked.
+- Acts II and III will be rebuilt in the open-world style, not ported from the old maps.
+
+**Done.**
+
+### 2. No food clock
+
+- The company no longer eats as it walks, and nobody fights hungry.
+- Provisions stay as something to **give**:
+  - to Jory's farmers;
+  - to Marta's carts;
+  - to whoever asks.
+- Villages and the court under the leaves refill them.
+
+**Done** (`game.js`, `overworld.js`).
+
+### 3. Bands
+
+- **The four principal encounters:**
+  - Jory Pask (feed them and send them home);
+  - Bram Tolley (Garran brings him over);
+  - the Ferrier (there is nothing to talk about);
+  - Marta Quell (the cost of mercy).
+- **Ide Carrow stays, as an optional encounter you can't fight.**
+  - She keeps the Point's road because nobody else would, and nobody appointed her.
+  - Garran asks by whose leave she keeps it. She asks him the same.
+  - The company can leave her to her road, or order her off it, and then the Point is raided.
+- **Cut:** the crown-tax men, Stane's company and the Magpie. The mill's three tallies still carry the toll-men.
+
+**Done** (`bands.js`, `world.js`, `march.js`, `company.js`).
+
+### 4. Camp conversations
+
+- **About a dozen major conversations a playthrough in Act I.** They are the ones that move a person's story:
+  - Garran's unsaid sentence;
+  - Corlis finding a place;
+  - Wren on leading;
+  - Ysolde holding the street;
+  - the battle aftermaths;
+  - what each band cost;
+  - how Greywater fell;
+  - Odile Fane.
+- They are marked `major: true` in `company.js`. There are 18 written, because a band spared and a band driven off each get their own, and one playthrough hears about 13.
+- **Ordinary life is not budgeted.** Keep all of it:
+  - weather, stew, cards and buckles;
+  - Maud distrusting Corlis;
+  - Garran liking Tamsin;
+  - Ansel challenging Garran.
+
+  Do not cut ordinary life to hit a number.
+
+**Done.** Cut with their systems: the toll, Stane and Magpie talks, and the two hunger talks. Wren's line "If I'm hungry I'll know what I'm asking of them" moved into the talk after Marta's carts are fed.
+
+### 5. Cast
+
+**Reduce the active political cast, not the implied size of the world.**
+- **Crake merges into Inquisitor Calder.** The Ashen Hand both burns villages and hunts the Hollow Folk.
+- **Steyne, Crewe and Corve remain**, met through historical evidence rather than as boss fights. Crewe's scraped genealogy is a stronger find than his face.
+- **Kestrel Maun is removed.** Corlis already carries the Pennant-turncoat story.
+- **Oswin Thale is alive**, an old man in exile. His loyalty (break the oath, save the realm) stands against Garran's (keep the oath).
+- **Morna remains a nation**, even if Cassiel is the only place in it the player visits.
+- **Rook joins from the court under the leaves.** Ysolde is talked over by Garran, and Tolley joins from his band.
+
+### 6. Structure
+
+- **Act II is nonlinear.** Its regions can be visited in any order; see the table below.
+- **Act III is a four-battle descent.** All six ages are physically present on the way down, through architecture, interiors and exploration, not only the four that hold a battle.
+- **The architecture grows more sophisticated the deeper you go.** People on the surface can't operate the mechanisms they live among.
+
+### 7. Whimsy, with restraint
+
+**Now canon:**
+- **The NOT YET door**, in the court under the leaves.
+- **The lamplighters**, the Well-Cities' servants. One is in the nameless city; others are elsewhere.
+- **The court under the leaves.**
+- **The counting knots.** Garran was tied into the march the night he brought Wren.
+- **"The one who is answered"**, the Well-City word for king.
+
+Preserve unrelated mysteries and playful discoveries; not everything serves the main plot. Keep the Hill of Lost Hats and the bell. **Never explain the bell.** Let people be petty, fall in love and hold absurd festivals.
+
+### 8. Storybeat budget
+
+*Revised in the second pass (below): beats are now counted per playthrough, by act.*
+
+**About 100 substantial authored storybeats for the whole game.** Incidental dialogue, environmental observations and ambient interactions are separate and not counted.
+
+| Kind | Budget |
+|---|---|
+| Major narrative scenes | 30 |
+| Character and relationship scenes | 30 |
+| Optional discoveries and encounters | 30 |
+| Endings and epilogue | 10 |
+| Ambient interactions | not counted |
+
+**Cut obligations, not discoveries.**
+
+### 9. Political scope
+
+- No second great house.
+- The Arthurian influences stay light and are never named.
+
+### 10. Priority
+
+1. Archive the parallel front end. **Done.**
+2. Reconcile the narrative documents. **Done** (this file, STORY.md and CAMPAIGN_OVERVIEW.md).
+3. Refine Act I into a complete vertical slice before developing any other region.
+
+No new major systems, factions or chapters until Act I's exploration, combat, relationships and atmosphere work together.
+
+## The second pass
+
+### 1. Society: a writing lens, not a caste system
+
+- **The six-tranche framework is an internal reference for writers.** It never appears in the game as terminology, a caste system or historical doctrine. (The lens itself is in STORY.md, "Society: the ability to refuse".)
+- **Different civilizations arrange rights differently:** obligations, privileges, economic independence. For every settlement, the writer should implicitly know:
+  - Who owns the land?
+  - Who administers justice?
+  - Who can refuse an order?
+  - Who protects ordinary people?
+  - What happens when that protection disappears?
+- **Removing an illegitimate authority does not necessarily restore freedom.** Sometimes it leaves a vacuum that something worse occupies. Carrow is the model.
+- **Institutional memory belongs in the historical strata.** The player discovers rights and institutions that once existed and have been forgotten, appropriated or destroyed. Avarre has lost knowledge of how to organize a civilization, not only knowledge of how to build.
+- **Express it with what exists:** characters, architecture, documents and encounters. No factions, no economic simulation.
+
+### 2. Narrative budget: counted per playthrough
+
+- **Count substantial narrative beats per playthrough.** A branching encounter with three outcomes is one encounter from the player's side, even if it needs three authored scenes.
+- **Track total authored scenes separately**, for production.
+- **Track separately, outside the budget:** ambient observations, short conversations, alternate outcomes and minor environmental discoveries.
+- These are pacing targets, not implementation limits. **Do not impoverish Acts II and III** to compensate for Act I. Exploration is a principal pillar.
+
+| Content | Act I | Act II | Act III | Total |
+|---|---|---|---|---|
+| Main narrative | 10 | 11 | 9 | 30 |
+| Character development | 13 | 11 | 6 | 30 |
+| Substantial discoveries | 12 | 13 | 5 | 30 |
+| Endings | — | — | — | 10 |
+| **Total** | **35** | **35** | **20** | **100** |
+
+### 3. Act III: six strata, four battles (settled)
+
+- **Each battle has a different purpose.** This is not a dungeon of progressively stronger guardians. The battles are listed in the Act III table below.
+- **The imperial guardians are not evil.** The player is intruding where people made an extraordinary sacrifice. It must be possible to cross the processional way without destroying a single statue, and the game should acknowledge the choice.
+- **The quiet strata have no battle and no boss.** They need atmosphere, environmental storytelling and physical space:
+  - *The Night of the Answer* should be one of the most memorable places in the game: abandoned houses, unfinished meals, children's rooms, stone figures in the streets, and evidence that some agreed to become guardians while others left.
+  - *The Age of Banners* holds the earliest versions of institutions the player knows from the surface: the first military oaths, the first crowns, the first hereditary claims.
+
+### 4. Morvane
+
+- **Preserve his sincere desire to end the cycle of conflict.** The more of the Interregnum the player sees (fragmentation, dispossession, mercenary violence, institutional collapse), the more understandable his one peace should become.
+- **His mistake is not wanting peace.** It is confusing collective assent, given under desperate circumstances, with enduring, freely given legitimacy: believing that an answer obtained from a desperate civilization justifies permanently determining its future.
+
+### 5. Priority
+
+- **Do not add another major gameplay system.**
+- **Play Act I through and review the experience:** exploration, combat, characterization, pacing, atmosphere, social worldbuilding, and the mysteries that carry the player into Act II. Find the weaknesses and the repetition before proposing features. **Done:** docs/ACT_I_REVIEW.md.
+- **Proceed to Act II once Act I is satisfying as an adventure in its own right.**
+
+## The third pass: Act I completion (settled)
+
+The director answered the review's three questions and set a four-pass checklist. Act II stays frozen until Act I is
+signed off. Principle: *the past was not a mythology to those who lived it; it was their everyday life.*
+
+### Decisions
+
+- **Opening.** The fords are mandatory before the march opens. The order: Hollowmarch (its people, what they stand to lose), the smoke, the Twin Fords, home to Hollowmarch, then the open map. Keep the urgency.
+- **Hollowmarch's government.** The lord (Lord Aubric, proposed name) died with no acknowledged heir, and the households govern out of necessity:
+  - customary rights under an unresolved lordship;
+  - disputes heard in public by household elders, under the wisteria;
+  - outside authorities' competing tax claims, notched on the tally post and mostly not paid;
+  - the inhabitants keep their own watch;
+  - whoever the households agree to send speaks for Hollowmarch.
+  
+  Nobody abolished the old order: they mend the sealed hall's roof "in case". The underlying question (does authority come from inheritance, from exercise, or from willing following?) is never said aloud.
+- **Seraphine.** Violence should be easier, but not accidental. Striking her down takes a recognizable commitment. Aggression is quick, restraint takes positioning, patience and risk, and indecision lets things get worse.
+- **Act I's five movements:** Belonging, Wonder, Division, Reckoning, Judgment. The Crownfall road holds discoveries that change what the player thinks they know.
+- **Writers.**
+  - One substantial camp conversation a night, unlocked by what has happened, not by chapter.
+  - Maud and Corlis reconcile through what Corlis does for someone, not through killing a Pennant.
+  - No interchangeable injury scenes.
+  - The nameless city's revelation is never permanently missable.
+  - Thale, Morna and the Ashen Hand are seeded through objects and contradictory accounts, not exposition.
+- **Gameplay loop (the user's own ask).** Leveling, promotions, inventory and collecting, with no farming:
+  - every source is finite (chapters, bands, places), so there is nothing to grind;
+  - rank is given by the company at camp, from an Old Guard insignia at level 5, never automatically in battle;
+  - the packs hold what nobody carries;
+  - the record holds what was found.
+
+### Status (2026-12-04)
+
+| Pass | Item | Status |
+|---|---|---|
+| 1 | Walkable Hollowmarch before the fords | **Done.** `rooms.js` HOLLOW: hearing, tally post, sealed hall, bell, well, elders, villagers. Leaving before the hearing is refused (Maud). |
+| 1 | Opening restructured | **Done.** Prologue → Hollowmarch (hearing) → bell → fords → Jory's ambush on the road home → Hollowmarch → map. |
+| 1 | Customary government | **Done**, shown through things and people only (see above). |
+| 1 | Camp conversations redistributed | **Done.** One per camp, and only after a day's walk (20 steps); 'first' and 'chapel' moved to after the fords; 'gatestone' needs Tamsin to have read the gate-stone. |
+| 2 | Maud/Corlis triggers | **Done.** 'guard' (Corlis kills whoever had Maud pinned, then owns leaving his flank) and 'wheel' (Maud binds the blisters from his raising the mill-wheel). 'hew' remains one way in, not the only one. |
+| 2 | Interchangeable dialogue removed | **Done for injuries:** each person has their own fall and recovery scene, at most one of each per battle. The horse joke is Tobin's alone and the door joke Nan's. |
+| 2 | Restraint taught before Crownfall | **Done:** Jory's ambush is the first fight that can end in talk, and its goal says how. |
+| 2 | The Seraphine decision is intentional | **Done:** any attack that could kill a unit who can be talked down asks first ("strike: N% to kill …" / "hold back"). |
+| 3 | Discoveries on the Crownfall road | **Done:** the gibbet (Veyr hangs its own looters; the Veyrian Mercy), the boundary stone (an imperial mile-stone under both kingdoms' marks), and the word on Crownfall's head. |
+| 3 | City revelation never missable | **Done:** Tamsin reads "the one who is answered" off the head before the battle, whether or not the plate was found, and links the two if it was. |
+| 3 | Act II seeds | **Done:** Thale countersigned the false date (Lamp safehouse); the Mornish boat and Uncrowned Sovereign (Greywater Point); the ash-grey handprint tally (the Ferrier); the royal cloak at Ashby; Morvane named in the parley. |
+| 4 | Human play of the four chapter battles | **Not done: needs a person.** |
+| 4 | The fords forced-win | **Diagnosed, not a stat problem** (docs/ACT_I_REVIEW_3.md §2). The AI charged across into Odo's axe; holding the bank for five turns wins 30/30. Garran's warning now says to let them come across. No stats changed. |
+| 4 | Aggressive, restrained and mixed runs | **Done.** `tools/campaign.py`, 18 full campaigns with no forced wins: restrained 5/6 complete, mixed 2/6, aggressive 0/6. Diagnostic runs (`playthrough.py`, forced wins) are kept separate. |
+| 4 | Storybeats regenerated | **Done** (`storybeats/`, 118 scenes, no errors). The cage-cart aftermath (opened or not) is not captured as frames: read it in bands.js. |
+
+### Stabilization pass (2026-12-04)
+
+- Revisits now show only what has not been heard there before (overworld.js `news`).
+- The Ferrier confronts the company, and the fight is about the cage-cart. Whether the cart was opened in time changes the aftermath.
+- The gibbet is rewritten to say something specific about Veyrian authority (provisional).
+- The Veyrian Mercy: might 7→4, sworn to one wielder (provisional). It conflicts with Act II's reward to Wren; left for the director, since Act II is frozen.
+- Deliverables:
+  - docs/ACT_I_REVIEW_3.md, the campaign comparison and the recommendation (not ready to close: playtest first);
+  - docs/PLAYTEST_GUIDE.md;
+  - docs/PROPOSED_SCENES.md.
+- **Awaiting decision:** the experience supply is about half the level targets, and peaceful play reaches its first promotion only after Crownfall. Options are in review 3, section 4: a chapter share, experience for a settled band, then re-measure.
+
+### Fourth pass: the playtest candidate (2026-12-04, settled)
+
+**The director's rulings:**
+
+- Experience for a chapter won and for a band answered without a blow: approved, and implemented at 50 and 30, once each.
+- Promotion stays at level 5.
+- There is one Veyrian Mercy, Act I's. The Act II reward is removed as a continuity correction.
+- The gibbet is provisionally approved, pending a reading.
+- Failing to reach the cage-cart must leave a consequence that lasts, without undoing the win. Implemented.
+- Enemy stat changes are not authorized.
+- Act II stays frozen.
+- External playtesting is authorized.
+
+**The principle to protect:** Hollowmarch rewards battlefield judgment, not just battlefield strength. Don't flatten the tactical depth (the fords, Greywater's three ways in) to raise a win rate.
+
+**The eight principles** (anticipation, agency, feedback, growth, ownership, surprise, variety, discovery) are part of every review from now on, beside the technical and narrative audits. So is fun at every scale: five seconds, five minutes, thirty minutes, hours.
+
+**Status:** see docs/ACT_I_REVIEW_4.md.
+
+- **Measured:** the levelling targets are met. Greywater's three ways in are all real.
+- **Open:**
+  - **The Crownfall parley never happened in 90 scripted attempts.** Seraphine's elixir, and Wren's walk to her, block it. The fixes are levers for the director (section 4 of the review).
+  - A promotion has no on-field moment. Promoted units now wear an insignia pin.
+  - Nothing tells the player insignia exist before the first one is found.
+- **Build:** `../builds/playtest-1/` (outside this folder, in the old two-folder layout), frozen. New builds go to `builds/<name>/` here. Make a new build only for a defect that blocks play.
+
+### The loop: level-ups and promotions (2026-12-04)
+
+The user's own priority is the gameplay loop that made Final Fantasy I and Fire Emblem fun: growth you can see, promotions to look forward to, play styles and replayability. That comes ahead of moral choices.
+
+**The level-up panel** (`levelpanel.js`, shown as a page of a dialogue):
+
+- Every level-up opens it: in battle, after battle, and from the chapter and band rewards.
+- Each stat that rises ticks in on its own beat, with a note that climbs as the gains add up.
+- A level that raises four or more stats is called "a great level!" and gets a bigger fanfare.
+
+**Promotions now change what a unit can do** (`engine.js` `CLASSES[...].feat`, `reach`, `healRange`):
+
+| Promoted class | Signature |
+|---|---|
+| Marksman | Bows reach 3 tiles. |
+| Magister | Tomes reach 3 tiles. |
+| Hierarch | Heals from 2 tiles away. |
+| Blademaster, Ravager | Higher critical rate (the ravager also takes up swords). |
+| Bastion | Takes up axes. |
+| Paladin | Rides further, and takes up axes. |
+
+Every promotion also gives +1 move and the class's stat gains.
+
+**The promotion ceremony:**
+
+- The unit's own lines are spoken, then a panel shows their sprite in a ring of light wearing the insignia, the class change, each stat and move ticking up, and the new ability.
+- The company screen names each person's promotion and what it brings before it happens, so there is something to look forward to.
+
+**Not in `builds/playtest-1`.**
+
+### The loop: the quartermaster and classic mode (2026-12-04)
+
+**Coin and the quartermaster** (`shop.js`; Hob Pellam, in the west cottage of Hollowmarch):
+
+- Coin is earned only by winning: the fords pay 400, Greywater 800 and Crownfall 500. Each band beaten in a fight pays its own purse (200 unless set). A new march starts with 300.
+- Nothing repeatable pays coin. There is still no farming.
+- Hob sells at fixed prices and buys back at half. He never buys back unique or story items.
+- His wall grows with the march: more stock after the fords, and his own Old Guard insignia (2500, one only) after Greywater.
+- Purchases go to the packs and are handed out from the company screen.
+
+**Classic and casual** (`classic.js`, chosen once when a new march begins):
+
+- **Casual** keeps things as they were: the fallen are back for the next battle.
+- **Classic:** a companion who falls in a battle the company *wins* is lost for good.
+  - Their last words are spoken as they fall, and their kit goes to the packs.
+  - Their lines are no longer said anywhere: dialogue drops any line by an absent speaker.
+  - Camp gives them a burial scene.
+- A lost battle is fought again from the start, so it takes no one.
+- Every battle's menu has **begin again**, which restarts it the way a lost battle would.
+- **Wren, Garran and Tamsin are story-bound.** Wren's fall ends the battle as before. Garran and Tamsin are carried off badly hurt and sit out the company's next battle.
+- Only the company can be lost. A city's own defenders (Greywater's Lamp Wardens and the Hollow Shield) are not buried.
+- Saves from before this change load as casual.
+
+**Not in `builds/playtest-1`.**
+
+## Things to protect
+
+- Ide Carrow.
+- The city's small things: the child's drawing, the stone cat, the harp, the lamplighter.
+- The bread throne.
+- Relationships between companions that don't go through Wren.
+- The guardrail lines:
+  - "The forest still counts you."
+  - "It was the ninth."
+  - "I carried you out so you could choose."
+
+## Act II: what each region challenges
+
+| Region | The belief it challenges | What's there |
+|---|---|---|
+| **The Hollowwood** (through the NOT YET door, or overland) | that a community needs recognition to exist | The Forty-Seventh Village, the Ashen Hand burning villages, and Rook. |
+| **Avel** | that an official history can be trusted | The charter city's ruins, five contradictory accounts of the night it burned, and a lamplighter in the College's reading room. |
+| **Cassiel**, in Morna | that wealth and blood establish legitimacy | Bain's vault, the Uncrowned Sovereign's coin, and Ysolde. |
+| **Thale's exile** (hidden; found by following evidence) | that loyalty requires obedience | The old chamberlain, alive, telling his side. The player witnesses Thale and Garran meet. |
+
+- **The capital and the Throne Below open after any two regions.**
+- The third region and Thale change what the player understands. That is knowledge, not a percentage reward.
+
+## Act III: the descent
+
+There are six strata, from the surface down, and four battles (settled in the second pass).
+
+| Depth | Stratum | Chapter | What happens | Opponents | Design identity |
+|---|---|---|---|---|---|
+| 1 | The Interregnum: the capital | *The Last Daylight* | **Battle:** rescue Seraphine from the capital's garrison | the occupying garrison | rescue and liberation |
+| 2 | The Age of Crowns: the royal cellars, with Avel's charter halls folded in | *What the Genealogist Kept* | **Battle:** secure the archives before the evidence is destroyed (Crewe's archive, the genealogy rolls, Edric's Refusal) | Morvane's expedition and the Ashen Hand | preservation of evidence |
+| 3 | The Night of the Answer | *The City That Left* | **Exploration:** find the people who chose to become guardians, and those who left | none | atmosphere |
+| 4 | The Empire: the processional way | *The Kings Who Were Asked* | **Battle:** cross the imperial processional way without desecrating its guardians | the ancient guardians and what is left of the expedition | restraint and passage |
+| 5 | The Age of Banners | *Before the Crown* | **Exploration:** how collective authority became concentrated in individuals (the mounds, the forge of the regalia) | none | atmosphere |
+| 6 | The Well-Cities: the shaft | *The King's Star* | **Battle:** confront Morvane and decide who will ask the final question | Morvane and his loyalists | confrontation and persuasion |
+
+The five endings and the spring epilogue are unchanged.
+
+## Chapter numbering
+
+The old build numbered twelve chapters, and `campaign.js` and the archive still use those numbers. From here on:
+- **Act I keeps its numbers:** Prologue, then chapters 1–3.
+- **Acts II and III are named by region or stratum**, not numbered, because Act II has no fixed order.
+- The old numbers map as follows:
+  - 4 → Hollowwood
+  - 5 → Avel
+  - 6 → Cassiel
+  - 7 → the Throne Below
+  - 8 → the capital
+  - 9–10 → the cellars
+  - 11 → the processional way
+  - 12 → the shaft
+
+## Storybeats, as counted today (Act I)
+
+`tools/storybeats.py` tags every scene and writes the counts to `storybeats/README.md`.
+
+| Kind | Act I scenes | Whole-game budget |
+|---|---|---|
+| Major narrative | 14 | 30 |
+| Character and relationship | 27 | 30 |
+| Optional discovery and encounter | 39 | 30 |
+| Endings | 0 | 10 |
+| Ambient | 37 | not counted |
+
+**Settled in the second pass:** count per playthrough, and keep Acts II and III rich.
+
+- These are authored totals, including alternatives a single playthrough never sees.
+- **One playthrough of Act I** (docs/ACT_I_REVIEW.md) sees:
+  - about 9 main-narrative scenes (target 10);
+  - 11 character scenes (target 13);
+  - about 20 substantial discoveries and encounters (target 12).
+- The tool tags every object in the nameless city and the court as a discovery. By the new rules most of them are minor discoveries and should be retagged.
+- **Act I's quantity is about right. Its distribution is not:** 18 of the 20 discoveries come before Greywater.

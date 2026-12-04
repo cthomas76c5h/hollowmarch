@@ -1,0 +1,399 @@
+// A battle on a painted field, played by the tactics engine. The player commands blue; the engine's AI plays red.
+// Everything the engine decides arrives as events; the stage (./stage) performs them. This file holds the rules flow
+// and the player's controls, and never animates anything itself.
+import * as E from './rules/engine.js';
+import { Dialogue, wrap } from './dialogue.js';
+import { spriteOf, SPENT } from './sprites.js';
+import { Stage } from './stage/stage.js';
+import { sfx } from './stage/audio.js';
+
+const HM = window.HM;
+const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const FOE = { veyr: 'Veyrian', vantry: 'Greywater man' }; // what an unnamed enemy is called, by whose colours they wear
+const ease = (u) => 1 - (1 - Math.min(1, Math.max(0, u))) ** 3;
+
+export class Tactics {
+  /** field: from fields.js; map: the engine map id; chapter: { blue, red, rules, scenario, intro, win, lose, goal, foeLevel, foe };
+   *  onEnd(result: 'blue' | 'red' | 'draw', B) when the battle and its closing lines are over. */
+  constructor({ field, map, chapter, seed = 1, onEnd, onEvents }) {
+    this.field = field; this.ch = chapter; this.onEnd = onEnd;
+    this.onEvents = onEvents; // (B, events): every rules event, as it happens (the chronicle listens here)
+    this.B = E.newBattle({ map, blue: chapter.blue, red: chapter.red, rules: chapter.rules, seed,
+      scenario: { ...chapter.scenario, levels: true, foeLevel: chapter.foeLevel || 1 } });
+    this.policy = E.POLICIES[chapter.foe || 'tactician'];
+    this.y0 = field.y0 || 0; this.x0 = field.x0 || 0;
+    this.S = new Stage({ B: this.B, field, spriteOf, seed, hooks: {
+      note: (text, t) => { this.note = { text, t }; },
+      cursor: (u) => { this.cursor = [u.x, u.y]; },
+      talk: (e) => this.pauseFor(new Dialogue(e.lines || [])),
+      // someone of the company falls: in classic, the last thing they say (game.js lastWords)
+      die: (u) => { const l = u && this.ch.fall && this.ch.fall(u); if (l) this.pauseFor(new Dialogue(l)); },
+      // a level-up: the panel, stat by stat. The unit already holds its new numbers; the event says what rose
+      level: (e, u) => this.pauseFor(new Dialogue([{ levelup: { name: u.name || E.CLASSES[u.cls].name, cls: u.cls, look: u.look, level: e.level,
+        stats: { ...Object.fromEntries(E.STATS.map((k) => [k, u[k]])), hp: u.maxhp }, gains: e.gains } }], { dim: 0 })),
+      visit: (e) => {
+        const lines = [[null, `${e.title}. ${e.text}`]];
+        if (e.item) lines.push([null, e.full ? `(${E.itemInfo(e.item).name}: hands full, left behind.)` : `Received: ${E.itemInfo(e.item).name}.`]);
+        this.pauseFor(new Dialogue(lines));
+      },
+    } });
+    this.cursor = [...this.B.units.find((u) => u.side === 'blue').post];
+    this.mode = 'intro'; this.banner = null;
+    this.talk = new Dialogue(chapter.intro || []);
+    this.after = () => this.phaseBanner('blue');
+  }
+
+  // ------------------------------------------------------------------ helpers
+  unitAt(x, y) { return this.B.units.find((u) => !u.dead && u.x === x && u.y === y); }
+  tileOf(i) { return [i % this.B.M.w, (i / this.B.M.w) | 0]; }
+  idx(x, y) { return y * this.B.M.w + x; }
+  dangerOf(u) { const r = E.reach(this.B, u); return { move: new Set(r.tiles), hit: E.attackCover(this.B, u, r), r }; }
+  phaseBanner(side) {
+    this.mode = 'banner';
+    sfx.play(side === 'blue' ? 'horn-blue' : 'horn-red');
+    for (const u of this.B.units) this.S.actor(u.id).face = u.side === 'red' ? -1 : 1; // each side faces the other again
+    this.banner = { text: side === 'blue' ? 'player phase' : 'enemy phase', side, t: 0, dur: 1100, then: () => { this.banner = null; if (side === 'blue') this.mode = 'idle'; else this.enemyTurn(); } };
+  }
+
+  // ------------------------------------------------------------------ input
+  move(dx, dy) {
+    const was = this.mode + this.cursor + (this.menu ? this.menu.i : '') + (this.targets ? this.targets.i : '');
+    this.moveRaw(dx, dy);
+    if (was !== this.mode + this.cursor + (this.menu ? this.menu.i : '') + (this.targets ? this.targets.i : '')) sfx.play('ui-move');
+  }
+  moveRaw(dx, dy) {
+    if (this.mode === 'act' || this.mode === 'sys' || this.mode === 'items') { const m = this.menu; m.i = (m.i + dy + m.items.length) % m.items.length; return; }
+    if (this.mode === 'target') { const T = this.targets; T.i = (T.i + (dx || dy) + T.list.length) % T.list.length; this.cursor = [T.list[T.i].x, T.list[T.i].y]; return; }
+    if (!['idle', 'move'].includes(this.mode)) return;
+    this.cursor = [Math.max(0, Math.min(this.B.M.w - 1, this.cursor[0] + dx)), Math.max(0, Math.min(this.B.M.h - 1, this.cursor[1] + dy))];
+  }
+  point(x, y) { // a mouse over the map
+    const tx = Math.floor((x - this.x0) / 16), ty = Math.floor((y - this.y0) / 16);
+    if (tx < 0 || ty < 0 || tx >= this.B.M.w || ty >= this.B.M.h) return;
+    if (['idle', 'move'].includes(this.mode)) this.cursor = [tx, ty];
+    else if (this.mode === 'target') { const k = this.targets.list.findIndex((u) => u.x === tx && u.y === ty); if (k >= 0) { this.targets.i = k; this.cursor = [tx, ty]; } }
+  }
+  pointMenu(x, y) { // a mouse over an open menu: returns true if it chose a line
+    const m = this.menu; if (!m || !m.box) return false;
+    const [mx, my, mw] = m.box, k = Math.floor((y - my - 6) / 11);
+    if (x >= mx && x < mx + mw && k >= 0 && k < m.items.length) { m.i = k; return true; }
+    return false;
+  }
+  confirm() {
+    if (!this.talk && ['idle', 'move', 'act', 'sys', 'items', 'target'].includes(this.mode)) sfx.play('ui-ok');
+    this.confirmRaw();
+  }
+  confirmRaw() {
+    const B = this.B, [cx, cy] = this.cursor;
+    if (this.talk && !this.talk.done) { this.talk.confirm(); if (this.talk.done) { this.talk = null; const a = this.after; this.after = null; a && a(); } return; }
+    if (this.mode === 'idle') {
+      const u = this.unitAt(cx, cy);
+      if (u && u.side === 'blue' && !u.moved) { this.sel = u; this.zone = this.dangerOf(u); this.mode = 'move'; this.inspect = null; return; }
+      if (u && u.side === 'red') { this.inspect = this.inspect === u ? null : u; this.inspectZone = this.inspect && this.dangerOf(u); return; }
+      if (!u && E.recruitSites(B, 'blue').includes(this.idx(cx, cy))) { this.openMuster(this.idx(cx, cy)); return; }
+      this.openMenu('sys', [['end turn', () => this.endTurn()], ['objective', () => this.showGoal()],
+        // begin again: the battle from its first turn, as if it had been lost (the march is only kept between battles)
+        ...(this.ch.restart ? [['begin again', () => this.openMenu('sys', [['begin the battle again', () => { sfx.play('ui-ok'); this.ch.restart(); }], ['no', () => { this.mode = 'idle'; }]])]] : []),
+        ['back', () => { this.mode = 'idle'; }]]);
+      return;
+    }
+    if (this.mode === 'move') {
+      const u = this.sel, i = this.idx(cx, cy);
+      if (!this.zone.move.has(i)) { if (cx === u.x && cy === u.y) this.arrive(u, i); return; }
+      const occ = this.unitAt(cx, cy); if (occ && occ !== u) return;
+      this.arrive(u, i);
+      return;
+    }
+    if (['act', 'sys', 'items'].includes(this.mode)) { const m = this.menu; m.items[m.i][1](); return; }
+    if (this.mode === 'target') {
+      const T = this.targets, t = T.list[T.i], go = () => { this.mode = 'anim'; this.act({ uid: this.sel.id, to: this.pending, kind: T.kind, target: t.id, weapon: T.weapon }); };
+      const k = T.kind === 'attack' && t.talk ? this.killChance(t) : 0; // someone who could be talked down: striking them dead is a choice, not an accident
+      if (k > 0) { const nm = (t.name || 'them').split(' ')[0]; this.openMenu('act', [[`strike: ${Math.round(k * 100)}% to kill ${nm}`, go], ['hold back', () => this.openActions()]]); return; }
+      go();
+    }
+  }
+  cancel() {
+    if (this.talk && !this.talk.done) { this.talk.confirm(); return; }
+    if (['move', 'act', 'target', 'items', 'sys'].includes(this.mode)) sfx.play('ui-back');
+    if (this.mode === 'move') { this.mode = 'idle'; this.sel = null; return; }
+    if (this.mode === 'act') { const u = this.sel, a = this.S.actor(u.id); a.x = u.x * 16; a.y = u.y * 16; this.mode = 'move'; return; }
+    if (this.mode === 'target' || this.mode === 'items') { this.openActions(); return; }
+    if (this.mode === 'sys') { this.mode = 'idle'; return; }
+    if (this.mode === 'idle') { this.inspect = null; }
+  }
+
+  // ------------------------------------------------------------------ the player's turn
+  arrive(u, i) {
+    this.pending = i;
+    const [tx, ty] = this.tileOf(i), path = i === this.zone.r.start ? [] : E.pathTo(this.B, this.zone.r, i);
+    this.mode = 'walk';
+    this.play([{ type: 'move', uid: u.id, path }], () => this.openActions(), true);
+    this.cursor = [tx, ty];
+  }
+  openActions() {
+    const B = this.B, u = this.sel, [x, y] = this.tileOf(this.pending), items = [];
+    const foes = (k) => B.units.filter((v) => !v.dead && v.side !== u.side && E.armsFor(B, u, E.manhattan(x, y, v.x, v.y)).length);
+    const att = foes();
+    if (att.length) items.push(['attack', () => this.chooseTarget('attack', att)]);
+    if (E.weaponOf(u).heal) {
+      const hurt = B.units.filter((v) => !v.dead && v.side === u.side && v !== u && v.hp < v.maxhp && E.canMend(u, v, x, y));
+      if (hurt.length) items.push(['heal', () => this.chooseTarget('heal', hurt)]);
+    }
+    const talkers = E.talkTargets(B, u, x, y);
+    if (talkers.length) items.push(['talk', () => this.chooseTarget('talk', talkers)]);
+    const keep = B.M.keeps.red;
+    if (B.R.seize === 1 && x === keep[0] && y === keep[1] && E.canSeize(B, u)) items.unshift(['seize', () => { this.mode = 'anim'; this.act({ uid: u.id, to: this.pending, kind: 'wait' }); }]);
+    if (E.itemSlots(u).length) items.push(['items', () => this.openItems()]);
+    items.push(['wait', () => { this.mode = 'anim'; this.act({ uid: u.id, to: this.pending, kind: 'wait' }); }]);
+    this.openMenu('act', items);
+  }
+  openItems() {
+    const u = this.sel, slots = E.itemSlots(u);
+    this.openMenu('items', [...slots.map((k) => [`${E.itemInfo(u.items[k].id).name} ${u.items[k].uses}`, () => { this.mode = 'anim'; this.act({ uid: u.id, to: this.pending, kind: 'item', item: k }); }]), ['back', () => this.openActions()]]);
+  }
+  /** Muster at a castle or fort we hold: every class we can pay for, its price beside it. */
+  openMuster(at) {
+    const B = this.B, gold = B.gold.blue, full = E.armySize(B, 'blue') >= B.cap.blue;
+    const items = full ? [['the army is full', () => { this.mode = 'idle'; }]] : E.CLASS_IDS.filter((c) => E.CLASSES[c].cost <= gold).map((c) => [`${E.CLASSES[c].name.toLowerCase()}  ${E.CLASSES[c].cost}`, () => {
+      this.mode = 'anim';
+      this.play(this.rule(E.apply(B, { kind: 'recruit', cls: c, to: at })), () => this.afterAct());
+    }]);
+    if (!items.length) items.push([`${gold} gold: not enough`, () => { this.mode = 'idle'; }]);
+    items.push(['back', () => { this.mode = 'idle'; }]);
+    this.openMenu('sys', items);
+  }
+  openMenu(mode, items) { this.menu = { items, i: 0 }; this.mode = mode; }
+  chooseTarget(kind, list) {
+    const u = this.sel, [x, y] = this.tileOf(this.pending);
+    let weapon = null;
+    if (kind === 'attack') { const arms = E.armsFor(this.B, u, E.manhattan(x, y, list[0].x, list[0].y)); weapon = arms.includes(u.eq) ? u.eq : arms[0]; }
+    this.targets = { kind, list, i: 0, weapon };
+    this.cursor = [list[0].x, list[0].y];
+    this.mode = 'target';
+  }
+  /** the chance this attack kills t, from where the selected unit will stand, with the chosen weapon */
+  killChance(t) {
+    const B = this.B, T = this.targets, u = this.sel, [x, y] = this.tileOf(this.pending);
+    const eq = u.eq, ux = u.x, uy = u.y; if (T.weapon != null) u.eq = T.weapon; u.x = x; u.y = y;
+    const f = E.forecast(B, u, x, y, t); u.x = ux; u.y = uy; u.eq = eq;
+    return E.odds(B, f, u.hp, t.hp).kill;
+  }
+  endTurn() { this.mode = 'anim'; this.sel = null; this.inspect = null; this.phaseEnd(); }
+  showGoal() { this.mode = 'idle'; this.talk = new Dialogue([[null, this.ch.goal || 'Rout the enemy.']]); this.after = null; }
+  act(a) {
+    const ev = this.rule(E.apply(this.B, a));
+    const u = this.B.units[a.uid];
+    this.sel = null;
+    // the walk already played while choosing; don't walk it twice
+    this.play(ev.filter((e) => !(e.type === 'move' && e.uid === u.id && u.side === 'blue')), () => this.afterAct());
+  }
+  /** pass the rules' events to whoever is keeping the record, and on to the stage */
+  rule(ev) { if (this.onEvents) this.onEvents(this.B, ev); return ev; }
+  afterAct() {
+    if (this.B.over) return this.finish();
+    if (this.B.side === 'blue') {
+      if (this.B.units.every((v) => v.dead || v.side !== 'blue' || v.moved)) return this.phaseEnd();
+      this.mode = 'idle';
+    }
+  }
+  phaseEnd() {
+    const ev = this.rule(E.endPhase(this.B));
+    this.play(ev, () => { if (this.B.over) return this.finish(); this.phaseBanner(this.B.side); });
+  }
+
+  // ------------------------------------------------------------------ the enemy's turn
+  enemyTurn() {
+    this.mode = 'anim';
+    const next = () => {
+      if (this.B.over) return this.finish();
+      const a = E.aiAction(this.B, this.policy);
+      if (!a) return this.phaseEnd();
+      const ev = this.rule(E.apply(this.B, a));
+      const u = this.B.units[a.uid];
+      if (u && !u.dead) this.cursor = [u.x, u.y];
+      this.play(ev, next);
+    };
+    next();
+  }
+
+  // ------------------------------------------------------------------ the end
+  finish() {
+    const B = this.B, won = B.over === 'blue';
+    this.mode = 'over';
+    this.banner = { text: won ? 'victory' : B.over === 'draw' ? 'the night ends' : 'defeat', side: won ? 'blue' : 'red', t: 0, dur: 1600, hold: true, then: () => {
+      this.banner = null;
+      const said = won ? this.ch.win : this.ch.lose; // a chapter may say different things depending on how it ended
+      this.talk = new Dialogue((typeof said === 'function' ? said(B) : said) || []);
+      this.after = () => this.onEnd && this.onEnd(B.over, B);
+      if (this.talk.done) { this.talk = null; this.after(); }
+    } };
+  }
+
+  // ------------------------------------------------------------------ event playback (the stage performs; see stage/choreo.js)
+  play(evs, done, fast = false) { this.S.play(evs, done, { fast }); }
+  /** Stop the performance for a conversation; carry on when it is read. */
+  pauseFor(d) {
+    if (d.done) return;
+    this.talk = d; this.S.dir.held = true;
+    this.after = () => { this.S.dir.release(); };
+  }
+  /** the player's presentation controls: animation speed, replay the last action, hurry while held */
+  cycleSpeed() {
+    const order = ['normal', 'fast', 'instant'], next = order[(order.indexOf(this.S.dir.speed) + 1) % order.length];
+    this.S.setSpeed(next); this.note = { text: `battle animation: ${next}`, t: 1200 }; sfx.play('ui-ok');
+  }
+  replay() {
+    if (this.mode !== 'idle' || !this.S.replay()) return;
+    this.mode = 'replay'; this.note = { text: 'replaying the last action', t: 1200 };
+    this.S.dir.call(() => { this.mode = 'idle'; });
+  }
+  hold(on) { this.S.boost(on && !['idle', 'move', 'act', 'sys', 'items', 'target'].includes(this.mode)); }
+
+  // ------------------------------------------------------------------ the clock
+  update(dt) {
+    if (this.talk) this.talk.update(dt);
+    if (this.banner) { this.banner.t += dt; if (this.banner.t >= this.banner.dur) this.banner.then(); }
+    if (this.note) { this.note.t -= dt; if (this.note.t <= 0) this.note = null; }
+    this.S.update(dt);
+  }
+
+  // ------------------------------------------------------------------ drawing
+  draw(ctx, now) {
+    const B = this.B, y0 = this.y0, S = this.S;
+    ctx.fillStyle = HM.P.K; ctx.fillRect(0, 0, 320, 180); // behind the field, where a shake shows the edge
+    ctx.save();
+    ctx.translate(S.cam.x, S.cam.y);
+    this.field.draw(ctx, now, B);
+    // reach: Mist where the unit can go, Clay where it can strike; the grid shows only here
+    const zone = this.mode === 'move' ? this.zone : this.mode === 'idle' && this.inspect ? this.inspectZone : null;
+    if (zone) {
+      const enemy = this.mode === 'idle';
+      const moveSet = zone.move, hit = new Set(); zone.hit.forEach((v, i) => { if (v && !moveSet.has(i)) hit.add(i); });
+      this.wash(ctx, moveSet, enemy ? HM.P.S : HM.P.b, enemy ? HM.P.F : HM.P.U, now);
+      this.wash(ctx, hit, HM.P.R, HM.P.S, now);
+      if (this.mode === 'move') this.drawPath(ctx);
+    }
+    if (this.mode === 'target') {
+      const t = this.targets.list[this.targets.i];
+      this.wash(ctx, new Set([this.idx(t.x, t.y)]), this.targets.kind === 'attack' ? HM.P.R : HM.P.b, HM.P.w, now);
+    }
+    if (B.R.economy) for (const [k, side] of Object.entries(B.own)) { // who holds what: a pennant on each village, castle and fort
+      const i = +k, [x, y] = this.tileOf(i), X = x * 16 + this.x0 + 12, Y = y * 16 + y0 + 1, c = side === 'blue' ? HM.P.U : HM.P.a;
+      ctx.fillStyle = HM.P.K; ctx.fillRect(X - 1, Y - 1, 1, 9); ctx.fillRect(X, Y - 1, 5, 5);
+      ctx.fillStyle = c; ctx.fillRect(X, Y, 4, 3);
+    }
+    // units, back to front, with the ground's say over their feet
+    S.drawUnits(ctx, now, {
+      mapFor: (u) => (u.moved && u.side === B.side && B.side === 'blue' && this.mode !== 'banner' ? SPENT : null),
+      decorate: (c, u, X, Y, w) => { if (!u.lead) return; const cX = X + 3 + (w - 24) / 2, cY = Y + 3; c.fillStyle = HM.P.Y; c.fillRect(cX, cY, 3, 1); c.fillRect(cX, cY - 1, 1, 1); c.fillRect(cX + 2, cY - 1, 1, 1); }, // a small crown over each commander
+    });
+    this.field.front(ctx);
+    S.drawOver(ctx, now);
+    ctx.restore();
+    // the interface does not shake: numbers, cursor, panels
+    const p = new HM.Pix(320, 180);
+    S.drawPopups(p);
+    if (['idle', 'move', 'target', 'sys', 'act', 'items', 'walk'].includes(this.mode)) this.drawCursor(p, now);
+    if (['idle', 'move'].includes(this.mode)) this.drawInfo(p);
+    if (this.mode === 'target') this.drawForecast(p);
+    if (['act', 'sys', 'items'].includes(this.mode)) this.drawMenu(p, now);
+    if (this.note) { const w = HM.textWidth(this.note.text) + 16; HM.panel(p, 160 - w / 2, 4, w, 20); HM.text(p, this.note.text, 160 - w / 2 + 8, 10, 'k'); }
+    this.drawTurn(p);
+    p.draw(ctx, 0, 0);
+    if (this.banner) this.drawBanner(ctx, now);
+    if (this.talk) this.talk.draw(ctx, now);
+  }
+  wash(ctx, set, fill, edge, now) {
+    const y0 = this.y0, a = 0.42 + 0.06 * Math.sin(now / 300);
+    ctx.fillStyle = fill; ctx.globalAlpha = a;
+    for (const i of set) { const [x, y] = this.tileOf(i); ctx.fillRect(x * 16 + this.x0, y * 16 + y0, 16, 16); }
+    ctx.globalAlpha = 0.9; ctx.fillStyle = edge;
+    for (const i of set) {
+      const [x, y] = this.tileOf(i), X = x * 16 + this.x0, Y = y * 16 + y0, has = (xx, yy) => set.has(this.idx(xx, yy)) && xx >= 0 && xx < this.B.M.w;
+      if (!has(x, y - 1)) ctx.fillRect(X, Y, 16, 1); if (!has(x, y + 1)) ctx.fillRect(X, Y + 15, 16, 1);
+      if (!has(x - 1, y)) ctx.fillRect(X, Y, 1, 16); if (!has(x + 1, y)) ctx.fillRect(X + 15, Y, 1, 16);
+    }
+    ctx.globalAlpha = 1;
+  }
+  drawPath(ctx) {
+    const i = this.idx(...this.cursor); if (!this.zone.move.has(i)) return;
+    const path = [[this.sel.x, this.sel.y], ...E.pathTo(this.B, this.zone.r, i)];
+    for (const [col, pad] of [[HM.P.k, 1], [HM.P.w, 0]]) {
+      ctx.fillStyle = col;
+      for (let k = 0; k + 1 < path.length; k++) {
+        const [ax, ay] = path[k], [bx, by] = path[k + 1];
+        ctx.fillRect(Math.min(ax, bx) * 16 + this.x0 + 6 - pad, Math.min(ay, by) * 16 + this.y0 + 7 - pad, Math.abs(bx - ax) * 16 + 3 + 2 * pad, Math.abs(by - ay) * 16 + 3 + 2 * pad);
+      }
+    }
+  }
+  drawCursor(p, now) {
+    const [cx, cy] = this.cursor, b = Math.floor(now / 400) % 2, X = cx * 16 + this.x0 - b, Y = cy * 16 + this.y0 - b, Z = 15 + 2 * b;
+    for (const [sx, sy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+      const ox = X + sx * Z, oy = Y + sy * Z, hx = sx ? -1 : 1, hy = sy ? -1 : 1;
+      for (let i = 0; i < 5; i++) { p.set(ox + hx * i, oy, 'w'); p.set(ox, oy + hy * i, 'w'); p.set(ox + hx * i, oy - hy, 'K'); p.set(ox - hx, oy + hy * i, 'K'); }
+    }
+  }
+  drawInfo(p) {
+    const B = this.B, [cx, cy] = this.cursor, right = cx * 16 + this.x0 < 160;
+    const u = this.unitAt(cx, cy);
+    if (u) {
+      const x = right ? 206 : 6, name = u.name || (u.side === 'red' ? FOE[u.look] || 'Grey Pennant' : E.CLASSES[u.cls].name);
+      HM.panel(p, x, 6, 108, 42);
+      HM.text(p, name.length > 18 ? name.slice(0, 18) : name, x + 8, 11, 'k');
+      HM.text(p, `${E.CLASSES[u.cls].name.toLowerCase()}  lv ${u.level}`, x + 8, 21, 'x');
+      HM.text(p, 'hp', x + 8, 32, 'k'); HM.hpBar(p, x + 22, 34, this.S.hpOf(u), u.maxhp, 50, u.side === 'blue' ? 'T' : 'R');
+      HM.text(p, `${this.S.hpOf(u)}`, x + 80, 32, 'k');
+    }
+    const key = `${cx},${cy}`, T = E.TERRAIN[E.tileAt(B, cx, cy)];
+    const label = (this.field.places && this.field.places[key]) || T.name.toLowerCase();
+    const x = right ? 236 : 6, w = Math.max(70, HM.textWidth(label) + 16);
+    HM.panel(p, right ? 314 - w : 6, 148, w, 28);
+    HM.text(p, label, (right ? 314 - w : 6) + 8, 153, 'k');
+    HM.text(p, `def ${T.def}  avo ${T.avo}`, (right ? 314 - w : 6) + 8, 164, 'x');
+  }
+  drawForecast(p) {
+    const B = this.B, T = this.targets, t = T.list[T.i], u = this.sel, [x, y] = this.tileOf(this.pending);
+    const left = t.x >= 10, X = left ? 6 : 214, W = 100;
+    HM.panel(p, X, 6, W, 84);
+    const nm = (v) => (v.name || (v.side === 'red' ? 'Pennant' : E.CLASSES[v.cls].name)).split(' ').slice(-1)[0];
+    if (T.kind === 'attack') {
+      if (T.weapon != null && T.weapon !== u.eq) { /* forecast with the chosen weapon */ }
+      const eq = u.eq; if (T.weapon != null) u.eq = T.weapon;
+      const ux = u.x, uy = u.y; u.x = x; u.y = y;
+      const f = E.forecast(B, u, x, y, t); u.x = ux; u.y = uy; u.eq = eq;
+      HM.text(p, nm(u), X + 8, 11, 'u'); HM.text(p, nm(t), X + 58, 11, 's');
+      const row = (label, a, b, k) => { HM.text(p, a, X + 8, 24 + k * 11, 'k'); HM.text(p, label, X + 38, 24 + k * 11, 'x'); HM.text(p, b, X + 70, 24 + k * 11, 'k'); };
+      row('hp', `${this.S.hpOf(u)}`, `${this.S.hpOf(t)}`, 0);
+      row('dmg', `${f.A.dmg}${f.A.n > 1 ? 'x2' : ''}`, f.D ? `${f.D.dmg}${f.D.n > 1 ? 'x2' : ''}` : '-', 1);
+      row('hit', `${f.A.hit}`, f.D ? `${f.D.hit}` : '-', 2);
+      row('crit', `${f.A.crit}`, f.D ? `${f.D.crit}` : '-', 3);
+      const tri = E.triangle(B, u, t);
+      if (tri) HM.text(p, tri > 0 ? '▲' : '▼', X + 88, 35, tri > 0 ? 'T' : 'R');
+      HM.text(p, E.weaponOf(u).name, X + 8, 70, 'x');
+    } else if (T.kind === 'heal') {
+      HM.text(p, `heal ${nm(t)}`, X + 8, 11, 'k'); HM.text(p, `+${E.healAmount(B, u, t)} hp`, X + 8, 24, 'T');
+    } else { HM.text(p, `talk to ${nm(t)}`, X + 8, 11, 'k'); }
+  }
+  drawMenu(p, now) {
+    const m = this.menu, [cx, cy] = this.cursor, w = Math.max(54, ...m.items.map(([s]) => HM.textWidth(s) + 26)), h = m.items.length * 11 + 10;
+    const sx = cx * 16 + this.x0, x = sx < 192 ? Math.min(314 - w, sx + 22) : Math.max(6, sx - w - 6), y = Math.max(6, Math.min(174 - h, cy * 16 - 8));
+    m.box = [x, y, w];
+    HM.panel(p, x, y, w, h);
+    m.items.forEach(([s], i) => HM.text(p, s, x + 16, y + 6 + i * 11, i === m.i ? 'k' : 'x'));
+    p.stamp(['.KKK.....', 'KwwwKKKK.', 'KwVwwwwwK', 'KwVVKKKK.', 'KvVVwK...', '.KvvVK...', '..KKK....'], x + 3 + (Math.floor(now / 300) % 2), y + 6 + m.i * 11);
+  }
+  drawTurn(p) {
+    const B = this.B, s = `turn ${B.turn}${B.timeWin === 'blue' ? ` of ${B.R.turnLimit}` : ''}${B.R.economy ? `   gold ${B.gold.blue}` : ''}`, w = HM.textWidth(s) + 12;
+    if (['idle', 'move'].includes(this.mode) && this.cursor[1] > 1) { HM.panel(p, 160 - w / 2, 2, w, 16); HM.text(p, s, 160 - w / 2 + 6, 6, 'x'); }
+  }
+  drawBanner(ctx, now) {
+    const b = this.banner, k = b.t / b.dur, p = new HM.Pix(320, 180);
+    const slide = b.hold ? Math.min(1, k * 4) : k < 0.2 ? k / 0.2 : k > 0.8 ? (1 - k) / 0.2 : 1;
+    const w = 320, h = 24, y = 78;
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if ((i + j) % 2 === 0 || slide > 0.5) p.set(i, y + j, j === 0 || j === h - 1 ? 'K' : b.side === 'blue' ? 'u' : 's');
+    p.hline(0, 319, y + 1, b.side === 'blue' ? 'T' : 'R');
+    const tw = HM.textWidth(b.text);
+    HM.text(p, b.text, Math.round(160 - tw / 2 + (1 - slide) * 140), y + 8, 'w', 'K');
+    ctx.globalAlpha = Math.min(1, slide * 1.2); p.draw(ctx, 0, 0); ctx.globalAlpha = 1;
+  }
+}

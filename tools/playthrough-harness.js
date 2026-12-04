@@ -1,0 +1,221 @@
+// Playthrough harness (tools/playthrough.py injects it into the running game). Plays Act I like a curious player and logs what is read.
+window.H = (() => {
+  const G = window.hollowmarch;
+  const log = []; let E = null, POLICY = null, P = null;
+  // a doctrine is a kind of player. policy: the AI the company plays with (null: rotate on retries); hold: turns it
+  // keeps its ground before advancing; talk: false strips every talk from the field; spare: the largest kill chance it
+  // will accept against someone who could be talked down (null: any); tries: attempts before a chapter ends the
+  // campaign (or a band is given up); force: diagnostic only, win anyway after the tries run out.
+  let D = { name: 'curious', policy: null, hold: 0, talk: true, spare: null, tries: 3, bandTries: 3, force: true, seed: 1, mode: 'casual' };
+  let failed = null, firstPromotable = null;
+  const hashOf = (s) => { let k = 7; for (const ch of String(s)) k = (k * 31 + ch.charCodeAt(0)) >>> 0; return k; };
+  const S = () => G.screen;
+  const seenTalk = new WeakSet();
+  let segment = 'boot';
+  const ev = (type, data = {}) => log.push({ seg: segment, steps: G.save.steps || 0, stage: stageOf(), type, ...data });
+  const stageOf = () => { const f = G.save.flags || {}; return f.crownfall ? 3 : f.greywater ? 2 : f.smoke ? 1 : 0; };
+  const kind = (s) => s.B ? 'battle' : s.room ? 'interior' : s.seat ? 'camp' : s.fog ? 'world' : s.wares ? 'shop' : s.items ? 'title' : 'interlude';
+
+  function recordTalk(d, where) {
+    if (!d || seenTalk.has(d)) return; seenTalk.add(d);
+    const pages = d.pages.map((p) => ({ who: p.who, text: p.lines.join(' ') }));
+    if (pages.length) ev('talk', { where, pages });
+  }
+  function drainTalk(s, where) {
+    let n = 0;
+    while (s.talk && !s.talk.done && n++ < 2000) { recordTalk(s.talk, where); s.talk.t = 1e9; s.confirm(); if (G.screen !== s) return; }
+  }
+  // menu choice policy: regexes tried in order against item labels
+  let PREF = [];
+  function choose(m) {
+    const labels = m.items.map((x) => x[0]);
+    let k = -1;
+    for (const re of PREF) { k = labels.findIndex((l) => re.test(l)); if (k >= 0) break; }
+    if (k < 0) k = labels.length - 1; // the cautious default: not yet / keep walking / slip away
+    ev('menu', { title: m.title, options: labels, chose: labels[k] });
+    m.i = k;
+  }
+
+  function autoBattle(s) {
+    const B = s.B;
+    recordTalk(s.talk, 'battle-intro'); s.talk = null; s.after = null;
+    const name = s.ch.id || s.ch.goal?.slice(0, 40);
+    const notes = [];
+    const rule = s.rule.bind(s);
+    s.rule = (evs) => { for (const e of evs) { if (e.type === 'visit') notes.push(['visit', `${e.title}. ${e.text}`]); if (e.type === 'talk') notes.push(['talk', (e.lines || []).map((l) => l.join(': ')).join(' / ')]); if (e.type === 'raze') notes.push(['raze', e.title]); if (e.type === 'shift' && e.note) notes.push(['shift', e.note]); if (e.type === 'arrive' && e.note) notes.push(['arrive', e.note]); } return rule(evs); };
+    let n = 0; const blue0 = B.units.filter((u) => u.side === 'blue').map((u) => u.name || u.cls);
+    const tries = (autoBattle.tries[name] = (autoBattle.tries[name] || 0) + 1);
+    // the prologue is Garran's night, not the company's: every kind of player plays it the same way, until it is won
+    const pro = name === 'prologue', pol = (!pro && D.policy) || ['tactician', 'aggressive', 'cautious'][(tries - 1) % 3];
+    const band = String(name).startsWith('band:'), cap = pro ? Infinity : band ? D.bandTries : D.tries, hold = pro ? 0 : D.hold, spare = pro ? null : D.spare;
+    B.rng = E.makeRng((D.seed * 7919 + tries * 104729 + hashOf(name)) >>> 0); // a new attempt is a new battle
+    if (!D.talk) for (const u of B.units) if (u.side === 'red') delete u.talk;
+    for (const u of B.units) u._stay = !!u.stay;
+    if (tries > cap) {
+      if (D.force) { B.over = 'blue'; B.reason = 'forced-by-harness'; }
+      else if (band) { B.over = 'red'; B.reason = 'given-up'; const id = name.slice(5); G.save.bands[id].rest = 9999; ev('band-avoided', { name }); }
+      else { failed = name; ev('campaign-failed', { name, attempts: tries - 1 }); return; }
+    }
+    const kills = { red: 0 };
+    while (!B.over && n++ < 20000) {
+      if (B.side === 'blue') for (const u of B.units) if (u.side === 'blue') u.stay = u._stay || B.turn <= hold;
+      let a = E.aiAction(B, B.side === 'blue' ? E.POLICIES[pol] : s.policy);
+      if (a && spare != null && B.side === 'blue' && a.kind === 'attack' && B.units[a.target].talk && killChance(B, a) > spare) a = { ...a, kind: 'wait' }; // hold back
+      const evs = a ? E.apply(B, a) : E.endPhase(B);
+      for (const e of evs) if (e.type === 'die' && B.units[e.uid].side === 'red') kills.red++;
+      s.rule(evs);
+    }
+    const blue = B.units.filter((u) => u.side === 'blue'), red = B.units.filter((u) => u.side === 'red');
+    ev('battle', { name, attempt: tries, policy: pol, goal: s.ch.goal, result: B.over, reason: B.reason, turns: B.turn, limit: B.R.turnLimit,
+      blueStart: blue0.length, blueDown: blue.filter((u) => u.dead).map((u) => u.name || u.cls), redTotal: red.length, redDown: red.filter((u) => u.dead).length,
+      lowHp: blue.filter((u) => !u.dead && u.hp * 3 <= u.maxhp).map((u) => u.name || u.cls), notes, redKilled: kills.red,
+      talked: notes.filter(([k]) => k === 'talk').length });
+    s.finish(); s.update(5000); // the victory banner, then the closing lines
+    drainTalk(s, 'battle-end');
+  }
+
+  autoBattle.tries = {};
+  function killChance(B, a) {
+    const u = B.units[a.uid], t = B.units[a.target], w = B.M.w, ux = u.x, uy = u.y, eq = u.eq;
+    u.x = a.to % w; u.y = (a.to / w) | 0; if (a.weapon != null) u.eq = a.weapon;
+    const k = E.odds(B, E.forecast(B, u, u.x, u.y, t), u.hp, t.hp).kill;
+    u.x = ux; u.y = uy; u.eq = eq; return k;
+  }
+  function doInterior(s) {
+    drainTalk(s, 'interior');
+    const passes = 3;
+    // whatever ends the room (Hollowmarch's hearing: the bell rings, and the company goes) is talked to last
+    const all = () => { const xs = [...s.npcs, ...s.room.things]; return [...xs.filter((it) => !(it.ends && it.ends(s.ctx))), ...xs.filter((it) => it.ends && it.ends(s.ctx))]; };
+    for (let p = 0; p < passes; p++) {
+      for (const it of all()) {
+        if (G.screen !== s) return;
+        if (it.when && !it.when(s.ctx)) continue;
+        if (!it.lines) continue;
+        const lines = it.lines(s.ctx).filter(Boolean);
+        const key = it.id + '#' + JSON.stringify(lines).length;
+        if (doInterior.seen.has(key)) continue; doInterior.seen.add(key);
+        s.say(lines, () => { if (it.after) it.after(s.ctx, s); });
+        drainTalk(s, 'interior:' + it.id);
+      }
+    }
+    if (G.screen === s) s.leave();
+  }
+  doInterior.seen = new Set();
+
+  /** resolve whatever is on screen until the company stands idle on the map */
+  function settle() {
+    for (let guard = 0; guard < 500; guard++) {
+      if (failed) return 'failed';
+      const s = S(), k = kind(s);
+      if (k === 'world') {
+        if (s.mapOpen) { s.mapOpen = false; continue; }
+        if (s.walk) { s.update(1000); continue; }
+        if (s.talk) { drainTalk(s, 'world'); continue; }
+        if (s.menu) { choose(s.menu); s.confirm(); continue; }
+        if (!firstPromotable && G.company().some((sp) => P.canPromote(G.save, sp.name, sp.cls).ok)) { firstPromotable = { steps: G.save.steps, stage: stageOf(), won: (G.save.chron || {}).wins }; ev('promotable', firstPromotable); }
+        if (D.promote !== false) promoteReady(); // a player looks at the company screen when the badge shows
+        return 'idle';
+      }
+      if (k === 'battle') { autoBattle(s); continue; }
+      if (k === 'camp') { drainTalk(s, 'camp'); continue; }
+      if (k === 'interior') { doInterior(s); continue; }
+      if (k === 'shop') { ev('shop', { coin: G.save.coin }); s.talk = null; s.cancel(); continue; } // looks at the wall, buys nothing (yet)
+      if (k === 'interlude' || k === 'title') { s.update && s.update(5000); s.confirm(); continue; }
+    }
+    return 'stuck';
+  }
+
+  /** walk to (tx, ty) by the shortest open way, one step at a time, settling whatever happens on the road */
+  function walkTo(tx, ty, maxSteps = 400) {
+    let taken = 0;
+    for (let tries = 0; tries < 60; tries++) {
+      if (settle() !== 'idle') return 'stuck';
+      const w = S();
+      if (w.wren.x === tx && w.wren.y === ty) return 'arrived';
+      const path = bfs(w, tx, ty); if (!path) { ev('blocked', { to: [tx, ty], at: [w.wren.x, w.wren.y] }); return 'blocked'; }
+      for (const [nx, ny] of path) {
+        const s = S(); if (kind(s) !== 'world' || s.talk || s.menu) break;
+        if (!s.tryStep(nx - s.wren.x, ny - s.wren.y)) break;
+        s.update(1000); taken++;
+        if (taken > maxSteps) return 'far';
+        const t = S(); if (kind(t) !== 'world' || t.talk || t.menu) break;
+      }
+    }
+    settle();
+    const w = S(); return w.wren && w.wren.x === tx && w.wren.y === ty ? 'arrived' : 'gave-up';
+  }
+  function bfs(w, tx, ty) {
+    const WW = 56, WH = 40, k = (x, y) => y * WW + x, prev = new Map([[k(w.wren.x, w.wren.y), -1]]), q = [[w.wren.x, w.wren.y]];
+    const D = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    while (q.length) {
+      const [x, y] = q.shift(); if (x === tx && y === ty) break;
+      for (const [dx, dy] of D) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= WW || ny >= WH || prev.has(k(nx, ny)) || !w.open(nx, ny)) continue; prev.set(k(nx, ny), k(x, y)); q.push([nx, ny]); }
+    }
+    if (!prev.has(k(tx, ty))) return null;
+    const out = []; for (let c = k(tx, ty); c !== k(w.wren.x, w.wren.y); c = prev.get(c)) out.unshift([c % WW, (c / WW) | 0]);
+    return out;
+  }
+  /** make camp, as many times as there is something to say (or n times) */
+  function camp(n = 99) {
+    let heard = 0;
+    while (heard < n && G.camp.waiting() > 0) { G.camp.run(); settle(); heard++; }
+    ev('camp', { heard, left: G.camp.waiting() });
+    return heard;
+  }
+  /** the march's own menu at a battle place */
+  function marchIn(tx, ty, pref) { PREF = pref; const r = walkTo(tx, ty); return r; }
+
+  /** what a player does at the company screen: pin an insignia on whoever is ready, the captain first */
+  function promoteReady() {
+    const order = ['Wren', 'Sir Garran Vale', 'Maud Fenner', 'Brother Ansel', 'Tamsin Hale', 'Corlis'], out = [];
+    for (const name of order) {
+      const sp = G.company().find((s) => s.name === name); if (!sp) continue;
+      if (!P.canPromote(G.save, name, sp.cls).ok) continue;
+      const to = P.promote(G.save, name, sp.cls, (sp.items || []).map((it) => (typeof it === 'object' ? it : { id: it, uses: null })));
+      if (to) { out.push([name, to]); ev('promote', { name, to }); }
+    }
+    return out;
+  }
+  async function init() {
+    E = await import('/rules/engine.js');
+    P = await import('/progress.js');
+    POLICY = E.POLICIES.tactician;
+    localStorage.clear();
+    return 'ok';
+  }
+  function start() {
+    segment = 'prologue';
+    G.screen.confirm(); // title -> the choice of march
+    if (S().modes) { S().i = Math.max(0, S().modes.findIndex((m) => m.id === (D.mode || 'casual'))); S().confirm(); } // -> prologue battle
+    settle();
+    return kind(S());
+  }
+  /** the campaign as it stands: what a strategy comparison reads */
+  function metrics() {
+    const sv = G.save, chron = sv.chron || {}, R = sv.roster || {};
+    const core = ['Wren', 'Sir Garran Vale', 'Maud Fenner', 'Brother Ansel', ...(stageOf() >= 2 ? ['Tamsin Hale', 'Corlis'] : [])];
+    const xpOf = (n) => (R[n] ? ((R[n].level || 1) - 1) * 100 + (R[n].xp || 0) : 0);
+    const battles = log.filter((e) => e.type === 'battle');
+    const carried = Object.values(R).flatMap((r) => (r.items || []).map((i) => i.id));
+    const KEY = ['unsaid', 'saved', 'close', 'hew', 'guard', 'wheel', 'cards', 'cards-again', 'start', 'first', 'street', 'forty', 'jory', 'tolley', 'carrow', 'carrow-broken', 'ferrier', 'carts', 'carts-sent', 'dunmore', 'sluice', 'waited', 'odile', 'veyr'];
+    return {
+      doctrine: D.name, seed: D.seed, failed, completed: !!(sv.flags || {}).crownfall, stage: stageOf(), steps: sv.steps,
+      attempts: battles.length, won: battles.filter((b) => b.result === 'blue').length, lost: battles.filter((b) => b.result !== 'blue').length,
+      forced: battles.filter((b) => b.reason === 'forced-by-harness').length,
+      perBattle: Object.fromEntries(Object.entries(autoBattle.tries)),
+      killed: Object.values(chron.kills || {}).reduce((a, b) => a + b, 0), talkedDown: battles.reduce((a, b) => a + (b.talked || 0), 0),
+      casualties: battles.reduce((a, b) => a + b.blueDown.length, 0), casualtiesInWins: battles.filter((b) => b.result === 'blue').reduce((a, b) => a + b.blueDown.length, 0),
+      xpCore: core.reduce((a, n) => a + xpOf(n), 0), levels: Object.fromEntries(core.map((n) => [n.split(' ').slice(-1)[0], (R[n] || {}).level || 1])),
+      avgLevel: +(core.reduce((a, n) => a + ((R[n] || {}).level || 1), 0) / core.length).toFixed(2),
+      promoted: Object.entries(R).filter(([, r]) => r.cls).map(([n, r]) => `${n}:${r.cls}`), firstPromotable,
+      insignia: (sv.packs || []).filter((i) => i.id === 'insignia').length,
+      items: [...new Set([...(sv.packs || []).map((i) => i.id), ...carried])].filter((i) => !['sword', 'lance', 'bow', 'tome', 'staff', 'vulnerary', 'axe', 'oathblade', 'insignia'].includes(i)),
+      record: Object.keys(sv.record || {}), talks: Object.keys(sv.talks || {}).length, keyScenes: KEY.filter((k) => (sv.talks || {})[k]),
+      found: Object.keys(sv.found || {}).length, fates: Object.fromEntries(Object.entries(sv.bands || {}).map(([k, b]) => [k, b.fate || (b.rest > 999 ? 'avoided' : null)])),
+      mode: sv.mode, lost: sv.lost || [],
+      greywaterHow: (sv.flags || {}).greywaterHow || null, crownfallHow: (sv.flags || {}).crownfallHow || null,
+    };
+  }
+  return { init, start, walkTo, camp, settle, promoteReady, metrics, failed: () => failed,
+    setDoctrine: (d) => { D = { ...D, ...d }; if (d.pref) PREF = d.pref.map((s) => new RegExp(s, 'i')); return D; }, kit: () => ({ packs: G.save.packs, record: Object.keys(G.save.record || {}), got: Object.keys(G.save.got || {}) }), setPref: (a) => { PREF = a.map((s) => new RegExp(s, 'i')); }, seg: (s) => { segment = s; }, log, G, at: () => [S().wren?.x, S().wren?.y], kind: () => kind(S()), save: () => G.save };
+})();

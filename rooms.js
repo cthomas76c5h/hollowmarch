@@ -1,0 +1,725 @@
+// The insides of the march's hidden places (explore.js finds them; interior.js walks them).
+//   the city with no name: a Well-City in a valley behind the mountain, roofless and whole. Its bronze lamplighter
+//     still lights every lamp in the city, and wants the one dark lamp lit (a small errand, a sealed door).
+//   the court under the leaves: the Hollow Folk's hall of living wood, under the hollow oak. It opens only to people
+//     the Hollow Folk owe.
+// Each room is a grid of letters (what blocks, what is what), a painter for that grid, the things to look at and the
+// people to talk to. Lines take ctx: { s, w, fate, found, flags, save }. Proposed canon: see docs/STORY.md.
+import { reveal } from './explore.js';
+import { note } from './progress.js';
+
+const HM = window.HM;
+const T = 16;
+const h2 = (x, y) => (((x * 73856093) ^ (y * 19349663)) >>> 0) % 997;
+
+// ---------------------------------------------------------------- small sprites of their own (24×24 stays for the cast)
+const LAMPLIGHTER = HM.check('lamplighter', [
+  '.......KKK......',
+  '......KNUNK.....',
+  '.....KNUUNnK....',
+  '.....KNFNFnK....',
+  '.....KNNNnnK....',
+  '......KnnnK.....',
+  '.....KNNNNnK....',
+  '....KNUNNNnnK...',
+  '....KNUNNNnnKK..',
+  '....KnNNNNnnKNK.',
+  '....KnNUNNnnK...',
+  '.....KnNNnnK....',
+  '.....KNNNnnK....',
+  '.....KNnKNnK....',
+  '.....KnnKnnK....',
+  '....KKnnKnnKK...',
+  '....KKKK.KKKK...',
+]);
+const CHILD = HM.check('child', [
+  '....KKKK....',
+  '...KQQQQK.N.',
+  '..KQQPPPQKN.',
+  '..KQPKPKPK..',
+  '...KPPPPK...',
+  '....KqqK....',
+  '...KgGGgK...',
+  '..KgGGGGgK..',
+  '..KPgGGgPK..',
+  '...KgGGgK...',
+  '...KhhhhK...',
+  '....KrKrK...',
+  '....KrKrK...',
+  '....KK.KK...',
+]);
+/** a person of the Hollow Folk: the march's militia cut, in reed and moss */
+function folk(cls, map) {
+  return (c, X, Y, now, n) => {
+    const t = (HM.troops && HM.troops.militia && HM.troops.militia[cls]) || null; if (!t) return;
+    const f = Math.floor(now / 520 + (n.x % 2)) % t.length;
+    c.fillStyle = 'rgba(31,28,42,0.4)'; c.fillRect(X + 2, Y + 13, 12, 2);
+    HM.blit(c, t[f], X - 4, Y - 8, { flip: n.flip, map });
+  };
+}
+const REED = { r: 'h', R: 'g', s: 'k', G: 'Y', A: 'a', x: 'y' }; // the reed-cutter's robe, green, with a gold thread
+const FIDDLE = { r: 'n', R: 'N', s: 'u' };
+function drawLamplighter(c, X, Y, now, n) {
+  const p = new HM.Pix(24, 30), bob = n.from ? ((now / 120) | 0) % 2 : 0;
+  p.stamp(LAMPLIGHTER, 4, 10 + bob, { flip: n.flip });
+  const px = n.flip ? 5 : 18; // the pole, and the little flame it carries
+  p.vline(px, 1 + bob, 26 + bob, 'x'); p.set(px, 0 + bob, ((now / 140) | 0) % 3 ? 'F' : 'E'); p.set(px, 1 + bob, 'E');
+  c.fillStyle = 'rgba(31,28,42,0.4)'; c.fillRect(X + 3, Y + 13, 11, 2);
+  p.draw(c, X - 4, Y - 13);
+}
+
+// ---------------------------------------------------------------- painting helpers
+function flags(p, X, Y, w, h, gold = true) { // gold-seamed flagstones
+  for (let py = Y; py < Y + h; py++) for (let px = X; px < X + w; px++) {
+    const rb = Math.floor(py / 6), off = (rb % 2) * 5, col = Math.floor((px + off) / 10);
+    const vj = (px + off) % 10 === 0, hj = py % 6 === 0;
+    let c = 'V';
+    if (hj || vj) c = gold && vj && h2(col, rb) % 4 === 0 ? 'Y' : 'v';
+    else if (h2(px, py) % 41 === 0) c = 'w'; else if (h2(px * 3, py) % 53 === 0) c = 'v';
+    p.set(px, py, c);
+  }
+}
+function grass(p, X, Y, w, h) {
+  for (let py = Y; py < Y + h; py++) for (let px = X; px < X + w; px++) {
+    const n = h2(px >> 1, py >> 1) % 23;
+    p.set(px, py, n === 0 ? 'g' : n === 7 ? 'H' : h2(px, py) % 431 === 0 ? (h2(py, px) % 2 ? 'a' : 'w') : 'G');
+  }
+}
+function peaks(p, I, tall = 20) { // the mountain round the valley, peak by peak, back to front
+  for (let y = 0; y < I.H; y++) for (let x = 0; x < I.W; x++) {
+    if (I.cell(x, y) !== '#') continue;
+    const X = x * T, Y = y * T; p.rect(X, Y, T, T, 'I');
+  }
+  for (let y = 0; y < I.H; y++) for (let x = 0; x < I.W; x++) {
+    if (I.cell(x, y) !== '#') continue;
+    const open = (a, b) => I.cell(a, b) !== '#';
+    const hgt = open(x, y - 1) ? 10 : tall + (h2(x, y) % 8), cx = x * T + 8 + (h2(y, x) % 7) - 3, by = y * T + 16, hw = 12 + (h2(x, y * 3) % 4);
+    p.poly([[cx - hw, by], [cx, by - hgt], [cx, by]], 'L'); p.poly([[cx, by - hgt], [cx + hw, by], [cx, by]], 'l');
+    p.line(cx, by - hgt, cx, by - 1, 'i');
+    if (h2(x, y) % 3 === 0 && hgt > 14) { p.poly([[cx - 3, by - hgt + 5], [cx, by - hgt], [cx + 3, by - hgt + 5]], 'm'); p.set(cx, by - hgt + 1, 'w'); }
+    if (open(x, y + 1)) p.hline(x * T, x * T + 15, by - 1, 'i');
+  }
+}
+/** a low stone wall, roofless, seen from above and in front */
+function walls(p, I, wall = 'H') {
+  for (let y = 0; y < I.H; y++) for (let x = 0; x < I.W; x++) {
+    const c = I.cell(x, y); if (c !== wall && c !== 'X') continue;
+    const X = x * T, Y = y * T, isW = (a, b) => [wall, 'X'].includes(I.cell(a, b));
+    // the top of the wall, stone by stone
+    for (let py = Y - 4; py < Y + 10; py++) for (let px = X; px < X + T; px++) {
+      const rb = Math.floor((py + 40) / 5), off = (rb % 2) * 4, j = (py + 40) % 5 === 0 || (px + off) % 8 === 0;
+      p.set(px, py, j ? 'v' : h2(px, py) % 29 === 0 ? 'w' : 'V');
+    }
+    if (!isW(x, y - 1)) p.hline(X, X + 15, Y - 4, 'w');
+    if (!isW(x - 1, y)) p.vline(X, Y - 4, Y + 9, 'x');
+    if (!isW(x + 1, y)) p.vline(X + 15, Y - 4, Y + 9, 'x');
+    if (!isW(x, y + 1)) { p.rect(X, Y + 10, T, 6, 'v'); p.hline(X, X + 15, Y + 12, 'x'); p.hline(X, X + 15, Y + 15, 'x'); for (let i = 3; i < 16; i += 6) p.vline(X + i + (x % 2) * 2, Y + 10, Y + 12, 'x'); }
+    if (h2(x, y) % 5 === 0) { p.set(X + 4, Y + 9, 'g'); p.set(X + 5, Y + 9, 'G'); p.set(X + 4, Y + 8, 'g'); } // a little grass on top
+  }
+}
+/** roofless walls drawn thin, along the middle of their tiles, joined to their neighbours: top, front face, shadow */
+function thinWalls(p, I) {
+  const W = I.W * T, H = I.H * T, m = new Uint8Array(W * H);
+  const isW = (a, b) => 'HX'.includes(I.cell(a, b)), link = (a, b) => 'HXd'.includes(I.cell(a, b));
+  const fill = (x0, y0, x1, y1) => { for (let y = Math.max(0, y0); y <= Math.min(H - 1, y1); y++) for (let x = Math.max(0, x0); x <= Math.min(W - 1, x1); x++) m[y * W + x] = 1; };
+  for (let y = 0; y < I.H; y++) for (let x = 0; x < I.W; x++) {
+    if (!isW(x, y)) continue;
+    const cx = x * T + 8, cy = y * T + 6, lo = (h2(x, y) % 3 === 0) ? 2 : 0; // a few stretches have crumbled lower
+    fill(cx - 3, cy - 4 + lo, cx + 3, cy + 2);
+    if (link(x - 1, y)) fill(x * T, cy - 4 + lo, cx, cy + 2);
+    if (link(x + 1, y)) fill(cx, cy - 4 + lo, x * T + 15, cy + 2);
+    if (link(x, y - 1)) fill(cx - 3, y * T - 10, cx + 3, cy + 2);
+    if (link(x, y + 1)) fill(cx - 3, cy - 4, cx + 3, y * T + 15 + 6);
+  }
+  const M = (x, y) => x >= 0 && y >= 0 && x < W && y < H && m[y * W + x];
+  // the shadow first, to the lower right, on the ground
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!M(x, y) && (M(x - 2, y - 2) || M(x - 1, y - 3)) && !M(x, y - 1)) { const c = p.get(x, y); if (c && HM.SHADE[c]) p.set(x, y, HM.SHADE[c]); }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (!M(x, y)) continue;
+    const rb = Math.floor(y / 4), off = (rb % 2) * 4, j = y % 4 === 0 || (x + off) % 7 === 0;
+    let c = j ? 'v' : h2(x, y) % 31 === 0 ? 'w' : 'V';
+    if (!M(x, y - 1)) c = 'w'; else if (!M(x - 1, y) || !M(x + 1, y)) c = 'x';
+    p.set(x, y, c);
+    if (!M(x, y + 1)) for (let k = 1; k <= 4; k++) if (!M(x, y + k)) p.set(x, y + k, k === 4 ? 'x' : (x + (k > 2 ? 3 : 0)) % 6 === 0 ? 'x' : 'v'); // the face
+  }
+  // moss on the wall-tops, here and there
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (M(x, y) && M(x, y - 1) && h2(x >> 1, y >> 1) % 37 === 0) p.set(x, y, 'g');
+}
+const shadeOf = (p, x0, y0, w, h) => p.tint(HM.SHADE, () => true, Math.max(0, x0), Math.max(0, y0), Math.min(p.w - 1, x0 + w - 1), Math.min(p.h - 1, y0 + h - 1));
+
+// ---------------------------------------------------------------- the city with no name
+function cityGrid() {
+  const W = 28, H = 20, g = Array.from({ length: H }, () => Array(W).fill('#'));
+  const set = (x, y, c) => { if (x >= 0 && y >= 0 && x < W && y < H) g[y][x] = c; };
+  const rect = (x, y, w, h, c) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) set(x + i, y + j, c); };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if ((x - 13.5) ** 2 / 13.2 ** 2 + (y - 9.8) ** 2 / 9.6 ** 2 <= 1) g[y][x] = ',';
+  rect(7, 6, 14, 8, '.'); rect(13, 14, 2, 6, '.'); rect(1, 9, 6, 2, '.'); rect(21, 9, 3, 2, '.');
+  const house = (x, y, w, h, [dx, dy], door = 'd') => { rect(x, y, w, h, 'H'); rect(x + 1, y + 1, w - 2, h - 2, 'h'); set(dx, dy, door); };
+  house(10, 1, 8, 5, [13, 5]);  // the hall
+  house(2, 3, 5, 5, [4, 7]);    // the weaver's
+  house(21, 2, 4, 5, [22, 6]);  // the jar cupboard
+  house(21, 12, 4, 5, [22, 12]); // the harp
+  house(2, 12, 5, 5, [4, 12]);  // the child's
+  house(8, 15, 4, 4, [11, 16]); house(16, 15, 4, 4, [16, 16]);
+  house(24, 7, 4, 5, [24, 9], 'X'); // the lamp-house, sealed
+  for (const [x, y] of [[13, 9], [14, 9], [13, 10], [14, 10]]) set(x, y, 'W');
+  set(16, 9, 'w');
+  for (const [x, y] of [[10, 8], [17, 8], [10, 11], [17, 11]]) set(x, y, 'b');
+  for (const [x, y] of [[8, 7], [19, 7], [8, 12], [19, 12], [12, 15], [15, 15], [3, 8]]) set(x, y, 'L');
+  set(23, 8, 'D'); set(1, 9, 'o'); set(1, 10, 'o'); set(13, 19, 'g'); set(14, 19, 'g');
+  return g.map((r) => r.join(''));
+}
+const RING = (() => { const r = []; for (let x = 7; x <= 20; x++) r.push([x, 6]); for (let y = 7; y <= 13; y++) r.push([20, y]); for (let x = 19; x >= 7; x--) r.push([x, 13]); for (let y = 12; y >= 7; y--) r.push([7, y]); return r; })();
+const LAMPS = [[8, 7], [19, 7], [8, 12], [19, 12], [12, 15], [15, 15], [3, 8]];
+
+function paintCity(p, I) {
+  const streetish = (x, y) => '.dgWwbX'.includes(I.cell(x, y)) || (['L', 'D', 'o'].includes(I.cell(x, y)) && [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => '.d'.includes(I.cell(x + a, y + b))).length >= 2);
+  for (let y = 0; y < I.H; y++) for (let x = 0; x < I.W; x++) {
+    const c = I.cell(x, y), X = x * T, Y = y * T;
+    if (c === '#') continue;
+    if (c === 'h' || c === 'H' || c === 'X') { flags(p, X, Y, T, T, false); for (let j = 0; j < T; j++) for (let i = 0; i < T; i++) if (h2((X + i) >> 2, (Y + j) >> 2) % 3 === 0) p.set(X + i, Y + j, h2(X + i, Y + j) % 9 ? 'G' : 'g'); }
+    else if (streetish(x, y)) flags(p, X, Y, T, T);
+    else grass(p, X, Y, T, T);
+  }
+  // the plaza: a ring of lapis set into the stone round the well
+  const wx = 14 * T, wy = 10 * T;
+  for (let py = wy - 56; py < wy + 56; py++) for (let px = wx - 90; px < wx + 90; px++) {
+    if (!'.'.includes(I.cell(px >> 4, py >> 4))) continue;
+    const d = Math.hypot((px - wx) / 1.5, py - wy);
+    if (d >= 30 && d < 32) p.set(px, py, 'b'); else if (d >= 29 && d < 33) p.set(px, py, 'B');
+    else if (d >= 44 && d < 45 && h2(px, py) % 3) p.set(px, py, 'b');
+  }
+  peaks(p, I);
+  thinWalls(p, I);
+  // doorways: posts, and the lintel with its name chiselled away
+  for (let y = 0; y < I.H; y++) for (let x = 0; x < I.W; x++) if (I.cell(x, y) === 'd' && 'HX'.includes(I.cell(x - 1, y)) && 'HX'.includes(I.cell(x + 1, y))) {
+    const X = x * T, Y = y * T + 6; p.rect(X - 1, Y - 9, 18, 4, 'V'); p.hline(X - 1, X + 16, Y - 9, 'w'); p.hline(X - 1, X + 16, Y - 5, 'x'); for (let i = 2; i < 15; i += 2) p.set(X + i, Y - 7, h2(x, i) % 2 ? 'x' : 'v');
+  }
+  // the sealed door of the lamp-house, or its doorway once open
+  if (I.cell(24, 9) === 'X') { const X = 24 * T, Y = 9 * T; p.rect(X + 3, Y - 6, 10, 20, 'x'); p.rect(X + 4, Y - 5, 8, 18, 'i'); for (const yy of [Y - 2, Y + 8]) p.hline(X + 4, X + 11, yy, 'N'); p.ellipse(X + 8, Y + 3, 2, 3, 'Y'); p.set(X + 8, Y, 'F'); }
+  // the well, its rim worn into hand-hollows, a child's chalk on its face
+  p.ellipse(wx, wy + 2, 17, 12, 'x'); p.ellipse(wx, wy, 17, 12, 'V'); p.ellipse(wx, wy - 1, 15, 10, 'w'); p.ellipse(wx, wy, 15, 10, 'V');
+  p.ellipse(wx, wy, 11, 7, 'k'); p.ellipse(wx, wy + 1, 9, 5, 'K');
+  for (let a = 0; a < 20; a++) { const t = (a / 20) * Math.PI * 2; p.set(wx + Math.round(Math.cos(t) * 14), wy + Math.round(Math.sin(t) * 9), 'v'); }
+  for (let i = -8; i <= 8; i += 3) { p.set(wx + i, wy + 9, 'w'); p.set(wx + i, wy + 10, 'w'); p.set(wx + i - 1, wy + 11, 'w'); p.set(wx + i + 1, wy + 11, 'w'); } // the chalk crowd
+  // the wheel by the well: iron, gold in its joints
+  { const X = 16 * T + 8, Y = 9 * T + 4; p.rect(X - 1, Y, 3, 12, 'k'); p.ellipse(X, Y, 7, 7, 'k'); p.ellipse(X, Y, 5, 5, 'V'); for (let a = 0; a < 6; a++) { const t = (a / 6) * Math.PI * 2 + 0.3; p.line(X, Y, X + Math.round(Math.cos(t) * 6), Y + Math.round(Math.sin(t) * 6), 'i'); p.set(X + Math.round(Math.cos(t) * 6), Y + Math.round(Math.sin(t) * 6), 'Y'); } p.ellipse(X, Y, 1, 1, 'Y'); }
+  // benches, facing the well
+  for (const [x, y] of [[10, 8], [17, 8], [10, 11], [17, 11]]) { const X = x * T, Y = y * T; p.rect(X + 2, Y + 5, 12, 5, 'V'); p.hline(X + 2, X + 13, Y + 5, 'w'); p.rect(X + 2, Y + 10, 12, 2, 'v'); p.vline(X + 3, Y + 12, Y + 13, 'x'); p.vline(X + 12, Y + 12, Y + 13, 'x'); }
+  // lamp posts (their heads are drawn over the people), and the dark one with its glass swept up at its foot
+  for (const [x, y] of [...LAMPS, [23, 8]]) { const X = x * T, Y = y * T; p.rect(X + 5, Y + 12, 6, 3, 'x'); p.vline(X + 7, Y - 6, Y + 12, 'k'); p.vline(X + 8, Y - 6, Y + 12, 'i'); }
+  if (!I.ctx.found.lit) for (const [ox, oy] of [[4, 14], [6, 15], [11, 14], [10, 15], [12, 15]]) p.set(23 * T + ox, 8 * T + oy, h2(ox, oy) % 2 ? 'U' : 'w');
+  // the overlook: a stone rail where the city stops and the mountain falls away
+  for (const y of [9, 10]) { const X = 1 * T, Y = y * T; p.rect(X + 6, Y - 2, 5, 18, 'v'); p.vline(X + 6, Y - 2, Y + 15, 'w'); p.set(X + 8, Y + 4, 'Y'); }
+  // inside the houses: the hall's stone feast, the weaver's star-cloth, the jars, the harp, the child's bed, the lamp-house
+  { const X = 12 * T, Y = 3 * T; p.rect(X, Y + 2, 64, 9, 'v'); p.rect(X, Y + 1, 64, 8, 'V'); p.hline(X, X + 63, Y + 1, 'w');
+    for (let i = 4; i < 60; i += 9) { p.ellipse(X + i, Y + 5, 2, 1, 'v'); p.set(X + i, Y + 4, 'x'); }
+    p.ellipse(X + 30, Y + 4, 5, 2, 'S'); p.ellipse(X + 30, Y + 4, 5, 2, 'v'); p.hline(X + 27, X + 33, Y + 3, 'w'); // the stone loaf
+    p.ellipse(X + 48, Y + 13, 4, 2, 'L'); p.ellipse(X + 51, Y + 11, 2, 2, 'L'); p.set(X + 52, Y + 10, 'l'); p.set(X + 50, Y + 10, 'l'); } // a stone cat under it
+  { const X = 4 * T, Y = 4 * T; p.rect(X + 1, Y - 2, 14, 14, 'r'); p.rect(X + 3, Y, 10, 10, 'B'); for (let i = 0; i < 9; i++) p.set(X + 4 + (h2(i, 3) % 9), Y + 1 + (h2(3, i) % 8), i % 3 ? 'w' : 'F'); p.hline(X + 3, X + 12, Y + 7, 'x'); for (let i = 3; i < 13; i += 2) p.vline(X + i, Y + 7, Y + 10, 'v'); }
+  for (const x of [22, 23]) { const X = x * T, Y = 3 * T; p.rect(X, Y + 4, 16, 3, 'x'); for (let i = 1; i < 15; i += 5) { p.rect(X + i, Y - 1, 4, 5, ['S', 'R', 'U'][h2(x, i) % 3]); p.rect(X + i + 1, Y + 1, 2, 2, 'w'); } }
+  { const X = 23 * T, Y = 14 * T; p.line(X + 3, Y + 14, X + 3, Y - 4, 'y'); p.line(X + 3, Y - 4, X + 12, Y + 2, 'Y'); p.line(X + 12, Y + 2, X + 12, Y + 14, 'y'); p.hline(X + 2, X + 13, Y + 14, 'y'); }
+  { const X = 5 * T, Y = 15 * T; p.rect(X + 1, Y + 2, 14, 10, 'v'); p.rect(X + 1, Y + 1, 14, 9, 'V'); for (let i = 2; i < 14; i++) for (let j = 2; j < 8; j++) if ((i + j) % 3) p.set(X + i, Y + j, 'm');
+    if (!I.ctx.found.glass) { p.ellipse(X + 8, Y + 4, 3, 3, 'U'); p.set(X + 7, Y + 3, 'W'); } }
+  { const X = 2 * T, Y = 14 * T; for (const [a, b] of [[3, -2], [4, -3], [5, -2], [8, -3], [9, -2], [11, -3], [12, -2], [12, -3]]) p.set(X + a, Y + b, 'w'); } // chalk on the child's wall
+  { const X = 25 * T, Y = 7 * T; p.rect(X + 4, Y + 1, 8, 6, 'n'); p.rect(X + 5, Y + 2, 6, 4, 'N'); p.hline(X + 6, X + 9, Y + 4, 'n'); } // the bronze plate
+}
+/** what moves in the city: lamp flames, the lit door, and the glow round the lamps */
+function animCity(q, now, cx, cy, I) {
+  const lamps = [...LAMPS, ...(I.ctx.found.lit ? [[23, 8]] : [])];
+  for (const [x, y] of lamps) { const X = x * T - cx, Y = y * T - cy; if (X < -20 || X > 340 || Y < -30 || Y > 200) continue; for (let a = 0; a < 10; a++) { const t = a * 0.63 + now / 1600; q.set(X + 8 + Math.round(Math.cos(t) * 9), Y - 10 + Math.round(Math.sin(t) * 6), ((now / 200) | 0) % 2 && a % 2 ? 'S' : null); } }
+  if (I.ctx.found.lamp == null && I.cell(24, 9) !== 'X') { const X = 26 * T - cx, Y = 9 * T - cy; q.vline(X + 8, Y - 2, Y + 12, 'x'); q.rect(X + 5, Y - 4, 6, 7, 'N'); q.set(X + 7, Y - 2, ((now / 130) | 0) % 3 ? 'F' : 'E'); q.set(X + 8, Y - 1, 'F'); }
+}
+function overCity(p, now, cx, cy, I) {
+  const lamps = [...LAMPS, ...(I.ctx.found.lit ? [[23, 8]] : [])];
+  for (const [x, y] of [...LAMPS, [23, 8]]) {
+    const X = x * T - cx, Y = y * T - cy; if (X < -20 || X > 340 || Y < -30 || Y > 200) continue;
+    const lit = lamps.some(([a, b]) => a === x && b === y);
+    p.rect(X + 4, Y - 15, 8, 9, 'K'); p.rect(X + 5, Y - 14, 6, 7, lit ? 'F' : 'k'); p.hline(X + 3, X + 12, Y - 16, 'N'); p.set(X + 7, Y - 17, 'N'); p.set(X + 8, Y - 17, 'n');
+    if (lit) { const f = ((now / 110) + x * 3) | 0; p.set(X + 7 + (f % 2), Y - 12 + ((f >> 1) % 2), 'W'); p.set(X + 7, Y - 10, 'E'); p.set(X + 8, Y - 9, 'E'); }
+  }
+  // the gate's arch, the name cut off it too
+  const X = 13 * T - 5 - cx, Y = 19 * T - 18 - cy;
+  p.rect(X, Y, 5, 34, 'v'); p.rect(X + 37, Y, 5, 34, 'v'); p.rect(X, Y - 2, 42, 6, 'V'); p.hline(X, X + 41, Y - 2, 'w'); p.hline(X, X + 41, Y + 4, 'x');
+  for (let i = 8; i < 34; i += 3) p.set(X + i, Y + 1, 'x');
+}
+
+const CITY = {
+  id: 'city', name: 'the city with no name', grid: cityGrid(), start: [13, 18], leave: 'leave the city',
+  solid: '#HWwbLDoX', exits: 'g',
+  paint: paintCity, anim: animCity, over: overCity,
+  setup(I, c) { if (c.found.lit) I.grid[9][24] = 'd'; },
+  onEnter: (c) => { c.found.cityIn = 1; },
+  intro: (c) => (c.found.cityIn ? [] : [
+    [null, 'Through the gate, the city is very quiet. Grass grows in the joints of the flagstones, and the joints are gold.'],
+    ['garran', "Somebody's lit every lamp."],
+    ['wren', "Somebody's still lighting them."],
+  ]),
+  npcs: [
+    { id: 'lamplighter', name: 'the lamplighter', npc: true, at: RING[0], route: RING, pace: 650, draw: drawLamplighter,
+      rest: (n) => (LAMPS.some(([x, y]) => Math.abs(x - n.x) + Math.abs(y - n.y) === 1) ? 1400 : 0),
+      lines: (c) => {
+        const f = c.found;
+        if (f.lit) return [[null, 'The lamplighter is on its round. As it passes, it lifts its pole to Wren, the way a man lifts his hat.']];
+        if (f.glass) return [
+          [null, 'Wren holds out the lamp-glass. The lamplighter takes it in both hands, very carefully, the way you take something from a child.'],
+          [null, 'It walks to the dark lamp by the stone door, fits the glass, and lights it. Then the stone door slides open, with a sound like a breath let out.'],
+          ['garran', 'Twelve years in a march full of locked doors, and the one that opens only wanted its lamp mended.'],
+        ];
+        if (f.lampq) return [[null, 'The lamplighter points its pole at the dark lamp again, with enormous patience.']];
+        return [
+          [null, 'The lamplighter stops. Its face is a smooth bronze oval with two small lights in it. It regards Wren for a long moment.'],
+          [null, 'Then it lifts its pole and points, down the east street, at the one dark lamp in the city.'],
+          ['wren', '...You want it lit?'],
+          [null, 'It goes back to its round. It seems to feel that settles it.'],
+          c.w.has('corlis') ? ['corlis', "It's given us a job. I've never been given a job by a lamp-post before."] : ['garran', "I've had worse orders from better-looking officers."],
+        ];
+      },
+      after: (c, I) => { if (c.found.glass && !c.found.lit) { c.found.lit = 1; I.grid[9][24] = 'd'; I.repaint(); } else c.found.lampq = 1; } },
+  ],
+  things: [
+    { id: 'well', name: 'the well', at: [[13, 9], [14, 9], [13, 10], [14, 10]], lines: (c) => (c.found.echo ? [
+      [null, "The well. Wren doesn't say anything down it this time. Some things you only say once."],
+    ] : [
+      [null, 'The well is wide enough to drive a cart round, and so deep the dark at the bottom looks solid.'],
+      [null, 'Round its lip, worn into the stone, are hollows where hands have rested: hundreds of them, side by side, all the way round.'],
+      ['wren', '(down the well) Wren.'],
+      [null, 'It comes back from very far down in a hundred voices, all of them quite sure of it.'],
+      c.w.has('tamsin') ? ['tamsin', "That isn't an echo. An echo comes back once, and it isn't sure of anything."] : ['maud', '...Say something else.'],
+      c.w.has('tamsin') ? null : ['wren', 'No. I think it heard me.'],
+    ]), after: (c) => { c.found.echo = 1; } },
+    { id: 'wheel', name: 'the iron wheel', at: [[16, 9]], lines: (c) => (c.found.weir ? [
+      [null, 'The wheel is turned as far as it goes. Far below, the weir holds across the Hollow.'],
+    ] : [
+      [null, c.s >= 2 ? "An iron wheel with gold in its joints, twin to the sluice-wheel on Greywater's sea wall." : 'An iron wheel with gold in its joints. It is cold, and it has not moved in a very long time.'],
+      ['wren', 'Garran. Help me turn it.'],
+      [null, 'Far below, something heavy grinds in the river. From the edge of the valley the company watches a stone weir rise out of the Hollow, straight across into Crownfall vale.'],
+      ['garran', "A road into the vale that doesn't go past the Spine. Nobody has walked it in a thousand years."],
+      ['maud', "Then nobody's kept the far end of it either. Whatever lives over there will be glad of the company."],
+    ]), after: (c) => { c.found.weir = 1; } },
+    { id: 'benches', name: 'a stone bench', at: [[10, 8], [17, 8], [10, 11], [17, 11]], lines: () => [
+      [null, 'Stone benches all round the well, and every one of them faces inward, towards it. Nobody built a bench here to look at the view.'],
+      ['ansel', 'People sat here to listen to each other. Or to the well. I am not sure they would have seen a difference.'],
+    ] },
+    { id: 'lamps', name: 'a lamp', at: LAMPS, lines: () => [
+      [null, 'A lamp on a bronze post, burning in broad daylight. The glass is clean. Someone cleans it.'],
+      [null, 'A moth is asleep on the glass. From the dust on it, it has been asleep there for some years, and is in no hurry.'],
+    ] },
+    { id: 'dark', name: 'the dark lamp', at: [[23, 8]], lines: (c) => (c.found.lit ? [
+      [null, 'The lamp by the stone door burns like all the others now. It is impossible to tell which one was dark.'],
+    ] : [
+      [null, 'The only dark lamp in the city. Its glass is gone. What is left of it has been swept into a tidy heap at the foot of the post.'],
+    ]) },
+    { id: 'door', name: 'a stone door', at: [[24, 9]], when: (c) => !c.found.lit, lines: () => [
+      [null, 'A door of solid stone banded with bronze, with a lamp carved over it. It has no handle, no keyhole and no name.'],
+      ['maud', "Doors like that open for whoever they're for. Knocking won't help."],
+    ] },
+    { id: 'lintel', name: 'the hall door', at: [[12, 5], [14, 5]], lines: (c) => [
+      [null, 'Over the hall door a name has been cut away: not smashed, but chiselled out letter by letter, smooth as a healed scar.'],
+      c.w.has('tamsin') ? ['tamsin', "Every lintel in the city, the same. People who knew how to cut stone, taking their time. They wanted it forgotten, and they couldn't bring themselves to knock it down."] : ['ansel', 'Every lintel in the city is the same. Whoever did it took great care. Whoever did it was sorry.'],
+    ] },
+    { id: 'feast', name: 'a long table', at: [[12, 3], [13, 3], [14, 3], [15, 3]], lines: () => [
+      [null, 'A long table in the roofless hall, set for a meal: bowls, cups, a loaf, a jug. All of it stone. Somebody carved every last crumb.'],
+      [null, 'Under the bench there is a cat, asleep, also stone. Whoever carved it had loved that cat very much.'],
+    ] },
+    { id: 'loom', name: 'a loom', at: [[4, 4]], lines: () => [
+      [null, "A loom of old wood, with a cloth half woven on it: deep blue, scattered with small stars. Whoever was weaving it stopped in the middle of a row."],
+      ['maud', "That's the sky over the march in winter. There's the Plough. There's the Kettle. ...What's that one?"],
+      [null, "There is a bright star on the cloth that is not in any sky Maud knows, low over a crowd of tiny figures. The thread for it is gold."],
+    ] },
+    { id: 'jars', name: 'a shelf of jars', at: [[22, 3], [23, 3]], lines: () => [
+      [null, 'A kitchen shelf, every jar on it labelled, and every label scraped off. One jar still has something in it.'],
+      ['maud', '(sniffing) Honey. A thousand years old and still honey. Bees know what they are about.'],
+    ] },
+    { id: 'harp', name: 'a harp', at: [[23, 14]], lines: () => [
+      [null, 'A harp of gold-seamed stone, with no strings. When the wind comes over the mountain it plays anyway: one low note, then another.'],
+      ['ansel', 'It is a tune. Give it a hundred years and we would hear the end of it.'],
+    ] },
+    { id: 'chalk', name: 'chalk on the wall', at: [[2, 14], [2, 13]], lines: () => [
+      [null, "Chalk drawings on the wall at a child's height: a house, a dog, a lamplighter with a smile drawn on its face, and a crowd round a well with every mouth open."],
+      ['wren', 'Somebody liked the lamplighter.'],
+    ] },
+    { id: 'bed', name: 'a little bed', at: [[5, 15]], lines: (c) => (c.found.glass ? [
+      [null, 'The little bed-shelf. The blanket is still folded, the way the child left it.'],
+    ] : [
+      [null, 'A stone bed-shelf, too small for anyone grown. On it, wrapped in a blanket that has worn to lace, is a lamp-glass, whole.'],
+      ['wren', 'Somebody was keeping this safe.'],
+      [null, c.found.lampq ? 'It is exactly the size of the empty frame on the dark lamp. Wren takes it, and folds the blanket back the way it was.' : 'Wren takes it, and folds the blanket back the way it was.'],
+    ]), after: (c) => { c.found.glass = 1; } },
+    { id: 'plate', name: 'a bronze plate', at: [[25, 7]], when: (c) => !!c.found.lit, lines: (c) => (c.w.has('tamsin') ? [
+      [null, 'A bronze plate on the lamp-house wall, with one word on it in letters nobody uses any more.'],
+      ['tamsin', "That's the old tongue, the one only the coronation rite still uses. I know this word. The rite uses it for 'king'."],
+      ['tamsin', "But it's built wrong for king. It's passive. It means something like 'the one who is answered'."],
+      ['wren', 'Answered by who?'],
+      ['tamsin', "The plate doesn't say. Plates never do."],
+    ] : [
+      [null, 'A bronze plate on the lamp-house wall, with one word on it in letters nobody uses any more.'],
+      ['maud', "Nobody can read it. It looks like a word somebody was proud of, though."],
+    ]), after: (c) => { if (c.w.has('tamsin')) note(c.save, 'plate'); } },
+    { id: 'lantern', name: 'a bronze lantern', at: [[26, 9]], when: (c) => !!c.found.lit && !c.found.lamp, lines: () => [
+      [null, "On a hook in the lamp-house hangs a small lantern of green bronze: the lamplighter's spare, with a flame in it that needs no feeding."],
+      ['wren', 'Is this for us?'],
+      [null, 'Out in the street, the lamplighter lifts its pole once. It might be a yes.'],
+      [null, '(With the lantern, the company sees further on the road, and the map fills in faster.)'],
+    ], after: (c, I) => { c.found.lamp = 1; I.repaint(); } },
+    { id: 'overlook', name: 'the overlook', at: [[1, 9], [1, 10]], lines: (c) => (c.found.overlook ? [
+      [null, 'The overlook. The march lies open below, as far as the sea.'],
+    ] : [
+      [null, 'At the end of the west street the city stops at a stone rail, and beyond it the mountain falls away.'],
+      [null, 'From here the whole north of the march lies open: Hollowmarch in its woods, the shine of the Hollow, the fords, the hills where the shrines are, and the vale beyond the river.'],
+      ['wren', 'It looks smaller from up here.'],
+      ['garran', "Everything does. That's why kings like high places."],
+      [null, "(The company's map fills in.)"],
+    ]), after: (c) => { if (!c.found.overlook) { c.found.overlook = 1; reveal(c.save, 0, 0, 55, 24); } } },
+  ],
+};
+
+// ---------------------------------------------------------------- the court under the leaves
+function courtGrid() {
+  const W = 22, H = 15, g = Array.from({ length: H }, () => Array(W).fill('#'));
+  const set = (x, y, c) => { if (x >= 0 && y >= 0 && x < W && y < H) g[y][x] = c; };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if ((x - 10.5) ** 2 / 10.3 ** 2 + (y - 7.5) ** 2 / 6.8 ** 2 <= 1) g[y][x] = '.';
+  set(10, 2, 'K'); set(11, 2, 'K');
+  for (const x of [3, 4, 5]) set(x, 3, 'C');
+  for (const [x, y] of [[16, 3], [17, 3], [16, 4], [17, 4]]) set(x, y, 'P');
+  for (const [x, y] of [[5, 6], [16, 7], [4, 10], [17, 11]]) set(x, y, 'T');
+  for (const y of [7, 8, 9]) { set(8, y, 't'); set(13, y, 't'); }
+  set(20, 8, '.'); set(21, 8, 'n'); set(10, 14, 's'); set(11, 14, 's');
+  return g.map((r) => r.join(''));
+}
+const ROOT_LIGHTS = []; // little lights caught in the roots: where they are, how they blink
+for (let k = 0; k < 70; k++) ROOT_LIGHTS.push([h2(k, 7) % (22 * T), h2(7, k * 3) % (15 * T), ['F', 'a', 'U', 'Y'][k % 4], h2(k, k)]);
+
+function paintCourt(p, I) {
+  for (let y = 0; y < I.H; y++) for (let x = 0; x < I.W; x++) {
+    const c = I.cell(x, y), X = x * T, Y = y * T;
+    if (c === '#') { p.rect(X, Y, T, T, 'k'); continue; }
+    for (let py = Y; py < Y + T; py++) for (let px = X; px < X + T; px++) { // moss, with a path of packed earth down the middle
+      const n = h2(px >> 2, py >> 2) % 13, path = Math.abs(px - 11 * T) < 14 + Math.sin(py / 9) * 3 && py > 3 * T;
+      const d = (px + py) & 1; // dithered, so the moss reads as moss and not as tiles
+      p.set(px, py, path ? (n === 0 && d ? 'v' : 'x') : n === 0 && d ? 'h' : n === 5 && d ? 'G' : h2(px, py) % 397 === 0 ? 'a' : 'g');
+    }
+  }
+  // the walls are roots: strands crossing the dark earth
+  for (let k = 0; k < 140; k++) {
+    let x = h2(k, 3) % (22 * T), y = h2(3, k) % (15 * T); const dx = (h2(k, 11) % 5) - 2, len = 10 + (h2(k, 13) % 30);
+    for (let i = 0; i < len; i++) { if (I.cell(x >> 4, y >> 4) === '#') p.set(x, y, i % 9 === 0 ? 's' : k % 3 ? 'r' : 'x'); y += 1; x += i % 3 === 0 ? Math.sign(dx) : 0; }
+  }
+  // where the roots meet the floor they hang down a little, like a curtain
+  for (let y = 0; y < I.H; y++) for (let x = 0; x < I.W; x++) if (I.cell(x, y) === '#' && I.cell(x, y + 1) !== '#') for (let i = 0; i < T; i += 2) p.vline(x * T + i, y * T + 12, y * T + 15 + (h2(x * 16 + i, y) % 5), i % 4 ? 'r' : 's');
+  // mushrooms round the edge of the hall, softly lit
+  for (let y = 0; y < I.H; y++) for (let x = 0; x < I.W; x++) if (I.cell(x, y) === '.' && I.cell(x, y - 1) === '#' && h2(x, y) % 2) { const X = x * T + (h2(y, x) % 10), Y = y * T + 6; p.vline(X + 1, Y, Y + 3, 'w'); p.hline(X, X + 2, Y - 1, 'm'); p.set(X + 1, Y - 2, 'a'); }
+  // trunks of living wood, holding the roof up
+  for (const [x, y] of [[5, 6], [16, 7], [4, 10], [17, 11]]) {
+    const X = x * T, Y = y * T; p.rect(X + 2, Y - 20, 12, 36, 'r'); p.vline(X + 3, Y - 20, Y + 15, 'R'); p.vline(X + 4, Y - 20, Y + 15, 'R');
+    for (let i = 6; i < 13; i += 3) p.vline(X + i, Y - 18, Y + 12, 's'); p.line(X + 2, Y + 15, X - 3, Y + 17, 'r'); p.line(X + 13, Y + 15, X + 18, Y + 17, 'r');
+    p.ellipse(X + 8, Y + 14, 10, 4, 'r'); p.ellipse(X + 8, Y + 13, 8, 3, 'R'); for (const i of [-8, -3, 4, 9]) p.line(X + 8, Y + 12, X + 8 + i * 2, Y + 17, 's');
+    p.rect(X + 7, Y - 7, 4, 6, 's'); p.rect(X + 8, Y - 4, 2, 2, 'E'); p.set(X + 8, Y - 5, 'F'); // a hollow in the trunk, with a candle in it
+  }
+  // the long tables: warm bread, honey in thimbles, a green jug
+  for (const x of [8, 13]) { const X = x * T, Y = 7 * T; p.rect(X + 1, Y - 2, 14, 50, 's'); p.rect(X + 1, Y - 3, 14, 48, 'R'); p.vline(X + 1, Y - 3, Y + 44, 'S');
+    for (let j = 2; j < 44; j += 9) { p.ellipse(X + 8, Y + j, 3, 2, 'S'); p.hline(X + 6, X + 10, Y + j - 1, 'P'); p.set(X + 4, Y + j + 3, 'Y'); } p.rect(X + 10, Y + 20, 3, 5, 'N'); p.set(X + 11, Y + 19, 'n'); }
+  // the throne of roots, with the bread basket on the seat
+  { const X = 10 * T, Y = 2 * T; p.rect(X + 2, Y - 18, 28, 26, 'r'); for (let i = 4; i < 30; i += 4) p.line(X + i, Y - 18, X + i + (i % 8 ? 2 : -2), Y + 6, 's'); p.ellipse(X + 16, Y - 18, 14, 5, 'r'); p.ellipse(X + 16, Y - 19, 12, 3, 'R');
+    p.rect(X + 4, Y + 6, 24, 9, 'R'); p.hline(X + 4, X + 27, Y + 6, 'S'); p.ellipse(X + 16, Y + 5, 7, 4, 'y'); p.ellipse(X + 16, Y + 4, 6, 3, 'Y'); for (const i of [-3, 0, 3]) p.ellipse(X + 16 + i, Y + 2, 2, 2, 'S'); }
+  // the counting wall: cords of knots, one for everyone ever born in the march
+  for (const x of [3, 4, 5]) { const X = x * T, Y = 3 * T; p.rect(X, Y - 12, T, 28, 'k');
+    for (let i = 0; i < T; i += 2) { const col = ['v', 'x', 'V', 'L', 'R'][h2(X + i, 1) % 5]; p.vline(X + i, Y - 12, Y + 12 + (h2(i, x) % 4), col); for (let k = 0; k < 6; k++) p.set(X + i, Y - 10 + (h2(X + i, k) % 22), 'w'); } }
+  { const X = 4 * T + 6, Y = 3 * T + 9; p.rect(X, Y, 2, 2, 'W'); p.set(X - 1, Y + 1, 'U'); p.rect(X + 4, Y + 1, 2, 2, 'i'); } // a silver knot, and a grey one beside it
+  // the pool, with the night upside down in it
+  { const X = 16 * T, Y = 3 * T; p.ellipse(X + 16, Y + 17, 15, 13, 'x'); p.ellipse(X + 16, Y + 16, 14, 12, 'B'); p.ellipse(X + 16, Y + 16, 11, 9, 'k');
+    for (let k = 0; k < 14; k++) p.set(X + 6 + (h2(k, 5) % 21), Y + 8 + (h2(5, k) % 16), k % 4 ? 'w' : 'F'); }
+  // the round green door at the deep end
+  { const X = 21 * T, Y = 8 * T; p.ellipse(X + 6, Y + 6, 8, 10, 'n'); p.ellipse(X + 6, Y + 6, 6, 8, 'N'); p.set(X + 2, Y + 7, 'Y'); p.rect(X - 2, Y - 8, 9, 4, 'v'); p.hline(X - 1, X + 5, Y - 6, 'x'); }
+  // the stair up to the oak, with moonlight coming down it
+  for (const x of [10, 11]) { const X = x * T, Y = 14 * T; for (let j = 0; j < T; j += 4) { p.rect(X, Y + j, T, 3, 'x'); p.hline(X, X + 15, Y + j, 'v'); } p.rect(X + 2, Y + 4, 12, 1, 'U'); }
+}
+function animCourt(q, now, cx, cy, I) {
+  for (const [x, y, c, ph] of ROOT_LIGHTS) { if (I.cell(x >> 4, y >> 4) !== '#') continue; const k = ((now / 240) | 0) + ph; if (k % 7 < 2) continue; q.set(x - cx, y - cy, c); if (k % 7 === 3) { q.set(x - cx + 1, y - cy, c); q.set(x - cx, y - cy - 1, c); } }
+  for (let k = 0; k < 14; k++) { const t = now / 1900 + k * 1.7, x = 11 * T + Math.cos(t * (1 + k % 3) * 0.6 + k) * (60 + k * 6), y = 7 * T + Math.sin(t * 0.8 + k * 2) * (30 + k * 2); if ((((now / 300) | 0) + k) % 5) q.set(Math.round(x - cx), Math.round(y - cy), k % 3 ? 'F' : 'a'); }
+  // in the pool, the King's Star, nearer than it is outside
+  const X = 16 * T + 20 - cx, Y = 3 * T + 13 - cy, b = ((now / 500) | 0) % 2;
+  q.set(X, Y, 'W'); q.set(X - 1, Y, 'U'); q.set(X + 1, Y, 'U'); q.set(X, Y - 1, 'U'); q.set(X, Y + 1, 'U'); if (b) { q.set(X - 2, Y, 'b'); q.set(X + 2, Y, 'b'); q.set(X, Y - 2, 'b'); q.set(X, Y + 2, 'b'); }
+}
+function overCourt(p, now, cx, cy) {
+  // lanterns hung from the roots over the tables
+  for (const [x, y] of [[8, 6], [13, 6], [8, 9], [13, 9], [11, 4]]) { const X = x * T + 8 - cx, Y = y * T - 10 - cy, s = Math.round(Math.sin(now / 900 + x) * 1); p.vline(X + s, Y - 20, Y - 3, 's'); p.rect(X - 2 + s, Y - 3, 5, 5, 'n'); p.rect(X - 1 + s, Y - 2, 3, 3, ((now / 170 + x) | 0) % 4 ? 'F' : 'E'); }
+}
+
+const COURT = {
+  id: 'court', name: 'the court under the leaves', grid: courtGrid(), start: [10, 13], leave: 'climb back up',
+  solid: '#KCPTtn', exits: 's',
+  paint: paintCourt, anim: animCourt, over: overCourt,
+  setup(I, c) { c.found.court = 1; },
+  onEnter: (c) => { c.found.courtIn = 1; },
+  intro: (c) => (c.found.courtIn ? [] : [
+    [null, 'At the foot of the stair is a hall of living wood, lamp-lit and crowded: the court of the Hollow Folk. Nobody looks surprised to see the company. Several people look as if they had been expecting it a little sooner.'],
+    ...(c.found.cartLost ? [[null, 'At the end of the long table five places are laid, with bread at each of them, and nobody sits there. Nobody explains. The door opened for the company anyway: it fought for them.']] : []),
+  ]),
+  exitLines: (c) => { if (c.found.courtOut) return null; c.found.courtOut = 1; return [[null, 'When the company climbs back out of the oak, the moon is further along than it should be. The green door has gone back to being bark.'], ['garran', 'How long were we down there?'], ['wren', 'One song. Ansel says one song.']]; },
+  npcs: [
+    { id: 'reed', name: 'the reed-cutter', npc: true, at: [12, 2], flip: true, draw: folk('mender', REED), lines: (c) => (c.found.bread ? [
+      [null, '"Eat," says the reed-cutter. "You always look as if you are about to walk somewhere."'],
+    ] : [
+      [null, 'The reed-cutter from the Sunken Hand rises from the throne steps. "You brought our children home up the forest road. We pay our debts."'],
+      ['wren', "We didn't do it to be paid."],
+      [null, '"That is why it is a debt and not a bargain." She fills the company\'s packs with bread that is still warm, and stays warm.'],
+      [null, '(The company\'s packs are full.)'],
+    ]), after: (c) => { if (!c.found.bread) { c.found.bread = 1; c.save.stores = 8; } } },
+    { id: 'child', name: 'a Hollow Folk child', npc: true, at: [6, 9], draw: (c, X, Y, now, n) => { c.fillStyle = 'rgba(31,28,42,0.4)'; c.fillRect(X + 4, Y + 13, 8, 2); HM.blit(c, CHILD, X + 2, Y + 2 - (((now / 380) | 0) % 2), { flip: n.flip }); },
+      lines: (c) => (c.found.reed2 ? [[null, 'The child waves from under a table, and goes back to eating somebody else\'s honey.']] : [
+        [null, "One of the children from the Ferrier's cart. She has grown a whole inch since, or the court has made her feel she has."],
+        [null, "She puts a twist of reed in Wren's hand and runs off before Wren can say anything at all."],
+      ]), after: (c) => { c.found.reed2 = 1; } },
+    { id: 'folk', name: 'one of the Hollow Folk', npc: true, at: [7, 8], draw: folk('archer'), lines: () => [
+      [null, '"You are the ones from the oak with the very small door," says a Hollow Folk man. "We made it small so that people would have to mean it."'],
+    ] },
+    { id: 'folk2', name: 'one of the Hollow Folk', npc: true, at: [14, 8], flip: true, draw: folk('archer'), lines: () => [
+      [null, 'A Hollow Folk woman is counting the bread rolls on the table, losing count, and starting again, with every sign of enjoying it.'],
+      [null, '"Counting is the best thing there is," she says. "You find out what you have."'],
+    ] },
+    { id: 'fiddler', name: 'the fiddler', npc: true, at: [15, 11], flip: true, draw: folk('duelist', FIDDLE), lines: () => [
+      [null, "A Hollow Folk fiddler is playing a tune that goes round and round. It is the tune Maud's mother used to hum over the washing."],
+      ['maud', "...She never said where she got it."],
+      ['ansel', 'I have been dancing to it for one song. I am told it has been most of an hour.'],
+    ] },
+  ],
+  things: [
+    { id: 'throne', name: 'the throne', at: [[10, 2], [11, 2]], lines: (c) => [
+      [null, 'A throne of living roots, grown rather than made. On the seat is a basket of bread, still warm.'],
+      [null, 'Hollow Folk come and go, take a roll, and sit on the steps to eat it. Nobody bows. Somebody passes the butter.'],
+      ['garran', 'Who sits on it?'],
+      [null, '"Whoever is hungry," says the reed-cutter. "That is what it is for."'],
+      c.w.has('tamsin') ? ['tamsin', "I would give a great deal to know if they have ever argued about that."] : null,
+    ] },
+    { id: 'cords', name: 'the counting wall', at: [[3, 3], [4, 3], [5, 3]], lines: () => [
+      [null, 'A wall of hanging cords, thousands of them, every one knotted. Each knot is a person: everyone ever born in the march, and a few who came to it.'],
+      [null, 'Low on one cord there is a knot of silver thread, tied later than the knots round it.'],
+      ['wren', "That's me."],
+      [null, 'Beside it is a plain knot in grey wool, tied the same night. Garran looks at it for a long time and says nothing at all.'],
+      [null, '"We told you," says the reed-cutter. "The forest still counts you."'],
+    ] },
+    { id: 'pool', name: 'the pool', at: [[16, 3], [17, 3], [16, 4], [17, 4]], lines: () => [
+      [null, "A still pool in the floor of the hall. The night sky is in it, upside down, and the King's Star is in it too, much nearer than it is outside."],
+      ['wren', "It's nearer in there."],
+      [null, '"Everything is nearer in there," says a Hollow Folk child. "That is why we don\'t swim in it."'],
+    ] },
+    { id: 'tables', name: 'a long table', at: [[8, 7], [8, 8], [8, 9], [13, 7], [13, 8], [13, 9]], lines: () => [
+      [null, 'Long tables of root-wood. The bread is warm, the honey comes in thimbles, and a green jug refills itself whenever nobody is looking at it.'],
+      ['maud', "I'm taking the jug."],
+      [null, 'The jug declines to be taken.'],
+    ] },
+    { id: 'notyet', name: 'a round green door', at: [[21, 8]], lines: () => [
+      [null, 'A round green door at the deep end of the hall. On it, in letters that get smaller as they go: NOT YET. NOT YET. NOT YET. not yet.'],
+      ['wren', 'When?'],
+      [null, '"When the Star is up," says the reed-cutter, "and you have the right question." She will not say which question.'],
+    ] },
+  ],
+};
+
+
+// ---------------------------------------------------------------- Hollowmarch
+// Home, walked. Nobody governs it and it is governed: the lord is eleven years dead with no heir anyone has
+// acknowledged, so the households hear their own disputes under the wisteria, notch every outside claim on the tally
+// post, keep their own watch, and send whoever they agree on. Nobody abolished the old order; they mend its roof.
+// (docs/DIRECTION.md, the second pass: the walkable village before the fords.) Never say any of that out loud.
+function hollowGrid() {
+  const W = 26, H = 18, g = Array.from({ length: H }, () => Array(W).fill(','));
+  const set = (x, y, c) => { if (x >= 0 && y >= 0 && x < W && y < H) g[y][x] = c; };
+  const rect = (x, y, w, h, c) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) set(x + i, y + j, c); };
+  rect(0, 0, W, 2, '#'); rect(0, H - 1, W, 1, '#'); rect(0, 0, 1, H, '#'); rect(W - 1, 0, 1, H, '#');
+  set(1, 2, '#'); set(24, 2, '#'); set(1, 16, '#'); set(24, 16, '#'); set(24, 15, '#');
+  rect(12, 5, 2, 12, '.'); rect(3, 13, 20, 1, '.'); // the lane down to the gate, and the back lane
+  rect(9, 2, 8, 3, 'M');                             // the margrave's hall
+  for (const [x, y] of [[2, 3], [19, 2], [2, 9], [20, 9]]) rect(x, y, 4, 3, 'C');
+  for (const [x, y] of [[4, 14], [19, 14]]) rect(x, y, 4, 2, 'C');
+  rect(14, 14, 4, 3, 'u');                           // the turnips
+  set(12, 8, 'T'); set(13, 8, 'T'); set(18, 7, 'W'); set(8, 7, 'P'); set(17, 11, 'B');
+  set(12, 17, 'g'); set(13, 17, 'g');
+  return g.map((r) => r.join(''));
+}
+const HCOTTAGES = [[2, 3, 4, 3], [19, 2, 4, 3], [2, 9, 4, 3], [20, 9, 4, 3], [4, 14, 4, 2], [19, 14, 4, 2]];
+function paintHollow(p, I) {
+  for (let y = 0; y < I.H; y++) for (let x = 0; x < I.W; x++) {
+    const c = I.cell(x, y), X = x * T, Y = y * T;
+    if (c === '.' || c === 'g') { for (let py = Y; py < Y + T; py++) for (let px = X; px < X + T; px++) p.set(px, py, h2(px >> 1, py >> 1) % 11 === 0 ? 'r' : h2(px, py) % 37 === 0 ? 'S' : 's'); }
+    else if (c === 'u') { grass(p, X, Y, T, T); for (let py = Y + 2; py < Y + T; py += 5) { p.hline(X, X + 15, py, 's'); p.hline(X, X + 15, py + 1, 'r'); for (let px = X + 2; px < X + T; px += 4) { p.set(px, py - 1, 'G'); p.set(px + 1, py - 2, 'H'); } } }
+    else grass(p, X, Y, T, T);
+  }
+  // the woods round the march: crowns, back to front
+  for (let y = 0; y < I.H; y++) for (let x = 0; x < I.W; x++) {
+    if (I.cell(x, y) !== '#') continue;
+    const cx = x * T + 8 + (h2(x, y) % 5) - 2, cy = y * T + 6, r = 9 + (h2(y, x) % 3);
+    p.rect(cx - 1, cy + 4, 3, 8, 'r');
+    p.ellipse(cx, cy + 1, r, r - 2, 'h'); p.ellipse(cx - 1, cy, r - 2, r - 4, 'g'); p.ellipse(cx - 3, cy - 3, 3, 2, 'H');
+  }
+  // cottages: stone walls, thatch, a door and a window each
+  for (const [x, y, w, h] of HCOTTAGES) {
+    const X = x * T, Y = y * T, Wd = w * T, Ht = h * T, wallY = Y + Ht - 14;
+    p.rect(X + 2, wallY, Wd - 4, 14, 'V'); for (let i = X + 2; i < X + Wd - 2; i++) for (let j = wallY; j < wallY + 14; j++) if ((j - wallY) % 5 === 0 || (i + ((j - wallY) / 5 | 0) * 3) % 9 === 0) p.set(i, j, 'v');
+    p.rect(X, Y - 4, Wd, wallY - Y + 6, 'y'); for (let i = X; i < X + Wd; i += 3) p.vline(i, Y - 4, wallY + 1, h2(i, y) % 2 ? 'Y' : 'y'); p.hline(X, X + Wd - 1, wallY + 1, 's'); p.hline(X, X + Wd - 1, Y - 4, 'Y');
+    const dx = X + (w * T) / 2 - 4; p.rect(dx, wallY + 4, 8, 10, 'r'); p.set(dx + 6, wallY + 9, 'Y');
+    p.rect(X + 6, wallY + 4, 6, 5, 'k'); p.rect(X + 7, wallY + 5, 4, 3, I.ctx.s >= 3 ? 'F' : 'i');
+    p.rect(X + Wd - 9, Y - 8, 4, 6, 'v'); // the chimney
+  }
+  // the margrave's hall: slate, shut, kept
+  { const X = 9 * T, Y = 2 * T, Wd = 8 * T, wallY = Y + 26;
+    p.rect(X + 2, wallY, Wd - 4, 22, 'V'); for (let i = X + 2; i < X + Wd - 2; i++) for (let j = wallY; j < wallY + 22; j++) if ((j - wallY) % 6 === 0 || (i + ((j - wallY) / 6 | 0) * 5) % 12 === 0) p.set(i, j, 'v');
+    p.rect(X - 2, Y - 10, Wd + 4, wallY - Y + 12, 'l'); for (let j = Y - 8; j < wallY; j += 4) p.hline(X - 2, X + Wd + 1, j, 'L'); p.hline(X - 2, X + Wd + 1, Y - 10, 'w'); p.hline(X - 2, X + Wd + 1, wallY + 1, 'x');
+    for (const i of [14, 41, 86, 113]) { p.rect(X + i, wallY + 5, 6, 9, 'k'); p.vline(X + i + 3, wallY + 5, wallY + 13, 'x'); }
+    p.rect(12 * T + 4, wallY + 4, 24, 18, 'r'); p.vline(12 * T + 16, wallY + 4, wallY + 21, 's'); p.hline(12 * T + 4, 12 * T + 27, wallY + 4, 's');
+    p.ellipse(12 * T + 16, wallY + 12, 3, 3, 'R'); p.set(12 * T + 16, wallY + 12, 'F'); p.hline(12 * T + 6, 12 * T + 26, wallY + 12, 'x'); // the cord, and his seal on it
+    for (const i of [30, 31, 70, 71]) p.set(X + i, Y - 9, 'Y'); } // the new slates, here and there
+  // the wisteria's trunk (its blossom hangs over everyone; see overHollow)
+  { const X = 12 * T, Y = 8 * T; p.ellipse(X + 16, Y + 14, 14, 4, 'h'); p.rect(X + 10, Y - 10, 12, 24, 'r'); p.vline(X + 12, Y - 10, Y + 13, 's'); p.vline(X + 17, Y - 8, Y + 13, 's'); p.line(X + 10, Y + 13, X + 4, Y + 16, 'r'); p.line(X + 21, Y + 13, X + 28, Y + 16, 'r'); }
+  // the well, its windlass and its rota that nobody can read
+  { const X = 18 * T + 8, Y = 7 * T + 8; p.ellipse(X, Y + 2, 8, 6, 'x'); p.ellipse(X, Y, 8, 6, 'V'); p.ellipse(X, Y, 5, 3, 'K'); p.vline(X - 7, Y - 12, Y, 'r'); p.vline(X + 7, Y - 12, Y, 'r'); p.hline(X - 7, X + 7, Y - 11, 's'); p.rect(X - 2, Y - 9, 4, 4, 'v'); }
+  // the tally post: a notch for every claim on the march
+  { const X = 8 * T + 5, Y = 7 * T - 12; p.rect(X, Y, 6, 26, 'r'); p.vline(X, Y, Y + 25, 's'); p.hline(X, X + 5, Y, 'S');
+    for (let j = Y + 3; j < Y + 22; j += 2) p.hline(X + 1 + (h2(j, 1) % 2), X + 4, j, 'w');
+    if (I.ctx.found.hearing || I.ctx.s >= 1) p.hline(X + 1, X + 4, Y + 23, 'Y'); } // the hearing's line: the newest, and the only one in ink
+  // the bell on its post
+  { const X = 17 * T + 8, Y = 11 * T; p.vline(X - 6, Y - 14, Y + 13, 'r'); p.vline(X + 6, Y - 14, Y + 13, 'r'); p.hline(X - 7, X + 7, Y - 14, 's'); p.ellipse(X, Y - 6, 4, 5, 'y'); p.rect(X - 4, Y - 6, 9, 4, 'y'); p.hline(X - 5, X + 5, Y - 2, 'Y'); p.set(X, Y - 1, 'k'); }
+}
+function animHollow(q, now, cx, cy) {
+  for (const [x, y, w] of HCOTTAGES) { const X = x * T + w * T - 7 - cx, Y = y * T - 10 - cy; for (let k = 0; k < 4; k++) { const t = ((now / 900 + k * 0.25) % 1); q.set(X + Math.round(Math.sin(t * 6 + k) * 2 + t * 6), Y - Math.round(t * 18), t < 0.6 ? 'w' : 'v'); } }
+}
+function overHollow(p, now, cx, cy) {
+  const X = 13 * T - cx, Y = 7 * T - cy, sway = Math.round(Math.sin(now / 1300));
+  p.ellipse(X, Y - 6, 30, 14, 'h'); p.ellipse(X - 2, Y - 8, 26, 10, 'g');
+  for (let k = 0; k < 22; k++) { const a = X - 26 + (h2(k, 5) % 52), b = Y - 10 + (h2(5, k) % 12), len = 4 + (h2(k, k) % 6); for (let j = 0; j < len; j++) p.set(a + (j > 2 ? sway : 0), b + j, j === len - 1 ? 'U' : j % 2 ? 'b' : 'B'); }
+}
+/** a villager, in the march's own colours; a member of the cast, in their own */
+const villager = (cls, map) => folk(cls, map);
+const castAt = (key) => (c, X, Y, now, n) => { const fr = (HM.units || {})[key]; if (!fr) return; c.fillStyle = 'rgba(31,28,42,0.4)'; c.fillRect(X + 2, Y + 13, 12, 2); HM.blit(c, fr[Math.floor(now / 520 + n.x) % fr.length], X - 4, Y - 8, { flip: n.flip }); };
+const kid = (c, X, Y, now, n) => { c.fillStyle = 'rgba(31,28,42,0.4)'; c.fillRect(X + 4, Y + 13, 8, 2); HM.blit(c, CHILD, X + 2, Y + 2 - (((now / 300 + n.x) | 0) % 2), { flip: n.flip }); };
+const ELDER = { r: 'v', R: 'V', s: 'x' }, HOMESPUN = { r: 's', R: 'S' };
+const before = (c) => c.s === 0 && !c.found.hearing;
+
+const THE_HEARING = (c) => [
+  [null, 'Under the wisteria, the hearing. No chair and no table: the households stand round in a ring, and whoever has something to say steps into it.'],
+  ['Hessa Mott', "The spring flood shifted the stone between Rook's strip and Fenwick's. Dav says it stood by the hawthorn. Ellin says by the ditch. Wren runs her snares along that hedge. Wren?"],
+  ['wren', 'By the hawthorn. My snare-line ran along it six winters.'],
+  ['Dav Rook', 'There.'],
+  ['wren', "But the flood moved Ellin's ditch as well. It cut a yard into Dav's strip, and Ellin ploughed to the new ditch in good faith. Anyone would have."],
+  ['Hessa Mott', "Then the stone goes back to the hawthorn, and Dav gives Ellin a day's ploughing for the furrow she loses. Does the green agree?"],
+  [null, "Hands go up round the ring, not all at once. Ellin Fenwick's goes up first. Dav Rook's goes up last, and highest."],
+  ['Oswy Thatch', "Agreed, then. Cut it on the post, Hessa, under the taxes. It'll be the only line on there anybody means to keep."],
+  ['garran', "(quietly) Lord Aubric would have fined them both and kept the stone."],
+  ['maud', "Lord Aubric's been dead eleven years, Garran."],
+  ['garran', "Nobody's told his seal."],
+  [null, 'The bell on the green starts ringing, hard and out of time. Tobin the Drover comes up the lane at a run, with his goat behind him.'],
+  ['Tobin the Drover', "Smoke! Smoke at the Twin Fords! The mill's burning, and there's grey rags on the near bank!"],
+  [null, 'Nobody asks who should go. The households look at one another, and then at Wren.'],
+  ['Hessa Mott', 'Wren. Take who will go.'],
+  ['wren', 'Garran, with me. Maud. Brother Ansel.'],
+  ['garran', "Walk, don't run. Whoever lit that fire wants us to come running."],
+];
+
+const HOLLOW = {
+  id: 'hollowmarch', name: 'Hollowmarch', grid: hollowGrid(), start: [12, 15], leave: 'take the road',
+  startAt: (c) => (c.s === 0 ? [6, 12] : [12, 15]),
+  solid: '#CMTWPB', exits: 'g',
+  paint: paintHollow, anim: animHollow, over: overHollow,
+  onEnter: (c) => { if (c.s === 0) c.found.hm0 = 1; },
+  intro: (c) => {
+    if (c.s === 0) return c.found.hm0 ? [] : [
+      [null, 'Hollowmarch, a border march of Avarre. Year 12 of the Interregnum.'],
+      [null, 'Hearing day. The households are coming up to the green, the way they do whenever two of them can\'t agree and won\'t fight about it.'],
+      ['maud', "Wren. Noon, under the wisteria. You said you'd speak for the hedge."],
+      ['wren', "I said I'd tell them where the stone stood. That isn't speaking. That's remembering."],
+      ['maud', "Round here it's the same thing. Go and find the elders before Dav Rook finds you first."],
+    ];
+    const out = [...(c.before || [])], m = c.place && c.place();
+    if (m && !c.save.seen[`hollowmarch@${m.key}`]) { c.save.seen[`hollowmarch@${m.key}`] = 1; out.push(...m.lines); }
+    return out;
+  },
+  stay: (c) => (before(c) ? [['maud', "The hearing's at noon, Wren, and Hessa's already under the wisteria. The road will keep."]] : null),
+  npcs: [
+    { id: 'hessa', name: 'Hessa Mott', npc: true, at: [11, 9], ends: before, draw: villager('mender', ELDER), lines: (c) => (before(c) ? THE_HEARING(c) : [
+      [null, c.s >= 2 ? '"Every household sent somebody up the road behind you," says Hessa Mott. "Nobody told them to. We\'d have had to hold a hearing about it."' : '"You were sent," says Hessa Mott, "and you came back. That is most of what we ask of anybody."'],
+    ]), after: (c, I) => { if (before(c)) { c.found.hearing = 1; I.repaint(); I.leave(); } } },
+    { id: 'oswy', name: 'Oswy Thatch', npc: true, at: [14, 9], flip: true, draw: villager('warden', ELDER), lines: (c) => (before(c) ? [
+      [null, '"We\'re only elders because we\'re old," says Oswy Thatch. "Hessa hears it. I make sure everybody\'s been heard. Talk to her when you\'re ready."'],
+    ] : c.s >= 2 && c.fate('b4') === 'joined' ? [
+      [null, '"Tolley\'s men want to know who pays them," says Oswy Thatch. "I told them the same as everyone. Whoever asked them to stay."'],
+    ] : [
+      [null, '"Lord Vantry\'s reeve was here while you were gone," says Oswy Thatch. "Wanted his levy. We notched him and gave him dinner. He went away confused, which is the best kind of went away."'],
+    ]) },
+    { id: 'dav', name: 'Dav Rook', npc: true, at: [10, 10], draw: villager('duelist', HOMESPUN), lines: (c) => (before(c) ? [
+      [null, '"The hawthorn," says Dav Rook. "Tell them the hawthorn, Wren. My father set that stone and his father before him."'],
+    ] : [[null, "Dav Rook is ploughing Ellin Fenwick's furrow for her, very carefully, so that nobody could possibly say it wasn't done properly."]]) },
+    { id: 'ellin', name: 'Ellin Fenwick', npc: true, at: [15, 10], flip: true, draw: villager('archer', HOMESPUN), lines: (c) => (before(c) ? [
+      [null, '"I ploughed to the ditch," says Ellin Fenwick. "The ditch is where the ditch is. I didn\'t move it. The river did."'],
+      ['wren', 'I know.'],
+      [null, '"Then say so. That\'s all I want. That somebody says so."'],
+    ] : [[null, '"He ploughs straighter than I do," says Ellin Fenwick. "Don\'t tell him."']]) },
+    { id: 'garran', name: 'Sir Garran Vale', npc: true, at: [4, 12], when: (c) => c.s === 0, draw: castAt('garran'), lines: () => [
+      [null, 'Garran is on his step, the way he is every morning, facing the road. He has a whetstone in his hand and has not used it for some time.'],
+      ['garran', "Speak plainly at the hearing, and short. Nobody under the wisteria has ever been persuaded by a long sentence."],
+      ['wren', "You're coming?"],
+      ['garran', "I'm always coming. I stand at the back. It isn't my green."],
+      ['wren', "You've lived here twelve years."],
+      ['garran', 'Yes.'],
+    ] },
+    { id: 'ansel', name: 'Brother Ansel', npc: true, at: [11, 5], when: (c) => c.s === 0, draw: castAt('ansel'), lines: () => [
+      [null, "Brother Ansel is sitting on the hall's steps, under Lord Aubric's seal, shelling peas into his lap."],
+      ['ansel', "Nobody minds me sitting here. I asked the seal. It said nothing, which in my experience of lords is consent."],
+    ] },
+    { id: 'nan', name: 'Old Nan Ebbe', npc: true, at: [8, 15], draw: villager('mender', { r: 'u', R: 'U' }), lines: (c) => (c.s === 0 ? [
+      [null, 'Old Nan Ebbe, in her doorway, with her shawl on backwards on purpose.'],
+      ['Old Nan Ebbe', "Speak up at the hearing. Hessa's deaf on the left and pretends she isn't. Stand on her right."],
+    ] : c.s === 1 ? [
+      ['Old Nan Ebbe', "Back, are you. All of you?"],
+      ['wren', 'All of us.'],
+      ['Old Nan Ebbe', "Good. I've buried enough people who went down to the fords. I'd got out of the habit."],
+    ] : [
+      ['Old Nan Ebbe', "I'm told I'm coming with you, next time. I'm told that by me."],
+    ]) },
+    { id: 'tobin', name: 'Tobin the Drover', npc: true, at: [14, 15], when: (c) => c.s >= 1, draw: villager('rider', HOMESPUN), lines: (c) => [
+      [null, c.s === 1 ? '"I saw the smoke first," says Tobin. "Me. Put that in whatever Tamsin writes. Who\'s Tamsin? Somebody will be. Somebody always ends up writing it down."' : '"The goat is not a war-goat," says Tobin, to nobody, in the tone of a man who has had to say it before.'],
+    ] },
+    { id: 'jory', name: 'one of Jory\'s people', npc: true, at: [16, 14], when: (c) => c.s >= 1 && c.fate('b1') === 'fed', draw: villager('archer', HOMESPUN), lines: () => [
+      [null, "One of the foragers from the road, in a borrowed shirt, pulling turnips. She doesn't look up."],
+      [null, '"Maud counts the spoons," she says, at last. "Every night. In front of us. I\'d do the same."'],
+    ] },
+    // the quartermaster: the march's armoury, for coin (shop.js). Old road guard; still keeps the books.
+    { id: 'hob', name: 'Hob Pellam, the quartermaster', npc: true, at: [5, 12], draw: villager('warden', ELDER), lines: (c) => [
+      [null, c.seen && c.seen('hob') ? 'Hob Pellam, at his counter in the west cottage door.' : "In the west cottage door, behind a counter made of a door, sits Hob Pellam: quartermaster of the old road guard, and of nothing else for twelve years. The wall behind him is hung with blades."],
+      ['Hob Pellam', c.s === 0 ? 'Going down to the fords? Then you want something sharper than hope. Coin first.' : 'Back again. The wall has changed. Have you?'],
+    ], after: (c) => c.shop && c.shop() },
+    { id: 'kid1', name: 'a child', npc: true, at: [7, 8], draw: kid, lines: (c) => [
+      [null, c.s === 0 ? "Two children are playing at hearings. One of them is the boundary stone, and is taking it very seriously." : c.fate('b4') === 'joined' ? 'The children have stopped playing at Pennants and started playing at road guard. Nobody can agree who pays whom.' : 'The children are playing at the fords. Everybody wants to be Maud on the high bank.'],
+    ] },
+    { id: 'kid2', name: 'a child', npc: true, at: [9, 8], flip: true, draw: kid, lines: () => [[null, '"I\'m not allowed to talk," says the child. "I\'m a stone."']] },
+  ],
+  things: [
+    { id: 'wisteria', name: 'the wisteria', at: [[12, 8], [13, 8]], lines: () => [
+      [null, 'The old wisteria over the green, older than the hall and twice as stubborn. The households meet under it because it is dry under it, and because it belongs to nobody.'],
+    ] },
+    { id: 'post', name: 'the tally post', at: [[8, 7]], lines: (c) => [
+      [null, "The tally post. Every claim made on Hollowmarch is cut into it, a notch a demand: Odo Brask's crown tax, though Odo has no crown. Lord Vantry's levy, from over the hill. The old royal tithe, last asked for in the year the King died."],
+      ['maud', "We pay whoever comes with the most spears, and notch the rest. Hessa says the notches are so we remember who we owe. Oswy says they're so we remember who we don't."],
+      c.found.hearing || c.s >= 1 ? [null, "Under the notches, newest of all and the only one in ink: the stone at the hawthorn, and a day's ploughing owed."] : null,
+      c.s >= 1 ? [null, "Somebody has cut a line clean through Odo Brask's notches."] : null,
+    ] },
+    { id: 'hall', name: "the margrave's hall", at: [[12, 4], [13, 4]], lines: (c) => [
+      [null, "Lord Aubric's hall. He died the winter after the Crown fell, with no son and no will, and his steward sealed the doors with his seal and rode off to find an heir. The steward has not come back either."],
+      [null, 'The roof is in good repair. There are new slates in it.'],
+      ['wren', 'Who mends it?'],
+      ['maud', 'Everybody. In case.'],
+      c.w.has('tamsin') ? ['tamsin', "In the capital they'd call this march in rebellion. I've never met rebels who mend their lord's roof."] : null,
+    ] },
+    { id: 'well', name: 'the well', at: [[18, 7]], lines: () => [
+      [null, "The well. The rota for cleaning it is carved on the windlass, and has been argued about for so long that nobody can read it any more. They argue about that instead."],
+    ] },
+    { id: 'bell', name: 'the bell', at: [[17, 11]], lines: () => [
+      [null, "A ship's bell on a post, though Hollowmarch is three days from the sea and nobody remembers why. It rings for fire, for raiders and for weddings, and you are expected to tell from the way it rings."],
+    ] },
+    { id: 'stone', name: 'the boundary stone', at: [[12, 10]], when: before, lines: () => [
+      [null, "The boundary stone, dragged up to the green on a sledge for the hearing. Under the moss someone cut a rook on one side and a fern on the other, a long time ago, when both families agreed which side was which."],
+    ] },
+  ],
+};
+
+export const ROOMS = { city: CITY, court: COURT, hollowmarch: HOLLOW };

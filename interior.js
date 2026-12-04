@@ -1,0 +1,195 @@
+// Inside a place: a small walkable room of the march, the way a town is in an old adventure game. Wren walks it
+// alone (the rest of the company is with her; they speak in the conversations). Z looks at whatever she is facing,
+// or talks to whoever is there. Walking onto the way out leaves. A room is data (rooms.js): a grid, a painter, the
+// things in it, the people in it. Nothing here touches the rules of battle.
+import { Dialogue } from './dialogue.js';
+
+const HM = window.HM;
+const T = 16, VW = 320, VH = 180, STEP = 170;
+const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+export class Interior {
+  /** room: a rooms.js definition; ctx: what the lines may read (stage, who walks, found, fates); onExit(lines) */
+  constructor({ room, ctx, onExit }) {
+    this.room = room; this.ctx = ctx; this.onExit = onExit;
+    this.grid = room.grid.map((r) => r.split(''));
+    if (room.setup) room.setup(this, ctx);
+    this.W = this.grid[0].length; this.H = this.grid.length;
+    const [x, y] = room.startAt ? room.startAt(ctx) : room.start;
+    this.wren = { x, y, px: x * T, py: y * T, face: [0, -1], flip: false };
+    this.npcs = room.npcs.filter((n) => !n.when || n.when(ctx)).map((n) => ({ ...n, x: n.at[0], y: n.at[1], px: n.at[0] * T, py: n.at[1] * T, k: 0, t: 0, from: null, flip: !!n.flip }));
+    this.walk = null; this.held = null; this.route = null; this.menu = null;
+    this.titleT = 2600;
+    const intro = room.intro ? room.intro(ctx).filter(Boolean) : [];
+    this.talk = intro.length ? new Dialogue(intro, { dim: 0.12, scene: true }) : null; this.afterTalk = null;
+    if (room.onEnter) room.onEnter(ctx);
+    this.cam = this.camFor(this.wren.px, this.wren.py);
+    this.repaint();
+  }
+  /** paint the room once (again when something in it changes) */
+  repaint() {
+    const p = new HM.Pix(this.W * T, this.H * T);
+    this.room.paint(p, this);
+    const cv = document.createElement('canvas'); cv.width = this.W * T; cv.height = this.H * T;
+    p.draw(cv.getContext('2d')); this.bg = cv;
+  }
+  camFor(px, py) {
+    const mw = this.W * T, mh = this.H * T;
+    return [mw <= VW ? (mw - VW) / 2 : Math.max(0, Math.min(mw - VW, px + 8 - VW / 2)), mh <= VH ? (mh - VH) / 2 : Math.max(0, Math.min(mh - VH, py + 8 - VH / 2))];
+  }
+  cell(x, y) { return x < 0 || y < 0 || x >= this.W || y >= this.H ? '#' : this.grid[y][x]; }
+  thingAt(x, y) { return this.room.things.find((t) => t.at.some(([a, b]) => a === x && b === y) && (!t.when || t.when(this.ctx))) || null; }
+  npcAt(x, y) { return this.npcs.find((n) => n.x === x && n.y === y) || null; }
+  blocked(x, y) {
+    if (this.room.solid.includes(this.cell(x, y))) return true;
+    const t = this.thingAt(x, y); if (t && !t.floor) return true;
+    return !!this.npcAt(x, y);
+  }
+
+  // ------------------------------------------------------------------ input
+  move(dx, dy) {
+    if (this.talk) return;
+    if (this.menu) { this.menu.i = (this.menu.i + dy + this.menu.items.length) % this.menu.items.length; return; }
+    this.held = [dx, dy]; this.route = null;
+    if (!this.walk) this.tryStep(dx, dy);
+  }
+  release(dx, dy) { if (this.held && this.held[0] === dx && this.held[1] === dy) this.held = null; }
+  confirm() {
+    if (this.talk) { this.talk.confirm(); if (this.talk.done) { this.talk = null; const a = this.afterTalk; this.afterTalk = null; a && a(); } return; }
+    if (this.menu) { const m = this.menu; this.menu = null; m.items[m.i][1](); return; }
+    if (this.walk) return;
+    this.interact();
+  }
+  cancel() {
+    if (this.talk) { this.confirm(); return; }
+    if (this.menu) { this.menu = null; return; }
+    if (!this.walk) this.menu = { i: 0, items: [['stay', () => {}], [this.room.leave || 'leave', () => this.leave()]] };
+  }
+  say(lines, then) { lines = lines.filter(Boolean); if (!lines.length) { then && then(); return; } this.talk = new Dialogue(lines, { dim: 0.12, scene: true }); this.afterTalk = then || null; }
+  /** what Wren is facing: someone, or something worth a look */
+  facing() {
+    const w = this.wren, x = w.x + w.face[0], y = w.y + w.face[1];
+    return this.npcAt(x, y) || this.thingAt(x, y) || this.thingAt(w.x, w.y) || null;
+  }
+  interact() {
+    const it = this.facing(); if (!it || !it.lines) return;
+    if (it.route) it.paused = 2000; // someone on a round stops to listen
+    this.say(it.lines(this.ctx), () => { if (it.after) it.after(this.ctx, this); });
+  }
+  leave() {
+    const no = this.room.stay ? this.room.stay(this.ctx) : null; // somewhere Wren is wanted first
+    if (no) { if (this.back) { const [x, y] = this.back; this.wren.x = x; this.wren.y = y; this.wren.px = x * T; this.wren.py = y * T; } this.route = null; this.held = null; this.say(no); return; }
+    const lines = this.room.exitLines ? this.room.exitLines(this.ctx) : null; this.onExit && this.onExit(lines);
+  }
+  point(x, y) { this.hover = [Math.floor((x + this.cam[0]) / T), Math.floor((y + this.cam[1]) / T)]; }
+  pointMenu() { return false; }
+  /** a click: walk there, or up to whatever is there and look at it */
+  click() {
+    if (this.talk || this.menu || !this.hover) return false;
+    const [tx, ty] = this.hover, it = this.npcAt(tx, ty) || this.thingAt(tx, ty);
+    const goals = it && !it.floor ? DIRS.map(([dx, dy]) => [tx + dx, ty + dy]).filter(([x, y]) => !this.blocked(x, y) || (x === this.wren.x && y === this.wren.y)) : [[tx, ty]];
+    if (it && !it.floor && goals.some(([x, y]) => x === this.wren.x && y === this.wren.y)) { this.wren.face = [tx - this.wren.x, ty - this.wren.y]; this.interact(); return true; }
+    const r = this.pathTo(goals); if (!r) return true;
+    this.route = r; this.held = null; this.then = it && !it.floor ? [tx, ty] : null;
+    if (!this.walk) this.nextFromRoute();
+    return true;
+  }
+  pathTo(goals) {
+    const k = (x, y) => y * this.W + x, want = new Set(goals.map(([x, y]) => k(x, y))), start = k(this.wren.x, this.wren.y);
+    const prev = new Map([[start, -1]]), q = [[this.wren.x, this.wren.y]]; let end = null;
+    while (q.length) {
+      const [x, y] = q.shift(); if (want.has(k(x, y))) { end = k(x, y); break; }
+      for (const [dx, dy] of DIRS) { const nx = x + dx, ny = y + dy; if (prev.has(k(nx, ny)) || this.blocked(nx, ny)) continue; prev.set(k(nx, ny), k(x, y)); q.push([nx, ny]); }
+    }
+    if (end === null || end === start) return end === start ? [] : null;
+    const out = []; for (let c = end; c !== start; c = prev.get(c)) out.unshift([c % this.W, (c / this.W) | 0]);
+    return out;
+  }
+
+  // ------------------------------------------------------------------ walking
+  tryStep(dx, dy) {
+    const w = this.wren; w.face = [dx, dy]; if (dx) w.flip = dx < 0;
+    const nx = w.x + dx, ny = w.y + dy;
+    if (this.blocked(nx, ny)) return false;
+    this.walk = { from: [w.px, w.py], to: [nx * T, ny * T], t: 0 }; this.back = [w.x, w.y]; w.x = nx; w.y = ny;
+    return true;
+  }
+  nextFromRoute() {
+    if (!this.route || !this.route.length) {
+      this.route = null;
+      if (this.then) { const [tx, ty] = this.then; this.then = null; this.wren.face = [Math.sign(tx - this.wren.x), Math.sign(ty - this.wren.y)]; this.interact(); }
+      return false;
+    }
+    const [nx, ny] = this.route.shift();
+    if (!this.tryStep(nx - this.wren.x, ny - this.wren.y)) { this.route = null; return false; }
+    return true;
+  }
+  landed() {
+    if (this.room.exits.includes(this.cell(this.wren.x, this.wren.y))) { this.route = null; this.held = null; this.leave(); return; }
+    const t = this.thingAt(this.wren.x, this.wren.y); // something you walk onto speaks for itself
+    if (t && t.floor && t.step) { this.route = null; this.held = null; this.say(t.lines(this.ctx), () => t.after && t.after(this.ctx, this)); return; }
+    if (this.route) this.nextFromRoute(); else if (this.held) this.tryStep(...this.held);
+  }
+
+  // ------------------------------------------------------------------ clock
+  update(dt) {
+    if (this.talk) this.talk.update(dt);
+    this.titleT = Math.max(0, this.titleT - dt);
+    if (this.walk) {
+      const wk = this.walk; wk.t += dt; const u = Math.min(1, wk.t / STEP);
+      this.wren.px = Math.round(wk.from[0] + (wk.to[0] - wk.from[0]) * u); this.wren.py = Math.round(wk.from[1] + (wk.to[1] - wk.from[1]) * u);
+      if (u >= 1) { this.walk = null; this.landed(); }
+    }
+    // people on a round walk it, and stop for whoever is in the way (or talking to them)
+    for (const n of this.npcs) {
+      if (!n.route) continue;
+      if (n.from) { n.t += dt; const u = Math.min(1, n.t / (n.pace || 600)); n.px = Math.round(n.from[0] + (n.x * T - n.from[0]) * u); n.py = Math.round(n.from[1] + (n.y * T - n.from[1]) * u); if (u >= 1) n.from = null; continue; }
+      if (this.talk || n.paused > 0) { n.paused = Math.max(0, (n.paused || 0) - dt); continue; }
+      n.wait = (n.wait || 0) - dt; if (n.wait > 0) continue;
+      const [nx, ny] = n.route[(n.k + 1) % n.route.length];
+      if ((nx === this.wren.x && ny === this.wren.y) || this.npcAt(nx, ny)) { n.wait = 400; continue; }
+      n.k = (n.k + 1) % n.route.length; n.from = [n.px, n.py]; n.t = 0; if (nx !== n.x) n.flip = nx < n.x; n.x = nx; n.y = ny;
+      n.wait = n.rest ? n.rest(n) : 0;
+    }
+    const [tx, ty] = this.camFor(this.wren.px, this.wren.py);
+    this.cam[0] += (tx - this.cam[0]) * Math.min(1, dt / 120); this.cam[1] += (ty - this.cam[1]) * Math.min(1, dt / 120);
+    if (Math.abs(tx - this.cam[0]) < 0.5) this.cam[0] = tx; if (Math.abs(ty - this.cam[1]) < 0.5) this.cam[1] = ty;
+  }
+
+  // ------------------------------------------------------------------ drawing
+  draw(c, now) {
+    const cx = Math.round(this.cam[0]), cy = Math.round(this.cam[1]);
+    c.fillStyle = HM.P.K; c.fillRect(0, 0, VW, VH);
+    c.drawImage(this.bg, -cx, -cy);
+    const q = new HM.Pix(VW, VH);
+    if (this.room.anim) this.room.anim(q, now, cx, cy, this);
+    q.draw(c, 0, 0);
+    // the people, back to front; Wren among them
+    const units = HM.units || {}, f = Math.floor(now / 420) % 2, moving = !!this.walk;
+    const list = [{ py: this.wren.py, draw: () => {
+      const fr = units.wren; if (!fr) return;
+      const X = this.wren.px - cx - 4, Y = this.wren.py - cy - 8 - (moving && ((now / 85) | 0) % 2 ? 1 : 0);
+      c.fillStyle = 'rgba(31,28,42,0.4)'; c.fillRect(this.wren.px - cx + 2, this.wren.py - cy + 13, 12, 2);
+      HM.blit(c, fr[f % fr.length], X, Y, { flip: this.wren.flip });
+    } }];
+    for (const n of this.npcs) list.push({ py: n.py, draw: () => n.draw(c, n.px - cx, n.py - cy, now, n) });
+    list.sort((a, b) => a.py - b.py).forEach((e) => e.draw());
+    const p = new HM.Pix(VW, VH);
+    if (this.room.over) this.room.over(p, now, cx, cy, this); // what stands in front: lamp heads, arches, hanging lights
+    // the interface: the room's name on the way in, and what Z would do
+    if (this.titleT > 0 && !this.talk) {
+      const s = this.room.name, w = HM.textWidth(s) + 14, k = Math.min(1, this.titleT / 400, (2600 - this.titleT) / 300);
+      HM.panel(p, 6 - Math.round((1 - k) * (w + 8)), 160, w, 16); HM.text(p, s, 13 - Math.round((1 - k) * (w + 8)), 164, 'x');
+    }
+    const it = !this.talk && !this.walk && !this.menu ? this.facing() : null;
+    if (it && it.name) { const s = it.name, w = HM.textWidth(s) + 16, x = 160 - w / 2; HM.panel(p, x, 4, w, 18); HM.text(p, s, x + 8, 9, 'k'); const h = it.npc ? 'z  talk' : 'z  look'; HM.text(p, h, 160 - HM.textWidth(h) / 2, 25, 'w', 'K'); }
+    if (this.menu) {
+      const m = this.menu, w = 76, h = m.items.length * 11 + 10, x = 160 - w / 2, y = 70;
+      HM.panel(p, x, y, w, h); m.box = [x, y, w];
+      m.items.forEach(([s], i) => HM.text(p, s, x + 16, y + 5 + i * 11, i === m.i ? 'k' : 'x'));
+      p.stamp(['.KKK.....', 'KwwwKKKK.', 'KwVwwwwwK', 'KwVVKKKK.', 'KvVVwK...', '.KvvVK...', '..KKK....'], x + 3 + (Math.floor(now / 300) % 2), y + 5 + m.i * 11);
+    }
+    p.draw(c, 0, 0);
+    if (this.talk) this.talk.draw(c, now);
+  }
+}

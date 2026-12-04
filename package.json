@@ -1,0 +1,10 @@
+{
+  "name": "hollowmarch",
+  "private": true,
+  "type": "module",
+  "description": "Hollowmarch: a grid tactics RPG in the browser, painted in code",
+  "scripts": {
+    "test": "node --test test/",
+    "serve": "python -m http.server 8091"
+  }
+}

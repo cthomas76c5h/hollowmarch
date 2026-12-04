@@ -1,0 +1,49 @@
+// The siege of Greywater (Chapter 2), as the march plays it. Vantry's drawbridge is up when the company arrives.
+// Three ways in, each a different kind of siege, and the march remembers which one the company took:
+//   the sluice    an imperial sluice-gate on the sea wall drains the moat; the company wades the mud under the archers
+//   the turncoat  Captain Edda Dunmore holds the bridge foot, paid in Vantry's coin; Tamsin shows her what is stamped
+//                 on the back of it, and she signals the gate (Northampton, 1460: the defences opened from inside)
+//   the sortie    wait him out: on the seventh turn Vantry lowers the bridge himself to send his riders out
+// Meanwhile Vantry's new coin hires Pennants, who come up the road behind the company.
+// Coordinates are the Greywater field's (greywater.js); the chapter's text and army are campaign.js's.
+
+const BRIDGE = [15, 6];
+// the moat's south arm and its west arm: what the sluice drains (the sea end stays sea)
+const MOAT = [...Array.from({ length: 8 }, (_, k) => [11 + k, 6]), ...Array.from({ length: 6 }, (_, k) => [11, k])];
+
+export const SIEGE = {
+  turnLimit: 30, // a shut gate costs time: six more turns than the open-field chapter had
+  goal: "Fell Lord Mercer Vantry, or hold his keep through a whole enemy phase. The drawbridge is up: open the sluice by the sea, win over the captain at the bridge foot (Tamsin), or wait for Vantry to come out.",
+  intro: [
+    [null, 'Greywater, in the rain. The drawbridge is up, and the moat is the width of a river.'],
+    ['garran', "He's pulled the bridge. We'll not get a ladder across that water."],
+    ['maud', "There's a sluice on the sea wall. Old one. My cousin's man says the moat used to drain out to the sea through it, before Vantry's time."],
+    ['tamsin', "And the captain at the bridge foot is Edda Dunmore. Old Guard. She's been paid in Vantry's coin for a year. I wonder if she's ever turned one over."],
+  ],
+  visits: [
+    { at: [18, 7], title: 'The sluice-gate', text: "An iron wheel on the sea wall, older than the castle: imperial work, gold in the joints. It turns, slowly. Somewhere under the bridge a gate opens to the sea, and the moat begins to run out.",
+      shift: { id: 'sluice', tiles: MOAT, to: 's', note: 'The moat runs out to the sea. Wade the mud to the gate!' } },
+    { at: [16, 7], title: 'The gate-stone', item: 'vulnerary', text: 'Cut over the bridge foot: LORD MERCER VANTRY, REX AVARIAE. The College would tell you Avarre has two Rs. The mason who cut it was paid in the new coin. Someone has left a flask in the niche below, for whoever reads it.' },
+  ],
+  // the captain at the bridge foot (the red army's ninth, campaign.js): Old Guard, paid in melted kings
+  turncoat: { cls: 'duelist', name: 'Captain Edda Dunmore', look: 'vantry', items: ['sword', 'javelin'], boost: { hp: 3, skl: 2 },
+    talk: { by: 'Tamsin Hale', lines: [
+      ['tamsin', 'Captain Dunmore! Your pay. Turn a coin over.'],
+      ['Captain Edda Dunmore', "...There's a king on the back of it. An old one."],
+      ['tamsin', "Six of them, if you melt enough. He's paying you in the treasury's ashes. Whose soldier are you?"],
+      ['Captain Edda Dunmore', "Not his. Not any more. GATE! It's Dunmore! Lower the bridge!"],
+    ], shift: { id: 'turncoat', tiles: [BRIDGE], to: '=', note: 'Dunmore signals the gate. The drawbridge comes down!' } } },
+  shifts: [{ id: 'sortie', turn: 7, side: 'red', tiles: [BRIDGE], to: '=', note: "Vantry's household riders sally from the gate!" }],
+  reinforce: [
+    { turn: 4, side: 'red', at: [0, 8], note: "Grey Pennants on the road behind you, paid in Vantry's new coin.", units: [
+      { cls: 'reaver', look: 'pennant' }, { cls: 'archer', look: 'pennant' }] },
+    { turn: 7, side: 'red', at: [15, 4], units: [{ cls: 'rider', look: 'vantry' }, { cls: 'rider', look: 'vantry' }] },
+  ],
+  /** how the company got in, from the battle's shifts (first one wins): 'sluice' | 'turncoat' | 'sortie' */
+  how: (shifts) => shifts.find((id) => ['sluice', 'turncoat', 'sortie'].includes(id)) || 'sortie',
+  after: {
+    sluice: [[null, "They'll tell it in the march as the day Hollowmarch walked through Vantry's moat. Most of the company is still getting the mud out of its boots."]],
+    turncoat: [[null, "Captain Dunmore stands apart from both armies with Vantry's coin in her open hand. Nobody is sure yet what to call her."]],
+    sortie: [[null, 'Vantry opened his own gate in the end. Garran says most sieges end that way: somebody inside gets tired of waiting.']],
+  },
+};

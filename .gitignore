@@ -1,0 +1,5 @@
+# generated: python caches, playtest builds (tools/build_playtest.py),
+# and the story-beat frames and their index (python -I tools/storybeats.py, about 8 minutes, server on :8091)
+__pycache__/
+builds/
+storybeats/

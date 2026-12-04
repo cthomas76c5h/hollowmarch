@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hollowmarch</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1f1c2a; overflow: hidden; }
+  body { display: grid; place-items: center; }
+  canvas { image-rendering: pixelated; display: block; cursor: none; }
+</style>
+</head>
+<body>
+<canvas id="screen" width="320" height="180"></canvas>
+<!-- The art is painted in code (art/); the rules are the tactics engine (rules/engine.js). -->
+<script src="art/pal.js"></script>
+<script src="art/font.js"></script>
+<script src="art/saltmere.js"></script>
+<script src="art/scene.js"></script>
+<script src="art/units.js"></script>
+<script src="art/troops.js"></script>
+<script src="art/ui.js"></script>
+<script type="module" src="game.js"></script>
+</body>
+</html>
