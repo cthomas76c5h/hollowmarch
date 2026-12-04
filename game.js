@@ -23,7 +23,7 @@ import { CompanyView } from './companyview.js';
 import { Shop } from './shop.js';
 import { MODES, isClassic, absent, fieldable, bury, lost, LAST_WORDS } from './classic.js';
 import { joinedSpecs, join, MEETINGS, kitFinds } from './recruits.js';
-import { Muster, CITY, capOf, choose, arrange } from './muster.js';
+import { Muster, CITY, capOf, choose, arrange, remember as rememberMuster } from './muster.js';
 
 const HM = window.HM;
 const cv = document.getElementById('screen'), ctx = cv.getContext('2d');
@@ -245,7 +245,7 @@ function muster(blue, slots, title, go, back) {
       return [[sp.name, 'K'], [`${c.name.toLowerCase()}  lv ${lv(sp)}  move ${c.mov}`, 'x'], [`hp ${st('hp')}  str ${st('str')}  mag ${st('mag')}`], [`skl ${st('skl')}  spd ${st('spd')}`],
         [`def ${st('def')}  res ${st('res')}`], ['carries', 'x'], ...kit.slice(0, 5).map((n) => [`  ${n}`])]; },
     // custom: the player has chosen a team themselves at least once; from then on their choice is what's remembered
-    go: (chosen, changed) => { save.muster = { went: chosen, benched: names.filter((n) => !chosen.includes(n)), custom: !!(changed || (save.muster && save.muster.custom)) }; writeSave(); fight(chosen); } });
+    go: (chosen, changed) => { save.muster = rememberMuster(save.muster, names, chosen, changed); writeSave(); fight(chosen); } });
 }
 const STORY = { levels: true, promoteAt: Infinity }; // rank is the company's to give (progress.js), never automatic
 const HIRED = { turn: 3, side: 'blue', at: [1, 7], note: 'Petra Voss and her deserters come down a sheep-track behind the castle!', units: [

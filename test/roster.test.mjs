@@ -1,7 +1,7 @@
 // The muster (muster.js) and the recruits (recruits.js): who goes, and who has joined.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { capOf, choose, arrange, CITY } from '../muster.js';
+import { capOf, choose, arrange, remember, CITY } from '../muster.js';
 import { RECRUITS, join, hasJoined, joinedSpecs, kitFinds, KIT_FIND, LAST, GRAVES, FELL, MENDED, ART } from '../recruits.js';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
@@ -34,19 +34,27 @@ test('once the player has chosen, their choice stands; newcomers wait for a free
   assert.deepEqual(choose(names, 7, all), ['Wren', 'Maud Fenner'], 'places the player emptied are not refilled behind them');
 });
 
-test('by default the free place goes to the strongest newcomer, not whoever joined first', () => {
+test('by default the free place goes round the bench: whoever has waited longest, the strongest among equals', () => {
   const fords = FORDS.map((s) => s.name), LV = { 'Odile Pennywort': 2, 'Kit Sallow': 3, 'Sergeant Bram Tolley': 4 };
   const names = [...fords, 'Sergeant Bram Tolley', 'Odile Pennywort', 'Kit Sallow'], strength = (n) => LV[n] || 1;
-  // Odile joined first and took the free place at a band; the player never changed anything
-  const last = { went: [...fords, 'Odile Pennywort'], benched: ['Kit Sallow'] };
-  assert.deepEqual(choose(names, 7, last, fords, strength), [...fords, 'Sergeant Bram Tolley']);
-  // Greywater: Tamsin and Corlis are written in, at low levels, and still go
+  // the first time, nobody has waited: the strongest goes
+  let last = null, went = [];
+  for (let k = 0; k < 3; k++) {
+    const got = choose(names, 7, last, fords, strength);
+    assert.ok(fords.every((n) => got.includes(n)), "the battle's own people always go");
+    went.push(got[6]); last = remember(last, names, got, false);
+  }
+  assert.deepEqual(went, ['Sergeant Bram Tolley', 'Kit Sallow', 'Odile Pennywort'], 'each takes a turn, strongest first');
+  // Greywater: Tamsin and Corlis are written in, at low levels, and still go; the free place keeps turning
   const siege = [...fords, 'Tamsin Hale', 'Corlis'];
   const got = choose([...siege, 'Sergeant Bram Tolley', 'Odile Pennywort', 'Kit Sallow'], 9, last, siege, strength);
-  assert.deepEqual(got, [...siege, 'Sergeant Bram Tolley']);
-  // a player who chose Odile keeps her, and the story's newcomers still get places first
-  const mine = { went: [...fords, 'Odile Pennywort'], benched: ['Sergeant Bram Tolley', 'Kit Sallow'], custom: true };
-  assert.deepEqual(choose([...siege, 'Sergeant Bram Tolley', 'Odile Pennywort', 'Kit Sallow'], 9, mine, siege, strength), [...fords.slice(0, 1), 'Tamsin Hale', 'Corlis', ...fords.slice(1), 'Odile Pennywort']);
+  assert.ok(siege.every((n) => got.includes(n)) && got.includes('Sergeant Bram Tolley'), 'Tolley has waited longest now');
+  // someone who joins later gets the next free place, before anyone who has merely waited
+  const later = choose([...names, 'Captain Edda Dunmore'], 7, last, fords, (n) => (n === 'Captain Edda Dunmore' ? 5 : strength(n)));
+  assert.ok(later.includes('Captain Edda Dunmore'), 'the new captain is tried at once');
+  // a player who chose keeps their choice, and nobody's turn overrides it
+  const mine = remember(last, names, [...fords, 'Odile Pennywort'], true);
+  assert.deepEqual(choose(names, 7, mine, fords, strength), [...fords, 'Odile Pennywort']);
 });
 
 test('a substitute takes the benched one\'s place on the field; the city keeps its own', () => {

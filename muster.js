@@ -20,10 +20,13 @@ export function capOf(written, slots) {
 
 /** The default choice. names: everyone who could go, in the company's own order (the battle's people, then Tolley, then
  *  whoever has joined, in the order they came). written: the names the battle was written with. strength(name): how
- *  strong someone is now (level, more if promoted). last: the last muster { went, benched, custom }, if any.
+ *  strong someone is now (level, more if promoted). last: the last muster { went, benched, custom, waited }, if any;
+ *  waited counts the musters in a row each person has sat out.
  *  - Wren goes.
- *  - Until the player has changed a team themselves, the battle's own people go, and any place left goes to the
- *    strongest of the rest: not to whoever happened to join first.
+ *  - Until the player has changed a team themselves, the battle's own people go, and any place left goes round the
+ *    rest in turn: whoever has waited longest goes (someone who joined since the last muster first of all), the
+ *    strongest first among equals. Nobody sits out for good just
+ *    for joining late or starting weak (they share the experience the bench gets, progress.js SHARE.bench).
  *  - Once they have (custom), their choice stands: whoever they sent goes again, whoever they benched stays benched.
  *  - Either way, someone the story has just brought in (written into this battle, and in neither list last time) gets a
  *    place before the rest, and anyone else new waits for a free one, strongest first. */
@@ -38,9 +41,19 @@ export function choose(names, cap, last, written = names, strength = () => 0) {
     strongest(names.filter(fresh)).forEach(add);
   } else {
     names.filter((n) => written.includes(n)).forEach(add);
-    strongest(names.filter((n) => !written.includes(n))).forEach(add);
+    // someone who joined since the last muster has never had a turn: they go first, the way a player tries the new face
+    const waited = (last && last.waited) || {}, wait = (n) => (!last || !last.waited ? 0 : n in waited ? waited[n] : Infinity);
+    const rest = strongest(names.filter((n) => !written.includes(n)));
+    rest.map((n, k) => [n, k]).sort((a, b) => wait(b[0]) - wait(a[0]) || a[1] - b[1]).forEach(([n]) => add(n));
   }
   return out;
+}
+
+/** the muster to remember: who went, who sat out, whether the player chose, and how long each has waited */
+export function remember(last, names, chosen, changed) {
+  const before = (last && last.waited) || {}, waited = { ...before };
+  for (const n of names) waited[n] = chosen.includes(n) ? 0 : (before[n] || 0) + 1;
+  return { went: chosen, benched: names.filter((n) => !chosen.includes(n)), custom: !!(changed || (last && last.custom)), waited };
 }
 
 /** The battle's list, with the chosen in it. Anyone the battle was written with keeps their place on the field; someone
