@@ -386,7 +386,7 @@ Every promotion also gives +1 move and the class's stat gains.
 
 **The ruling.** Keep the political cast small, but grow the playable cast. You don't need more lords, chancellors, kingdoms or conspiracies. You need more people through whose eyes the player meets the world. *The story of Wren should be authored. The story of her company should belong partly to the player.*
 
-**The target** (proposed, not yet committed): about 20–24 recruitable across the campaign, with 8–10 deployed in later battles. Not everyone needs an arc:
+**The target** (revised in the seventh pass: a possibility, not a production target): about 20–24 recruitable across the campaign, with 8–10 deployed in later battles. Not everyone needs an arc:
 
 | Tier | Number | Writing |
 |---|---|---|
@@ -419,11 +419,104 @@ With Tobin, Nan and Tolley (already companions), Act I can now reach **12**, the
 - A band's leader can be talked down only by someone on the field, and the goal says so only if they are.
 - Chapter experience goes to those deployed, so the choice of whom to raise is real.
 
-**Not in `builds/playtest-2`.** Not yet measured: the campaign simulations need re-running (the AI keeps the default choice, so recruits fight only in a free place). The three have no portraits or sprites of their own yet (they wear the militia's). Their scenes are in docs/PROPOSED_SCENES.md for reading.
+**In `builds/playtest-3/`** and `playtest-4/` (playtest-2 stays as the loop without the recruits). Measured 2026-12-04 (campaign simulations, 6 seeds a doctrine, the frozen builds side by side, zero forced wins, no page errors):
+
+| Completed | playtest-2 (before the recruits) | playtest-3 | playtest-4 (the default fixed) |
+|---|---|---|---|
+| Aggressive | 2 of 6 | 3 of 6 | 3 of 6 |
+| Mixed | 5 of 6 | 6 of 6 | 5 of 6 |
+| Restrained | 6 of 6 | 6 of 6 | 6 of 6 |
+| **Total** | **13 of 18** (the fourth review's figure, reproduced) | **15 of 18** | **14 of 18** |
+
+- The recruits make the company slightly stronger: Odile fills the one free place, so band fights before Greywater field 7 instead of 6. Both gains are on seeds that failed late (aggressive 5 at Greywater, mixed 3 at Crownfall). The three aggressive failures at the fords are identical, since they come before anyone can join.
+- Band outcomes are identical. The restrained player talks fewer individual enemies down (12 to 7), and once fells Seraphine instead of holding.
+- **The default choice had a flaw (fixed in playtest-4):** whoever joins first took the free place and kept it. Odile reaches Wennick before the company meets Tolley, so in every run where Tolley joins, he (a level-4 warden) and Kit sit out every battle. A human chooses; the default doesn't, and the simulated player never changes it. Dunmore never joins in simulation (the AI never takes Tamsin's route).
+- **The fix (playtest-4, `muster.js` `choose`):** until the player changes a team themselves, the battle's own people go and any free place goes to the strongest of the rest (level, +5 if promoted). Once they have, their choice is remembered. Either way, someone the story has just written in (Tamsin and Corlis at Greywater) gets a place first. In simulation Tolley now fights in all 11 runs where he joins; where he doesn't, Kit takes the place.
+- **One seed got worse:** mixed seed 2 now fails at Greywater, where playtest-3 won on the third try with Odile as a second healer instead of Tolley. Level is a rough measure of who is worth taking; a human chooses for themselves.
+
+**`builds/playtest-4/`** (made 2026-12-04) is the build to test from now on. The three have no portraits or sprites of their own yet (they wear the militia's). Their scenes are in docs/PROPOSED_SCENES.md for reading.
 
 **Open:**
 - The thief has no thief's mechanics (locks, chests). Kit's find stands in for them; a real thief class would be a new system.
 - Who are the first Act II recruits (Rook, Ysolde, and which new ones)? Not before Act I is signed off.
+
+## Seventh pass: protect the core loop (2026-12-04, settled)
+
+**The principle.** A game can become richer in content while becoming poorer in experience. Twenty-four characters are not better than twelve by default, more classes don't mean better tactics, and more exploration mechanics don't mean more curiosity. Each addition has to justify itself against what already makes the game enjoyable. *Complexity is the number of things the player must understand. Depth is the number of meaningful things the player can do with that understanding.* They are not the same thing.
+
+Beside "grow deeper rather than wider": **add more ways to enjoy the game, not more things the player has to do before they can enjoy it.** The food clock is the model: provisions stopped being an obligation and became something to give away.
+
+**The danger of a larger ensemble** is the dominant route: three characters objectively best, two recruitments effectively mandatory, most characters never deployed, one missed item that ruins a build. More content, narrower play.
+
+**Seven tests for anything new:**
+
+| Test | Question |
+|---|---|
+| Frequency | Does it make enjoyable moments come more often? |
+| Variety | Does it create more than one viable way to play? |
+| Friction | Does it delay the player from something enjoyable? |
+| Mastery | Is it still interesting once the player understands it? (Not the same as enjoying it the first time.) |
+| Optionality | Can a player ignore it without being badly disadvantaged? |
+| Integration | Does it strengthen the existing loop rather than compete with it? |
+| Substitution | Could existing content do the same job? |
+
+**The order of expansion:**
+
+1. New characters in existing classes (a second archer with a different personality and recruitment story can be worth more than a new class).
+2. New tactical encounters: existing rules in unfamiliar situations.
+3. New weapons with distinct trade-offs.
+4. New class abilities, only where existing mechanics can't do it.
+5. New systems, only with compelling evidence that something is missing.
+
+No flying mounts, engineering, alchemy or relationship bonuses before then.
+
+**A regression test for fun**, beside correctness, balance and completion:
+
+| Measure | Should go |
+|---|---|
+| Time between meaningful decisions | down |
+| Time on compulsory administration | down |
+| Viable tactical approaches | up |
+| Dominance of any single strategy | down |
+| Voluntary exploration | up |
+| Attachment to individual units | up |
+| Desire to replay | up |
+| Dependence on guides | down |
+
+Simulations can find dominant strategies; only people can say whether more choice is enjoyable.
+
+**The ensemble decision waits on evidence.** Compare the smaller cast (`playtest-2`) with the trial (`playtest-4`, three recruits) in human playtests before committing to more.
+
+### The fun regression, measured (2026-12-04)
+
+`tools/playthrough-harness.js` `fun()` now reports what a simulation can see, in every campaign result (`metrics.fun`). Same 18 seeds on each build, zero forced wins; per-campaign figures are averages over completed campaigns.
+
+| Measure | playtest-2 (smaller cast) | playtest-4 (three recruits) | Reading |
+|---|---|---|---|
+| Completed | 13 of 18 | 14 of 18 | |
+| Choices outside battle (menus with 2+ options, "who goes") | 11.3 | 15.9 | **All of the increase is the "who goes" screen** (4.7 a campaign). Without it, 11.2: no new choices on the map. |
+| "Who goes" screens | 0 | 4.7 | Administration for anyone who keeps the default; a choice for anyone who changes it. Only people can say which. |
+| Your own moves per battle | 75.5 | 74.0 | Unchanged. |
+| Pages read | 674 | 695 | +3%: the recruits' scenes. |
+| Longest reading without a choice | 105 pages | 106 pages | **The same in both: the road from Greywater to Crownfall**, where every band is settled and places only talk. The first review's "nothing to find" stretch, measured. |
+| People who fought (named, not the city's) | 8.8 | 9.7 | |
+| Share of the fighting done by the top six | 0.82 | 0.80 | Barely moved. |
+| Different companies across completed runs | 2 | 2 | No more variety, for a player who never changes the team. |
+| Ways each chapter was won | Greywater: sluice, sortie. Crownfall: fell, held. | The same | Tamsin's route and the parley never happen in simulation. |
+
+- **Odile never fought, in any run.** Once Tolley or Kit is there, the default always ranks her below them, and the simulated player never changes the team. This is the "most characters are never deployed" danger in miniature. For a person who doesn't open the screen, she is just a name on a list.
+- **Limits.** The route is scripted, so where to walk (a person's most frequent choice) isn't counted, and voluntary exploration, attachment, replay and guide dependence can't be measured here. The step and page medians between choices fall in playtest-4 only because the "who goes" screen comes right before a battle; they aren't evidence of faster pacing.
+- **The finding that doesn't depend on the cast:** the Greywater-to-Crownfall road. Something to decide there (not only to read) would improve both builds.
+
+### The Act I trial, against the seven tests (an audit, not a ruling)
+
+| Addition | Where it may fail | What to watch |
+|---|---|---|
+| The muster screen | **Friction:** once the company has one extra person, it appears before every chapter and band. | The default is sensible and the cursor starts on "march", so ignoring it costs one key. Does it feel like a decision or a chore? |
+| No chapter experience for the bench | **"Most characters are never deployed":** the benched fall behind, so the default and the player keep the same team. Fire Emblem's classic trap. | How often anyone outside the default team is fielded. If rarely, give the bench a share of chapter experience. |
+| Odile's window (fords to Greywater only) | **Guide dependence:** a recruit you can miss by timing. | Whether players find her without being told. She is on the main road, but that is the risk. |
+| Kit's find (40 coin) | Passes: optional, small, no chore. | Whether anyone notices it. |
+| Dunmore (only by Tamsin's route) | Rewards a choice already in the game; never mandatory. | Whether the route is found at all. |
 
 ## Things to protect
 

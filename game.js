@@ -236,13 +236,16 @@ function muster(blue, slots, title, go, back) {
   const fight = (chosen) => go(arrange(written.filter(fieldable(save)), all, chosen));
   if (people.length <= cap) return fight(names);
   const lv = (sp) => (save.roster[sp.name] && save.roster[sp.name].level) || sp.level || 1;
-  screen = new Muster({ people: raise(people), cap, chosen: choose(names, cap, save.muster), title, back,
+  const strength = (n) => { const sp = people.find((o) => o.name === n), r = save.roster[n] || {}; return lv(sp) + (E.CLASSES[r.cls || sp.cls].tier ? 5 : 0); };
+  const writtenNames = written.map((sp) => sp.name);
+  screen = new Muster({ people: raise(people), cap, chosen: choose(names, cap, save.muster, writtenNames, strength), title, back,
     tag: (sp) => `${E.CLASSES[sp.cls].name.toLowerCase()} ${lv(sp)}`,
     detail: (sp) => { const c = E.CLASSES[sp.cls], b = sp.boost || {}, st = (k) => c[k] + (b[k] || 0);
       const kit = ((save.roster[sp.name] || {}).items || (sp.items || []).map((id) => ({ id }))).map((it) => (E.itemInfo(it.id) || {}).name || it.id);
       return [[sp.name, 'K'], [`${c.name.toLowerCase()}  lv ${lv(sp)}  move ${c.mov}`, 'x'], [`hp ${st('hp')}  str ${st('str')}  mag ${st('mag')}`], [`skl ${st('skl')}  spd ${st('spd')}`],
         [`def ${st('def')}  res ${st('res')}`], ['carries', 'x'], ...kit.slice(0, 5).map((n) => [`  ${n}`])]; },
-    go: (chosen) => { save.muster = { went: chosen, benched: names.filter((n) => !chosen.includes(n)) }; writeSave(); fight(chosen); } });
+    // custom: the player has chosen a team themselves at least once; from then on their choice is what's remembered
+    go: (chosen, changed) => { save.muster = { went: chosen, benched: names.filter((n) => !chosen.includes(n)), custom: !!(changed || (save.muster && save.muster.custom)) }; writeSave(); fight(chosen); } });
 }
 const STORY = { levels: true, promoteAt: Infinity }; // rank is the company's to give (progress.js), never automatic
 const TOLLEY = { cls: 'warden', name: 'Sergeant Bram Tolley', look: 'guard', items: ['lance', 'javelin', 'vulnerary'], boost: { hp: 4, def: 1, skl: 2 }, level: 4 };

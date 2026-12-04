@@ -56,11 +56,12 @@ window.H = (() => {
       else if (band) { B.over = 'red'; B.reason = 'given-up'; const id = name.slice(5); G.save.bands[id].rest = 9999; ev('band-avoided', { name }); }
       else { failed = name; ev('campaign-failed', { name, attempts: tries - 1 }); return; }
     }
-    const kills = { red: 0 };
+    const kills = { red: 0 }; let acts = 0;
     while (!B.over && n++ < 20000) {
       if (B.side === 'blue') for (const u of B.units) if (u.side === 'blue') u.stay = u._stay || B.turn <= hold;
       let a = E.aiAction(B, B.side === 'blue' ? E.POLICIES[pol] : s.policy);
       if (a && spare != null && B.side === 'blue' && a.kind === 'attack' && B.units[a.target].talk && killChance(B, a) > spare) a = { ...a, kind: 'wait' }; // hold back
+      if (a && B.side === 'blue') acts++; // one of the player's own moves: a decision
       const evs = a ? E.apply(B, a) : E.endPhase(B);
       for (const e of evs) if (e.type === 'die' && B.units[e.uid].side === 'red') kills.red++;
       s.rule(evs);
@@ -69,7 +70,7 @@ window.H = (() => {
     ev('battle', { name, attempt: tries, policy: pol, goal: s.ch.goal, result: B.over, reason: B.reason, turns: B.turn, limit: B.R.turnLimit,
       blueStart: blue0.length, blueDown: blue.filter((u) => u.dead).map((u) => u.name || u.cls), redTotal: red.length, redDown: red.filter((u) => u.dead).length,
       lowHp: blue.filter((u) => !u.dead && u.hp * 3 <= u.maxhp).map((u) => u.name || u.cls), notes, redKilled: kills.red,
-      talked: notes.filter(([k]) => k === 'talk').length });
+      talked: notes.filter(([k]) => k === 'talk').length, blueActs: acts, blueNames: blue0 });
     s.finish(); s.update(5000); // the victory banner, then the closing lines
     drainTalk(s, 'battle-end');
   }
@@ -215,6 +216,37 @@ window.H = (() => {
       found: Object.keys(sv.found || {}).length, fates: Object.fromEntries(Object.entries(sv.bands || {}).map(([k, b]) => [k, b.fate || (b.rest > 999 ? 'avoided' : null)])),
       mode: sv.mode, lost: sv.lost || [],
       greywaterHow: (sv.flags || {}).greywaterHow || null, crownfallHow: (sv.flags || {}).crownfallHow || null,
+      fun: fun(),
+    };
+  }
+  /** The fun regression measures a simulation can see (docs/DIRECTION.md, seventh pass). The march is read as a run of
+   *  events: choices (a map menu with two or more options; the "who goes" screen), reading (pages of dialogue the player
+   *  has to page through), walking (steps), and battles (a dense run of the player's own moves). Exploration, attachment,
+   *  replay and guide dependence are for people; the deployment spread here is only a stand-in for attachment. */
+  function fun() {
+    const CITY = new Set(['Lamp Warden Ree', 'Hollow Shield']);
+    let pages = 0, sincePages = 0, lastStep = 0, choices = 0, musters = 0, acts = 0, fights = 0, drought = null, where = [];
+    const pageGaps = [], stepGaps = [], fielded = {};
+    const cut = (e) => { if (!drought || sincePages > drought.pages) drought = { pages: sincePages, from: where[0] || null, to: e.type === 'battle' ? `battle ${e.name}` : e.type === 'muster' ? 'who goes' : `menu ${e.title}`, stage: e.stage, read: [...new Set(where)].slice(0, 12) }; where = []; pageGaps.push(sincePages); stepGaps.push((e.steps || 0) - lastStep); sincePages = 0; lastStep = e.steps || 0; };
+    for (const e of log) {
+      if (e.type === 'talk') { const n = (e.pages || []).length; pages += n; sincePages += n; where.push(e.where); }
+      else if (e.type === 'menu' && (e.options || []).length >= 2) { choices++; cut(e); }
+      else if (e.type === 'muster') { choices++; musters++; cut(e); }
+      else if (e.type === 'battle') {
+        fights++; acts += e.blueActs || 0; cut(e);
+        for (const n of e.blueNames || []) if (n && !CITY.has(n) && !/^(Guardsman|Archivist|Dame)/.test(n) && e.name !== 'prologue') fielded[n] = (fielded[n] || 0) + 1;
+      }
+    }
+    const sorted = (a) => [...a].sort((x, y) => x - y), med = (a) => (a.length ? sorted(a)[a.length >> 1] : 0);
+    const counts = sorted(Object.values(fielded)).reverse(), slots = counts.reduce((a, b) => a + b, 0);
+    return {
+      choicesOutsideBattle: choices, battles: fights, movesPerBattle: fights ? +(acts / fights).toFixed(1) : 0,
+      pagesRead: pages, pagesBetweenChoices: { median: med(pageGaps), longest: Math.max(0, ...pageGaps) },
+      stepsBetweenChoices: { median: med(stepGaps), longest: Math.max(0, ...stepGaps) },
+      longestDrought: drought,
+      musterScreens: musters, // administration: the one menu a player must pass that a smaller company never shows
+      peopleFielded: Object.keys(fielded).length, fieldedCounts: fielded,
+      topSixShare: slots ? +(counts.slice(0, 6).reduce((a, b) => a + b, 0) / slots).toFixed(2) : 0, // how much of the fighting the same six do
     };
   }
   return { init, start, walkTo, camp, settle, promoteReady, metrics, failed: () => failed,

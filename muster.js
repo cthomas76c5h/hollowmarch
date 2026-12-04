@@ -19,13 +19,27 @@ export function capOf(written, slots) {
 }
 
 /** The default choice. names: everyone who could go, in the company's own order (the battle's people, then Tolley, then
- *  whoever has joined, in the order they came). last: the player's last muster { went, benched }, if any. Whoever the
- *  player sent last time goes again; whoever they benched stays benched; anyone new fills a place only if one is free. */
-export function choose(names, cap, last) {
+ *  whoever has joined, in the order they came). written: the names the battle was written with. strength(name): how
+ *  strong someone is now (level, more if promoted). last: the last muster { went, benched, custom }, if any.
+ *  - Wren goes.
+ *  - Until the player has changed a team themselves, the battle's own people go, and any place left goes to the
+ *    strongest of the rest: not to whoever happened to join first.
+ *  - Once they have (custom), their choice stands: whoever they sent goes again, whoever they benched stays benched.
+ *  - Either way, someone the story has just brought in (written into this battle, and in neither list last time) gets a
+ *    place before the rest, and anyone else new waits for a free one, strongest first. */
+export function choose(names, cap, last, written = names, strength = () => 0) {
   const out = names.filter((n) => REQUIRED.has(n));
   const add = (n) => { if (out.length < cap && !out.includes(n)) out.push(n); };
-  if (last) names.filter((n) => last.went.includes(n)).forEach(add);
-  names.filter((n) => !(last && last.benched.includes(n))).forEach(add);
+  const fresh = (n) => !last || (!last.went.includes(n) && !last.benched.includes(n));
+  const strongest = (list) => list.map((n, k) => [n, k]).sort((a, b) => strength(b[0]) - strength(a[0]) || a[1] - b[1]).map(([n]) => n);
+  if (last && last.custom) {
+    names.filter((n) => written.includes(n) && fresh(n)).forEach(add);
+    names.filter((n) => last.went.includes(n)).forEach(add);
+    strongest(names.filter(fresh)).forEach(add);
+  } else {
+    names.filter((n) => written.includes(n)).forEach(add);
+    strongest(names.filter((n) => !written.includes(n))).forEach(add);
+  }
   return out;
 }
 
@@ -46,7 +60,7 @@ export class Muster {
   /** people: the company, as the battle would field them (fielded specs); cap: how many go; chosen: names, preselected;
    *  title: what the battle is; go(names): march with these; back(): to the map, or null if there is no going back */
   constructor({ people, cap, chosen, title, go, back = null, tag = (s) => s.cls, detail = () => [] }) {
-    this.people = people; this.cap = cap; this.picks = new Set(chosen); this.title = title; this.go = go; this.back = back; this.tag = tag; this.detail = detail;
+    this.people = people; this.cap = cap; this.picks = new Set(chosen); this.changed = false; this.title = title; this.go = go; this.back = back; this.tag = tag; this.detail = detail;
     this.i = people.length; // the cursor starts on "march": the last choice stands unless the player changes it
     this.note = null;
   }
@@ -56,13 +70,13 @@ export class Muster {
     if (this.i === this.people.length) return this.march();
     const n = this.people[this.i].name;
     if (REQUIRED.has(n)) { this.note = `${n} always goes.`; return; }
-    if (this.picks.has(n)) { this.picks.delete(n); this.note = null; return; }
+    if (this.picks.has(n)) { this.picks.delete(n); this.note = null; this.changed = true; return; }
     if (this.picks.size >= this.cap) { this.note = `Room for ${this.cap}. Take someone out first.`; return; }
-    this.picks.add(n); this.note = null;
+    this.picks.add(n); this.note = null; this.changed = true;
   }
   cancel() { if (this.back) this.back(); }
   /** go with whoever is picked, in the company's own order */
-  march() { this.go(this.people.map((s) => s.name).filter((n) => this.picks.has(n))); }
+  march() { this.go(this.people.map((s) => s.name).filter((n) => this.picks.has(n)), this.changed); }
   point() {} pointMenu() { return false; }
   update() {}
 

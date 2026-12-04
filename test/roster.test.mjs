@@ -20,16 +20,31 @@ test('with nobody extra, everyone goes: the battles play as they were balanced',
   assert.deepEqual(choose(names, 7, null), names);
 });
 
-test('the last choice stands; newcomers wait for a free place; Wren always goes', () => {
+test('once the player has chosen, their choice stands; newcomers wait for a free place; Wren always goes', () => {
   const names = [...FORDS.map((s) => s.name), 'Sergeant Bram Tolley', 'Kit Sallow'];
   assert.deepEqual(choose(names, 7, null), names.slice(0, 7)); // Kit, newest, waits
-  const last = { went: ['Maud Fenner', 'Kit Sallow'], benched: ['Wren', 'Tobin the Drover'] };
+  const last = { went: ['Maud Fenner', 'Kit Sallow'], benched: ['Wren', 'Tobin the Drover'], custom: true };
   const got = choose(names, 7, last);
   assert.ok(got.includes('Wren'), 'Wren goes even if somehow benched');
   assert.ok(got.includes('Kit Sallow') && !got.includes('Tobin the Drover'));
   assert.ok(got.includes('Sergeant Bram Tolley') && got.length === 7, 'someone neither sent nor benched last time takes a free place');
-  const all = { went: ['Wren', 'Maud Fenner'], benched: names.filter((n) => !['Wren', 'Maud Fenner'].includes(n)) };
+  const all = { went: ['Wren', 'Maud Fenner'], benched: names.filter((n) => !['Wren', 'Maud Fenner'].includes(n)), custom: true };
   assert.deepEqual(choose(names, 7, all), ['Wren', 'Maud Fenner'], 'places the player emptied are not refilled behind them');
+});
+
+test('by default the free place goes to the strongest newcomer, not whoever joined first', () => {
+  const fords = FORDS.map((s) => s.name), LV = { 'Odile Pennywort': 2, 'Kit Sallow': 3, 'Sergeant Bram Tolley': 4 };
+  const names = [...fords, 'Sergeant Bram Tolley', 'Odile Pennywort', 'Kit Sallow'], strength = (n) => LV[n] || 1;
+  // Odile joined first and took the free place at a band; the player never changed anything
+  const last = { went: [...fords, 'Odile Pennywort'], benched: ['Kit Sallow'] };
+  assert.deepEqual(choose(names, 7, last, fords, strength), [...fords, 'Sergeant Bram Tolley']);
+  // Greywater: Tamsin and Corlis are written in, at low levels, and still go
+  const siege = [...fords, 'Tamsin Hale', 'Corlis'];
+  const got = choose([...siege, 'Sergeant Bram Tolley', 'Odile Pennywort', 'Kit Sallow'], 9, last, siege, strength);
+  assert.deepEqual(got, [...siege, 'Sergeant Bram Tolley']);
+  // a player who chose Odile keeps her, and the story's newcomers still get places first
+  const mine = { went: [...fords, 'Odile Pennywort'], benched: ['Sergeant Bram Tolley', 'Kit Sallow'], custom: true };
+  assert.deepEqual(choose([...siege, 'Sergeant Bram Tolley', 'Odile Pennywort', 'Kit Sallow'], 9, mine, siege, strength), [...fords.slice(0, 1), 'Tamsin Hale', 'Corlis', ...fords.slice(1), 'Odile Pennywort']);
 });
 
 test('a substitute takes the benched one\'s place on the field; the city keeps its own', () => {

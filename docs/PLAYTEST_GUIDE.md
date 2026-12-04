@@ -18,10 +18,12 @@ Five to eight people who have never seen Hollowmarch:
 
 ## The build
 
-Everyone plays the same frozen build, and it doesn't change between participants unless a defect blocks play. Every file's hash is listed in the build's `BUILD.txt`, and the build's name shows in the browser tab.
+**The comparison (seventh pass).** Split the players between two builds, with each player type on both: `playtest-4` (three extra recruits and the "who goes" screen) and `playtest-2` (the smaller cast, no choosing). The director won't commit to a larger cast until people show it makes the game better to play, not just bigger. For each player, note how often a meaningful choice came up, how much time went on menus they had to get through, and which units they got attached to.
+
+Within each group, everyone plays the same frozen build, and it doesn't change between participants unless a defect blocks play. Every file's hash is listed in the build's `BUILD.txt`, and the build's name shows in the browser tab.
 
 1. From `games/hollowmarch/`, run `python -m http.server 8091`.
-2. Open `http://127.0.0.1:8091/builds/playtest-2/index.html`. (`playtest-1`, the baseline from before the loop work, is at `games/builds/playtest-1/hollowmarch/index.html`, served from `games/`. Don't mix feedback from the two.)
+2. Open `http://127.0.0.1:8091/builds/playtest-4/index.html`. (Earlier builds: `playtest-3`, the recruits with a weaker default team, is at `builds/playtest-3/`; `playtest-2`, the loop without the recruits, is at `builds/playtest-2/`; `playtest-1`, from before the loop work, is at `games/builds/playtest-1/hollowmarch/index.html`, served from `games/`. Never mix feedback from different builds.)
 3. Before each player, clear the save: browser devtools, then `localStorage.clear()`, then reload.
 4. When a new march begins, the game asks **casual or classic**. Let the player choose, and write down which.
 5. Tell the player only this: "Arrow keys or WASD to move, z to choose, x to go back. Play as you like. Think aloud if you can." Nothing else.
@@ -103,6 +105,23 @@ Put one of these four letters on every problem you note:
 - **New weapons:** does a weapon make them change how they play?
 - **Classic only:** if someone is lost for good, how do they react? Do they begin again to save them, or carry on?
 
+### The recruits and choosing who goes (new in playtest-3)
+
+Three people can join in Act I, and each can be missed:
+
+- **Kit Sallow**, on the Hill of Lost Hats (a hidden place), any time after the fords;
+- **Odile Pennywort**, at Wennick, only between the fords and Greywater;
+- **Captain Edda Dunmore**, after Greywater, only if Tamsin won her over at the bridge.
+
+Once the company has more people than a battle has room for, a "who goes" screen appears before the battle.
+
+- **Watch:**
+  - Which of the three do they find? Do they find Kit by accident?
+  - At the "who goes" screen: do they change the team, or just march? Who do they leave out, and why ("she's weak", "I want to level him", "I like her")?
+  - Do they field a newcomer, and keep fielding them?
+  - Does anyone become attached to someone who isn't central to the plot?
+  - Does the choosing screen feel like a decision or a chore?
+
 ### Small moments to watch for
 
 These are the reactions that make the next ten minutes worth playing, and no simulation can measure them. Note any that happen, with the battle and the moment:
@@ -132,6 +151,7 @@ Player: ______  Player type: tactical / narrative / new  Build: ______  Date: __
 | Crownfall | | | | | | held / Seraphine felled / talked |
 
 Mode: casual / classic   Lost for good (classic): ______   Promoted (who, to what): ______   Bought from Hob: ______
+Recruited: Kit / Odile / Dunmore   Usually left out: ______
 
 **Problems, each with its letter (M, C, N or E), the battle and the moment:**
 
