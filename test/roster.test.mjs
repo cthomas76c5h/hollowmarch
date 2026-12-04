@@ -62,7 +62,7 @@ test('a substitute takes the benched one\'s place on the field; the city keeps i
 test('recruits join once, in order, and are playable specs', () => {
   const save = {};
   const card = join(save, 'Odile Pennywort');
-  assert.deepEqual(card[0], { joined: { name: 'Odile Pennywort', cls: 'mender', level: 2, art: 'odile' } }, 'a card with her portrait');
+  assert.deepEqual(card[0], { joined: { name: 'Odile Pennywort', cls: 'mender', level: 2, art: 'odile' } }, 'a card with her figure');
   assert.equal(join(save, 'Kit Sallow').length, 2);
   assert.equal(join(save, 'Kit Sallow').length, 0, 'once');
   assert.equal(join(save, 'Nobody').length, 0);
@@ -95,16 +95,15 @@ test('a foe with talk.reach can be called to from that far; everyone else only f
   s.x = w.x + 1; assert.ok(E.canTalk(w, s));
 });
 
-test('every recruit, and Maud and Corlis, has a map sprite (two frames, 24x24) and an 80x96 portrait, in palette keys only', () => {
+test('every recruit, and Maud and Corlis, has a map sprite (two frames, 24x24), in palette keys only', () => {
   const ctx = { window: { HM: {} } }; vm.createContext(ctx);
   for (const f of ['art/pal.js', 'art/company.js']) vm.runInContext(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), ctx);
   const HM = ctx.window.HM, keys = new Set([...Object.keys(HM.P), '.']);
   for (const [name, k] of [...RECRUITS.map((r) => [r.name, ART[r.name]]), ['Maud Fenner', 'maud'], ['Corlis', 'corlis']]) {
     assert.ok(k, name);
-    const frames = HM.units[k], port = HM.portraitsC[k];
+    const frames = HM.units[k];
     assert.equal(frames.length, 2, name);
     for (const g of frames) assert.ok(g.length === 24 && g.every((r) => r.length === 24), `${name} sprite`);
-    assert.ok(port.length === 96 && port.every((r) => r.length === 80), `${name} portrait`);
-    for (const g of [...frames, port]) for (const r of g) for (const c of r) assert.ok(keys.has(c), `${name}: ${c}`);
+    for (const g of frames) for (const r of g) for (const c of r) assert.ok(keys.has(c), `${name}: ${c}`);
   }
 });

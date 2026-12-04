@@ -25,10 +25,10 @@ export const isRecruit = (name) => !!BY_NAME[name];
 export const hasJoined = (save, name) => !!(save.joined && save.joined[name]);
 /** the specs of everyone who has joined, in the order they came */
 export const joinedSpecs = (save) => Object.entries(save.joined || {}).sort((a, b) => a[1] - b[1]).map(([n]) => BY_NAME[n] && BY_NAME[n].spec).filter(Boolean);
-/** each recruit's sprite and portrait (art/company.js, built by tools/build_company_art.py) */
+/** each recruit's sprite (art/company.js, built by tools/build_company_art.py) */
 export const ART = { 'Kit Sallow': 'kit', 'Odile Pennywort': 'odile', 'Captain Edda Dunmore': 'dunmore' };
 
-/** someone joins (once): a card with their portrait (dialogue.js), and a line that says how the company works now */
+/** someone joins (once): a card with their figure (dialogue.js), and a line that says how the company works now */
 export function join(save, name) {
   save.joined = save.joined || {};
   if (save.joined[name] || !BY_NAME[name]) return [];

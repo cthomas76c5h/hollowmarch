@@ -2,10 +2,23 @@
 // text typing out at reading speed. Narration has no plate and sits in the middle, in italic-less quiet.
 import { CAST } from './rules/campaign.js';
 import * as E from './rules/engine.js';
+import { NAMED } from './sprites.js';
 import { drawPanel, progress, sound, describe } from './levelpanel.js';
 
 const HM = window.HM;
 const COL = { blue: 'T', red: 'R' };
+/** the speaker's own map sprite, enlarged, standing on the dialogue box at the left: it slides in when the speaker
+ *  changes and breathes while they talk. Only for the cast with a sprite of their own (sprites.js NAMED). */
+function zoom(g, k) { return g.flatMap((r) => Array(k).fill([...r].map((c) => c.repeat(k)).join(''))); }
+const BIG = new Map();
+function drawFigure(p, name, t, now, fresh) {
+  const key = NAMED[name], frames = key && HM.units && HM.units[key]; if (!frames) return false;
+  const f = Math.floor(now / 420) % frames.length, id = `${key}:${f}`;
+  if (!BIG.has(id)) BIG.set(id, zoom(frames[f], frames[f].length > 24 ? 2 : 3));
+  const g = BIG.get(id), x = 14 - (fresh ? Math.round(Math.max(0, 1 - t / 180) ** 2 * 40) : 0), y = 134 - g.length;
+  p.stamp(g, x, y);
+  return true;
+}
 
 /** Break a string into lines that fit a width in pixels. */
 export function wrap(s, w) {
@@ -25,7 +38,7 @@ export function setAbsent(keys) { ABSENT.clear(); for (const k of keys) ABSENT.a
 
 export class Dialogue {
   /** lines: [[speaker key or null, text], ...], or a page object: { levelup } / { promotion } (levelpanel.js), or
-   *  { joined: { name, cls, level, art } }: a recruit's card, with their portrait (recruits.js join) */
+   *  { joined: { name, cls, level, art } }: a recruit's card, with their figure (recruits.js join) */
   /** scene: the narration sits low, in a band under the picture, so the people in the scene stay in view */
   constructor(lines, { dim = 0.45, scene = false } = {}) {
     this.pages = [];
@@ -72,8 +85,10 @@ export class Dialogue {
       pg.lines.forEach((l, k) => { const s = l.slice(0, Math.max(0, shown)); shown -= l.length; HM.text(p, s, 160 - HM.textWidth(l) / 2, 78 + k * 13, 'V', 'K'); });
     } else {
       const c = CAST[pg.who], name = c ? c.name : pg.who, col = COL[c ? c.side : 'blue'];
+      const prev = this.pages[this.i - 1];
+      const bust = drawFigure(p, name, this.t, now, !prev || prev.who !== pg.who);
       HM.panel(p, 6, 132, 308, 44);
-      const nw = HM.textWidth(name) + 10, nx = 14, ny = 124;
+      const nw = HM.textWidth(name) + 10, nx = bust ? 92 : 14, ny = 124;
       for (let j = 0; j < 11; j++) for (let i = 0; i < nw; i++) { const cut = Math.min(i, nw - 1 - i) + Math.min(j, 10 - j); if (cut < 2) continue; p.set(nx + i, ny + j, i === 0 || i === nw - 1 || j === 0 || j === 10 || cut === 2 ? 'K' : col); }
       p.hline(nx + 2, nx + nw - 3, ny + 1, HM.LIGHT[col]); HM.text(p, name, nx + 5, ny + 2, 'w', HM.SHADE[HM.SHADE[col]]);
       pg.lines.forEach((l, k) => { const s = l.slice(0, Math.max(0, shown)); shown -= l.length; HM.text(p, s, 16, 141 + k * 13, 'k'); });
@@ -83,15 +98,15 @@ export class Dialogue {
   }
 }
 
-/** a recruit's card: their portrait slides in beside the panel, then their name and calling, then the line types out */
+/** a recruit's card: their figure slides in beside the panel, then their name and calling, then the line types out */
 function joinedCard(ctx, p, pg, t, now, chars) {
-  const J = pg.joined, port = HM.portraitOf && HM.portraitOf(J.art);
+  const J = pg.joined, frames = HM.units && HM.units[J.art], port = frames && zoom(frames[Math.floor(now / 420) % frames.length], 3);
   ctx.fillStyle = HM.P.K; ctx.globalAlpha = 0.6; ctx.fillRect(0, 0, 320, 180); ctx.globalAlpha = 1;
   const X = 36, Y = 40, W = 248, H = 100, rise = Math.max(0, 1 - t / 260);
   HM.panel(p, X, Y + Math.round(rise * 16), W, H, { seal: true });
-  if (port) { // standing on the panel's bottom edge, sliding in from the left
+  if (port) { // standing in the panel, sliding in from the left
     const slide = Math.round(Math.max(0, 1 - t / 340) ** 2 * 60);
-    p.stamp(port, X + 4 - slide, Y + H - port.length + 2);
+    p.stamp(port, X + 12 - slide, Y + H - port.length - 10);
   }
   const tx = X + 96, cls = (E.CLASSES[J.cls] || { name: J.cls }).name;
   if (t > 200) HM.text(p, J.name, tx, Y + 18, 'K');

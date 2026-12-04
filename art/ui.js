@@ -49,7 +49,7 @@
 
   /** Crop a portrait to a window: rows from top, columns from left. */
   const crop = (rows, x, y, w, h) => rows.slice(y, y + h).map((r) => r.slice(x, x + w));
-  const portrait = (k) => (HM.portraitsA && HM.portraitsA[k]) || (HM.portraitsB && HM.portraitsB[k]) || (HM.portraitsC && HM.portraitsC[k]) || (HM.portraits && HM.portraits[k]);
+  const portrait = (k) => (HM.portraitsA && HM.portraitsA[k]) || (HM.portraitsB && HM.portraitsB[k]) || (HM.portraits && HM.portraits[k]);
   HM.portraitOf = portrait;
 
   // ------------------------------------------------------------------- select: Garran chooses where to ride

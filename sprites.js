@@ -3,7 +3,7 @@
 // tools/build_troops.py): the class reads from the stance, the side from the costume.
 const HM = window.HM;
 
-const NAMED = { 'Princess Seraphine': 'seraphine', 'Sir Garran Vale': 'garran', 'Dame Ysolde Marr': 'ysolde', 'Wren': 'wren', 'Tamsin Hale': 'tamsin', 'Captain Rhosk': 'rhosk', 'Brother Ansel': 'ansel',
+export const NAMED = { 'Princess Seraphine': 'seraphine', 'Sir Garran Vale': 'garran', 'Dame Ysolde Marr': 'ysolde', 'Wren': 'wren', 'Tamsin Hale': 'tamsin', 'Captain Rhosk': 'rhosk', 'Brother Ansel': 'ansel',
   'Kit Sallow': 'kit', 'Odile Pennywort': 'odile', 'Captain Edda Dunmore': 'dunmore', 'Maud Fenner': 'maud', 'Corlis': 'corlis' }; // art/company.js
 /** whose colours a unit wears, by its look: the companies of Act I, and Hollowmarch's own people */
 const FACTION_OF = {
