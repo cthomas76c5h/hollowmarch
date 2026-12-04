@@ -435,8 +435,10 @@ function fightChapter(id, fieldId, specs) {
     commit(save.chron, log, who === 'blue', B);
     if (who === 'blue' && id === 'greywater') { // the march remembers how the company got in
       const how = SIEGE.how(log.shifts); save.flags.greywaterHow = how;
-      const gone = remember(B, specs); save.flags[id] = true; const warned = !lost(save, 'Corlis') && !lost(save, 'Sir Garran Vale'); if (warned) save.flags.riders = 1; // Corlis warns, and Garran won't listen
-      startWorld(afterBattle([...SIEGE.after[how], ...(warned ? RIDERS.warn : []), ...(how === 'turncoat' ? [...MEETINGS.dunmore(), ...join(save, 'Captain Edda Dunmore')] : []), ...gone, ...BATTLES[id].after, ...chapterShare(id, B, specs), ...chapterCoin(id), ...spoils(save, 'chapter:greywater')])); return;
+      const gone = remember(B, specs); save.flags[id] = true; const warned = !lost(save, 'Corlis') && !lost(save, 'Sir Garran Vale');
+      // Dunmore joins if Tamsin won her over at all, whatever opened the castle first; in classic, not if she fell after
+      const dun = B.units.find((u) => u.name === 'Captain Edda Dunmore'), dunmoreJoins = log.talked.includes('Captain Edda Dunmore') && !(isClassic(save) && dun && dun.dead); if (warned) save.flags.riders = 1; // Corlis warns, and Garran won't listen
+      startWorld(afterBattle([...SIEGE.after[how], ...(warned ? RIDERS.warn : []), ...(dunmoreJoins ? [...(how === 'turncoat' ? MEETINGS.dunmore() : MEETINGS.dunmoreLate()), ...join(save, 'Captain Edda Dunmore')] : []), ...gone, ...BATTLES[id].after, ...chapterShare(id, B, specs), ...chapterCoin(id), ...spoils(save, 'chapter:greywater')])); return;
     }
     if (who === 'blue' && id === 'crownfall') { // the sisters, after: at the fallen head of Crownfall
       const how = VALE.how(B.reason); save.flags.crownfallHow = how;

@@ -73,6 +73,15 @@ export const MEETINGS = {
     ['garran', 'We may lie to you yet. Not about why.'],
     ['Captain Edda Dunmore', "That's better terms than I had."],
   ],
+  /** won over after the castle was already open (the sluice, or Vantry's sortie): she changed sides when it cost her nothing to stay put */
+  dunmoreLate: () => [
+    [null, "In Greywater's yard, Captain Dunmore is unbuckling Vantry's colours from her shoulder, very neatly, the way a flag comes down."],
+    ['tamsin', "The gate was already open when I asked you. You could have walked away with your pay."],
+    ['Captain Edda Dunmore', "That's why it counts, Hale. Nobody's ever asked me when it didn't matter what I said."],
+    ['Captain Edda Dunmore', "I'm a soldier. I want somebody to soldier for who isn't lying to me about why."],
+    ['garran', 'We may lie to you yet. Not about why.'],
+    ['Captain Edda Dunmore', "That's better terms than I had."],
+  ],
 };
 
 // ---------------------------------------------------------------- after a battle (company.js, classic.js)
