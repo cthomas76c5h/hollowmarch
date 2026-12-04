@@ -326,14 +326,16 @@ const SIEGE_TALK = [
 
 // ---------------------------------------------------------------- after Crownfall: the other twin, as the camp sees her
 const VALE_TALK = [
-  { id: 'odile', pri: 9, major: true, when: (c) => c.s >= 3, lines: () => [
+  // the act's last camp is hers: it outranks any battle's aftermath still waiting to be talked about
+  { id: 'odile', pri: 10, major: true, when: (c) => c.s >= 3, lines: () => [
     [null, 'Camp, the last night on the vale road. Wren is asleep. Garran is not.'],
     ['garran', "Twelve years I thought I'd carried the only one out. I was proud of it, Brother. God help me, I was proud."],
     ['ansel', 'You carried the one you could carry. Odile Fane carried the other.'],
     ['garran', 'I watched her go down the back stair and let her.'],
     ['ansel', "And because you let her, there are two of them. Neither of you was wrong that night, Garran. You were both just busy."],
   ] },
-  { id: 'folds', pri: 9, major: true, when: (c) => c.s >= 3 && c.flags.riders, lines: () => RIDERS.own },
+  // on the road straight after Crownfall, not at camp: the one camp before the act ends belongs to Odile Fane
+  { id: 'folds', pri: 10, major: true, after: true, when: (c) => c.s >= 3 && c.flags.riders, lines: () => RIDERS.own },
   { id: 'veyr', pri: 8, when: (c) => c.s >= 3, lines: (c) => [
     [null, 'Camp. Everyone has an opinion about the princess of Veyr, and tonight they are all being said at once.'],
     ['maud', "She paid for every sheep. I'd rather Veyr stole them. Then I'd know what it wanted."],

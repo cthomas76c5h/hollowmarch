@@ -126,9 +126,9 @@ export const RIDERS = {
     ['corlis', '...The upper folds.'],
     [null, 'Garran looks at it for a long time, and says nothing.'],
   ],
-  // the road home: he goes up to see, and comes back, and owns it
+  // the road home, straight after the battle: he goes up to see, and comes back, and owns it
   own: [
-    [null, 'Camp, the first night off the vale. Garran rode up to the upper folds alone this morning. He has only just come back.'],
+    [null, 'The road off the vale, the morning after. Garran rode up to the upper folds alone at first light. He has only just caught up.'],
     ['garran', "Corlis. Nine of them. Vantry's horse, the night before the parley, as you said. They took the flock and fired the folds with the shepherds inside."],
     ['corlis', "...You didn't have to go and count."],
     ['garran', "I did. I never doubted your report. I doubted the rag you used to wear. Thirty years I've known a soldier by his colours. It was the one rule the old king left me that still worked."],

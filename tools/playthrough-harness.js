@@ -199,7 +199,7 @@ window.H = (() => {
     const xpOf = (n) => (R[n] ? ((R[n].level || 1) - 1) * 100 + (R[n].xp || 0) : 0);
     const battles = log.filter((e) => e.type === 'battle');
     const carried = Object.values(R).flatMap((r) => (r.items || []).map((i) => i.id));
-    const KEY = ['unsaid', 'saved', 'close', 'hew', 'guard', 'wheel', 'cards', 'cards-again', 'start', 'first', 'street', 'forty', 'jory', 'tolley', 'carrow', 'carrow-broken', 'ferrier', 'carts', 'carts-sent', 'dunmore', 'sluice', 'waited', 'odile', 'veyr'];
+    const KEY = ['unsaid', 'saved', 'close', 'hew', 'guard', 'wheel', 'cards', 'cards-again', 'start', 'first', 'street', 'forty', 'jory', 'tolley', 'carrow', 'carrow-broken', 'ferrier', 'carts', 'carts-sent', 'dunmore', 'sluice', 'waited', 'odile', 'folds', 'veyr'];
     return {
       doctrine: D.name, seed: D.seed, failed, completed: !!(sv.flags || {}).crownfall, stage: stageOf(), steps: sv.steps,
       attempts: battles.length, won: battles.filter((b) => b.result === 'blue').length, lost: battles.filter((b) => b.result !== 'blue').length,
@@ -215,7 +215,8 @@ window.H = (() => {
       record: Object.keys(sv.record || {}), talks: Object.keys(sv.talks || {}).length, keyScenes: KEY.filter((k) => (sv.talks || {})[k]),
       found: Object.keys(sv.found || {}).length, fates: Object.fromEntries(Object.entries(sv.bands || {}).map(([k, b]) => [k, b.fate || (b.rest > 999 ? 'avoided' : null)])),
       mode: sv.mode, lost: sv.lost || [],
-      greywaterHow: (sv.flags || {}).greywaterHow || null, crownfallHow: (sv.flags || {}).crownfallHow || null,
+      greywaterHow: (sv.flags || {}).greywaterHow || null, riders: !!(sv.flags || {}).riders, // Corlis warned Garran after Greywater (vale.js RIDERS)
+      crownfallHow: (sv.flags || {}).crownfallHow || null,
       fun: fun(),
     };
   }
