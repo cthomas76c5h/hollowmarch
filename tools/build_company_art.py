@@ -1,5 +1,6 @@
-# Builds art/recruits.js: the map sprites and dialogue portraits of the Act I recruits (recruits.js): Kit Sallow,
-# Odile Pennywort and Captain Edda Dunmore. Run from games/hollowmarch: python tools/build_recruit_art.py
+# Builds art/company.js: map sprites and dialogue portraits for the company members who had no art of their own: the
+# Act I recruits (recruits.js: Kit Sallow, Odile Pennywort, Captain Edda Dunmore), Maud Fenner and Corlis.
+# Run from games/hollowmarch: python tools/build_company_art.py
 #
 # Sprites: 24x24, facing right, feet on the bottom rows, Dusk outline, hand-placed (like art/units.js); frame 1 is
 # frame 0 with the upper body settled a pixel. Portraits: 80x96 busts facing right, light from the upper left, painted
@@ -8,6 +9,10 @@
 #   Kit: four hats on the hill, three kept (brown with a heron's hole, sage, ivory with a feather); a red scarf; a grin.
 #   Odile: a straw hat stuck all over with dried flowers; a lens on a cord; a satchel; a staff with a ring-lens on top.
 #   Dunmore: cropped grey hair, an old scar, Greywater's grey coat with the badge cut off; a sword held upright.
+#   Maud: the huntress. A mist-blue headscarf over auburn hair with a grey streak, a plait, crow's feet; a sage cloak with
+#     the hood down, a quiver over her near shoulder, the bow stave over her far one.
+#   Corlis: young, dark hair short at the sides, stubble, a notched ear; a leather jerkin, the axe on his shoulder, and
+#     the Pennants' grey rag still knotted round his arm.
 import math, json, pathlib
 # Portrait painter: layered shapes -> cel-shaded, outlined 80x96 grids in the pal.js keys. Light from the upper left.
 SHADE = dict(w='V', V='v', v='x', x='k', m='L', L='l', l='I', I='k', i='I', k='K', K='K', U='T', T='t', t='u', u='k', H='G', G='g', g='h', h='k',
@@ -165,6 +170,43 @@ def dunmore():
 
 PORTRAITS = {'kit': kit(), 'odile': odile(), 'dunmore': dunmore()}
 
+def maud():
+    C = Canvas(); cx, cy = 40, 50
+    C.shape(poly((60, 30), (64, 30), (70, 96), (66, 96)), 'x', shade=1)                 # the bow stave over her far shoulder
+    body(C, 'g', top=74)                                                                  # sage cloak, hood down
+    C.shape(poly((16, 78), (30, 70), (54, 70), (66, 78), (56, 84), (40, 80), (26, 84)), 'h', shade=2)   # the hood, fallen round her shoulders
+    C.shape(poly((32, 80), (48, 80), (50, 96), (30, 96)), 'r', shade=2)                  # leather jerkin
+    C.shape(poly((22, 74), (27, 72), (52, 96), (46, 96)), 's', shade=0)                  # the quiver strap
+    for x in range(10, 22, 3): C.shape(poly((x, 64), (x + 2, 64), (x + 3, 76), (x + 1, 76)), 'w', shade=0)   # fletching over her near shoulder
+    neck(C, cx + 1, cy)
+    C.shape(poly((22, 44), (26, 52), (24, 66), (20, 70), (18, 60)), 'r', shade=2)        # her plait, down her back
+    head(C, cx, cy, chin=(0, -1)); ear(C, cx, cy)
+    C.shape(poly((24, 44), (27, 36), (52, 35), (56, 41), (48, 39), (40, 41), (32, 40), (28, 50)), 'r', shade=2)   # auburn hair
+    C.shape(poly((40, 37), (46, 36), (44, 40), (40, 40)), 'v', shade=0, line=False)      # a grey streak
+    C.shape(union(ell(39, 30, 17, 10), poly((22, 30), (56, 30), (56, 36), (22, 38))), 'T', shade=3)   # the headscarf
+    C.shape(poly((22, 34), (16, 42), (20, 44), (26, 36)), 'T', shade=1)                  # its knot, tails behind
+    face(C, cx, cy, eye_c='h', brow='r', mouth='q', age=1)
+    for (x, y) in ((cx + 9, cy + 1), (cx + 10, cy + 2), (cx - 11, cy + 1)): C.over(x, y, 'p')   # crow's feet: she squints at things far off
+    return C.finish()
+
+def corlis():
+    C = Canvas(); cx, cy = 40, 50
+    C.shape(poly((8, 96), (12, 96), (70, 14), (66, 12)), 'r', shade=0)                   # the axe haft over his shoulder
+    C.shape(poly((62, 14), (70, 2), (78, 8), (78, 22), (70, 22)), 'L', shade=2)   # and its head
+    body(C, 'r', top=72, shade=5)                                                         # leather jerkin
+    C.shape(poly((30, 74), (50, 74), (48, 96), (32, 96)), 'k', shade=2)                  # dark shirt
+    C.shape(poly((8, 82), (20, 74), (24, 80), (12, 88)), 'L', shade=2)                   # the grey rag, still knotted at his shoulder
+    C.shape(poly((10, 86), (6, 94), (9, 95), (13, 88)), 'L', shade=1)
+    neck(C, cx + 1, cy, skin='p', w=13)
+    head(C, cx, cy, skin='p', chin=(1, 0)); ear(C, cx, cy, skin='p')
+    C.shape(poly((24, 46), (25, 34), (32, 26), (40, 24), (50, 26), (56, 34), (55, 40), (50, 36), (46, 40), (42, 35), (36, 40), (32, 37), (28, 44), (27, 50)), 'k', shade=2)   # dark hair, short at the sides
+    C.shape(poly((40, 24), (46, 20), (44, 27)), 'k', shade=0)
+    face(C, cx, cy, skin='p', eye_c='r', brow='K', mouth='Q', smile=1)
+    for (x, y) in ((cx - 2, cy + 16), (cx + 1, cy + 18), (cx + 4, cy + 19), (cx + 8, cy + 18), (cx + 10, cy + 15), (cx - 4, cy + 13), (cx + 12, cy + 12), (cx + 2, cy + 20)): C.over(x, y, 'q')   # stubble
+    C.over(cx - 14, cy + 1, 'K'); C.over(cx - 13, cy + 1, 'K')                            # a notch out of his ear
+    return C.finish()
+
+
 # ---------------------------------------------------------------- map sprites
 KIT = [
     '.........KKKK..a........',
@@ -245,19 +287,72 @@ DUNMORE = [
     '.......KKKK..KKKKK......',
 ]
 
+MAUD = [
+    '........................',
+    '........................',
+    '................KK......',
+    '.........KKKKK..KxK.....',
+    '........KTTTUTK.KvxK....',
+    '.......KtTTTTTK.KvxK....',
+    '.......KrQPPPPKKv.xK....',
+    '....KKKrQPPKPKKv..xK....',
+    '...KwKwKrPPPpK.v..xK....',
+    '...KxKxKQKqqK..v..xK....',
+    '...KxKxKgGGGgK.v..xK....',
+    '...KxKxgGGGGgK.v..xK....',
+    '...KxKxgGgGGgGGPPPxK....',
+    '...KKKKgGgGGhK.v..xK....',
+    '......KkkkykkK.v..xK....',
+    '......KgGgGGgK.v..xK....',
+    '......KgGgGGgK.v.xK.....',
+    '.......KrKKrK...KxK.....',
+    '.......KrKKrK...KK......',
+    '.......KrKKrK...........',
+    '.......KsKKsK...........',
+    '.......KsKKsK...........',
+    '......KkkKKkkK..........',
+    '......KKKKKKKK..........',
+]
+CORLIS = [
+    '..KKK...................',
+    '.KVVvK..................',
+    'KwvvxK..................',
+    'KwvxKxK.................',
+    'KvxK.KxK.KKKKK..........',
+    '.KK...KxKkIkIkK.........',
+    '.......KxkIkkkK.........',
+    '.......KKQPPPPK.........',
+    '........KQPPKPK.........',
+    '........KiPPPiK.........',
+    '.........KiqiK..........',
+    '....KKKKrRRRRrKKK.......',
+    '...KPPKrRRRRRRrPPK......',
+    '...KpKLLKRRRRRrKpK......',
+    '...KpKLLKrRRRrKKqK......',
+    '....KKKKkkkykkKxK.......',
+    '......KrRrKrRrKxK.......',
+    '......KkIKKKIkKKK.......',
+    '......KkK...KkK.........',
+    '.....KkK.....KkK........',
+    '.....KkK.....KkK........',
+    '....KrK.......KrK.......',
+    '...KrrK.......KrrK......',
+    '...KKKK.......KKKK......',
+]
+
 def bob(g, s):
     """frame 1: everything above row s sinks a pixel"""
     return [('.' * len(r)) if j == 0 else g[j - 1] if j <= s else r for j, r in enumerate(g)]
 
 if __name__ == '__main__':
-    sprites = {'kit': KIT, 'odile': ODILE, 'dunmore': DUNMORE}
-    portraits = {'kit': kit(), 'odile': odile(), 'dunmore': dunmore()}
+    sprites = {'kit': KIT, 'odile': ODILE, 'dunmore': DUNMORE, 'maud': MAUD, 'corlis': CORLIS}
+    portraits = {'kit': kit(), 'odile': odile(), 'dunmore': dunmore(), 'maud': maud(), 'corlis': corlis()}
     for k, g in sprites.items(): assert len(g) == 24 and all(len(r) == 24 for r in g), k
     for k, g in portraits.items(): assert len(g) == 96 and all(len(r) == 80 for r in g), k
     units = {k: [g, bob(g, 12)] for k, g in sprites.items()}
-    out = pathlib.Path(__file__).resolve().parent.parent / 'art' / 'recruits.js'
-    out.write_text('// Generated by tools/build_recruit_art.py: do not edit by hand. The Act I recruits: map sprites (HM.units)\n'
-                   '// and dialogue portraits (HM.portraitsR), keyed kit, odile, dunmore.\n'
+    out = pathlib.Path(__file__).resolve().parent.parent / 'art' / 'company.js'
+    out.write_text('// Generated by tools/build_company_art.py: do not edit by hand. Map sprites for the company (HM.units)\n'
+                   '// and dialogue portraits (HM.portraitsC), keyed kit, odile, dunmore, maud, corlis.\n'
                    '(function () { const HM = window.HM; Object.assign(HM.units = HM.units || {}, ' + json.dumps(units) + ');\n'
-                   '  HM.portraitsR = ' + json.dumps(portraits) + '; })();\n', encoding='utf-8')
+                   '  HM.portraitsC = ' + json.dumps(portraits) + '; })();\n', encoding='utf-8')
     print('wrote', out)
