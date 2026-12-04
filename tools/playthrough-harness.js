@@ -16,6 +16,22 @@ window.H = (() => {
   const stageOf = () => { const f = G.save.flags || {}; return f.crownfall ? 3 : f.greywater ? 2 : f.smoke ? 1 : 0; };
   const kind = (s) => s.B ? 'battle' : s.picks ? 'muster' : s.room ? 'interior' : s.seat ? 'camp' : s.fog ? 'world' : s.wares ? 'shop' : s.items ? 'title' : 'interlude';
 
+  // ---- highlights (campaign.py --shots): the screen as a player would see it at the moments that matter. Off unless
+  // the doctrine asks (D.shots), so ordinary sims are untouched. Each is { label, tag, seg, png } (a data URL, 320x180).
+  const shots = []; let Dlg = null;
+  const HIGHLIGHT = /Received:|into the packs|coin, from|lost for good|buried/; // items, coin, the dead: not the routine experience lines
+  function sync(s) { // the battle is played in the engine alone: put the stage's figures where the engine has them
+    if (!s.S || !s.B) return;
+    for (const u of s.B.units) { const a = s.S.actor(u.id); a.x = u.x * 16; a.y = u.y * 16; a.hp = u.hp; a.fade = u.dead ? 1 : 0; a.flash = 0; a.walk = 0; a.rest(); }
+  }
+  function snap(label, tag, overlay = null) {
+    if (!D.shots) return;
+    const cv = document.getElementById('screen'), cx = cv.getContext('2d'), s = S(), now = performance.now();
+    try { sync(s); s.draw(cx, now); if (overlay) overlay.draw(cx, now); } catch (e) { ev('shot-error', { label, error: String(e) }); return; }
+    shots.push({ label, tag, seg: segment, steps: G.save.steps || 0, png: cv.toDataURL('image/png') });
+  }
+  const panel = (page) => { if (!Dlg) return null; const d = new Dlg([page], { dim: 0.2 }); d.t = 1e6; return d; };
+
   function recordTalk(d, where) {
     if (!d || seenTalk.has(d)) return; seenTalk.add(d);
     const pages = d.pages.map((p) => ({ who: p.who, text: p.lines.join(' ') }));
@@ -23,7 +39,15 @@ window.H = (() => {
   }
   function drainTalk(s, where) {
     let n = 0;
-    while (s.talk && !s.talk.done && n++ < 2000) { recordTalk(s.talk, where); s.talk.t = 1e9; s.confirm(); if (G.screen !== s) return; }
+    let first = true;
+    while (s.talk && !s.talk.done && n++ < 2000) {
+      recordTalk(s.talk, where); s.talk.t = 1e9;
+      const pg = s.talk.page;
+      if (D.shots && pg && (pg.joined || pg.promotion || (pg.lines && HIGHLIGHT.test(pg.lines.join(' '))) || (first && kind(s) === 'camp' && pg.who)))
+        snap(pg.joined ? `${pg.joined.name} joins` : pg.promotion ? `${pg.promotion.name} promoted` : (pg.lines || []).join(' ').slice(0, 70), pg.joined ? 'join' : kind(s) === 'camp' ? 'camp' : 'reward');
+      first = false;
+      s.confirm(); if (G.screen !== s) return;
+    }
   }
   // menu choice policy: regexes tried in order against item labels
   let PREF = [];
@@ -57,13 +81,22 @@ window.H = (() => {
       else { failed = name; ev('campaign-failed', { name, attempts: tries - 1 }); return; }
     }
     const kills = { red: 0 }; let acts = 0, bossFell = null;
+    const title = `${String(name).replace('band:', 'band ')}${tries > 1 ? ` (attempt ${tries})` : ''}`;
+    snap(`${title}: the field`, 'battle');
     while (!B.over && n++ < 20000) {
       if (B.side === 'blue') for (const u of B.units) if (u.side === 'blue') u.stay = u._stay || B.turn <= hold;
       let a = E.aiAction(B, B.side === 'blue' ? E.POLICIES[pol] : s.policy);
       if (a && spare != null && B.side === 'blue' && a.kind === 'attack' && B.units[a.target].talk && killChance(B, a) > spare) a = { ...a, kind: 'wait' }; // hold back
       if (a && B.side === 'blue') acts++; // one of the player's own moves: a decision
       const evs = a ? E.apply(B, a) : E.endPhase(B);
-      for (const e of evs) if (e.type === 'die' && B.units[e.uid].side === 'red') { kills.red++; if (B.units[e.uid].boss) bossFell = { phase: B.side, turn: B.turn, by: a ? (B.units[a.uid] || {}).name || null : null }; }
+      for (const e of evs) if (e.type === 'die' && B.units[e.uid].side === 'red') { kills.red++; if (B.units[e.uid].boss) { bossFell = { phase: B.side, turn: B.turn, by: a ? (B.units[a.uid] || {}).name || null : null }; snap(`${title}: ${B.units[e.uid].name || 'their captain'} falls, turn ${B.turn}${bossFell.by ? `, to ${bossFell.by}` : ''}`, 'boss'); } }
+      if (D.shots) for (const e of evs) {
+        const u = B.units[e.uid];
+        if (e.type === 'die' && u && u.side === 'blue') snap(`${title}: ${u.name || E.CLASSES[u.cls].name} falls, turn ${B.turn}`, 'fall');
+        if (e.type === 'talk') snap(`${title}: ${(B.units[e.dst] || {}).name || 'a foe'} is talked down`, 'talk');
+        if (e.type === 'level' && u && u.side === 'blue' && u.name) snap(`${title}: ${u.name} reaches level ${e.level}`, 'level', panel({ levelup: { name: u.name, cls: u.cls, look: u.look, level: e.level,
+          stats: { ...Object.fromEntries(E.STATS.map((k) => [k, u[k]])), hp: u.maxhp }, gains: e.gains } }));
+      }
       s.rule(evs);
     }
     const blue = B.units.filter((u) => u.side === 'blue'), red = B.units.filter((u) => u.side === 'red');
@@ -72,6 +105,8 @@ window.H = (() => {
       lowHp: blue.filter((u) => !u.dead && u.hp * 3 <= u.maxhp).map((u) => u.name || u.cls), notes, redKilled: kills.red,
       talked: notes.filter(([k]) => k === 'talk').length, blueActs: acts, blueNames: blue0, bossFell });
     s.finish(); s.update(5000); // the victory banner, then the closing lines
+    if (s.talk) s.talk.t = 1e9; // the closing line, typed out
+    snap(`${title}: ${B.over === 'blue' ? 'won' : 'lost'} (${B.reason}), turn ${B.turn}`, B.over === 'blue' ? 'won' : 'lost');
     drainTalk(s, 'battle-end');
   }
 
@@ -118,7 +153,7 @@ window.H = (() => {
         return 'idle';
       }
       if (k === 'battle') { autoBattle(s); continue; }
-      if (k === 'muster') { ev('muster', { cap: s.cap, people: s.people.length, went: [...s.picks] }); s.march(); continue; } // keeps the last choice (muster.js)
+      if (k === 'muster') { ev('muster', { cap: s.cap, people: s.people.length, went: [...s.picks] }); snap(`${s.title || 'who goes'}: ${s.picks.size} of ${s.people.length}`, 'muster'); s.march(); continue; } // keeps the last choice (muster.js)
       if (k === 'camp') { drainTalk(s, 'camp'); continue; }
       if (k === 'interior') { doInterior(s); continue; }
       if (k === 'shop') { ev('shop', { coin: G.save.coin }); s.talk = null; s.cancel(); continue; } // looks at the wall, buys nothing (yet)
@@ -174,13 +209,16 @@ window.H = (() => {
       const sp = G.company().find((s) => s.name === name); if (!sp) continue;
       if (!P.canPromote(G.save, name, sp.cls).ok) continue;
       const to = P.promote(G.save, name, sp.cls, (sp.items || []).map((it) => (typeof it === 'object' ? it : { id: it, uses: null })));
-      if (to) { out.push([name, to]); ev('promote', { name, to }); }
+      if (to) { out.push([name, to]); ev('promote', { name, to });
+        const st = (cls) => Object.fromEntries(E.STATS.map((k) => [k, E.CLASSES[cls][k] + ((sp.boost || {})[k] || 0)]));
+        snap(`${name} promoted: ${E.CLASSES[to].name}`, 'promote', panel({ promotion: { name, look: sp.look, from: sp.cls, to, before: st(sp.cls), after: st(to) } })); }
     }
     return out;
   }
   async function init() {
     E = await import('/rules/engine.js');
     P = await import('/progress.js');
+    Dlg = (await import('/dialogue.js')).Dialogue;
     POLICY = E.POLICIES.tactician;
     localStorage.clear();
     return 'ok';
@@ -250,6 +288,6 @@ window.H = (() => {
       topSixShare: slots ? +(counts.slice(0, 6).reduce((a, b) => a + b, 0) / slots).toFixed(2) : 0, // how much of the fighting the same six do
     };
   }
-  return { init, start, walkTo, camp, settle, promoteReady, metrics, failed: () => failed,
+  return { init, start, walkTo, camp, settle, promoteReady, metrics, failed: () => failed, shots: () => shots.splice(0),
     setDoctrine: (d) => { D = { ...D, ...d }; if (d.pref) PREF = d.pref.map((s) => new RegExp(s, 'i')); return D; }, kit: () => ({ packs: G.save.packs, record: Object.keys(G.save.record || {}), got: Object.keys(G.save.got || {}) }), setPref: (a) => { PREF = a.map((s) => new RegExp(s, 'i')); }, seg: (s) => { segment = s; }, log, G, at: () => [S().wren?.x, S().wren?.y], kind: () => kind(S()), save: () => G.save };
 })();

@@ -1,6 +1,9 @@
 # Campaign simulations: play the whole of Act I as one kind of player, on several seeds, with NO forced victories.
 # Run: python -I tools/campaign.py <out_dir> <doctrine> <seed> [<seed> ...] [--classic]   (needs the dev server on :8091)
 # --classic plays the march in classic mode (classic.js: the fallen of a won battle are lost); the default is casual.
+# --shots also saves the highlights as a player would see them (playthrough-harness.js snap): each battle's field and
+# result, level-ups and promotions with their panels, falls, bosses, talks, recruits, rewards, who goes, camp scenes.
+# They go to <out_dir>/<doctrine>-<seed>-shots/: numbered PNGs at 3x, shots.json, and contact sheets (needs Pillow).
 # Writes <out_dir>/<doctrine>-<seed>.json: the metrics (tools/playthrough-harness.js, metrics()) and the battle log.
 #
 # A campaign run is a balance measurement only when it says forced: 0. A chapter lost `tries` times in a row ends the
@@ -29,6 +32,33 @@ DOCTRINES = {
 out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
 args = [a for a in sys.argv[3:] if not a.startswith('--')]; MODE = 'classic' if '--classic' in sys.argv else 'casual'
 name, seeds = sys.argv[2], [int(s) for s in args]
+SHOTS = '--shots' in sys.argv
+
+def save_shots(shots, folder):
+    """the highlights: each at 3x, then contact sheets of 24 with a caption under each"""
+    import base64, io, re
+    from PIL import Image, ImageDraw, ImageFont
+    folder.mkdir(parents=True, exist_ok=True)
+    for old in folder.glob('*.png'): old.unlink()
+    font = ImageFont.load_default(size=15)
+    thumbs, index = [], []
+    for i, sh in enumerate(shots):
+        im = Image.open(io.BytesIO(base64.b64decode(sh['png'].split(',', 1)[1]))).convert('RGB')
+        slug = re.sub(r'[^a-z0-9]+', '-', sh['label'].lower()).strip('-')[:60]
+        f = f"{i + 1:03d}-{sh['tag']}-{slug}.png"
+        im.resize((im.width * 3, im.height * 3), Image.NEAREST).save(folder / f)
+        index.append({'file': f, 'label': sh['label'], 'tag': sh['tag'], 'segment': sh['seg'], 'steps': sh['steps']})
+        thumbs.append((im.resize((im.width * 2, im.height * 2), Image.NEAREST), f"{i + 1}. {sh['label']}"))
+    (folder / 'shots.json').write_text(json.dumps(index, indent=1), encoding='utf-8')
+    W, H, CAP, COLS, PER = 640, 360, 26, 4, 24
+    for k in range(0, len(thumbs), PER):
+        page = thumbs[k:k + PER]; rows = (len(page) + COLS - 1) // COLS
+        sheet = Image.new('RGB', (COLS * (W + 8) + 8, rows * (H + CAP + 8) + 8), (31, 28, 42)); d = ImageDraw.Draw(sheet)
+        for j, (im, cap) in enumerate(page):
+            x, y = 8 + (j % COLS) * (W + 8), 8 + (j // COLS) * (H + CAP + 8)
+            sheet.paste(im, (x, y)); d.text((x + 4, y + H + 4), cap[:80], fill=(243, 235, 215), font=font)
+        sheet.save(folder / f'sheet-{k // PER + 1}.png')
+    return len(shots)
 with sync_playwright() as p:
     b = p.chromium.launch()
     for seed in seeds:
@@ -38,7 +68,7 @@ with sync_playwright() as p:
         pg.goto(URL); pg.wait_for_function('window.ready === true', timeout=10000)
         pg.evaluate('localStorage.clear()'); pg.reload(); pg.wait_for_function('window.ready === true', timeout=10000)
         pg.add_script_tag(path=str(HERE / 'playthrough-harness.js')); pg.evaluate('H.init()')
-        pg.evaluate('(d) => H.setDoctrine(d)', {**DOCTRINES[name], 'name': name, 'seed': seed, 'tries': 5, 'bandTries': 3, 'force': False, 'mode': MODE})
+        pg.evaluate('(d) => H.setDoctrine(d)', {**DOCTRINES[name], 'name': name, 'seed': seed, 'tries': 5, 'bandTries': 3, 'force': False, 'mode': MODE, 'shots': SHOTS})
         pg.evaluate('H.start()')
         NEEDS = {'stage1': 'greywater', 'stage2': 'crownfall'}  # the chapter each segment ends by marching on
         for seg, steps in ROUTE:
@@ -59,6 +89,7 @@ with sync_playwright() as p:
         m['errors'] = errs[:10]
         log = [e for e in pg.evaluate('H.log') if e['type'] in ('battle', 'promote', 'promotable', 'campaign-failed', 'band-avoided', 'camp')]
         (out / f'{name}{"-classic" if MODE == "classic" else ""}-{seed}.json').write_text(json.dumps({'metrics': m, 'log': log}, indent=1), encoding='utf-8')
+        if SHOTS: print('shots:', save_shots(pg.evaluate('H.shots()'), out / f'{name}{"-classic" if MODE == "classic" else ""}-{seed}-shots'))
         print(name, seed, json.dumps({k: m[k] for k in ('completed', 'failed', 'won', 'lost', 'forced', 'killed', 'talkedDown', 'casualties', 'avgLevel', 'promoted', 'crownfallHow', 'mode', 'lost')}), m['errors'][:2])
         pg.close()
     b.close()
