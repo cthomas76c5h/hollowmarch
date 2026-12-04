@@ -107,3 +107,32 @@ export const VALE = {
     ],
   },
 };
+
+// Garran's conviction, and what it cost (DIRECTION.md, judgment pass 1: "Garran is too consistently wise"). He knows a
+// soldier by the colours they wore: it is the one rule the old king left him that still worked. After Greywater, Corlis
+// (a Pennant till the mill) warns that Vantry's horse went over into the vale; Garran will not split the company on a
+// turncoat's word. The upper folds burn the night before the parley. Played only if both of them walked out of Greywater.
+export const RIDERS = {
+  warn: [
+    [null, 'On the castle road, Corlis catches Garran by the stirrup.'],
+    ['corlis', "Vantry's household horse never came back through the gate. Twenty riders. They went up the shepherds' road, into Crownfall."],
+    ['garran', "Riders without a lord go home. We march together, on the vale road."],
+    ['corlis', "I rode with Brask. I know where riders without a lord go."],
+    ['garran', "You rode with Brask. That's why I'll not split the company on your word."],
+  ],
+  // the morning of the parley: nobody on the company's side says anything about it
+  smoke: [
+    [null, "At the head of the vale, where the shepherds' road comes over, a thin smoke stands straight up in the still air."],
+    ['corlis', '...The upper folds.'],
+    [null, 'Garran looks at it for a long time, and says nothing.'],
+  ],
+  // the road home: he goes up to see, and comes back, and owns it
+  own: [
+    [null, 'Camp, the first night off the vale. Garran rode up to the upper folds alone this morning. He has only just come back.'],
+    ['garran', "Corlis. Nine of them. Vantry's horse, the night before the parley, as you said. They took the flock and fired the folds with the shepherds inside."],
+    ['corlis', "...You didn't have to go and count."],
+    ['garran', "I did. I never doubted your report. I doubted the rag you used to wear. Thirty years I've known a soldier by his colours. It was the one rule the old king left me that still worked."],
+    ['corlis', "It worked on me. I'd have said the same."],
+    ['garran', "Then it's a bad rule, and nine shepherds paid for it, not me. Take the first watch. When you say riders, this company rides."],
+  ],
+};

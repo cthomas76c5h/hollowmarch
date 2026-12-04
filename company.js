@@ -20,6 +20,7 @@
 // battle that raised them, or at camp before the next battle; the rest can be heard at camp any time. Each is heard once.
 
 import { absent, GRAVE } from './classic.js';
+import { RIDERS } from './vale.js';
 import { keyOf } from './chronicle.js';
 import { RECRUITS, hasJoined, FELL as R_FELL, MENDED as R_MENDED, CAMP as R_CAMP } from './recruits.js';
 
@@ -332,6 +333,7 @@ const VALE_TALK = [
     ['garran', 'I watched her go down the back stair and let her.'],
     ['ansel', "And because you let her, there are two of them. Neither of you was wrong that night, Garran. You were both just busy."],
   ] },
+  { id: 'folds', pri: 9, major: true, when: (c) => c.s >= 3 && c.flags.riders, lines: () => RIDERS.own },
   { id: 'veyr', pri: 8, when: (c) => c.s >= 3, lines: (c) => [
     [null, 'Camp. Everyone has an opinion about the princess of Veyr, and tonight they are all being said at once.'],
     ['maud', "She paid for every sheep. I'd rather Veyr stole them. Then I'd know what it wanted."],

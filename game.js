@@ -14,7 +14,7 @@ import { freshChronicle, battleLog, observe, commit } from './chronicle.js';
 import { available, nextTalk } from './company.js';
 import { Campfire } from './campfire.js';
 import { SIEGE } from './siege.js';
-import { VALE } from './vale.js';
+import { VALE, RIDERS } from './vale.js';
 import { hiddenLines, visit, goatLines, earlyLines } from './explore.js';
 import { Interior } from './interior.js';
 import { ROOMS } from './rooms.js';
@@ -407,7 +407,8 @@ function siege(ch) {
 /** Crownfall as Act I's close: a parley first, three ways to end it, the sisters after (vale.js) */
 function vale(ch) {
   const red = ch.red.map((sp, k) => (k === 0 ? { ...sp, talk: VALE.talk } : sp)); // the princess will listen to Wren, once she's losing
-  return { ...ch, red, intro: VALE.intro, goal: VALE.goal, win: (B) => [...VALE.win[VALE.how(B.reason)], ...VALE.winTail] };
+  const intro = save.flags.riders ? [VALE.intro[0], ...RIDERS.smoke, ...VALE.intro.slice(1)] : VALE.intro; // the upper folds, if Garran was warned
+  return { ...ch, red, intro, goal: VALE.goal, win: (B) => [...VALE.win[VALE.how(B.reason)], ...VALE.winTail] };
 }
 // the fallen head of Crownfall, for the sisters' scene: Wren west of the head, Seraphine east, the others behind
 const HEAD_SEATS = [[12.2, 7.2, 1], [15.4, 7.0, -1], [11.6, 8.3, 1], [12.4, 8.6, 1], [15.8, 8.2, -1]];
@@ -434,7 +435,8 @@ function fightChapter(id, fieldId, specs) {
     commit(save.chron, log, who === 'blue', B);
     if (who === 'blue' && id === 'greywater') { // the march remembers how the company got in
       const how = SIEGE.how(log.shifts); save.flags.greywaterHow = how;
-      const gone = remember(B, specs); save.flags[id] = true; startWorld(afterBattle([...SIEGE.after[how], ...(how === 'turncoat' ? [...MEETINGS.dunmore(), ...join(save, 'Captain Edda Dunmore')] : []), ...gone, ...BATTLES[id].after, ...chapterShare(id, B, specs), ...chapterCoin(id), ...spoils(save, 'chapter:greywater')])); return;
+      const gone = remember(B, specs); save.flags[id] = true; const warned = !lost(save, 'Corlis') && !lost(save, 'Sir Garran Vale'); if (warned) save.flags.riders = 1; // Corlis warns, and Garran won't listen
+      startWorld(afterBattle([...SIEGE.after[how], ...(warned ? RIDERS.warn : []), ...(how === 'turncoat' ? [...MEETINGS.dunmore(), ...join(save, 'Captain Edda Dunmore')] : []), ...gone, ...BATTLES[id].after, ...chapterShare(id, B, specs), ...chapterCoin(id), ...spoils(save, 'chapter:greywater')])); return;
     }
     if (who === 'blue' && id === 'crownfall') { // the sisters, after: at the fallen head of Crownfall
       const how = VALE.how(B.reason); save.flags.crownfallHow = how;

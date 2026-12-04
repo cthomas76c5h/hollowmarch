@@ -545,7 +545,7 @@ Read from the Act I outline, not the full dialogue. **The governing question:** 
 |---|---|---|
 | The bloodline could undermine the argument: if Wren deserves authority by birth, the hearing means nothing. | The hearing comes first; nobody in Hollowmarch asks who her mother was (Tamsin, march.js). | Does any later scene let ancestry settle what the hearing earned? |
 | The imperial civilization could be romanticized: sophistication isn't virtue. | The strata are meant to show institutions appropriated and concentrated (sixth and second passes). | Where does Act I show the empire's cost, not just its craft? |
-| Garran is too consistently wise. | Secrets and regrets (the ninth, Thale). | **A conviction of his that proves disastrously wrong.** Not yet written. |
+| Garran is too consistently wise. | Secrets and regrets (the ninth, Thale). | **A conviction of his that proves disastrously wrong.** Written in judgment pass 1: the upper folds. |
 | The emotional register is too even: quiet, dry, restrained. | The wedding on the green, Tobin's retellings, the hats. | More exhilaration, celebration, real anger, absurdity, outright triumph. |
 | Wren needs a desire of her own. | **Canon has one:** to call Garran father (STORY.md, the epilogue), and to be treated as an adult. | Is it visible enough in Act I? |
 
@@ -555,7 +555,7 @@ Read from the Act I outline, not the full dialogue. **The governing question:** 
 
 There are no human playtesters. The gate "a playtest before Act I is signed off" is replaced by judgment: every change is weighed against the seventh pass's tests, measured by the campaign simulations and `metrics.fun`, and labelled as judgment, not evidence, wherever a person's reaction would have decided it. Frozen builds are made only when asked. Act I work continues; questions the playtest was meant to answer are decided by the director's principles instead.
 
-## Judgment pass 1 (2026-12-04): the bench, the parley, scene 78
+## Judgment pass 1 (2026-12-04): the bench, the parley, scene 78, Garran's conviction
 
 Decided by judgment (no playtesters), measured by simulation.
 
@@ -565,6 +565,12 @@ Decided by judgment (no playtesters), measured by simulation.
   - Campaigns (18, zero forced, no errors): still 14 of 18. The first parley ever reached in a full simulated campaign (restrained). The restrained player still fells her in 2 of 6 with blows its rule allows (up to a 25% kill chance); a person is asked first.
 
 - **Scene 78 is written** (march.js, Hollowmarch after Crownfall; judgment, unreviewed). Before Garran's lines, one more hearing under the wisteria: Ellin Fenwick's son Pell, sixteen, wants to march with the company and his mother says no. Dav Rook offers Wren the queen's way ("say which, and it's said"), and she refuses it: "If I say it because of my mother, it holds till I'm out of sight." She settles it as the green would, by asking who keeps the watch: Pell stays the winter and may come at the thaw, with his mother walking him to the gate, and she puts it to the vote. The hands go up in the opposite order from the first hearing. This feeds straight into "I carried you out so you could choose", which is unchanged, and lets the player see a choice given to someone else before Wren makes hers. Six lines, so the reading load stays small. Names of fallen company members are left out of the line about who is going.
+
+- **Garran's conviction, and the upper folds** (vale.js `RIDERS`; judgment, unreviewed). He knows a soldier by the colours they wore: the one rule the old king left him that still worked. It is already in his mouth ("Next year she opens it for someone else"; "They're still Pennants"). Now it costs something:
+  - **The warning** (after Greywater, every way in): Corlis says Vantry's household horse went up the shepherds' road into Crownfall. Garran won't split the company "on your word" because Corlis rode with Brask.
+  - **The smoke** (the Crownfall intro, before the truce): smoke over the upper folds. Corlis names it; Garran says nothing. Nothing in the battle changes.
+  - **Owning it** (camp after Crownfall, major, same priority as Odile Fane and after it): Garran rode up alone and counted nine dead. "I never doubted your report. I doubted the rag you used to wear." He gives Corlis the first watch: "When you say riders, this company rides."
+  - Only if neither Garran nor Corlis is lost for good at Greywater (classic). Unlike Odile Fane, where Ansel tells him neither of them was wrong, nobody absolves him here, and Corlis does not get a speech. Fourteen lines in all, spread over three places.
 
 ## Things to protect
 
