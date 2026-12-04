@@ -19,6 +19,9 @@ window.H = (() => {
   // ---- highlights (campaign.py --shots): the screen as a player would see it at the moments that matter. Off unless
   // the doctrine asks (D.shots), so ordinary sims are untouched. Each is { label, tag, seg, png } (a data URL, 320x180).
   const shots = []; let Dlg = null;
+  const artActs = {}; // every action taken by one of the promoted six, by art and kind ('sanctuary:heal')
+  const arts = {}; // the company's arts used (engine.js ARTS): rally, mark, breach, and the extra heals of sanctuary
+  let snapshot = null; // the save as it stood when D.snapshot's battle first began (tools/experiment.py replays from it)
   const HIGHLIGHT = /Received:|into the packs|coin, from|lost for good|buried/; // items, coin, the dead: not the routine experience lines
   function sync(s) { // the battle is played in the engine alone: put the stage's figures where the engine has them
     if (!s.S || !s.B) return;
@@ -69,6 +72,7 @@ window.H = (() => {
     s.rule = (evs) => { for (const e of evs) { if (e.type === 'visit') notes.push(['visit', `${e.title}. ${e.text}`]); if (e.type === 'talk') notes.push(['talk', (e.lines || []).map((l) => l.join(': ')).join(' / ')]); if (e.type === 'raze') notes.push(['raze', e.title]); if (e.type === 'shift' && e.note) notes.push(['shift', e.note]); if (e.type === 'arrive' && e.note) notes.push(['arrive', e.note]); } return rule(evs); };
     let n = 0; const blue0 = B.units.filter((u) => u.side === 'blue').map((u) => u.name || u.cls);
     const tries = (autoBattle.tries[name] = (autoBattle.tries[name] || 0) + 1);
+    if (D.snapshot === name && tries === 1) snapshot = JSON.parse(JSON.stringify(G.save));
     // the prologue is Garran's night, not the company's: every kind of player plays it the same way, until it is won
     const pro = name === 'prologue', pol = (!pro && D.policy) || ['tactician', 'aggressive', 'cautious'][(tries - 1) % 3];
     const band = String(name).startsWith('band:'), cap = pro ? Infinity : band ? D.bandTries : D.tries, hold = pro ? 0 : D.hold, spare = pro ? null : D.spare;
@@ -89,6 +93,8 @@ window.H = (() => {
       if (a && spare != null && B.side === 'blue' && a.kind === 'attack' && B.units[a.target].talk && killChance(B, a) > spare) a = { ...a, kind: 'wait' }; // hold back
       if (a && B.side === 'blue') acts++; // one of the player's own moves: a decision
       const evs = a ? E.apply(B, a) : E.endPhase(B);
+      if (a && B.side === 'blue' && E.artOf(B.units[a.uid])) { const k = `${E.artOf(B.units[a.uid])}:${a.kind}`; artActs[k] = (artActs[k] || 0) + 1; } // what the promoted six actually do
+      for (const e of evs) { const k = e.type === 'heal' && e.by === 'sanctuary' ? 'sanctuary' : ['rally', 'mark', 'breach'].includes(e.type) ? e.type : null; if (k) arts[k] = (arts[k] || 0) + 1; }
       for (const e of evs) if (e.type === 'die' && B.units[e.uid].side === 'red') { kills.red++; if (B.units[e.uid].boss) { bossFell = { phase: B.side, turn: B.turn, by: a ? (B.units[a.uid] || {}).name || null : null }; snap(`${title}: ${B.units[e.uid].name || 'their captain'} falls, turn ${B.turn}${bossFell.by ? `, to ${bossFell.by}` : ''}`, 'boss'); } }
       if (D.shots) for (const e of evs) {
         const u = B.units[e.uid];
@@ -239,7 +245,7 @@ window.H = (() => {
     const carried = Object.values(R).flatMap((r) => (r.items || []).map((i) => i.id));
     const KEY = ['unsaid', 'saved', 'close', 'hew', 'guard', 'wheel', 'cards', 'cards-again', 'start', 'first', 'street', 'forty', 'jory', 'tolley', 'carrow', 'carrow-broken', 'ferrier', 'carts', 'carts-sent', 'dunmore', 'sluice', 'waited', 'odile', 'folds', 'veyr'];
     return {
-      doctrine: D.name, seed: D.seed, failed, completed: !!(sv.flags || {}).crownfall, stage: stageOf(), steps: sv.steps,
+      doctrine: D.name, seed: D.seed, failed, arts: { ...arts }, artActs: { ...artActs }, completed: !!(sv.flags || {}).crownfall, stage: stageOf(), steps: sv.steps,
       attempts: battles.length, won: battles.filter((b) => b.result === 'blue').length, lost: battles.filter((b) => b.result !== 'blue').length,
       forced: battles.filter((b) => b.reason === 'forced-by-harness').length,
       perBattle: Object.fromEntries(Object.entries(autoBattle.tries)),
@@ -288,6 +294,6 @@ window.H = (() => {
       topSixShare: slots ? +(counts.slice(0, 6).reduce((a, b) => a + b, 0) / slots).toFixed(2) : 0, // how much of the fighting the same six do
     };
   }
-  return { init, start, walkTo, camp, settle, promoteReady, metrics, failed: () => failed, shots: () => shots.splice(0),
+  return { init, start, walkTo, camp, settle, promoteReady, metrics, failed: () => failed, shots: () => shots.splice(0), snapshot: () => snapshot,
     setDoctrine: (d) => { D = { ...D, ...d }; if (d.pref) PREF = d.pref.map((s) => new RegExp(s, 'i')); return D; }, kit: () => ({ packs: G.save.packs, record: Object.keys(G.save.record || {}), got: Object.keys(G.save.got || {}) }), setPref: (a) => { PREF = a.map((s) => new RegExp(s, 'i')); }, seg: (s) => { segment = s; }, log, G, at: () => [S().wren?.x, S().wren?.y], kind: () => kind(S()), save: () => G.save };
 })();

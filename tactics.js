@@ -132,6 +132,7 @@ export class Tactics {
   }
   openActions() {
     const B = this.B, u = this.sel, [x, y] = this.tileOf(this.pending), items = [];
+    if (u.canto != null) { this.openMenu('act', [['wait', () => { this.mode = 'anim'; this.act({ uid: u.id, to: this.pending, kind: 'wait' }); }]]); return; } // Breach: the blow is struck
     const foes = (k) => B.units.filter((v) => !v.dead && v.side !== u.side && E.armsFor(B, u, E.manhattan(x, y, v.x, v.y)).length);
     const att = foes();
     if (att.length) items.push(['attack', () => this.chooseTarget('attack', att)]);
@@ -139,6 +140,11 @@ export class Tactics {
       const hurt = B.units.filter((v) => !v.dead && v.side === u.side && v !== u && v.hp < v.maxhp && E.canMend(u, v, x, y));
       if (hurt.length) items.push(['heal', () => this.chooseTarget('heal', hurt)]);
     }
+    // the company's arts (engine.js ARTS): named for what they are, so the menu says what's new
+    const rally = E.rallyTargets(B, u, x, y);
+    if (rally.length) items.push(['rally', () => this.chooseTarget('rally', rally)]);
+    const marks = E.markTargets(B, u, x, y);
+    if (marks.length) items.push(['insight', () => this.chooseTarget('mark', marks)]);
     const talkers = E.talkTargets(B, u, x, y);
     if (talkers.length) items.push(['talk', () => this.chooseTarget('talk', talkers)]);
     const keep = B.M.keeps.red;
@@ -191,6 +197,8 @@ export class Tactics {
   rule(ev) { if (this.onEvents) this.onEvents(this.B, ev); return ev; }
   afterAct() {
     if (this.B.over) return this.finish();
+    const go = this.B.side === 'blue' && this.B.units.find((v) => !v.dead && v.side === 'blue' && v.canto != null);
+    if (go) { this.sel = go; this.zone = this.dangerOf(go); this.cursor = [go.x, go.y]; this.mode = 'move'; return; }
     if (this.B.side === 'blue') {
       if (this.B.units.every((v) => v.dead || v.side !== 'blue' || v.moved)) return this.phaseEnd();
       this.mode = 'idle';
@@ -372,6 +380,11 @@ export class Tactics {
       HM.text(p, E.weaponOf(u).name, X + 8, 70, 'x');
     } else if (T.kind === 'heal') {
       HM.text(p, `heal ${nm(t)}`, X + 8, 11, 'k'); HM.text(p, `+${E.healAmount(B, u, t)} hp`, X + 8, 24, 'T');
+    } else if (T.kind === 'rally') {
+      HM.text(p, `rally ${nm(t)}`, X + 8, 11, 'k'); HM.text(p, 'acts again', X + 8, 24, 'T');
+    } else if (T.kind === 'mark') {
+      HM.text(p, `mark ${nm(t)}`, X + 8, 11, 'k');
+      HM.text(p, `+${E.ARTS.tamsin.dmg} dmg  +${E.ARTS.tamsin.hit} hit`, X + 8, 24, 'T'); HM.text(p, 'on every blow,', X + 8, 35, 'x'); HM.text(p, 'until its phase ends', X + 8, 46, 'x');
     } else { HM.text(p, `talk to ${nm(t)}`, X + 8, 11, 'k'); }
   }
   drawMenu(p, now) {

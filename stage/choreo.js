@@ -71,6 +71,18 @@ export function choreograph(S, e, opts = {}) {
       return [{ dur: 800, start: () => { S.fx.burst(x, y - 6, 'ember', S.rand(5), { n: 20, w: 7 }); S.lights.flash(x, y - 8, 26, 'E', 900); S.sfx.play('hit-ember'); S.popup(a, 'razed', 'E', 900); } }];
     }
     case 'free': return [{ dur: 500, start: () => S.popup(S.actor(e.dst), 'freed', 'U', 800) }];
+    // the company's arts (engine.js ARTS): each says its name as it happens, so the player learns what changed
+    case 'rally': {
+      const a = S.actor(e.src), d = S.actor(e.dst);
+      return [{ dur: 320, start: () => { S.sfx.play('horn-blue', { pan: S.pan(a) }); S.popup(a, 'rally!', 'U', 900); }, tick: (k) => { a.lift = 3 * ease.arc(k); }, end: () => { a.lift = 0; } },
+        { dur: 520, start: () => { const [x, y] = S.feet(d); S.fx.burst(x, y - 4, 'gold', S.rand(60), { n: 10, dir: [0, -1], spread: 0.7 }); S.lights.flash(x, y - 8, 20, 'F', 600); S.popup(d, 'acts again', 'Y', 1000); } }];
+    }
+    case 'mark': {
+      const a = S.actor(e.src), d = S.actor(e.dst);
+      return [{ dur: 300, start: () => { S.sfx.play('cast', { pan: S.pan(a), pitch: 0.8 }); const [x, y] = S.chest(a); S.lights.flash(x, y - 6, 14, 'U', 500); }, tick: (k) => { a.lift = 2 * ease.arc(k); }, end: () => { a.lift = 0; } },
+        { dur: 560, start: () => { const [x, y] = S.feet(d); S.lights.flash(x, y - 8, 22, 'U', 900); S.fx.burst(x, y - 10, 'gold', S.rand(61), { n: 8 }); S.popup(d, 'marked', 'U', 1100); } }];
+    }
+    case 'breach': return [{ dur: 260, start: () => S.popup(S.actor(e.uid), `breach: ${e.left} more`, 'Y', 900) }];
     case 'shift': return [{ dur: 600, start: () => { S.cam.shake(0.5); S.sfx.play('hit-blunt', { big: true }); if (e.note) S.hooks.note && S.hooks.note(e.note, 2200); } }];
     case 'equip': return [{ dur: 120, start: () => S.sfx.play('draw', { pan: S.pan(S.actor(e.uid)) }) }];
     case 'visit': return opts.replay ? [] : [{ dur: 0, start: () => S.hooks.visit && S.hooks.visit(e) }];

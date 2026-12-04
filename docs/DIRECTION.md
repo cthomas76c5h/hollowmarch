@@ -582,6 +582,119 @@ Decided by judgment (no playtesters), measured by simulation.
 - **No portraits** (the user's ruling, 2026-12-04: the painted busts were rejected outright). Beside the dialogue box stands the speaker's own map sprite, enlarged (dialogue.js `drawFigure`), for anyone with a sprite of their own (sprites.js `NAMED`); everyone else keeps the plain name plate. A recruit's join card shows their figure the same way. Don't bring portraits back without asking.
 - **Measured (18 campaigns, after this pass):** unchanged outcomes, 14 of 18 finished (3/5/6), zero forced, no errors; Crownfall fell 8, held 5, parley 1. Pages read 613 to 624 (the new scenes); the longest reading drought is unchanged at 83. In all 14 that reach Crownfall, Corlis warns Garran (harness `riders`), and both the folds scene and Odile Fane's play (harness key scenes; Odile's raised to priority 10 so a battle's leftover aftermath can't take the act's last camp).
 
+## Ninth pass: systems that come together (2026-12-04, the director)
+
+**The finding.** The individual systems work, but they don't yet come together into a satisfying campaign. A bot completing Act I is a successful simulation, not a successful player experience.
+
+**The milestone.** Not Act II: **make Act I something people voluntarily want to play twice.** Don't add classes, weapons, story scenes or battles yet. Strengthen the relationship between the systems that exist. The loop to aim for:
+1. discover an interesting place;
+2. gain knowledge, equipment or companions;
+3. develop a new tactic;
+4. overcome a challenge that was hard before;
+5. see the consequences in the world;
+6. become curious about the next discovery.
+
+**Progression must be felt, not counted.** The pleasure is the consequence of the numbers: a character who needed protecting becomes one who protects others; a place that was dangerous becomes manageable. Each system should answer its question:
+
+| System | The question |
+|---|---|
+| Levels | Is improvement perceptible? |
+| Promotion | Are the new abilities decisive? |
+| Recruits | Does a newcomer change how you fight? |
+| Equipment | Does a find make you want to use it? |
+| Boss battles | Does what you've learned pay off? |
+| Exploration | Does a discovery give a battlefield advantage? |
+
+**Recruits are possibilities, not stat lines.** Each should open something that didn't exist before. The director's sketch of tactical fantasies: Garran holds what nobody else can; Maud kills threats before they arrive; Wren coordinates the impossible; Odile keeps an exhausted company fighting; Kit kills dangerous isolated enemies; Corlis exploits gaps in a formation; Tamsin reveals what changes the plan. **The test:** swapping an established character for a recruit can make the same battle substantially easier *through a different strategy*.
+
+**Crownfall's narrative problem.** Act I builds the company as a community, Wren's first experience of governing. Then the climax can let eight of nine fall and still call it victory. **Proposal: graded victories**, felt in later dialogue and reputation, not gold: pyrrhic (Wren stands, company devastated); narrow (significant losses); decisive (most of the company intact); extraordinary (Seraphine persuaded, company preserved). Winning by preservation should feel at least as good as winning by destruction.
+
+**Experiments before rebalancing** (not enemy stat changes first):
+- Crownfall with one fixed muster over 50 seeds: chance or structure?
+- Defensive, aggressive and mixed play: does the map support several approaches?
+- Odile and Kit forced into the field: what are they actually worth?
+- Promoted against unpromoted: what is progression worth?
+- Best equipment against default: what is exploration worth?
+- Survival tracked apart from victory: how good are the wins?
+- Early battles replayed with late units: is growth perceptible?
+
+**The scorecard** (the director's first targets; measured on the 18 campaigns after the rotating muster, judgment pass 1):
+
+| Measure | Target | Measured |
+|---|---|---|
+| Band battles won first time | 80% | 92% (47 of 51) |
+| Chapter (boss) battles won first time | 60% | 73% (48 of 66) |
+| Company standing at the end of a won battle | 85% | **78%** overall; prologue 92, fords 74, Greywater 64, **Crownfall 58** |
+| Recruits fielded within three battles | 75% | not yet measured that way; fielded at all: Kit 15 of 15 finished runs, Odile 12, Dunmore 6 |
+| Distinct viable approaches per battle | 3+ | not yet measured |
+
+**Corrections to what the note was given.** It read the mixed-3 report from before the rotating muster: recruits now are fielded (above). Its "promotion-level discrepancy" is that promotion keeps the level (Garran is "paladin 7"), where Fire Emblem resets to 1: a deliberate choice of the third pass (one promotion at level 5, finite loop), to be reviewed under "is progression felt". **Fallen units:** in casual they recover after the battle; in classic they are lost for good (classic.js).
+
+**Human questions no sim answers:** did they understand why they lost; did they anticipate their next promotion; did they have favourites; did they want to explore before pushing the story. (There are no playtesters: judged by reading the highlight reels, tools/campaign.py `--shots`.)
+
+## Tenth pass: earn its identity as a video game (2026-12-04, the director; supersedes the ninth pass's priorities)
+
+**The finding.** Hollowmarch is a narrative engine with tactical battles attached, not an adventure players want to inhabit. We built the left-hand column of every classic mechanic and missed the right-hand one: recruitment is a roster entry, not excitement; promotion is stats, not a milestone dreamed about for hours; exploration finds written scenes, not things you weren't expecting; secrets are hidden text, not things that change what you can do.
+
+**The mandate.** *Fire Emblem is how we fight. Zelda is how we discover. Final Fantasy is how we journey. Hollowmarch is why we care.* The world, politics, mysteries and community enrich the play; they don't stand in for it. **The player discovers the story by interacting with the world, not interacts with the world to receive more story.**
+
+**The rule for every step of the loop:** it leaves the player with something they want to do next: a weapon to try, someone nearing promotion, a passage unexplored, a suspicious door, an enemy they now think they can beat.
+
+**Main-story expansion is suspended.** No Act II, no new story scenes, until the slices below, joined into one 60 to 90 minute experience, are genuinely fun. The ninth pass's experiments (tools/experiment.py, unfinished) are parked: they measure balance, and balance isn't the problem.
+
+### The gap, as the code stands (audit, 2026-12-04)
+
+| Mechanic | What the code does today | What it must become |
+|---|---|---|
+| Promotion | level 5 + insignia; class swap; **same sprite** (sprites.js); one small feat ("bows reach three tiles") | a new silhouette, a moment, a decisive new verb, and a battle right after that shows it off |
+| Equipment | Hob's 13 wares, almost all stat upgrades | each find adds a verb (reach, guard, push, reveal, rally) you immediately want to plan around |
+| Recruitment | a join card at a meeting | met on the battlefield, talked over, and the newcomer opens a tactic nobody else can |
+| Exploration | `rooms.js` things to inspect; inspecting sets a flag and prints lines | objects you carry, mechanisms that change the map you're standing on, abilities that open the world |
+| Secrets | `explore.js` SECRETS: 9 entries, mostly lore | most of them change what the company can do (a road, a weapon, a battlefield advantage) |
+| Towns | Hollowmarch has Hob and dialogue | a place you know: people whose lines move with the march, a secret of its own, preparation that pays off outside |
+| Bosses | strong units with a quote | adversaries foreshadowed before you meet them, with a gimmick you plan against, and a fall worth celebrating |
+
+### Three vertical slices, then one experience
+
+**1. The Fire Emblem slice (the company), built first,** because the other two feed into it: a discovery only "changes what you can do" if there's a battle where it counts. Three linked battles: Twin Fords, one Pennant band, Greywater.
+- **Promotions worth dreaming about.** Each of the six core cast gets a hand-placed promoted sprite at map scale (the portrait ruling stands: pixel art only, no generated art) and a decisive class identity: Garran anchors a formation (adjacent allies take less damage), Maud controls an area (threat zone that halts movers), Wren coordinates (one ally acts again), Ansel sustains (area heal), Corlis breaks lines (strikes and moves through), Tamsin exploits knowledge (reveals and weakens a marked enemy). These are working fantasies, to be tuned. The company screen shows each companion's promoted form in silhouette from the start: the thing to look forward to.
+- **Equipment with verbs.** Replace stat upgrades with a smaller set of tactical items; each one arrives with a battle where it's the obvious answer.
+- **Recruitment in battle.** At least one recruit is met on the field (talk with Wren, survive, join), not at a camp card.
+- **Greywater's boss** is foreshadowed through the fords and the band, has a mechanic to read and plan around, and falls with ceremony.
+
+**2. The Zelda slice (the world): the city with no name** as a puzzle dungeon, using the content that's already there. The dark lamp is visible from the plaza; the lamp-glass is a carried object found by exploring houses; the iron wheel changes the city's waterways on the grid you're standing on, opening a closed quarter; an optional guardian (a short tactics battle in the lamp-house); the reward is the **Lamplighter's Lantern**: on the march it reveals concealed roads (new lantern-only passes, one leading to a treasure for the FE slice); in battle it lights what's hidden.
+
+**3. The Final Fantasy slice (the journey): Hollowmarch itself** as a settlement you come to know: Hob and a second trader, people whose lines change after every battle, a town secret, equipment management that matters, and a surrounding region with an optional fight that rewards preparation.
+
+**Then connect them** into one 60 to 90 minute run (the target length, not an estimate): prologue battle → free exploration of Hollowmarch → the fords → open country and a band → the hidden city → Greywater as a siege with several approaches.
+
+### The six arts (implemented 2026-12-04, approved as written)
+
+`rules/engine.js` `ARTS`, keyed by look; a blue unit of a promoted class with that look has its art (`artOf`). Tests: `test/arts.test.mjs` (65 engine tests in all).
+
+| Who | Art | Rule | How the player sees it |
+|---|---|---|---|
+| Garran | Bulwark | allies beside him: +3 armour (3 less damage, flat) | passive; shows in the forecast |
+| Maud | Overwatch | foes entering tiles within 2 of her must stop (her zone is entered, not crossed) | passive; enemy danger zones shrink around her |
+| Wren | Rally | an adjacent ally who has acted acts again | menu: `rally` |
+| Ansel | Sanctuary | each heal also heals every wounded ally within 2 of Ansel | the heal's extra numbers |
+| Corlis | Breach | after striking, moves again with the movement left | Corlis is reselected after the blow |
+| Tamsin | Insight | marks a foe within 3: +3 damage and +15 hit on every blow against it, until its phase ends | menu: `insight` |
+
+The company screen names each of the six's art ahead of time ("at rank: marksman, Overwatch"), and the promotion panel leads with it. The AI uses every art (a mark always goes before anyone strikes), so the sims measure them.
+
+**Measured (6 campaigns, 2 seeds per doctrine, the working tree):** no errors, no forced wins, 5 of 6 finished (aggressive-2 loses the smoke five times on the committed engine too: not a regression). **The arts barely fire:** 5 rallies in 6 campaigns, no marks, Sanctuary heals or Breaches. The instrumented mixed-2 run says why: **the first promotion lands after Greywater, often right before Crownfall**, so an art gets one or two battles. Promoted Ansel acted 10 times at Crownfall and healed twice (the AI keeps him back, away from the wounded); promoted Tamsin's own spell outscored a mark every time. Harness: `metrics.arts` counts art events, `metrics.artActs` what the promoted six did.
+
+**Next, for the Fire Emblem slice:** a promotion has to land *inside* the fords-band-Greywater stretch, with a battle after it built to show it off. Until then the arts are right but unseen.
+
+### Acceptance criteria (alongside technical correctness)
+
+A run that completes every battle, reads every page and throws no errors can still be boring. These questions are the test: a favourite character? a promotion anticipated? something unexpected found? somewhere explored voluntarily? a strategy changed because of a discovery? stronger than at the start? a victory worth celebrating? would I replay with another roster? curious about what lies beyond the map?
+
+There are no playtesters, so these are answered by judgment, with two measures the harness can take as proxies:
+- **Forward momentum:** at every point between battles, the count of open hooks the player can see (a companion within two levels of promotion, an unexplored marked place, an unused item, a visible locked thing, a known enemy not yet beaten). Target: never below three.
+- **Discoveries that change play:** of everything found, the share that changes a verb, a road or a battle (not only lore). Target: most of it.
+
 ## Things to protect
 
 - Ide Carrow.

@@ -4,6 +4,8 @@
 # --shots also saves the highlights as a player would see them (playthrough-harness.js snap): each battle's field and
 # result, level-ups and promotions with their panels, falls, bosses, talks, recruits, rewards, who goes, camp scenes.
 # They go to <out_dir>/<doctrine>-<seed>-shots/: numbered PNGs at 3x, shots.json, and contact sheets (needs Pillow).
+# --snapshot=<battle> saves the game as that battle first begins, to <out_dir>/<doctrine>-<seed>-<battle>.save.json
+# (tools/experiment.py replays the battle from it under controlled changes).
 # Writes <out_dir>/<doctrine>-<seed>.json: the metrics (tools/playthrough-harness.js, metrics()) and the battle log.
 #
 # A campaign run is a balance measurement only when it says forced: 0. A chapter lost `tries` times in a row ends the
@@ -33,6 +35,7 @@ out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
 args = [a for a in sys.argv[3:] if not a.startswith('--')]; MODE = 'classic' if '--classic' in sys.argv else 'casual'
 name, seeds = sys.argv[2], [int(s) for s in args]
 SHOTS = '--shots' in sys.argv
+SNAP = next((a.split('=', 1)[1] for a in sys.argv if a.startswith('--snapshot=')), None)  # --snapshot=crownfall: save the game as that battle begins
 
 def save_shots(shots, folder):
     """the highlights: each at 3x, then contact sheets of 24 with a caption under each"""
@@ -68,7 +71,7 @@ with sync_playwright() as p:
         pg.goto(URL); pg.wait_for_function('window.ready === true', timeout=10000)
         pg.evaluate('localStorage.clear()'); pg.reload(); pg.wait_for_function('window.ready === true', timeout=10000)
         pg.add_script_tag(path=str(HERE / 'playthrough-harness.js')); pg.evaluate('H.init()')
-        pg.evaluate('(d) => H.setDoctrine(d)', {**DOCTRINES[name], 'name': name, 'seed': seed, 'tries': 5, 'bandTries': 3, 'force': False, 'mode': MODE, 'shots': SHOTS})
+        pg.evaluate('(d) => H.setDoctrine(d)', {**DOCTRINES[name], 'name': name, 'seed': seed, 'tries': 5, 'bandTries': 3, 'force': False, 'mode': MODE, 'shots': SHOTS, 'snapshot': SNAP})
         pg.evaluate('H.start()')
         NEEDS = {'stage1': 'greywater', 'stage2': 'crownfall'}  # the chapter each segment ends by marching on
         for seg, steps in ROUTE:
@@ -89,7 +92,10 @@ with sync_playwright() as p:
         m['errors'] = errs[:10]
         log = [e for e in pg.evaluate('H.log') if e['type'] in ('battle', 'promote', 'promotable', 'campaign-failed', 'band-avoided', 'camp')]
         (out / f'{name}{"-classic" if MODE == "classic" else ""}-{seed}.json').write_text(json.dumps({'metrics': m, 'log': log}, indent=1), encoding='utf-8')
+        if SNAP:
+            sv = pg.evaluate('H.snapshot()')
+            if sv: (out / f'{name}-{seed}-{SNAP}.save.json').write_text(json.dumps(sv), encoding='utf-8')
         if SHOTS: print('shots:', save_shots(pg.evaluate('H.shots()'), out / f'{name}{"-classic" if MODE == "classic" else ""}-{seed}-shots'))
-        print(name, seed, json.dumps({k: m[k] for k in ('completed', 'failed', 'won', 'lost', 'forced', 'killed', 'talkedDown', 'casualties', 'avgLevel', 'promoted', 'crownfallHow', 'mode', 'lost')}), m['errors'][:2])
+        print(name, seed, json.dumps({k: m[k] for k in ('completed', 'failed', 'won', 'lost', 'forced', 'killed', 'talkedDown', 'casualties', 'avgLevel', 'promoted', 'crownfallHow', 'mode', 'lost', 'arts')}), m['errors'][:2])
         pg.close()
     b.close()

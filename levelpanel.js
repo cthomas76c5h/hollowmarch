@@ -39,11 +39,19 @@ export function sound(pg, t0, t1) {
   if (t0 < end && t1 >= end) sfx.play(pg.promotion ? 'promote' : greatLevel(pg.levelup.gains) ? 'great-level' : 'level');
 }
 
+/** words broken into lines no wider than w pixels */
+export function wrap(text, w) {
+  const out = []; let line = '';
+  for (const word of text.split(' ')) { const t = line ? `${line} ${word}` : word; if (line && HM.textWidth(t) > w) { out.push(line); line = word; } else line = t; }
+  if (line) out.push(line);
+  return out;
+}
 /** a plain-text account of the page, for logs and anyone reading the dialogue as text */
 export function describe(pg) {
   if (pg.levelup) { const L = pg.levelup, g = Object.entries(L.gains || {}).filter(([, n]) => n > 0).map(([k, n]) => `${k} +${n}`).join(', ');
     return `${SHORT(L.name)} reached level ${L.level}${greatLevel(L.gains) ? ' (a great level)' : ''}: ${g}.`; }
-  const P = pg.promotion; return `${SHORT(P.name)} is now a ${E.CLASSES[P.to].name}. ${E.CLASSES[P.to].feat || ''}`.trim();
+  const P = pg.promotion, art = E.ARTS[P.look];
+  return `${SHORT(P.name)} is now a ${E.CLASSES[P.to].name}. ${art ? `${art.name}: ${art.note}` : E.CLASSES[P.to].feat || ''}`.trim();
 }
 
 /** draw a page at time t (ms since it opened) */
@@ -81,9 +89,14 @@ export function drawPanel(ctx, pg, t, now) {
   // what a promotion brings beyond numbers: the class's signature, and any weapons it newly takes up
   if (promo && settled) {
     const P = pg.promotion, fresh = E.WIELD[P.to].filter((k) => !E.WIELD[P.from].includes(k));
-    const feat = E.CLASSES[P.to].feat || '', also = fresh.length ? `New weapons: ${fresh.join(', ')}.` : '';
-    HM.text(p, feat, X + 12, Y + 94, 'K');
-    if (also && !feat.toLowerCase().includes(fresh[0])) HM.text(p, also, X + 12, Y + 106, 'x');
+    const feat = E.CLASSES[P.to].feat || '', also = fresh.length ? `New weapons: ${fresh.join(', ')}.` : '', art = E.ARTS[P.look];
+    if (art) { // one of the six: their own art is the news, the class's feat comes second
+      HM.text(p, `${art.name}!`, X + 12, Y + 88, Math.floor(now / 200) % 2 ? 'Y' : 'F', 'K');
+      wrap(art.note, W - 68).slice(0, 3).forEach((l, k) => HM.text(p, l, X + 12, Y + 98 + k * 9, 'K'));
+    } else {
+      HM.text(p, feat, X + 12, Y + 94, 'K');
+      if (also && !feat.toLowerCase().includes(fresh[0])) HM.text(p, also, X + 12, Y + 106, 'x');
+    }
   }
   if (!promo && settled && greatLevel(pg.levelup.gains)) {
     const s = 'a great level!', w = HM.textWidth(s), bx = X + W - 18 - w, by = Y + 8;

@@ -5,6 +5,7 @@ import * as E from './rules/engine.js';
 import { Dialogue } from './dialogue.js';
 import { CARRY, KIT, RECORD, PROMOTE_LEVEL, nameOf, noteOf, canPromote, promote, promotionLines, initKit } from './progress.js';
 import { keyOf } from './chronicle.js';
+import { wrap } from './levelpanel.js';
 
 const HM = window.HM;
 const STAT = ['hp', 'str', 'mag', 'skl', 'spd', 'def', 'res'];
@@ -121,11 +122,15 @@ export class CompanyView {
       const kit = this.kit(s);
       for (let k = 0; k < CARRY; k++) HM.text(p, kit[k] ? this.label(kit[k]) : '-', X + 6, 73 + k * 10, kit[k] ? 'k' : 'v');
       const pr = canPromote(this.save, s.name, s.cls);
-      HM.text(p, pr.ok ? `ready to promote: ${E.CLASSES[pr.to].name.toLowerCase()}` : cls.tier ? 'promoted' : `promotion: ${pr.why}`, X, 128, pr.ok ? 'a' : 'x');
+      const art = E.ARTS[s.look], ay = art ? 121 : 128; // one of the six: room for their art's three lines
+      HM.text(p, pr.ok ? `ready to promote: ${E.CLASSES[pr.to].name.toLowerCase()}` : cls.tier ? 'promoted' : `promotion: ${pr.why}`, X, ay, pr.ok ? 'a' : 'x');
       // what rank will bring (or has brought): the promoted class's signature, so there is something to want
       const next = cls.tier ? s.cls : E.PROMOTE[E.baseClass(s.cls)], feat = next && E.CLASSES[next].feat;
-      if (feat) { const t = cls.tier ? feat : `${E.CLASSES[next].name}: ${feat}`; HM.text(p, t.length > 44 ? t.slice(0, 43) + '.' : t, X, 139, cls.tier ? 'x' : 'v'); }
-      if (!cls.tier && !pr.ok) HM.text(p, `(level ${PROMOTE_LEVEL}, and an Old Guard insignia)`, X, 150, 'v');
+      if (art && next) { // one of the six: the art they'll have, named ahead of time, so there is something to want
+        HM.text(p, cls.tier ? `${art.name}` : `at rank: ${E.CLASSES[next].name.toLowerCase()}, ${art.name}`, X, 130, cls.tier ? 'K' : 'a');
+        wrap(art.note, 192).slice(0, 3).forEach((l, k) => HM.text(p, l, X, 139 + k * 9, cls.tier ? 'x' : 'k'));
+      } else if (feat) { const t = cls.tier ? feat : `${E.CLASSES[next].name}: ${feat}`; HM.text(p, t.length > 44 ? t.slice(0, 43) + '.' : t, X, 139, cls.tier ? 'x' : 'v'); }
+      if (!cls.tier && !pr.ok && !art) HM.text(p, `(level ${PROMOTE_LEVEL}, and an Old Guard insignia)`, X, 150, 'v');
     } else if (row.kind === 'packs') {
       HM.text(p, 'the packs', X, 8, 'K');
       HM.text(p, `stores ${this.save.stores || 0}    coin ${this.save.coin || 0}`, X, 20, 'x');

@@ -134,8 +134,46 @@ const carries = (u, id) => u.items.some((it) => it.id === id);
 function relicBonus(B, u) {
   let d = carries(u, 'sceptre') ? 3 + (B.depth || 0) : 0;
   if (B.units) for (const v of B.units) if (v !== u && !v.dead && v.side === u.side && carries(v, 'seal') && manhattan(v.x, v.y, u.x, u.y) === 1) { d += 2; break; }
+  if (B.units) for (const v of B.units) if (v !== u && !v.dead && v.side === u.side && artOf(v) === 'bulwark' && manhattan(v.x, v.y, u.x, u.y) === 1) { d += ARTS.garran.guard; break; }
   return d;
 }
+/** The company's arts: what each of the six becomes once the company gives them rank (DIRECTION.md, the tenth pass).
+ *  Keyed by look. A blue unit of a promoted class with one of these looks has its art; nobody else does. */
+export const ARTS = {
+  garran: { id: 'bulwark', name: 'Bulwark', guard: 3, note: 'Allies beside Garran take 3 less damage.' },
+  maud: { id: 'overwatch', name: 'Overwatch', zone: 2, note: 'A foe that comes within 2 tiles of Maud must stop there.' },
+  wren: { id: 'rally', name: 'Rally', note: 'An ally beside Wren who has already acted may act again.' },
+  ansel: { id: 'sanctuary', name: 'Sanctuary', zone: 2, note: 'Every heal also heals each wounded ally within 2 tiles of Ansel.' },
+  corlis: { id: 'breach', name: 'Breach', note: 'After striking, Corlis moves again with whatever movement is left.' },
+  tamsin: { id: 'insight', name: 'Insight', reach: 3, dmg: 3, hit: 15, note: 'Marks a foe within 3 tiles: until its phase ends, every blow on it does +3 damage at +15 hit.' }, // and shows it in fog
+};
+/** The art this unit has, by id ('bulwark', 'overwatch', ...), or null. */
+export const artOf = (u) => (u && u.side === 'blue' && CLASSES[u.cls]?.tier && ARTS[u.look]?.id) || null;
+/** The art's entry in ARTS, by look, for a unit that has one. */
+export const artInfo = (u) => (artOf(u) ? ARTS[u.look] : null);
+/** Marked by Tamsin's Insight, and still marked. */
+export const isMarked = (B, u) => u.marked != null && (B.ph || 0) <= u.marked;
+/** Overwatch: the tiles a unit of `side` must stop on (within Maud's zone, if she's against them), or null. */
+function watchZone(B, side) {
+  if (!B.units) return null;
+  let z = null;
+  const { w, h } = B.M, R = ARTS.maud.zone;
+  for (const v of B.units) {
+    if (v.dead || v.side === side || artOf(v) !== 'overwatch') continue;
+    z = z || new Uint8Array(w * h);
+    for (let dy = -R; dy <= R; dy++) for (let dx = -R + Math.abs(dy); dx <= R - Math.abs(dy); dx++) {
+      const x = v.x + dx, y = v.y + dy;
+      if (x >= 0 && y >= 0 && x < w && y < h) z[y * w + x] = 1;
+    }
+  }
+  return z;
+}
+/** Rally: the allies Wren could give a second action to from (x, y). */
+export const rallyTargets = (B, u, x, y) => (artOf(u) === 'rally' ? B.units.filter((t) => !t.dead && t !== u && t.side === u.side && t.moved && !t.bound && manhattan(x, y, t.x, t.y) === 1) : []);
+/** Sanctuary: the others a heal by Ansel from (x, y) also reaches (not the one he chose, t). */
+export const sanctuaryOf = (B, u, x, y, t) => B.units.filter((v) => !v.dead && v !== u && v !== t && v.side === u.side && v.hp < v.maxhp && manhattan(x, y, v.x, v.y) <= ARTS.ansel.zone);
+/** Insight: the foes Tamsin could mark from (x, y). */
+export const markTargets = (B, u, x, y) => (artOf(u) === 'insight' ? B.units.filter((t) => !t.dead && t.side !== u.side && !isMarked(B, t) && manhattan(x, y, t.x, t.y) >= 1 && manhattan(x, y, t.x, t.y) <= ARTS.tamsin.reach) : []);
 /** How many pieces of the regalia u carries. */
 export const regaliaOf = (u) => u.items.filter((it) => ITEMS[it.id]?.regalia).length;
 /** The crown: its bearer and allies within 2 tiles strike truer. */
@@ -752,7 +790,7 @@ export function ambushPath(B, u, to) {
 }
 /** Can `side` see unit v? Its own always; a foe in sight, unless it hides in a forest (then only from next to it). A unit that fought stays seen until its side moves again. */
 export function seenBy(B, side, v, mask = sightMask(B, side)) {
-  if (!fogOn(B) || v.side === side || v.exposed || isLit(B, v)) return true; // a torch shows its bearer to everyone
+  if (!fogOn(B) || v.side === side || v.exposed || isLit(B, v) || isMarked(B, v)) return true; // a torch shows its bearer to everyone
   if (!mask[v.y * B.M.w + v.x]) return false;
   if (tileAt(B, v.x, v.y) === 'f') return B.units.some((o) => !o.dead && o.side === side && manhattan(o.x, o.y, v.x, v.y) === 1);
   return true;
@@ -858,13 +896,15 @@ export function reach(B, u) {
   const occ = new Map();
   for (const v of B.units) if (!v.dead) occ.set(v.y * w + v.x, v);
   const dist = new Array(w * h).fill(Infinity), prev = new Int16Array(w * h).fill(-1);
-  const s = u.y * w + u.x;
+  const s = u.y * w + u.x, mov = u.canto ?? u.mov; // canto: what's left after Breach
+  const zone = watchZone(B, u.side); // Overwatch: a tile in Maud's zone can be entered, not walked through
   dist[s] = 0;
   const q = [], qd = [];
   heapPush(q, qd, s, 0);
   while (q.length) {
     const [c, cd] = heapPop(q, qd);
     if (cd > dist[c]) continue;
+    if (zone && zone[c] && c !== s) continue;
     const cx = c % w, cy = (c / w) | 0;
     for (const [dx, dy] of DIRS) {
       const nx = cx + dx, ny = cy + dy;
@@ -872,7 +912,7 @@ export function reach(B, u) {
       const n = ny * w + nx, o = occ.get(n);
       if (o && o.side !== u.side) continue;
       const nd = dist[c] + cost[t[n]];
-      if (nd <= u.mov && nd < dist[n]) {
+      if (nd <= mov && nd < dist[n]) {
         dist[n] = nd;
         prev[n] = c;
         heapPush(q, qd, n, nd);
@@ -880,7 +920,7 @@ export function reach(B, u) {
     }
   }
   const tiles = [];
-  for (let i = 0; i < w * h; i++) if (dist[i] <= u.mov && (!occ.has(i) || occ.get(i) === u)) tiles.push(i);
+  for (let i = 0; i < w * h; i++) if (dist[i] <= mov && (!occ.has(i) || occ.get(i) === u)) tiles.push(i);
   return { tiles, dist, prev, start: s };
 }
 export function pathTo(B, r, i) {
@@ -921,10 +961,11 @@ export function strikeStats(B, a, d, dCh) {
   const power = (w.magic ? a.mag : a.str) + w.mt * (effective(a, d) ? 3 : 1) + tri * R.triDmg;
   const armour = (w.magic ? d.res : d.def) + T.def + relicBonus(B, d);
   const raw = R.defMode === 'pct' ? Math.round((power * 20) / (20 + armour)) : power - armour;
+  const mk = isMarked(B, d) ? 1 : 0; // Insight: Tamsin has shown everyone where it's weak
   return {
     mercy: !!w.mercy,
-    dmg: Math.max(R.minDmg, raw),
-    hit: clamp(w.hit + a.skl * 2 + tri * R.triHit + crownBonus(B, a) - (d.spd * 2 + T.avo), 0, 100),
+    dmg: Math.max(R.minDmg, raw + mk * ARTS.tamsin.dmg),
+    hit: clamp(w.hit + a.skl * 2 + tri * R.triHit + crownBonus(B, a) + mk * ARTS.tamsin.hit - (d.spd * 2 + T.avo), 0, 100),
     crit: clamp(w.crit + (CLASSES[a.cls].crit || 0) + (a.skl >> 1) - (d.skl >> 1), 0, 100),
   };
 }
@@ -1078,6 +1119,10 @@ export function apply(B, act) {
   }
   const u = B.units[act.uid], w = B.M.w, ev = [];
   let talkedDown = null, ambush = null;
+  if (u.canto != null && act.kind !== 'wait') act = { ...act, kind: 'wait', target: null }; // after Breach: only the move is left
+  // Breach: the movement this move spends, so what's left can be walked after the blow
+  const breach = act.kind === 'attack' && u.canto == null && artOf(u) === 'breach';
+  const spent = breach ? reach(B, u).dist[act.to] : 0;
   if (act.to !== u.y * w + u.x) {
     let path;
     if (fogOn(B)) ({ path, by: ambush } = ambushPath(B, u, act.to));
@@ -1130,9 +1175,32 @@ export function apply(B, act) {
     t.hp += n;
     u.st.healed += n;
     ev.push({ type: 'heal', src: u.id, dst: t.id, amt: n, hp: t.hp });
-    ev.push(...gainXp(B, u, 20 + Math.min(15, n))); // a mender learns from every wound it closes
+    let more = 0;
+    if (artOf(u) === 'sanctuary') for (const v of sanctuaryOf(B, u, u.x, u.y, t)) { // the light reaches everyone near him
+      const k = healAmount(B, u, v);
+      v.hp += k; u.st.healed += k; more += k;
+      ev.push({ type: 'heal', src: null, dst: v.id, amt: k, hp: v.hp, by: 'sanctuary' });
+    }
+    ev.push(...gainXp(B, u, 20 + Math.min(15, n + more))); // a mender learns from every wound it closes
+  }
+  else if (act.kind === 'rally' && rallyTargets(B, u, u.x, u.y).includes(B.units[act.target])) {
+    const t = B.units[act.target];
+    t.moved = false; t.canto = null;
+    B.threat = null;
+    ev.push({ type: 'rally', src: u.id, dst: t.id });
+    ev.push(...gainXp(B, u, 15));
+  }
+  else if (act.kind === 'mark' && markTargets(B, u, u.x, u.y).includes(B.units[act.target])) {
+    const t = B.units[act.target];
+    t.marked = (B.ph || 0) + 1; // this phase and the enemy's
+    if (fogOn(B)) t.exposed = true;
+    B.threat = null; B.cache.clear();
+    ev.push({ type: 'mark', src: u.id, dst: t.id });
+    ev.push(...gainXp(B, u, 15));
   }
   u.moved = true;
+  u.canto = null;
+  if (breach && !u.dead && u.mov - spent > 0 && ev.some((e) => e.type === 'strike' && e.src === u.id)) { u.moved = false; u.canto = u.mov - spent; ev.push({ type: 'breach', uid: u.id, left: u.canto }); }
   const here = u.y * w + u.x;
   if (!u.dead) for (const v of B.units) {
     if (!v.bound || v.dead || v.side !== u.side || manhattan(u.x, u.y, v.x, v.y) !== 1) continue;
@@ -1205,7 +1273,7 @@ function arrive(B, r) {
 }
 export function endPhase(B) {
   if (B.over) return [];
-  for (const v of B.units) v.moved = !!v.bound;
+  for (const v of B.units) { v.moved = !!v.bound; v.canto = null; }
   B.ph = (B.ph || 0) + 1; // phases played: torches and flares burn out by it
   if (B.flares) B.flares = B.flares.filter((f) => f.until >= B.ph);
   B.side = B.side === 'blue' ? 'red' : 'blue';
@@ -1453,13 +1521,16 @@ function planUnit(B, u, P, foes, maps) {
     const s = pos(i);
     if (!wait || s > wait.score) wait = { uid: u.id, to: i, kind: 'wait', score: s };
   }
+  if (u.canto != null) return { ...wait, gain: 0, dist: goal[u.y * w + u.x] }; // Breach: the blow is struck, now get clear
+  const art = artOf(u);
   let best = wait;
   for (const i of r.tiles) {
     const x = i % w, y = (i / w) | 0, p = pos(i);
     if (healer) {
       for (const t of B.units) {
         if (t.dead || t.side !== u.side || t === u || t.hp >= t.maxhp || !canMend(u, t, x, y)) continue;
-        const s = healAmount(B, u, t) * 1.2 + (t.hp / t.maxhp < 0.5 ? 6 : 0) + p;
+        const more = art === 'sanctuary' ? sanctuaryOf(B, u, x, y, t).reduce((n, v) => n + healAmount(B, u, v) + (v.hp / v.maxhp < 0.5 ? 4 : 0), 0) : 0;
+        const s = healAmount(B, u, t) * 1.2 + (t.hp / t.maxhp < 0.5 ? 6 : 0) + more + p;
         if (s > best.score) best = { uid: u.id, to: i, kind: 'heal', target: t.id, score: s };
       }
       continue;
@@ -1490,6 +1561,36 @@ function planUnit(B, u, P, foes, maps) {
     for (const t of talkTargets(B, u, x, y)) {
       const s = 60 + pos(i);
       if (s > best.score) best = { uid: u.id, to: i, kind: 'talk', target: t.id, score: s };
+    }
+  }
+  // Rally: an ally who has acted acts again; worth what that ally would do with the second action
+  if (art === 'rally') {
+    for (const t of B.units) {
+      if (t.dead || t === u || t.side !== u.side || !t.moved || t.bound) continue;
+      t.moved = false; const tp = planUnit(B, t, P, foes, maps); t.moved = true;
+      const val = tp.gain + 2;
+      if (val <= 2) continue;
+      for (const i of r.tiles) {
+        if (manhattan(i % w, (i / w) | 0, t.x, t.y) !== 1) continue;
+        const s = pos(i) + val;
+        if (s > best.score) best = { uid: u.id, to: i, kind: 'rally', target: t.id, score: s };
+      }
+    }
+  }
+  // Insight: mark the foe the most allies still to act can strike; the bigger the foe, the more it's worth
+  if (art === 'insight' && foes.length) {
+    const them = B.units.filter((v) => !v.dead && v !== u && v.side === u.side && !v.moved && !weaponOf(v).heal).map((v) => attackCover(B, v));
+    if (them.length) for (const e of foes) {
+      if (isMarked(B, e)) continue;
+      const n = them.reduce((k, m) => k + m[e.y * w + e.x], 0);
+      if (!n) continue;
+      const vE = (CLASSES[e.cls].value / 10) * (e.boss || (B.R.commander && e.lead) ? 2 : 1);
+      for (const i of r.tiles) {
+        const d = manhattan(i % w, (i / w) | 0, e.x, e.y);
+        if (d < 1 || d > ARTS.tamsin.reach) continue;
+        const s = pos(i) + 7 * Math.min(n, 3) * vE; // about what +3 damage and +15 hit add to an ally's blows
+        if (s > best.score) best = { uid: u.id, to: i, kind: 'mark', target: e.id, score: s };
+      }
     }
   }
   // in fog with nothing in sight: fire a flare, or light a torch where the dark is thickest
@@ -1583,7 +1684,7 @@ function aiPlan(B, P) {
   for (const u of mine) {
     const plan = planUnit(B, u, P, foes, maps);
     // act where it helps most first; units that only reposition go last, front-most first
-    const pri = plan.kind === 'wait' ? -1000 - plan.dist : plan.gain;
+    const pri = plan.kind === 'wait' ? -1000 - plan.dist : plan.kind === 'mark' && plan.gain > 0 ? 1e6 + plan.gain : plan.gain; // a mark is only worth anything before the blows land
     if (!best || pri > best.pri) best = { ...plan, pri };
   }
   return { uid: best.uid, to: best.to, kind: best.kind, target: best.target, weapon: best.weapon, item: best.item };
