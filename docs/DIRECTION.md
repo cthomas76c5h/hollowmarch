@@ -280,7 +280,7 @@ signed off. Principle: *the past was not a mythology to those who lived it; it w
 
 - **Measured:** the levelling targets are met. Greywater's three ways in are all real.
 - **Open:**
-  - **The Crownfall parley never happened in 90 scripted attempts.** Seraphine's elixir, and Wren's walk to her, block it. The fixes are levers for the director (section 4 of the review).
+  - **The Crownfall parley never happened in 90 scripted attempts.** Seraphine's elixir, and Wren's walk to her, block it. **Resolved in judgment pass 1** (she comes to meet Wren once losing).
   - A promotion has no on-field moment. Promoted units now wear an insignia pin.
   - Nothing tells the player insignia exist before the first one is found.
 - **Build:** `../builds/playtest-1/` (outside this folder, in the old two-folder layout), frozen. New builds go to `builds/<name>/` here. Make a new build only for a defect that blocks play. **Superseded for testing by `builds/playtest-2/`** (fifth pass).
@@ -549,7 +549,22 @@ Read from the Act I outline, not the full dialogue. **The governing question:** 
 | The emotional register is too even: quiet, dry, restrained. | The wedding on the green, Tobin's retellings, the hats. | More exhilaration, celebration, real anger, absurdity, outright triumph. |
 | Wren needs a desire of her own. | **Canon has one:** to call Garran father (STORY.md, the epilogue), and to be treated as an adult. | Is it visible enough in Act I? |
 
-**The missing payoff (scene 78, "So You Could Choose", march.js `hollowmarch` stage 3):** Act I opens with Wren hearing an ordinary dispute and closes on sovereignty. The close should join the two: a small civic problem her ancestry can't solve, which she settles by listening and deliberating and earning trust, so the player sees that the girl at the hearing was already doing a sovereign's work. **Constraint:** the guardrail line "I carried you out so you could choose" stays. **Status:** proposed; not written.
+**The missing payoff (scene 78, "So You Could Choose", march.js `hollowmarch` stage 3):** Act I opens with Wren hearing an ordinary dispute and closes on sovereignty. The close should join the two: a small civic problem her ancestry can't solve, which she settles by listening and deliberating and earning trust, so the player sees that the girl at the hearing was already doing a sovereign's work. **Constraint:** the guardrail line "I carried you out so you could choose" stays. **Status:** written in judgment pass 1 (below).
+
+## No playtesters (2026-12-04, the user's ruling)
+
+There are no human playtesters. The gate "a playtest before Act I is signed off" is replaced by judgment: every change is weighed against the seventh pass's tests, measured by the campaign simulations and `metrics.fun`, and labelled as judgment, not evidence, wherever a person's reaction would have decided it. Frozen builds are made only when asked. Act I work continues; questions the playtest was meant to answer are decided by the director's principles instead.
+
+## Judgment pass 1 (2026-12-04): the bench, the parley, scene 78
+
+Decided by judgment (no playtesters), measured by simulation.
+
+- **The bench shares in a chapter won** (progress.js `SHARE.bench`, 25 against the field's 50): nobody falls hopelessly behind the team that always goes. In simulation Odile still never fights, because the default ranks her lowest and the simulated player never changes the team; a player who picks her finds her no longer stuck at level 2.
+- **The parley at Crownfall now works.** The blocker was never the elixir; it was distance. Wren holds the castle until Seraphine is wounded, by which time the princess is 7–12 tiles away behind her army. Now, **once she is losing, Seraphine lowers her tome and walks to meet Wren** (engine `talk.comes`), and Wren can talk to her from two tiles (`talk.reach`). The goal says so. Every other talk in the game is unchanged.
+  - Route tests (tools/routes.py, 15 seeds, the measured company): **parley 0 to 9 of 15**; held unchanged (9); the deliberate kill route 1 to 10 of 15, because a princess who comes out to talk is exposed. That is the moment the director asked for: striking her down is now a recognizable choice made while she is walking toward you, not an accident.
+  - Campaigns (18, zero forced, no errors): still 14 of 18. The first parley ever reached in a full simulated campaign (restrained). The restrained player still fells her in 2 of 6 with blows its rule allows (up to a 25% kill chance); a person is asked first.
+
+- **Scene 78 is written** (march.js, Hollowmarch after Crownfall; judgment, unreviewed). Before Garran's lines, one more hearing under the wisteria: Ellin Fenwick's son Pell, sixteen, wants to march with the company and his mother says no. Dav Rook offers Wren the queen's way ("say which, and it's said"), and she refuses it: "If I say it because of my mother, it holds till I'm out of sight." She settles it as the green would, by asking who keeps the watch: Pell stays the winter and may come at the thaw, with his mother walking him to the gate, and she puts it to the vote. The hands go up in the opposite order from the first hearing. This feeds straight into "I carried you out so you could choose", which is unchanged, and lets the player see a choice given to someone else before Wren makes hers. Six lines, so the reading load stays small. Names of fallen company members are left out of the line about who is going.
 
 ## Things to protect
 

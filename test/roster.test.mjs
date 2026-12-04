@@ -82,3 +82,12 @@ test('Kit finds coin only if he is standing at the end', () => {
   assert.equal(kitFinds(B(0)), 0);
   assert.equal(kitFinds({ units: [] }), 0);
 });
+
+test('a foe with talk.reach can be called to from that far; everyone else only from next to them', () => {
+  const B = E.newBattle({ blue: [{ cls: 'duelist', name: 'Wren' }], red: [{ cls: 'arcanist', name: 'Seraphine', talk: { by: 'Wren', reach: 2, lines: [] } }] });
+  const [w, s] = B.units;
+  s.x = w.x + 2; s.y = w.y; assert.ok(E.canTalk(w, s), 'two tiles');
+  s.x = w.x + 3; assert.ok(!E.canTalk(w, s), 'not three');
+  s.x = w.x + 2; s.talk = { by: 'Wren', lines: [] }; assert.ok(!E.canTalk(w, s), 'no reach: only next to');
+  s.x = w.x + 1; assert.ok(E.canTalk(w, s));
+});

@@ -11,7 +11,7 @@
 // childless king of Veyr raised her; Morvane always knew what she was.
 
 export const VALE = {
-  goal: "Hold out until the King's Star sets (survive 14 turns), or fell Princess Seraphine, or wound her and reach her with Wren: she came to talk once. If any Veyrian holds your castle through a whole phase, the vale is lost. Villages pay for your own reinforcements.",
+  goal: "Hold out until the King's Star sets (survive 14 turns), or fell Princess Seraphine, or wound her: once she is losing she will come to meet Wren, and Wren can talk to her from two tiles away. If any Veyrian holds your castle through a whole phase, the vale is lost. Villages pay for your own reinforcements.",
   intro: [
     [null, "Crownfall Vale, the old border between Avarre and Veyr. The King's Star is bright enough now to cast shadows at noon."],
     [null, "Under a flag of truce, at the fallen head of Crownfall, the princess of Veyr comes to meet the captain of Hollowmarch. She brings two guards. Wren brings Garran and Tamsin."],
@@ -35,7 +35,8 @@ export const VALE = {
     ['tamsin', "Or thin her guard and go and talk to her. She came to talk once. People who do that usually mean to again."],
   ],
   // on the princess herself: Wren can talk her down once she is losing (the engine ends the battle: a commander won over)
-  talk: { by: 'Wren', wounded: true, lines: [
+  // once she is losing she comes to meet Wren, and can be called to from two tiles: reaching her alive was the whole problem
+  talk: { by: 'Wren', wounded: true, reach: 2, comes: true, lines: [
     ['wren', 'Seraphine! Enough. Look at the field.'],
     ['seraphine', "I am looking at it. Half of it is mine."],
     ['wren', "And half of them will die for a vale neither of us lives in."],

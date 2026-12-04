@@ -274,7 +274,8 @@ const CHAPTER_SHARE = { smoke: 'Everyone who held the fords', greywater: 'Everyo
 function chapterShare(id, B, specs) {
   if (!CHAPTER_SHARE[id]) return [];
   const there = B.units.filter((u) => u.side === 'blue' && u.name && !u.guest && specs.some((s) => s.name === u.name));
-  return share(save, sharers(there), SHARE.chapter, CHAPTER_SHARE[id]);
+  const bench = company().filter((sp) => sp.name && !sp.guest && !there.some((u) => u.name === sp.name)); // who stayed back
+  return [...share(save, sharers(there), SHARE.chapter, CHAPTER_SHARE[id]), ...(bench.length ? share(save, sharers(bench), SHARE.bench, 'Those who kept the camp') : [])];
 }
 /** a band answered without a fight: the whole company as it stands */
 const bandShare = () => share(save, sharers(company()), SHARE.band, 'Settled without a blow');

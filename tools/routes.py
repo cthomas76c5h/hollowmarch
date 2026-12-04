@@ -73,8 +73,10 @@ async ({ chapter, company, route, seeds, patient }) => {
             a = Math.abs(tx - dun.x) + Math.abs(ty - dun.y) === 1 ? { uid: tam.id, to: t, kind: 'talk', target: dun.id } : { uid: tam.id, to: t, kind: 'wait' }; }
         }
         if (route === 'parley' && sera && !sera.dead && sera.side === 'red' && E.willListen(sera) && !wren.moved) {
-          const t = toward(B, wren, sera.x, sera.y, true, 1), tx = t % W, ty = (t / W) | 0;
-          if (Math.abs(tx - sera.x) + Math.abs(ty - sera.y) === 1) a = { uid: wren.id, to: t, kind: 'talk', target: sera.id };
+          // anywhere Wren can stand this phase and still be heard (the engine's own rule, talk.reach), the farthest first
+          const dS = (i) => Math.abs(i % W - sera.x) + Math.abs(((i / W) | 0) - sera.y);
+          const spots = E.reach(B, wren).tiles.filter((i) => E.talkTargets(B, wren, i % W, (i / W) | 0).some((t) => t.id === sera.id)).sort((p, q) => dS(q) - dS(p));
+          if (spots.length) a = { uid: wren.id, to: spots[0], kind: 'talk', target: sera.id };
         }
         if (!a) { a = E.aiAction(B, pol);
           // the parley never lands a blow that could kill her

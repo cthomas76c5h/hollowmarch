@@ -23,7 +23,7 @@ export function placeLines(id, state) {
   const beaten = Object.values(state.bands || {}).filter((b) => b && b.beaten).length;
   const W = PLACES[id]; if (!W) return null;
   const bands = state.bands || {}, fate = (b) => (bands[b] && bands[b].fate) || null;
-  const lines = W({ s, w, beaten, fate, flags: state.flags || {}, roster: state.roster || {}, found: state.found || {} }).filter(Boolean);
+  const lines = W({ s, w, gone, beaten, fate, flags: state.flags || {}, roster: state.roster || {}, found: state.found || {} }).filter(Boolean);
   // a place changes its mind about what it says when the stage does, or when the road has changed it
   const key = `${s}${W.counts ? (beaten >= 2 ? '+' : '') : ''}${(W.watch || []).map((b) => (fate(b) ? `:${b}=${fate(b)}` : '')).join('')}`;
   return { lines, key };
@@ -33,7 +33,7 @@ const LEVEL = (roster, name) => (roster[name] && roster[name].level) || 1;
 
 const PLACES = {
   // ---------------------------------------------------------------- home
-  hollowmarch: ({ s, roster, fate, flags }) => {
+  hollowmarch: ({ s, roster, fate, flags, gone }) => {
     const news = [
       fate('b1') === 'fed' ? [null, "Two of Jory Pask's foragers have turned up asking for harvest work. Maud has set them to the turnips, and counts the spoons."] : null,
       fate('b4') === 'joined' ? [null, "Bram Tolley's old guardsmen are drilling the militia on the green. The children have stopped playing at Pennants and started playing at road guard."] : null,
@@ -69,6 +69,13 @@ const PLACES = {
         held: [null, 'Word has come up the road that Hollowmarch held Crownfall till the Star set. Tobin has told it four times tonight, and the vale gets wider every time.'],
         fell: [null, "Word has come up the road that Wren struck down the princess of Veyr. The march is proud of it. Wren hasn't said a word."],
       })[flags.crownfallHow] || null,
+      // scene 78: the hearing again, and nothing about her mother can settle it (DIRECTION.md, the eighth pass)
+      [null, "Under the wisteria, one last hearing. Ellin Fenwick's boy Pell, sixteen, wants to march with the company. Ellin says no. The ring has been round it twice."],
+      [null, '"You\'re the queen now, they say," says Dav Rook. "Say which, and it\'s said."'],
+      ['wren', "If I say it because of my mother, it holds till I'm out of sight. Pell. Who keeps the watch on the fords when we've gone?"],
+      [null, `Pell looks at the ring. Nobody answers. ${['Maud Fenner', 'Tobin the Drover'].filter((n) => !gone.has(n)).map((n) => `${n.split(' ')[0]} is going. `).join('')}The goat is going.`],
+      ['wren', 'Then you keep it this winter. If you still want the road at the thaw, you come, and your mother walks you to the gate. Does the green agree?'],
+      [null, "Hands go up round the ring. Dav Rook's goes up first. Ellin's goes up last, and slowest, and stays up."],
       ['garran', 'You could stay. The march needs a captain more than Avarre needs a queen.'],
       ['wren', 'You carried me out of a burning city so I could stay in a village?'],
       ['garran', 'I carried you out so you could choose.'],

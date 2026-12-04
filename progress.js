@@ -85,7 +85,9 @@ export function keep(save, B, specs) {
  *  landed a killing blow above all; and once per band answered without a fight, the whole company does. Neither can be
  *  repeated: a chapter is won once and a band settled once. (Act I Review 3, section 4: the act supplied about half
  *  the levels its targets need, and a peaceful company reached its first promotion only after Crownfall.) */
-export const SHARE = { chapter: 50, band: 30 };
+// bench: a chapter won, for everyone who stayed back (half the field's share), so nobody falls hopelessly behind the
+// team that always goes: Fire Emblem's trap of the never-deployed (docs/DIRECTION.md, seventh pass)
+export const SHARE = { chapter: 50, band: 30, bench: 25 };
 /** give each named person n experience, rolling their class's growth for each level, as a battle would;
  *  people: [{ name, cls, level, stats? }] (stats: as they stand now, for the level-up panel). Returns a line for the
  *  share and a level-up panel (levelpanel.js) for every level gained. */

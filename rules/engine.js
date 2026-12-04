@@ -656,12 +656,14 @@ function fromSpec(B, id, side, spec, x, y) {
   if (B.levels && u.level >= B.promoteAt && PROMOTE[u.cls]) promote(u); // a veteran of level 10 or more has already promoted
   return u;
 }
-/** Can u talk to t from where u stands? t must be waiting for u by name, and next to it. */
+/** Can u talk to t from where u stands? t must be waiting for u by name, and next to it (or within talk.reach: someone
+ *  who can be called to across a little ground, like Seraphine at Crownfall). */
 /** Some foes only listen once they are losing: talk.wounded means below half HP. */
 export const willListen = (t) => !!t.talk && (!t.talk.wounded || t.hp * 2 <= t.maxhp);
-export const canTalk = (u, t) => willListen(t) && !t.dead && t.side !== u.side && t.talk.by === u.name && manhattan(u.x, u.y, t.x, t.y) === 1;
+const inCall = (t, d) => d >= 1 && d <= ((t.talk && t.talk.reach) || 1);
+export const canTalk = (u, t) => willListen(t) && !t.dead && t.side !== u.side && t.talk.by === u.name && inCall(t, manhattan(u.x, u.y, t.x, t.y));
 /** The foes u could talk to from tile (x, y). */
-export const talkTargets = (B, u, x, y) => B.units.filter((t) => !t.dead && willListen(t) && t.side !== u.side && t.talk.by === u.name && manhattan(x, y, t.x, t.y) === 1);
+export const talkTargets = (B, u, x, y) => B.units.filter((t) => !t.dead && willListen(t) && t.side !== u.side && t.talk.by === u.name && inCall(t, manhattan(x, y, t.x, t.y)));
 /** The unit's usable weapons, as item slots. */
 export const weaponSlots = (u) => u.items.map((it, k) => k).filter((k) => isWeapon(u.items[k].id) && WIELD[u.cls].includes(WEAPONS[u.items[k].id].kind));
 export const itemSlots = (u) => u.items.map((it, k) => k).filter((k) => ITEMS[u.items[k].id] && !ITEMS[u.items[k].id].relic && !ITEMS[u.items[k].id].tool && u.items[k].uses > 0);
@@ -1389,6 +1391,16 @@ function cachedOdds(B, u, ch, e, d) {
 }
 function planUnit(B, u, P, foes, maps) {
   const w = B.M.w, r = reach(B, u), cls = CLASSES[u.cls], healer = weaponOf(u).heal;
+  // a foe whose talk "comes": once it will listen, it lowers its weapon and walks to meet the one it would listen to
+  // (Seraphine at Crownfall, coming to talk once she is losing). Its army fights on.
+  if (u.talk && u.talk.comes && willListen(u)) {
+    const by = B.units.find((v) => !v.dead && v.side !== u.side && v.name === u.talk.by);
+    if (by) {
+      const g = field(B, u, [{ x: by.x, y: by.y }]); let to = u.y * w + u.x;
+      for (const i of r.tiles) if (g[i] < g[to]) to = i;
+      return { uid: u.id, to, kind: 'wait', gain: 0, dist: g[to] };
+    }
+  }
   const friends = B.units.filter((v) => !v.dead && v.side === u.side && v !== u && !weaponOf(v).heal);
   let goal;
   const holding = B.M.hold.includes(u.side) || !!u.stay;
@@ -1504,7 +1516,7 @@ export function waitingToTalk(B, u, at = u.y * B.M.w + u.x) {
   if (!u.talk || !u.talk.wounded || !willListen(u)) return false;
   const w = B.M.w, x = at % w, y = (at / w) | 0;
   const by = B.units.find((v) => !v.dead && v.side !== u.side && v.name === u.talk.by); if (!by) return false;
-  return reach(B, by).tiles.some((i) => manhattan(i % w, (i / w) | 0, x, y) === 1);
+  return reach(B, by).tiles.some((i) => inCall(u, manhattan(i % w, (i / w) | 0, x, y)));
 }
 function randomAction(B, u) {
   const w = B.M.w, r = reach(B, u), to = r.tiles[Math.floor(rand(B) * r.tiles.length)];
