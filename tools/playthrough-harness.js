@@ -14,7 +14,7 @@ window.H = (() => {
   let segment = 'boot';
   const ev = (type, data = {}) => log.push({ seg: segment, steps: G.save.steps || 0, stage: stageOf(), type, ...data });
   const stageOf = () => { const f = G.save.flags || {}; return f.crownfall ? 3 : f.greywater ? 2 : f.smoke ? 1 : 0; };
-  const kind = (s) => s.B ? 'battle' : s.room ? 'interior' : s.seat ? 'camp' : s.fog ? 'world' : s.wares ? 'shop' : s.items ? 'title' : 'interlude';
+  const kind = (s) => s.B ? 'battle' : s.picks ? 'muster' : s.room ? 'interior' : s.seat ? 'camp' : s.fog ? 'world' : s.wares ? 'shop' : s.items ? 'title' : 'interlude';
 
   function recordTalk(d, where) {
     if (!d || seenTalk.has(d)) return; seenTalk.add(d);
@@ -117,6 +117,7 @@ window.H = (() => {
         return 'idle';
       }
       if (k === 'battle') { autoBattle(s); continue; }
+      if (k === 'muster') { ev('muster', { cap: s.cap, people: s.people.length, went: [...s.picks] }); s.march(); continue; } // keeps the last choice (muster.js)
       if (k === 'camp') { drainTalk(s, 'camp'); continue; }
       if (k === 'interior') { doInterior(s); continue; }
       if (k === 'shop') { ev('shop', { coin: G.save.coin }); s.talk = null; s.cancel(); continue; } // looks at the wall, buys nothing (yet)

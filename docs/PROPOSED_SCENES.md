@@ -62,6 +62,21 @@ Every scene written or rewritten for Act I since the first review, listed in one
 | The Veyrian Mercy, sworn to one hand | companyview.js `SWORN`, line 12 | **provisional** | Its might is now 4 (steel is 5). Taking it from the packs swears it, and it can't be given back. **Canonical (fourth pass):** the Act II reward that gave Wren a second Mercy has been removed. Seraphine's "Take this" in the sanctuary chapter still needs rewriting when Act II thaws. |
 | Item notes, the record entries and the gifts of the march | progress.js `KIT`, `RECORD` and `GIFTS` | new | The record entries are written as things the world knew first. |
 
+## The ensemble trial (`recruits.js`, sixth pass)
+
+Three new companions. All of them are new and need the director's reading. Each has a meeting, a fall, a mending, last words (classic), a grave (classic) and one camp conversation with someone other than Wren.
+
+| Scene | Where | Status | Note |
+|---|---|---|---|
+| Kit Sallow on the Hill of Lost Hats (gives Maud back her father's hat) | recruits.js `MEETINGS.kit` | **new** | Any time after the fords. The lovable rogue: exaggerates, steals, entertaining when wrong. |
+| Odile Pennywort at Wennick ("the only honest calendar in the march") | recruits.js `MEETINGS.odile`, `odileGone` | **new** | Only between the fords and Greywater; afterwards the reeve says where she went. The eccentric: lichen, not kings. |
+| Captain Edda Dunmore takes off Vantry's colours | recruits.js `MEETINGS.dunmore` | **new** | Only if Tamsin won her over at the bridge. The professional who chose. |
+| Kit and Tobin (the purse and the knife) | recruits.js `CAMP` | **new** | Comedy. |
+| Odile and Tamsin (a stone turned round and cut fresh) | recruits.js `CAMP` | **new** | The lens: institutions recut to look old. Makes no claim about any particular stone in canon. |
+| Dunmore and Garran ("never asked who the king was. Only where.") | recruits.js `CAMP` | **new** | |
+| Falls, mendings, last words and graves for all three | recruits.js `FELL`, `MENDED`, `LAST`, `GRAVES` | **new** | Kit's grave reuses Maud's father's hat. |
+| Kit's find after a won battle | recruits.js `kitFinds`, game.js `remember` | **new** | One line and 40 coin, only if he fought and is standing. |
+
 ## Questions for the author
 
 1. **The gibbet.** Is "accountable, and therefore more dangerous" the right thing for Veyrian authority to say? Or should the board show Veyr's law reaching a man who never crossed into Veyr, which would make it about reach rather than accountability?

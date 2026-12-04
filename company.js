@@ -21,12 +21,13 @@
 
 import { absent, GRAVE } from './classic.js';
 import { keyOf } from './chronicle.js';
+import { RECRUITS, hasJoined, FELL as R_FELL, MENDED as R_MENDED, CAMP as R_CAMP } from './recruits.js';
 
 const NAMES = { wren: 'Wren', garran: 'Sir Garran Vale', maud: 'Maud Fenner', ansel: 'Brother Ansel', tamsin: 'Tamsin Hale', corlis: 'Corlis' };
-const SHORT = { 'Wren': 'Wren', 'Sir Garran Vale': 'Garran', 'Maud Fenner': 'Maud', 'Brother Ansel': 'Ansel', 'Tamsin Hale': 'Tamsin', 'Corlis': 'Corlis', 'Tobin the Drover': 'Tobin', 'Old Nan Ebbe': 'Nan', 'Hollow Shield': 'the Hollow Shield', 'Lamp Warden Ree': 'Ree' };
+const SHORT = { 'Wren': 'Wren', 'Sir Garran Vale': 'Garran', 'Maud Fenner': 'Maud', 'Brother Ansel': 'Ansel', 'Tamsin Hale': 'Tamsin', 'Corlis': 'Corlis', 'Tobin the Drover': 'Tobin', 'Old Nan Ebbe': 'Nan', 'Hollow Shield': 'the Hollow Shield', 'Lamp Warden Ree': 'Ree', 'Kit Sallow': 'Kit', 'Odile Pennywort': 'Odile', 'Captain Edda Dunmore': 'Dunmore' };
 const short = (n) => SHORT[n] || n;
 // who gets a scene of their own when they are hurt: the company and its two regulars, not the guests who join for a day
-const FAMILIAR = new Set(['Wren', 'Sir Garran Vale', 'Maud Fenner', 'Brother Ansel', 'Tamsin Hale', 'Corlis', 'Tobin the Drover', 'Old Nan Ebbe']);
+const FAMILIAR = new Set(['Wren', 'Sir Garran Vale', 'Maud Fenner', 'Brother Ansel', 'Tamsin Hale', 'Corlis', 'Tobin the Drover', 'Old Nan Ebbe', ...RECRUITS.map((r) => r.name)]);
 
 const ROAD = [
   // ---------------------------------------------------------------- after the fords: the march on the road
@@ -435,6 +436,7 @@ const FELL = {
     ['Old Nan Ebbe', "I'm old, girl. Hurt's just old with the lid off. Somebody take that door back."],
   ],
 };
+Object.assign(FELL, R_FELL); Object.assign(MENDED, R_MENDED); // the recruits' own (recruits.js)
 function personal(c) {
   const out = [];
   for (const name of Object.keys(c.chron.healedLow || {})) {
@@ -470,8 +472,9 @@ export function available(save, { onlyAfter = false } = {}) {
     fate: (id) => (save.bands && save.bands[id] && save.bands[id].fate) || null,
     beaten: Object.values(save.bands || {}).filter((b) => b && b.beaten).length,
     top: best > 1 && tops.length === 1 ? tops[0] : null,
+    has: (n) => hasJoined(save, n) && !gone.has(n), // a recruit who has joined, and is at the fire
   };
-  const all = [...ROAD, ...BATTLE, ...ROADS, ...SIEGE_TALK, ...VALE_TALK, ...personal(c), ...graves(save, gone)].map((t) => ({ ...t, lines: (cc) => t.lines(cc).filter(Boolean) }));
+  const all = [...ROAD, ...BATTLE, ...ROADS, ...SIEGE_TALK, ...VALE_TALK, ...R_CAMP, ...personal(c), ...graves(save, gone)].map((t) => ({ ...t, lines: (cc) => t.lines(cc).filter(Boolean) }));
   return all
     .filter((t) => !heard[t.id] && (!onlyAfter || t.after) && t.when(c))
     .filter((t) => !t.after || freshFrom(t, c)) // a battle's aftermath is only talked about until the next battle

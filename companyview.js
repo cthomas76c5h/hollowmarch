@@ -10,7 +10,7 @@ const HM = window.HM;
 const STAT = ['hp', 'str', 'mag', 'skl', 'spd', 'def', 'res'];
 /** what someone says when asked to hand back a blade sworn to them */
 const SWORN = { mercy: (who) => [[null, `${who} keeps the Veyrian Mercy. A mercy is sworn to one hand, Garran says: the law that made it says so, and so does the smith who blunted it.`]] };
-const SHORT = (n) => ({ 'Sir Garran Vale': 'Garran', 'Maud Fenner': 'Maud', 'Brother Ansel': 'Ansel', 'Tamsin Hale': 'Tamsin', 'Tobin the Drover': 'Tobin', 'Old Nan Ebbe': 'Nan', 'Sergeant Bram Tolley': 'Tolley', 'Lamp Warden Ree': 'Ree' })[n] || n;
+const SHORT = (n) => ({ 'Sir Garran Vale': 'Garran', 'Maud Fenner': 'Maud', 'Brother Ansel': 'Ansel', 'Tamsin Hale': 'Tamsin', 'Tobin the Drover': 'Tobin', 'Old Nan Ebbe': 'Nan', 'Sergeant Bram Tolley': 'Tolley', 'Lamp Warden Ree': 'Ree', 'Kit Sallow': 'Kit', 'Odile Pennywort': 'Odile', 'Captain Edda Dunmore': 'Dunmore' })[n] || n;
 
 export class CompanyView {
   /** save: the march; members(): the company as the next battle fields them (specs); done(): close */

@@ -283,7 +283,7 @@ signed off. Principle: *the past was not a mythology to those who lived it; it w
   - **The Crownfall parley never happened in 90 scripted attempts.** Seraphine's elixir, and Wren's walk to her, block it. The fixes are levers for the director (section 4 of the review).
   - A promotion has no on-field moment. Promoted units now wear an insignia pin.
   - Nothing tells the player insignia exist before the first one is found.
-- **Build:** `../builds/playtest-1/` (outside this folder, in the old two-folder layout), frozen. New builds go to `builds/<name>/` here. Make a new build only for a defect that blocks play.
+- **Build:** `../builds/playtest-1/` (outside this folder, in the old two-folder layout), frozen. New builds go to `builds/<name>/` here. Make a new build only for a defect that blocks play. **Superseded for testing by `builds/playtest-2/`** (fifth pass).
 
 ### The loop: level-ups and promotions (2026-12-04)
 
@@ -339,6 +339,91 @@ Every promotion also gives +1 move and the class's stat gains.
 - Saves from before this change load as casual.
 
 **Not in `builds/playtest-1`.**
+
+## Fifth pass: the director's review (2026-12-04, settled)
+
+**The verdict.** Keep the narrative direction. Don't make Hollowmarch darker, larger or more philosophically complicated now: make it more delightful to play. *The player must first fall in love with Hollowmarch before you ask them what kind of civilization it deserves to become.* The 10–20 hour target stands.
+
+**The roadmap:**
+
+1. **Validate the core loop** (current milestone): level-up feedback, promotions, equipment, shopping, combat rhythm, exploration rewards.
+2. **Complete Act I:** resolve the Crownfall parley, read the provisional scenes, and confirm that players new to the game want to go on.
+3. **Build one exemplary Act II region: Avel**, to prove archaeological storytelling, nonlinear exploration and the evolving tactics.
+4. Complete Act II.
+5. Build the descent (Act III).
+
+**Rulings:**
+
+- **Playtests.** `playtest-1` is the baseline from before the loop work. **`builds/playtest-2/` (made 2026-12-04) holds the loop** (level-up panel, promotion abilities and ceremony, Hob, classic and casual, the elixir rule) and is the one to test. Never treat feedback from one as feedback on the other.
+- **Simulation cannot establish enjoyment.** It measures whether things are possible, not whether they are fun.
+- **Crownfall's parley stays hard but must be readable.** A skilled player should see an opening and make it on purpose: "I could kill her, but I think I can reach her if Maud covers this flank and Garran holds the bridge." That's better than a peaceful menu option. The levers (review 4, section 4) still await a choice.
+- **No dominant style.** The fords teach patience. Later encounters must sometimes reward speed, sacrifice or calculated aggression, so that waiting never becomes the universal answer.
+- **No ending is the right answer.** Each of the five has real attractions, real costs and real uncertainty. "The Realm Answers" must not read as the virtuous one.
+- **Morvane's case grows stronger** with every ruined village, displaced family and mercenary atrocity the player sees.
+- **Companions want things that have nothing to do with the plot:** a book, a bow, a place, a decent meal.
+- **The strata recontextualize institutions.** Familiar surface institutions are found deeper down in unfamiliar forms (the review's examples, such as a throne that was an instrument for listening, are proposals, not canon).
+
+**Protect:** in the epilogue, whatever the ending, Wren calls Garran father.
+
+**Act I sign-off questions** (asked of the playtest, alongside the eight principles):
+
+| Question | What it tests |
+|---|---|
+| Can two players develop substantially different companies? | Ownership |
+| Can a weak character become somebody's favourite unit? | Attachment |
+| Can a player discover something purely by accident? | Wonder |
+| Is spending money exciting? | Economy |
+| Does a new weapon make someone reconsider their tactics? | Experimentation |
+| Can an aggressive player make intelligent tactical decisions? | Agency |
+| Does the player have a favourite location? | World identity |
+| Can a player tell a story that the writer never wrote? | Emergence |
+| Would somebody replay Act I with a different company? | Replayability |
+| Would someone recommend Hollowmarch without mentioning its political themes? | Fundamental enjoyment (the most important) |
+
+**A larger cast:** decided in the sixth pass, below.
+
+## Sixth pass: the ensemble (2026-12-04, settled)
+
+**The ruling.** Keep the political cast small, but grow the playable cast. You don't need more lords, chancellors, kingdoms or conspiracies. You need more people through whose eyes the player meets the world. *The story of Wren should be authored. The story of her company should belong partly to the player.*
+
+**The target** (proposed, not yet committed): about 20–24 recruitable across the campaign, with 8–10 deployed in later battles. Not everyone needs an arc:
+
+| Tier | Number | Writing |
+|---|---|---|
+| Principal | 4 | Campaign-long arcs |
+| Major | 6 | A personal arc and several relationships |
+| Supporting | 10 | Three to five meaningful scenes |
+| Minor | 4 | A memorable introduction and a few interactions |
+
+- **Expand the existing ensemble before inventing anyone.** Ide Carrow stays independent: her choosing to stay responsible for her road is what makes her.
+- **Vary the temperature:** the lovable rogue, the eccentric, the green recruit who can become a hero, the outsider, the difficult companion. Not everyone needs trauma or a philosophical position. Some people join because adventuring sounds exciting.
+- **Relationships that don't go through Wren:** two to four meaningful ones each, not a conversation for every pairing. Some funny, some arguments, some friendships, rivalries and romances.
+- **Recruitment is part of the adventure:** found in a hidden place, persuaded from the enemy, rescued, met in a village, or brought by two characters together.
+- **Test three or four recruits in Act I before committing to the roster.**
+
+### The Act I trial (implemented 2026-12-04)
+
+| Recruit | Class | How they join | Missable? | Temperature |
+|---|---|---|---|---|
+| **Kit Sallow** | duelist, level 3 | Found on the Hill of Lost Hats (hidden), any time after the fords | Yes, if the hill is never found | The lovable rogue. After a battle won with him standing, he finds 40 coin. |
+| **Odile Pennywort** | mender, level 2 | At Wennick, between the fords and Greywater | Yes: after Greywater she has gone south | The eccentric (lichen, not kings). A second healer. |
+| **Captain Edda Dunmore** | duelist, level 5 | After Greywater, only if Tamsin won her over at the bridge | Yes: only by that route | The professional soldier who chose. |
+
+With Tobin, Nan and Tolley (already companions), Act I can now reach **12**, the director's Act I target.
+
+**The muster** (`muster.js`): before a chapter or a band, if the company has more people than the battle has room for, the player chooses who goes.
+
+- **The battle sets the number:** the field's places, less a city's own defenders, and never more than one beyond the company the battle was written for (the room Tolley already took). Fords 6, Greywater 9 (and Ree and the Hollow Shield), Crownfall 9, bands 7 before Greywater and 9 after.
+- **So balance is unchanged** for a company with nobody extra: a bigger company means a choice, not a bigger army.
+- Wren always goes. The last choice is remembered; a newcomer takes a place only if one is free. A substitute stands where the benched person would have.
+- A band's leader can be talked down only by someone on the field, and the goal says so only if they are.
+- Chapter experience goes to those deployed, so the choice of whom to raise is real.
+
+**Not in `builds/playtest-2`.** Not yet measured: the campaign simulations need re-running (the AI keeps the default choice, so recruits fight only in a free place). The three have no portraits or sprites of their own yet (they wear the militia's). Their scenes are in docs/PROPOSED_SCENES.md for reading.
+
+**Open:**
+- The thief has no thief's mechanics (locks, chests). Kit's find stands in for them; a real thief class would be a new system.
+- Who are the first Act II recruits (Rook, Ysolde, and which new ones)? Not before Act I is signed off.
 
 ## Things to protect
 

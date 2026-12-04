@@ -13,6 +13,9 @@ const UNIT = {
   ansel: { name: 'Brother Ansel', cls: 'cleric' }, tamsin: { name: 'Tamsin Hale', cls: 'arcanist' }, corlis: { name: 'Corlis', cls: 'reaver' },
   'Tobin the Drover': { name: 'Tobin the Drover', cls: 'warden', look: 'guard' },
   seraphine: { name: 'Princess Seraphine', cls: 'arcanist' },
+  // the recruits (recruits.js)
+  'Kit Sallow': { name: 'Kit Sallow', cls: 'duelist', look: 'militia' }, 'Odile Pennywort': { name: 'Odile Pennywort', cls: 'mender', look: 'militia' },
+  'Captain Edda Dunmore': { name: 'Captain Edda Dunmore', cls: 'duelist', look: 'militia' },
 };
 // places round the fire (tile units): west of it facing east, east of it facing west
 const SEATS = [[15.3, 5.0, 1], [18.1, 4.9, -1], [13.6, 4.2, 1], [18.6, 3.9, -1], [13.5, 5.8, 1], [17.2, 4.1, -1], [14.4, 3.6, 1]];

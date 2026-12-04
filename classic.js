@@ -8,6 +8,7 @@
 // takes from a victory. That is the trade Fire Emblem made: every win costs exactly what it cost.
 import { CAST } from './rules/campaign.js';
 import { stow, initKit } from './progress.js';
+import { LAST, GRAVES, ROLES } from './recruits.js';
 
 export const MODES = [
   { id: 'classic', name: 'classic', says: 'A companion who falls in a battle you win is lost for good.' },
@@ -28,8 +29,9 @@ export const LAST_WORDS = {
   'Old Nan Ebbe': [['Old Nan Ebbe', "Don't fuss, girl. I've had seventy years of it. Take the door back to the Pasks."]],
   Corlis: [['corlis', "Take my boots. ...They were always terrible boots."]],
   'Sergeant Bram Tolley': [['Sergeant Bram Tolley', 'Twelve years on the road guard. It was a good road. Keep it.']],
+  ...LAST, // the recruits (recruits.js)
 };
-const ROLE = { 'Maud Fenner': 'her bow', 'Brother Ansel': 'his staff', 'Tobin the Drover': 'his axe', 'Old Nan Ebbe': 'her lance', Corlis: 'his axe', 'Sergeant Bram Tolley': 'his lance' };
+const ROLE = { 'Maud Fenner': 'her bow', 'Brother Ansel': 'his staff', 'Tobin the Drover': 'his lance', 'Old Nan Ebbe': 'her tome', Corlis: 'his axe', 'Sergeant Bram Tolley': 'his lance', ...ROLES };
 /** the road after: one scene of mourning for each of the dead, spoken by whoever is still there to speak it */
 export const GRAVE = {
   'Maud Fenner': [[null, "They bury Maud Fenner by the road, under a thorn, with her bow across her. Nobody says anything clever."], ['wren', 'She would have. Something about the thorn.'], ['garran', "She'd have said we dug it crooked. We did."]],
@@ -37,6 +39,7 @@ export const GRAVE = {
   'Tobin the Drover': [[null, 'They bury Tobin the Drover on a rise where the oxen can see him. The oxen do not seem to notice.'], ['wren', 'He would have made a joke about that.'], ['maud', 'He did. Last night. I just didn\'t laugh.']],
   'Old Nan Ebbe': [[null, "They carry Old Nan home to Hollowmarch on the Pask door. The Pasks will not take it back."], ['wren', 'Seventy years in the village. Twelve days with us.'], ['maud', "Twelve days and she still out-shouted all of us."]],
   Corlis: [[null, 'They bury Corlis in his boots. Maud insists.'], ['maud', 'Nobody takes them. Not off him.'], ['wren', "He was a Pennant for six years and ours for one season. We'll say it was the season that counted."]],
+  ...GRAVES, // the recruits (recruits.js)
   'Sergeant Bram Tolley': [[null, "Tolley's grave is on the old guard road, where he kept watch twelve years. Wren pins his road-guard badge to the marker."], ['garran', 'He signed the twelfth. And then he came over. Both of those are true.']],
 };
 
@@ -76,4 +79,4 @@ export function bury(save, B, specs) {
   }
   return lines;
 }
-const short = (n) => n.split(' ').find((w) => !['Sir', 'Brother', 'Old', 'Sergeant'].includes(w)) || n;
+const short = (n) => (n === 'Captain Edda Dunmore' ? 'Dunmore' : n.split(' ').find((w) => !['Sir', 'Brother', 'Old', 'Sergeant'].includes(w)) || n);

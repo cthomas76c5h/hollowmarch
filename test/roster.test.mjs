@@ -1,0 +1,69 @@
+// The muster (muster.js) and the recruits (recruits.js): who goes, and who has joined.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { capOf, choose, arrange, CITY } from '../muster.js';
+import { RECRUITS, join, hasJoined, joinedSpecs, kitFinds, KIT_FIND, LAST, GRAVES, FELL, MENDED } from '../recruits.js';
+import * as E from '../rules/engine.js';
+
+const P = (name, extra = {}) => ({ name, cls: 'duelist', ...extra });
+const FORDS = ['Wren', 'Sir Garran Vale', 'Maud Fenner', 'Tobin the Drover', 'Old Nan Ebbe', 'Brother Ansel'].map((n) => P(n));
+const SIEGE = [...FORDS, P('Tamsin Hale'), P('Corlis'), P('Lamp Warden Ree'), P('Hollow Shield')];
+
+test('a battle takes the company it was written for, plus one, within the field', () => {
+  assert.equal(capOf(FORDS, 6), 6); // the fords' field holds six
+  assert.equal(capOf(FORDS, 11), 7); // a band's camp: room for Tolley
+  assert.equal(capOf(SIEGE, 11), 9); // Greywater: eleven places, two of them the city's own
+});
+
+test('with nobody extra, everyone goes: the battles play as they were balanced', () => {
+  const names = FORDS.map((s) => s.name);
+  assert.deepEqual(choose(names, 7, null), names);
+});
+
+test('the last choice stands; newcomers wait for a free place; Wren always goes', () => {
+  const names = [...FORDS.map((s) => s.name), 'Sergeant Bram Tolley', 'Kit Sallow'];
+  assert.deepEqual(choose(names, 7, null), names.slice(0, 7)); // Kit, newest, waits
+  const last = { went: ['Maud Fenner', 'Kit Sallow'], benched: ['Wren', 'Tobin the Drover'] };
+  const got = choose(names, 7, last);
+  assert.ok(got.includes('Wren'), 'Wren goes even if somehow benched');
+  assert.ok(got.includes('Kit Sallow') && !got.includes('Tobin the Drover'));
+  assert.ok(got.includes('Sergeant Bram Tolley') && got.length === 7, 'someone neither sent nor benched last time takes a free place');
+  const all = { went: ['Wren', 'Maud Fenner'], benched: names.filter((n) => !['Wren', 'Maud Fenner'].includes(n)) };
+  assert.deepEqual(choose(names, 7, all), ['Wren', 'Maud Fenner'], 'places the player emptied are not refilled behind them');
+});
+
+test('a substitute takes the benched one\'s place on the field; the city keeps its own', () => {
+  const people = [...SIEGE, P('Kit Sallow')];
+  const chosen = SIEGE.map((s) => s.name).filter((n) => n !== 'Tobin the Drover' && !CITY.has(n)).concat('Kit Sallow');
+  const out = arrange(SIEGE, people, chosen).map((s) => s.name);
+  assert.equal(out[0], 'Wren', 'the first in the list leads');
+  assert.equal(out[3], 'Kit Sallow', "Kit stands where Tobin would have");
+  assert.ok(out.includes('Lamp Warden Ree') && out.includes('Hollow Shield'));
+  assert.equal(out.length, SIEGE.length);
+});
+
+test('recruits join once, in order, and are playable specs', () => {
+  const save = {};
+  assert.equal(join(save, 'Odile Pennywort').length, 1);
+  assert.equal(join(save, 'Kit Sallow').length, 1);
+  assert.equal(join(save, 'Kit Sallow').length, 0, 'once');
+  assert.equal(join(save, 'Nobody').length, 0);
+  assert.ok(hasJoined(save, 'Kit Sallow') && !hasJoined(save, 'Captain Edda Dunmore'));
+  assert.deepEqual(joinedSpecs(save).map((s) => s.name), ['Odile Pennywort', 'Kit Sallow']);
+  for (const { spec } of RECRUITS) {
+    assert.ok(E.CLASSES[spec.cls], spec.name);
+    for (const it of spec.items) assert.ok(E.ITEMS[it] || E.WEAPONS[it], `${spec.name}: ${it}`);
+    for (const it of spec.items) if (E.WEAPONS[it]) assert.ok(E.WIELD[spec.cls].includes(E.WEAPONS[it].kind), `${spec.name} can wield ${it}`);
+  }
+});
+
+test('every recruit has their own fall, mending, last words and grave', () => {
+  for (const { name } of RECRUITS) for (const [what, t] of Object.entries({ LAST, GRAVES, FELL, MENDED })) assert.ok(t[name], `${name}: ${what}`);
+});
+
+test('Kit finds coin only if he is standing at the end', () => {
+  const B = (hp) => ({ units: [{ side: 'blue', name: 'Kit Sallow', hp, dead: hp <= 0 }] });
+  assert.equal(kitFinds(B(5)), KIT_FIND);
+  assert.equal(kitFinds(B(0)), 0);
+  assert.equal(kitFinds({ units: [] }), 0);
+});

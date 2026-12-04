@@ -20,15 +20,16 @@ Five to eight people who have never seen Hollowmarch:
 
 Everyone plays the same frozen build, and it doesn't change between participants unless a defect blocks play. Every file's hash is listed in the build's `BUILD.txt`, and the build's name shows in the browser tab.
 
-1. From `games/`, run `python -m http.server 8091`.
-2. Open `http://127.0.0.1:8091/builds/playtest-1/hollowmarch/index.html`.
+1. From `games/hollowmarch/`, run `python -m http.server 8091`.
+2. Open `http://127.0.0.1:8091/builds/playtest-2/index.html`. (`playtest-1`, the baseline from before the loop work, is at `games/builds/playtest-1/hollowmarch/index.html`, served from `games/`. Don't mix feedback from the two.)
 3. Before each player, clear the save: browser devtools, then `localStorage.clear()`, then reload.
-4. Tell the player only this: "Arrow keys or WASD to move, z to choose, x to go back. Play as you like. Think aloud if you can." Nothing else.
-5. **Watch before you help.** If they're stuck for more than five minutes, write down where and why, then give the smallest hint you can and write that down too.
-6. Note the clock time at the start and end of each battle.
-7. **Keep the save.** After the session, copy the save with `copy(localStorage.getItem('hollowmarch-world/save'))` in devtools and paste it into a file named after the player. It records what they fought, spared, found and promoted, and the build it came from.
+4. When a new march begins, the game asks **casual or classic**. Let the player choose, and write down which.
+5. Tell the player only this: "Arrow keys or WASD to move, z to choose, x to go back. Play as you like. Think aloud if you can." Nothing else.
+6. **Watch before you help.** If they're stuck for more than five minutes, write down where and why, then give the smallest hint you can and write that down too.
+7. Note the clock time at the start and end of each battle.
+8. **Keep the save.** After the session, copy the save with `copy(localStorage.getItem('hollowmarch-world/save'))` in devtools and paste it into a file named after the player. It records what they fought, spared, found and promoted, and the build it came from.
 
-A lost battle restarts at once. Experience earned in a lost attempt is not kept.
+A lost battle restarts at once. Experience earned in a lost attempt is not kept. Every battle's menu also has **begin again**; note whether they use it.
 
 ## When something goes wrong, say which kind it is
 
@@ -77,7 +78,7 @@ Put one of these four letters on every problem you note:
 ### 4. Chapter 3: Crownfall (the vale)
 
 - **Goal:** hold out for 14 turns, or fell Princess Seraphine, or wound her and reach her with Wren. If a Veyrian holds your castle through a whole phase, the vale is lost. Villages pay for reinforcements.
-- **Note:** in simulations, holding out and killing Seraphine both happen. Talking her down never happened in 90 scripted attempts: she drinks her elixir as soon as she is wounded, and Wren dies on the way to her. **The most important thing to watch here is whether any person manages the talk.**
+- **Note:** in simulations, holding out and killing Seraphine both happen. Talking her down never happened in 135 scripted attempts. Since playtest-2 she no longer drinks her elixir while Wren could reach her, but the real blocker is getting Wren there alive. **The most important thing to watch here is whether any person manages the talk, and whether they ever see a way to try.**
 - **Watch:**
   - Do they try to reach her?
   - When they could kill her, do they hesitate? The game asks before any blow that could kill her.
@@ -93,6 +94,14 @@ Put one of these four letters on every problem you note:
   - Do they meet Jory, and what do they choose?
   - Do they get to the Ferrier's cage-cart in time? If not, do they notice later what it cost?
   - Do they come back to places, and does what they hear there feel new or repeated?
+
+### The loop (new in playtest-2)
+
+- **Level-ups:** each one opens a panel where the stats tick in. Do they watch it or skip it? Do they react to "a great level!"?
+- **Promotions:** the company screen says what each promotion will bring before it happens. Do they plan for it ("I want Maud at 5 for the bow range")? After the ceremony, do they use the new ability (bows and tomes reaching 3 tiles, healing from 2)?
+- **Hob, the quartermaster** (the west cottage in Hollowmarch): do they find him? What do they buy, what do they save for, and do they sell anything? Is spending coin exciting, or just a chore?
+- **New weapons:** does a weapon make them change how they play?
+- **Classic only:** if someone is lost for good, how do they react? Do they begin again to save them, or carry on?
 
 ### Small moments to watch for
 
@@ -122,6 +131,8 @@ Player: ______  Player type: tactical / narrative / new  Build: ______  Date: __
 | Greywater | | | | | | sluice / Dunmore / waited / Vantry felled |
 | Crownfall | | | | | | held / Seraphine felled / talked |
 
+Mode: casual / classic   Lost for good (classic): ______   Promoted (who, to what): ______   Bought from Hob: ______
+
 **Problems, each with its letter (M, C, N or E), the battle and the moment:**
 
 **Tactical decisions they made aloud or clearly** (e.g. "waited at the river", "sent Tamsin to the captain"):
@@ -146,3 +157,6 @@ Player: ______  Player type: tactical / narrative / new  Build: ______  Date: __
 5. Did you feel rewarded for exploring?
 6. What was the hardest decision you made?
 7. Do you want to keep playing? What do you think happens next?
+8. Which of your people did you get most attached to? Was it someone you expected to?
+9. If you played Act I again, what would you do differently with your company?
+10. How would you describe the game to a friend? (Note whether they mention the politics at all. The director's test: would they recommend it without mentioning its themes?)

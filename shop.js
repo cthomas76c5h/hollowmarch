@@ -73,7 +73,7 @@ export class Shop {
   /** who in the company could use this (a word for the buyer) */
   users(id) {
     const w = E.WEAPONS[id]; if (!w) return 'anyone';
-    const who = this.members().filter((s) => s.name && !s.guest && E.WIELD[s.cls].includes(w.kind)).map((s) => s.name.split(' ').find((x) => !['Sir', 'Brother', 'Old', 'Sergeant'].includes(x)));
+    const who = this.members().filter((s) => s.name && !s.guest && E.WIELD[s.cls].includes(w.kind)).map((s) => (s.name === 'Captain Edda Dunmore' ? 'Dunmore' : s.name.split(' ').find((x) => !['Sir', 'Brother', 'Old', 'Sergeant'].includes(x))));
     return who.length ? who.join(', ') : `nobody yet (${w.kind})`;
   }
   draw(c, now) {

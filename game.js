@@ -22,6 +22,8 @@ import { fielded, keep, spoils, giftsAt, stow, initKit, note, share, SHARE } fro
 import { CompanyView } from './companyview.js';
 import { Shop } from './shop.js';
 import { MODES, isClassic, absent, fieldable, bury, lost, LAST_WORDS } from './classic.js';
+import { joinedSpecs, join, MEETINGS, kitFinds } from './recruits.js';
+import { Muster, CITY, capOf, choose, arrange } from './muster.js';
 
 const HM = window.HM;
 const cv = document.getElementById('screen'), ctx = cv.getContext('2d');
@@ -211,19 +213,46 @@ function headLines() {
 for (const k of Object.keys(BATTLES)) { const pl = Object.values(PLACES).find((p) => p.chapter === k); if (pl) pl.march = BATTLES[k].march; }
 
 // ---------------------------------------------------------------- the company, as it stands now
-/** A chapter's company, each member raised by the level-ups they have earned so far. */
-function veterans(blue) {
-  const list = [...blue.filter((sp) => !sp.optional)];
-  // the old road guard's sergeant, if he came over: he fights with the company from then on
+/** Everyone who could go into a battle written with `blue`, as written (before the company's own history raises them:
+ *  what keep() reads as issued): the battle's own people, the old road guard's sergeant if he came over, and whoever
+ *  has joined since (recruits.js), in the order they came. Not the dead, and not anyone sitting out a wound. */
+function raw(blue) {
+  const list = blue.filter((sp) => !sp.optional);
   if (save.bands.b4 && save.bands.b4.fate === 'joined' && !list.some((sp) => sp.name === TOLLEY.name)) list.push(TOLLEY);
-  return list.filter(fieldable(save)).map((sp) => fielded(sp, save.roster[sp.name], save));
+  for (const sp of joinedSpecs(save)) if (!list.some((o) => o.name === sp.name)) list.push(sp);
+  return list.filter(fieldable(save));
 }
-/** the specs a chapter is written with (before the company's own history raises them): what keep() reads as issued */
-function raw(blue) { const list = blue.filter((sp) => !sp.optional); if (save.bands.b4 && save.bands.b4.fate === 'joined' && !list.some((sp) => sp.name === TOLLEY.name)) list.push(TOLLEY); return list.filter(fieldable(save)); }
+/** specs, each raised by the level-ups they have earned so far */
+const raise = (list) => list.map((sp) => fielded(sp, save.roster[sp.name], save));
+/** A chapter's whole company (bench and all), each member raised by what they have earned. */
+function veterans(blue) { return raise(raw(blue)); }
+/** Who goes into a battle written with `blue` on a field with `slots` places (muster.js). If the company has more people
+ *  than the battle has room for, the player chooses (the last choice preselected); otherwise everyone goes.
+ *  go(specs): fight with these raw specs, in field order. back: to the map, or null. */
+function muster(blue, slots, title, go, back) {
+  const written = blue.filter((sp) => !sp.optional), all = raw(blue);
+  const people = all.filter((sp) => !CITY.has(sp.name)), names = people.map((sp) => sp.name);
+  const cap = capOf(written, slots);
+  const fight = (chosen) => go(arrange(written.filter(fieldable(save)), all, chosen));
+  if (people.length <= cap) return fight(names);
+  const lv = (sp) => (save.roster[sp.name] && save.roster[sp.name].level) || sp.level || 1;
+  screen = new Muster({ people: raise(people), cap, chosen: choose(names, cap, save.muster), title, back,
+    tag: (sp) => `${E.CLASSES[sp.cls].name.toLowerCase()} ${lv(sp)}`,
+    detail: (sp) => { const c = E.CLASSES[sp.cls], b = sp.boost || {}, st = (k) => c[k] + (b[k] || 0);
+      const kit = ((save.roster[sp.name] || {}).items || (sp.items || []).map((id) => ({ id }))).map((it) => (E.itemInfo(it.id) || {}).name || it.id);
+      return [[sp.name, 'K'], [`${c.name.toLowerCase()}  lv ${lv(sp)}  move ${c.mov}`, 'x'], [`hp ${st('hp')}  str ${st('str')}  mag ${st('mag')}`], [`skl ${st('skl')}  spd ${st('spd')}`],
+        [`def ${st('def')}  res ${st('res')}`], ['carries', 'x'], ...kit.slice(0, 5).map((n) => [`  ${n}`])]; },
+    go: (chosen) => { save.muster = { went: chosen, benched: names.filter((n) => !chosen.includes(n)) }; writeSave(); fight(chosen); } });
+}
 const STORY = { levels: true, promoteAt: Infinity }; // rank is the company's to give (progress.js), never automatic
 const TOLLEY = { cls: 'warden', name: 'Sergeant Bram Tolley', look: 'guard', items: ['lance', 'javelin', 'vulnerary'], boost: { hp: 4, def: 1, skl: 2 }, level: 4 };
 /** Remember what the company earned in a battle it won; in classic, what it lost in it. Returns the lines that say so. */
-function remember(B, specs) { keep(save, B, specs); const gone = bury(save, B, specs); setAbsent(absent(save)); return gone; }
+function remember(B, specs) {
+  keep(save, B, specs); const gone = bury(save, B, specs); setAbsent(absent(save));
+  const found = kitFinds(B); // recruits.js: Kit Sallow finds things
+  if (found) { save.coin = (save.coin || 0) + found; gone.push([null, `Kit Sallow comes off the field with a purse he says he found. Nobody asks where. (+${found} coin.)`]); }
+  return gone;
+}
 /** in classic, what someone says as they fall (classic.js) */
 const lastWords = (u) => (isClassic(save) && u.side === 'blue' && u.name && !u.guest && u.name !== 'Wren' ? LAST_WORDS[u.name] || null : null);
 /** the company as it stands, for a share: named, not guests */
@@ -287,15 +316,20 @@ function bandChoices(d) {
 
 /** a band, fought. opts: { intro, goal, then(lines) } for a band met in the story rather than on the road (Jory's ambush) */
 function startBand(band, opts = {}) {
+  const def = BANDS.find((b) => b.id === band.id), f = FIELDS['camp-' + BAND_MOOD[def.home]];
+  // a band met on the road can still be walked away from; one met in the story (Jory's ambush) can't
+  muster(standing().blue, f.deploy.blue.length, PEOPLE[def.id].leader.name, (specs) => fightBand(band, opts, specs), opts.then ? null : () => startWorld());
+}
+function fightBand(band, opts, specs) {
   const def = BANDS.find((b) => b.id === band.id), P = PEOPLE[def.id], id = 'camp-' + BAND_MOOD[def.home], f = FIELDS[id], map = registerField(id);
   const army = bandArmy(def.id, regionOf(def.at[0], def.at[1]).level);
   save.bands[def.id] = save.bands[def.id] || { x: def.at[0], y: def.at[1] };
-  const specs = raw(standing().blue);
+  const talker = P.talk && specs.some((sp) => sp.name === P.talk.by); // only someone on the field can talk the leader down
   const chapter = {
-    id: `band:${def.id}`, blue: company(), red: army.red, foeLevel: army.foeLevel, foe: army.foe || undefined,
+    id: `band:${def.id}`, blue: raise(specs), red: army.red, foeLevel: army.foeLevel, foe: army.foe || undefined,
     rules: { seize: 0, commander: true, economy: false, turnLimit: 20 },
     scenario: { promoteAt: Infinity, ...(P.cart ? { visits: [{ at: P.cart.at, title: P.cart.title, text: P.cart.text }] } : {}) },
-    goal: opts.goal || (P.cart && P.cart.goal) || `Fell ${P.leader.name}, or rout the band.${P.talk && !lost(save, P.talk.by) ? ` ${P.talk.by === 'Sir Garran Vale' ? 'Garran' : P.talk.by.split(' ')[0]} could talk ${P.leader.name} down${P.talk.wounded ? ', once they are losing' : ''}.` : ''} Wren commands: if Wren falls, the company falls back.`,
+    goal: opts.goal || (P.cart && P.cart.goal) || `Fell ${P.leader.name}, or rout the band.${talker ? ` ${P.talk.by === 'Sir Garran Vale' ? 'Garran' : P.talk.by.split(' ')[0]} could talk ${P.leader.name} down${P.talk.wounded ? ', once they are losing' : ''}.` : ''} Wren commands: if Wren falls, the company falls back.`,
     intro: opts.intro || (P.cart && P.cart.intro) || [['wren', 'Shields up. Nobody chases them into the trees.']],
     win: [], lose: [[null, 'The company falls back up the road, carrying its wounded.']], fall: lastWords, restart: () => startBand(band, opts),
   };
@@ -372,22 +406,25 @@ const HEAD_SEATS = [[12.2, 7.2, 1], [15.4, 7.0, -1], [11.6, 8.3, 1], [12.4, 8.6,
 const HEAD_VIEW = [136, 60];
 
 function startChapter(id, fieldId) {
+  const ch = CHAPTERS.find((c) => c.id === id), f = FIELDS[fieldId];
+  muster(ch.blue, f.deploy.blue.length, ch.title.split(' · ').pop(), (specs) => fightChapter(id, fieldId, specs), () => startWorld());
+}
+function fightChapter(id, fieldId, specs) {
   const ch = CHAPTERS.find((c) => c.id === id), f = FIELDS[fieldId], map = registerField(fieldId);
   // the chapter's visits, moved onto this field's own doors
   const visits = (ch.scenario.visits || []).map((v) => ({ ...v, at: f.visitAt[v.title] || v.at }));
   // and its columns, onto this field's own passes and roads
   const reinforce = (ch.scenario.reinforce || []).map((r, k) => ({ ...r, at: (f.reinforceAt || [])[k] || r.at }));
   const log = battleLog('chapter', id);
-  let chapter = { ...ch, fall: lastWords, restart: () => startChapter(id, fieldId), blue: veterans(ch.blue), scenario: { ...ch.scenario, visits, reinforce, promoteAt: Infinity }, rules: { ...ch.rules } };
+  let chapter = { ...ch, fall: lastWords, restart: () => startChapter(id, fieldId), blue: raise(specs), scenario: { ...ch.scenario, visits, reinforce, promoteAt: Infinity }, rules: { ...ch.rules } };
   if (id === 'smoke') chapter.intro = [...FORDS_INTRO, ...ch.intro.slice(2)]; // the village has already seen the smoke
-  const specs = raw(ch.blue);
   if (id === 'greywater') chapter = siege(chapter);
   if (id === 'crownfall') chapter = vale(chapter);
   screen = new Tactics({ field: f, map, chapter, seed: 11, onEvents: listen(log), onEnd: (who, B) => {
     commit(save.chron, log, who === 'blue', B);
     if (who === 'blue' && id === 'greywater') { // the march remembers how the company got in
       const how = SIEGE.how(log.shifts); save.flags.greywaterHow = how;
-      const gone = remember(B, specs); save.flags[id] = true; startWorld(afterBattle([...SIEGE.after[how], ...gone, ...BATTLES[id].after, ...chapterShare(id, B, specs), ...chapterCoin(id), ...spoils(save, 'chapter:greywater')])); return;
+      const gone = remember(B, specs); save.flags[id] = true; startWorld(afterBattle([...SIEGE.after[how], ...(how === 'turncoat' ? [...MEETINGS.dunmore(), ...join(save, 'Captain Edda Dunmore')] : []), ...gone, ...BATTLES[id].after, ...chapterShare(id, B, specs), ...chapterCoin(id), ...spoils(save, 'chapter:greywater')])); return;
     }
     if (who === 'blue' && id === 'crownfall') { // the sisters, after: at the fallen head of Crownfall
       const how = VALE.how(B.reason); save.flags.crownfallHow = how;

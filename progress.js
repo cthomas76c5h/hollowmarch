@@ -12,6 +12,7 @@
 // The save keeps: roster[name] = { level, xp, gains, cls?, items?, issued? }, packs = [{ id, uses }], record = { id: 1 },
 // got = { giftId: 1 }.
 import * as E from './rules/engine.js';
+import { MEETINGS, join, hasJoined } from './recruits.js';
 
 export const PROMOTE_LEVEL = 5;
 export const CARRY = 5; // what one person can carry into a battle (the engine's limit)
@@ -174,6 +175,11 @@ export const GIFTS = [
     ['garran', 'Laws change. Smiths don\'t.'],
     [null, '(A blade that never strikes the killing blow: a foe it would kill is left at 1 HP instead.)']] },
   { id: 'stone', place: 'boundary', when: (c) => c.w.has('tamsin'), record: 'stone', lines: [] },
+  // the recruits (recruits.js): join, and the scene that says so. Kit on the hill any time after the fords; Odile at
+  // Wennick only until Greywater falls, after which Wennick says where she went
+  { id: 'kit', place: 'hats', when: (c) => c.s >= 1, join: 'Kit Sallow', lines: MEETINGS.kit },
+  { id: 'odile', place: 'hamlet-east', when: (c) => c.s === 1, join: 'Odile Pennywort', lines: MEETINGS.odile },
+  { id: 'odile-gone', place: 'hamlet-east', when: (c, save) => c.s >= 2 && !hasJoined(save, 'Odile Pennywort'), lines: MEETINGS.odileGone },
   { id: 'reed', place: 'hand', when: (c) => c.fate('b5') === 'beaten' && !c.found.cartLost, record: 'reed', lines: [] },
 ];
 /** the gifts a place has for the company now (granted as they are said) */
@@ -181,9 +187,10 @@ export function giftsAt(save, placeId, c) {
   initKit(save);
   const out = [];
   for (const g of GIFTS) {
-    if (g.place !== placeId || save.got[g.id] || !g.when(c)) continue;
+    if (g.place !== placeId || save.got[g.id] || !g.when(c, save)) continue;
     save.got[g.id] = 1;
-    out.push(...g.lines);
+    out.push(...(typeof g.lines === 'function' ? g.lines(c) : g.lines).filter(Boolean));
+    if (g.join) out.push(...join(save, g.join));
     if (g.item) out.push(stow(save, g.item));
     if (g.record) { const n = note(save, g.record); if (n) out.push(n); }
   }

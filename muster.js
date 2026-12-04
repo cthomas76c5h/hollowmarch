@@ -1,0 +1,100 @@
+// The muster: who goes into the next battle, when the company has more people than the battle has room for.
+// Shown before a chapter or a band only if there is a real choice. Wren always goes. A city's own defenders (Ree, the
+// Hollow Shield) fight beside the company and take none of its places.
+//
+// How many go is fixed by the battle, not the company: the field's room, less the city's defenders, and never more than
+// one beyond the company the battle was written for (the room Sergeant Tolley already took). So a battle with nobody
+// extra plays exactly as it was balanced; a bigger company means a choice, not a bigger army.
+// Arrows choose, z takes someone in or out (or marches), x goes back to the map where that is allowed.
+
+/** a city's own defenders: they fight where their city is, and are never the company's to choose */
+export const CITY = new Set(['Lamp Warden Ree', 'Hollow Shield']);
+/** who always goes */
+export const REQUIRED = new Set(['Wren']);
+
+/** how many of the company a battle takes. written: the specs the battle was written with; slots: the field's room */
+export function capOf(written, slots) {
+  const allies = written.filter((s) => CITY.has(s.name)).length, people = written.length - allies;
+  return Math.max(1, Math.min(slots - allies, people + 1));
+}
+
+/** The default choice. names: everyone who could go, in the company's own order (the battle's people, then Tolley, then
+ *  whoever has joined, in the order they came). last: the player's last muster { went, benched }, if any. Whoever the
+ *  player sent last time goes again; whoever they benched stays benched; anyone new fills a place only if one is free. */
+export function choose(names, cap, last) {
+  const out = names.filter((n) => REQUIRED.has(n));
+  const add = (n) => { if (out.length < cap && !out.includes(n)) out.push(n); };
+  if (last) names.filter((n) => last.went.includes(n)).forEach(add);
+  names.filter((n) => !(last && last.benched.includes(n))).forEach(add);
+  return out;
+}
+
+/** The battle's list, with the chosen in it. Anyone the battle was written with keeps their place on the field; someone
+ *  benched gives theirs to someone chosen who wasn't written in; anyone left over goes at the end. The engine places
+ *  units in list order and drops any beyond the field's room (engine.js newBattle), and the first in the list leads. */
+export function arrange(written, people, chosen) {
+  const subs = people.filter((s) => chosen.includes(s.name) && !written.some((w) => w.name === s.name));
+  const out = [];
+  for (const w of written) {
+    if (!w.name || CITY.has(w.name) || chosen.includes(w.name)) out.push(w);
+    else if (subs.length) out.push(subs.shift());
+  }
+  return [...out, ...subs];
+}
+
+export class Muster {
+  /** people: the company, as the battle would field them (fielded specs); cap: how many go; chosen: names, preselected;
+   *  title: what the battle is; go(names): march with these; back(): to the map, or null if there is no going back */
+  constructor({ people, cap, chosen, title, go, back = null, tag = (s) => s.cls, detail = () => [] }) {
+    this.people = people; this.cap = cap; this.picks = new Set(chosen); this.title = title; this.go = go; this.back = back; this.tag = tag; this.detail = detail;
+    this.i = people.length; // the cursor starts on "march": the last choice stands unless the player changes it
+    this.note = null;
+  }
+  get rows() { return this.people.length + 1; }
+  move(dx, dy) { this.i = (this.i + dy + this.rows) % this.rows; this.note = null; }
+  confirm() {
+    if (this.i === this.people.length) return this.march();
+    const n = this.people[this.i].name;
+    if (REQUIRED.has(n)) { this.note = `${n} always goes.`; return; }
+    if (this.picks.has(n)) { this.picks.delete(n); this.note = null; return; }
+    if (this.picks.size >= this.cap) { this.note = `Room for ${this.cap}. Take someone out first.`; return; }
+    this.picks.add(n); this.note = null;
+  }
+  cancel() { if (this.back) this.back(); }
+  /** go with whoever is picked, in the company's own order */
+  march() { this.go(this.people.map((s) => s.name).filter((n) => this.picks.has(n))); }
+  point() {} pointMenu() { return false; }
+  update() {}
+
+  draw(c) {
+    const HM = window.HM, p = new HM.Pix(320, 180);
+    HM.panel(p, 0, 0, 320, 180);
+    HM.text(p, 'who goes', 10, 8, 'K'); HM.text(p, this.title, 10 + HM.textWidth('who goes') + 10, 8, 'x');
+    const full = this.picks.size >= this.cap;
+    const tally = `${this.picks.size} of ${this.cap}`;
+    HM.text(p, tally, 310 - HM.textWidth(tally), 8, full ? 'k' : 'a');
+    p.hline(10, 310, 18, 'x');
+    // two columns of names, a mark beside each one going, and "march" after the last of them
+    const per = 13, colW = 150, at = (k) => [10 + Math.floor(k / per) * colW, 24 + (k % per) * 11];
+    this.people.forEach((s, k) => {
+      const [x, y] = at(k), on = k === this.i, going = this.picks.has(s.name);
+      if (on) p.rect(x - 4, y - 2, colW - 6, 11, 'w');
+      p.rect(x, y + 1, 5, 5, going ? 'a' : 'v');
+      if (going) p.rect(x + 1, y + 2, 3, 3, 'K');
+      const short = s.name.replace(/^(Sir|Brother|Old|Sergeant|Captain|Lamp Warden) /, '');
+      HM.text(p, short, x + 10, y, on ? 'K' : going ? 'k' : 'x');
+      const tag = this.tag(s);
+      HM.text(p, tag, x + colW - 14 - HM.textWidth(tag), y, going ? 'x' : 'v');
+    });
+    const [mx, my] = at(this.people.length), on = this.i === this.people.length;
+    if (on) p.rect(mx - 4, my - 2, 60, 11, 'w');
+    HM.text(p, 'march', mx + 10, my, on ? 'K' : 'a');
+    HM.text(p, this.note || (this.back ? 'z  take in or out   x  back to the map' : 'z  take in or out'), 10, 166, this.note ? 'a' : 'x');
+    // the one the cursor is on: what they would bring
+    p.vline(164, 22, 158, 'x');
+    const s = this.people[this.i];
+    if (s) this.detail(s).forEach(([t, col], k) => HM.text(p, t, 172, 24 + k * 11, col || 'k'));
+    else HM.text(p, `${this.picks.size} go, ${this.people.length - this.picks.size} wait.`, 172, 24, 'x');
+    p.draw(c, 0, 0);
+  }
+}
