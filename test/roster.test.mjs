@@ -2,7 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { capOf, choose, arrange, CITY } from '../muster.js';
-import { RECRUITS, join, hasJoined, joinedSpecs, kitFinds, KIT_FIND, LAST, GRAVES, FELL, MENDED } from '../recruits.js';
+import { RECRUITS, join, hasJoined, joinedSpecs, kitFinds, KIT_FIND, LAST, GRAVES, FELL, MENDED, ART } from '../recruits.js';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
 import * as E from '../rules/engine.js';
 
 const P = (name, extra = {}) => ({ name, cls: 'duelist', ...extra });
@@ -59,8 +61,9 @@ test('a substitute takes the benched one\'s place on the field; the city keeps i
 
 test('recruits join once, in order, and are playable specs', () => {
   const save = {};
-  assert.equal(join(save, 'Odile Pennywort').length, 1);
-  assert.equal(join(save, 'Kit Sallow').length, 1);
+  const card = join(save, 'Odile Pennywort');
+  assert.deepEqual(card[0], { joined: { name: 'Odile Pennywort', cls: 'mender', level: 2, art: 'odile' } }, 'a card with her portrait');
+  assert.equal(join(save, 'Kit Sallow').length, 2);
   assert.equal(join(save, 'Kit Sallow').length, 0, 'once');
   assert.equal(join(save, 'Nobody').length, 0);
   assert.ok(hasJoined(save, 'Kit Sallow') && !hasJoined(save, 'Captain Edda Dunmore'));
@@ -90,4 +93,18 @@ test('a foe with talk.reach can be called to from that far; everyone else only f
   s.x = w.x + 3; assert.ok(!E.canTalk(w, s), 'not three');
   s.x = w.x + 2; s.talk = { by: 'Wren', lines: [] }; assert.ok(!E.canTalk(w, s), 'no reach: only next to');
   s.x = w.x + 1; assert.ok(E.canTalk(w, s));
+});
+
+test('every recruit has a map sprite (two frames, 24x24) and an 80x96 portrait, in palette keys only', () => {
+  const ctx = { window: { HM: {} } }; vm.createContext(ctx);
+  for (const f of ['art/pal.js', 'art/recruits.js']) vm.runInContext(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), ctx);
+  const HM = ctx.window.HM, keys = new Set([...Object.keys(HM.P), '.']);
+  for (const { name } of RECRUITS) {
+    const k = ART[name]; assert.ok(k, name);
+    const frames = HM.units[k], port = HM.portraitsR[k];
+    assert.equal(frames.length, 2, name);
+    for (const g of frames) assert.ok(g.length === 24 && g.every((r) => r.length === 24), `${name} sprite`);
+    assert.ok(port.length === 96 && port.every((r) => r.length === 80), `${name} portrait`);
+    for (const g of [...frames, port]) for (const r of g) for (const c of r) assert.ok(keys.has(c), `${name}: ${c}`);
+  }
 });

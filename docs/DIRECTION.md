@@ -555,7 +555,7 @@ Read from the Act I outline, not the full dialogue. **The governing question:** 
 
 There are no human playtesters. The gate "a playtest before Act I is signed off" is replaced by judgment: every change is weighed against the seventh pass's tests, measured by the campaign simulations and `metrics.fun`, and labelled as judgment, not evidence, wherever a person's reaction would have decided it. Frozen builds are made only when asked. Act I work continues; questions the playtest was meant to answer are decided by the director's principles instead.
 
-## Judgment pass 1 (2026-12-04): the bench, the parley, scene 78, Garran's conviction
+## Judgment pass 1 (2026-12-04): the bench, the parley, scene 78, Garran's conviction, the recruits' art
 
 Decided by judgment (no playtesters), measured by simulation.
 
@@ -571,6 +571,8 @@ Decided by judgment (no playtesters), measured by simulation.
   - **The smoke** (the Crownfall intro, before the truce): smoke over the upper folds. Corlis names it; Garran says nothing. Nothing in the battle changes.
   - **Owning it** (camp after Crownfall, major, same priority as Odile Fane and after it): Garran rode up alone and counted nine dead. "I never doubted your report. I doubted the rag you used to wear." He gives Corlis the first watch: "When you say riders, this company rides."
   - Only if neither Garran nor Corlis is lost for good at Greywater (classic). Unlike Odile Fane, where Ansel tells him neither of them was wrong, nobody absolves him here, and Corlis does not get a speech. Fourteen lines in all, spread over three places.
+
+- **The recruits have their own art** (art/recruits.js, built by `tools/build_recruit_art.py`; judgment). Map sprites, hand-placed 24×24 like art/units.js: Kit wears his three hats, Odile her flowered hat with a ring-lens staff, Dunmore cropped grey hair and an upright sword. Dunmore wears hers at Greywater too, so the captain at the bridge foot is the person who joins. Portraits are 80×96 busts in the archive's portraits_a format, painted from shapes. When someone joins, a card shows the portrait, name and calling (dialogue.js `{ joined }` page, from recruits.js `join`). The game still has no portraits for anyone else in dialogue, and Maud and Corlis still wear the generic militia sprites.
 
 ## Things to protect
 

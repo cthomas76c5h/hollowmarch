@@ -1,6 +1,7 @@
 // Conversations: a vellum window at the bottom of the screen, the speaker's name on a plate in their colour,
 // text typing out at reading speed. Narration has no plate and sits in the middle, in italic-less quiet.
 import { CAST } from './rules/campaign.js';
+import * as E from './rules/engine.js';
 import { drawPanel, progress, sound, describe } from './levelpanel.js';
 
 const HM = window.HM;
@@ -23,12 +24,17 @@ export const ABSENT = new Set();
 export function setAbsent(keys) { ABSENT.clear(); for (const k of keys) ABSENT.add(k); }
 
 export class Dialogue {
-  /** lines: [[speaker key or null, text], ...], or a page object: { levelup } / { promotion } (levelpanel.js) */
+  /** lines: [[speaker key or null, text], ...], or a page object: { levelup } / { promotion } (levelpanel.js), or
+   *  { joined: { name, cls, level, art } }: a recruit's card, with their portrait (recruits.js join) */
   /** scene: the narration sits low, in a band under the picture, so the people in the scene stay in view */
   constructor(lines, { dim = 0.45, scene = false } = {}) {
     this.pages = [];
     for (const line of lines) {
-      if (!Array.isArray(line)) { if (line && (line.levelup || line.promotion)) this.pages.push({ ...line, who: null, lines: [describe(line)] }); continue; }
+      if (!Array.isArray(line)) {
+        if (line && (line.levelup || line.promotion)) this.pages.push({ ...line, who: null, lines: [describe(line)] });
+        else if (line && line.joined) this.pages.push({ ...line, who: null, lines: [`${line.joined.name} joins the company.`] });
+        continue;
+      }
       const [who, text] = line;
       if (who && ABSENT.has(who)) continue;
       const ls = wrap(text, who ? 286 : 280);
@@ -55,6 +61,7 @@ export class Dialogue {
     if (this.done) return;
     if (this.panel) { drawPanel(ctx, this.panel, this.t, now); return; }
     const pg = this.page, p = new HM.Pix(320, 180);
+    if (pg.joined) { joinedCard(ctx, p, pg, this.t, now, this.chars); return; }
     ctx.fillStyle = HM.P.K; ctx.globalAlpha = this.dim; ctx.fillRect(0, 0, 320, 180); ctx.globalAlpha = 1;
     let shown = Math.floor(this.t * 0.04);
     if (!pg.who && this.scene) { // narration under the picture: a dark band, ivory text, the scene left clear
@@ -74,4 +81,23 @@ export class Dialogue {
     if (Math.floor(this.t * 0.04) >= this.chars && Math.floor(now / 350) % 2) p.stamp(['KKKKK', '.KwK.', '..K..'], pg.who ? 298 : 157, pg.who ? 166 : this.scene ? 170 : 110);
     p.draw(ctx, 0, 0);
   }
+}
+
+/** a recruit's card: their portrait slides in beside the panel, then their name and calling, then the line types out */
+function joinedCard(ctx, p, pg, t, now, chars) {
+  const J = pg.joined, port = HM.portraitOf && HM.portraitOf(J.art);
+  ctx.fillStyle = HM.P.K; ctx.globalAlpha = 0.6; ctx.fillRect(0, 0, 320, 180); ctx.globalAlpha = 1;
+  const X = 36, Y = 40, W = 248, H = 100, rise = Math.max(0, 1 - t / 260);
+  HM.panel(p, X, Y + Math.round(rise * 16), W, H, { seal: true });
+  if (port) { // standing on the panel's bottom edge, sliding in from the left
+    const slide = Math.round(Math.max(0, 1 - t / 340) ** 2 * 60);
+    p.stamp(port, X + 4 - slide, Y + H - port.length + 2);
+  }
+  const tx = X + 96, cls = (E.CLASSES[J.cls] || { name: J.cls }).name;
+  if (t > 200) HM.text(p, J.name, tx, Y + 18, 'K');
+  if (t > 320) { HM.text(p, `${cls.toLowerCase()}, level ${J.level}`, tx, Y + 31, 'x'); p.hline(tx, X + W - 12, Y + 43, 'x'); }
+  const said = pg.lines[0], shown = Math.floor(t * 0.04); // the same clock confirm() reads
+  wrap(said, X + W - 12 - tx).forEach((l, k, ls) => { const before = ls.slice(0, k).join('').length; HM.text(p, l.slice(0, Math.max(0, shown - before)), tx, Y + 52 + k * 13, 'k'); });
+  if (shown >= chars && Math.floor(now / 350) % 2) p.stamp(['KKKKK', '.KwK.', '..K..'], X + W - 16, Y + H - 12);
+  p.draw(ctx, 0, 0);
 }

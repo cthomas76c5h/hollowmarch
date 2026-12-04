@@ -25,12 +25,16 @@ export const isRecruit = (name) => !!BY_NAME[name];
 export const hasJoined = (save, name) => !!(save.joined && save.joined[name]);
 /** the specs of everyone who has joined, in the order they came */
 export const joinedSpecs = (save) => Object.entries(save.joined || {}).sort((a, b) => a[1] - b[1]).map(([n]) => BY_NAME[n] && BY_NAME[n].spec).filter(Boolean);
-/** someone joins (once): returns the line that says so */
+/** each recruit's sprite and portrait (art/recruits.js, built by tools/build_recruit_art.py) */
+export const ART = { 'Kit Sallow': 'kit', 'Odile Pennywort': 'odile', 'Captain Edda Dunmore': 'dunmore' };
+
+/** someone joins (once): a card with their portrait (dialogue.js), and a line that says how the company works now */
 export function join(save, name) {
   save.joined = save.joined || {};
   if (save.joined[name] || !BY_NAME[name]) return [];
   save.joined[name] = Object.keys(save.joined).length + 1;
-  return [[null, `(${name} joins the company. Who goes into each battle is chosen before it.)`]];
+  const { spec } = BY_NAME[name];
+  return [{ joined: { name, cls: spec.cls, level: spec.level, art: ART[name] } }, [null, '(Who goes into each battle is chosen before it.)']];
 }
 
 // ---------------------------------------------------------------- how each one joins
