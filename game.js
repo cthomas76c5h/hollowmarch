@@ -248,6 +248,9 @@ function muster(blue, slots, title, go, back) {
     go: (chosen, changed) => { save.muster = { went: chosen, benched: names.filter((n) => !chosen.includes(n)), custom: !!(changed || (save.muster && save.muster.custom)) }; writeSave(); fight(chosen); } });
 }
 const STORY = { levels: true, promoteAt: Infinity }; // rank is the company's to give (progress.js), never automatic
+const HIRED = { turn: 3, side: 'blue', at: [1, 7], note: 'Petra Voss and her deserters come down a sheep-track behind the castle!', units: [
+  { cls: 'duelist', name: 'Petra Voss', look: 'militia', guest: true, level: 5, items: ['sword', 'vulnerary'], boost: { hp: 2, skl: 2 } },
+  { cls: 'archer', name: 'Deserter archer', look: 'militia', guest: true, level: 4 }, { cls: 'rider', name: 'Deserter rider', look: 'militia', guest: true, level: 4 }] };
 const TOLLEY = { cls: 'warden', name: 'Sergeant Bram Tolley', look: 'guard', items: ['lance', 'javelin', 'vulnerary'], boost: { hp: 4, def: 1, skl: 2 }, level: 4 };
 /** Remember what the company earned in a battle it won; in classic, what it lost in it. Returns the lines that say so. */
 function remember(B, specs) {
@@ -304,11 +307,12 @@ function bandChoices(d) {
   const P = PEOPLE[d.id], c = marchCtx(), b = save.bands[d.id], out = [];
   for (const o of P.options) {
     if (o.when && !o.when(c)) continue;
-    const short = o.cost > save.stores;
-    out.push([o.cost ? `${o.label}  (${o.cost} stores)` : o.label, () => {
+    const short = o.cost > save.stores, poor = (o.coin || 0) > (save.coin || 0); // an answer can cost stores, or coin
+    out.push([o.cost ? `${o.label}  (${o.cost} stores)` : o.coin ? `${o.label}  (${o.coin} coin)` : o.label, () => {
       const ow = screen;
       if (short) { ow.say([['maud', "We haven't got it to give. Not unless we stop eating."]], () => ow.meetAgain(d)); return; }
-      save.stores -= o.cost; settle(d.id, o.fate); const got = [...spoils(save, `band:${d.id}:${o.fate}`), ...bandShare()]; writeSave();
+      if (poor) { ow.say([['maud', `We haven't ${o.coin} coin, Wren. Not unless Hob gives it back.`]], () => ow.meetAgain(d)); return; }
+      save.stores -= o.cost || 0; save.coin = (save.coin || 0) - (o.coin || 0); settle(d.id, o.fate); const got = [...spoils(save, `band:${d.id}:${o.fate}`), ...bandShare()]; writeSave();
       ow.say([...o.lines(c), ...got]);
     }]);
   }
@@ -423,6 +427,8 @@ function fightChapter(id, fieldId, specs) {
   if (id === 'smoke') chapter.intro = [...FORDS_INTRO, ...ch.intro.slice(2)]; // the village has already seen the smoke
   if (id === 'greywater') chapter = siege(chapter);
   if (id === 'crownfall') chapter = vale(chapter);
+  // the deserters the company paid on the vale road (bands.js b7): down a sheep-track behind the castle on the third turn
+  if (id === 'crownfall' && fate('b7') === 'hired') chapter.scenario = { ...chapter.scenario, reinforce: [...chapter.scenario.reinforce, HIRED] };
   screen = new Tactics({ field: f, map, chapter, seed: 11, onEvents: listen(log), onEnd: (who, B) => {
     commit(save.chron, log, who === 'blue', B);
     if (who === 'blue' && id === 'greywater') { // the march remembers how the company got in

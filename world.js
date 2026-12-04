@@ -133,4 +133,5 @@ export const BANDS = [
   { id: 'b4', at: [29, 27], home: 'south', size: 5 },
   { id: 'b5', at: [10, 26], home: 'forest', size: 5 },
   { id: 'b6', at: [33, 33], home: 'south', size: 5 },
+  { id: 'b7', at: [43, 29], home: 'vale', size: 4 }, // Veyrian deserters in a sheepfold below the vale road, once Greywater falls
 ];

@@ -201,6 +201,7 @@ export const SPOILS = {
   'chapter:smoke': ['handaxe'],
   'chapter:greywater': ['insignia', 'gilded'],
   'band:b4:joined': ['insignia'], 'band:b4:beaten': ['insignia'],
+  'band:b7:beaten': ['horseslayer'], // against Veyr's riders at Crownfall
   'band:b5:beaten': [{ record: 'tally' }],
   'band:b6:beaten': ['javelin'],
   'band:b1:beaten': ['vulnerary'],

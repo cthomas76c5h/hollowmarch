@@ -77,6 +77,12 @@ Three new companions. All of them are new and need the director's reading. Each 
 | Falls, mendings, last words and graves for all three | recruits.js `FELL`, `MENDED`, `LAST`, `GRAVES` | **new** | Kit's grave reuses Maud's father's hat. |
 | Kit's find after a won battle | recruits.js `kitFinds`, game.js `remember` | **new** | One line and 40 coin, only if he fought and is standing. |
 
+## The vale road (`bands.js` b7)
+
+| Scene | Where | Status | Note |
+|---|---|---|---|
+| Petra Voss and the deserters in the sheepfold | bands.js b7 `meet`, `options`, `talk`, `win` | **new** | Kept short on purpose: this stretch already had the most reading without a choice. Corlis talks her down ("Nobody hanged me for it. Go home."). |
+
 ## Questions for the author
 
 1. **The gibbet.** Is "accountable, and therefore more dangerous" the right thing for Veyrian authority to say? Or should the board show Veyr's law reaching a man who never crossed into Veyr, which would make it about reach rather than accountability?

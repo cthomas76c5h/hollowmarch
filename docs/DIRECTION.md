@@ -508,7 +508,22 @@ Simulations can find dominant strategies; only people can say whether more choic
 - **Limits.** The route is scripted, so where to walk (a person's most frequent choice) isn't counted, and voluntary exploration, attachment, replay and guide dependence can't be measured here. The step and page medians between choices fall in playtest-4 only because the "who goes" screen comes right before a battle; they aren't evidence of faster pacing.
 - **The finding that doesn't depend on the cast:** the Greywater-to-Crownfall road. Something to decide there (not only to read) would improve both builds.
 
-### The Act I trial, against the seven tests (an audit, not a ruling)
+### The Greywater-to-Crownfall road (implemented 2026-12-04, not yet in a build)
+
+**A band in the vale** (bands.js `b7`, world.js at 43,29, on the road once Greywater falls): Petra Voss and three Veyrian deserters, the princess's looters, hiding from her hangman. Existing content only (a band, stores, coin, a reinforcement wave). Each answer readies the company for Crownfall differently, and none is the right one:
+
+| Answer | Cost | What it brings to Crownfall |
+|---|---|---|
+| Fight | a battle | Experience, a 150-coin purse, and a Horseslayer (against Veyr's riders) |
+| Feed them, let them go | 2 stores | The peaceful experience share, and a warning about the north pass |
+| Pay them | 400 coin (Hob's currency) | Three guests (levels 4–5) come down behind the castle on turn 3 |
+| Talk down in battle | Corlis, once she is losing | As feeding |
+
+**Measured** (18 campaigns against playtest-4, same seeds, zero forced wins, no errors): completions unchanged (14 of 18; 3/5/6). Choices outside battle 15.9 to 17.6. The longest reading without a choice fell from 106 pages to 83, **and is no longer the Crownfall road**: it is now the nameless city, where every page is something a person chooses to look at. Aggressive and mixed fight the band, restrained feeds it; no simulated player spends coin, so the hired answer was checked directly (the three arrive on turn 3, on the company's side).
+
+**A side effect to know:** Crownfall endings shifted from 10 held / 4 felled to 5 / 9. The restrained player now fells Seraphine in 3 of 6, always in its own phase, by a blow its rule allows (up to a 25% chance of killing). The ending is that sensitive: a small change in the company's experience flips it. A person is asked before any blow that could kill her, so this measures the simulated player's risk tolerance more than a person's. It is still evidence that restraint at Crownfall rests on a knife-edge.
+
+
 
 | Addition | Where it may fail | What to watch |
 |---|---|---|
@@ -517,6 +532,24 @@ Simulations can find dominant strategies; only people can say whether more choic
 | Odile's window (fords to Greywater only) | **Guide dependence:** a recruit you can miss by timing. | Whether players find her without being told. She is on the main road, but that is the risk. |
 | Kit's find (40 coin) | Passes: optional, small, no chore. | Whether anyone notices it. |
 | Dunmore (only by Tamsin's route) | Rewards a choice already in the game; never mandatory. | Whether the route is found at all. |
+
+## Eighth pass: the narrative review (2026-12-04)
+
+Read from the Act I outline, not the full dialogue. **The governing question:** *what makes someone worth obeying when nobody is compelled to obey them?* The story examines the legitimacy of power, not just its corruption, and its strongest recurring theme is **reciprocal obligation**. Hollowmarch's own territory is legitimacy, obligation and the reconstruction of civil society. It does not need a corrupt god, an ancient cycle or a returning empire. It can show that governing is harder than rebelling.
+
+**Protect** (with the list below): the Sealed Hall (04), With Me (23), What Odo Said (41), Greywater Point after Carrow left (49), Turn a Coin Over (62), the Boundary Stone (70), the Bread Throne (110), the Very Small Door (115).
+
+**Concerns, open (each needs the director's or the author's answer before anything is written):**
+
+| Concern | What the game already has | Open question |
+|---|---|---|
+| The bloodline could undermine the argument: if Wren deserves authority by birth, the hearing means nothing. | The hearing comes first; nobody in Hollowmarch asks who her mother was (Tamsin, march.js). | Does any later scene let ancestry settle what the hearing earned? |
+| The imperial civilization could be romanticized: sophistication isn't virtue. | The strata are meant to show institutions appropriated and concentrated (sixth and second passes). | Where does Act I show the empire's cost, not just its craft? |
+| Garran is too consistently wise. | Secrets and regrets (the ninth, Thale). | **A conviction of his that proves disastrously wrong.** Not yet written. |
+| The emotional register is too even: quiet, dry, restrained. | The wedding on the green, Tobin's retellings, the hats. | More exhilaration, celebration, real anger, absurdity, outright triumph. |
+| Wren needs a desire of her own. | **Canon has one:** to call Garran father (STORY.md, the epilogue), and to be treated as an adult. | Is it visible enough in Act I? |
+
+**The missing payoff (scene 78, "So You Could Choose", march.js `hollowmarch` stage 3):** Act I opens with Wren hearing an ordinary dispute and closes on sovereignty. The close should join the two: a small civic problem her ancestry can't solve, which she settles by listening and deliberating and earning trust, so the player sees that the girl at the hearing was already doing a sovereign's work. **Constraint:** the guardrail line "I carried you out so you could choose" stays. **Status:** proposed; not written.
 
 ## Things to protect
 

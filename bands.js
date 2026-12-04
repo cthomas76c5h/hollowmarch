@@ -15,12 +15,13 @@
 //   spared   left to keep the village it guards        stays, and leaves the company alone
 //   driven   ordered off the road it kept              gone, and the coast it guarded is open to raiders
 //   joined   came over to the company                  gone; their sergeant fights with the company from then on
+//   hired    paid in coin to hold the vale             gone; they come to Crownfall on the company's side
 //
 // Four bands are the principal encounters of Act I: Jory (b1), Tolley (b4), the Ferrier (b5), Marta (b6). Ide Carrow
 // (b3) is optional and cannot be fought: a band nobody appointed, keeping a road nobody else would, and the company has
 // to decide whether that is authority (docs/DIRECTION.md, decision 3).
 
-export const GONE = new Set(['beaten', 'fed', 'sent', 'joined', 'driven']);
+export const GONE = new Set(['beaten', 'fed', 'sent', 'joined', 'driven', 'hired']);
 export const PEACE = new Set(['spared']);
 
 /** id -> the band's people. Ids and places are in world.js (BANDS). */
@@ -140,6 +141,30 @@ export const PEOPLE = {
     ] }],
     talk: { by: 'Brother Ansel', wounded: true, fate: 'sent', lines: [['ansel', 'Marta! Enough. There are children in those carts. Go to Wennick: they have land.'], ['Marta Quell', "...Wennick. All right. All right."]] },
     win: 'The band breaks. The carts scatter into the hills, families and all, and nobody can say where they will go.',
+  },
+  // The road from Greywater to Crownfall had nothing to decide (docs/DIRECTION.md, seventh pass: the longest stretch of
+  // reading without a choice). Three answers, each readying the company for Crownfall a different way: fight them for a
+  // Horseslayer against Veyr's riders; feed them, cheaply; or spend coin (Hob's currency) to have them fight beside you.
+  b7: {
+    kind: 'deserters', title: 'Veyrian deserters', size: 4,
+    leader: { name: 'Petra Voss', cls: 'duelist', items: ['sword', 'vulnerary'] }, troops: ['archer', 'warden', 'rider'],
+    meet: () => [
+      [null, 'In a sheepfold below the road: four Veyrian soldiers, with the violet cut off their sleeves.'],
+      ['Petra Voss', "Deserters. The princess hangs looters, and we looted. We know every sheep-track in this vale. Feed us and we go over the hills. Pay us, and we'll fight her beside you when she comes."],
+      ['maud', 'Their own side?'],
+      ['Petra Voss', 'Our side hangs us. That makes you our side, at the right price.'],
+    ],
+    options: [
+      { label: 'give them food, let them go over the hills', cost: 2, fate: 'fed', lines: () => [
+        [null, 'They eat standing up, and are gone by the sheep-tracks before the pot is cold.'],
+        ['Petra Voss', "The riders come by the north pass. They always do. Watch it."]] },
+      { label: 'pay them to fight beside you at Crownfall', coin: 400, fate: 'hired', lines: () => [
+        ['Petra Voss', "Paid in advance. That's more than Veyr ever did. We'll come down behind your castle when it starts."],
+        [null, '(At Crownfall, Petra Voss and her deserters will join the fight on the third turn.)']] },
+    ],
+    talk: { by: 'Corlis', wounded: true, fate: 'fed', lines: [['corlis', "Voss! I ran from the Pennants. Nobody hanged me for it. Go home."], ['Petra Voss', "...Home's further than you think. All right. All right."]] },
+    win: 'The deserters break for the sheep-tracks. Among their kit is a Veyrian horse-lance: they knew what was coming over the pass.',
+    coin: 150,
   },
 };
 
