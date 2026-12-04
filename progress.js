@@ -14,7 +14,7 @@
 import * as E from './rules/engine.js';
 import { MEETINGS, join, hasJoined } from './recruits.js';
 
-export const PROMOTE_LEVEL = 5;
+export const PROMOTE_LEVEL = 4; // 4, not 5 (tenth pass): so the first promotion lands before Greywater, with battles left to show it off
 export const CARRY = 5; // what one person can carry into a battle (the engine's limit)
 
 /** things that never go into a battle: they are used between them */
@@ -200,8 +200,10 @@ export function giftsAt(save, placeId, c) {
 }
 /** what a battle won or a band settled leaves the company */
 export const SPOILS = {
-  'chapter:smoke': ['handaxe'],
-  'chapter:greywater': ['insignia', 'gilded'],
+  // the first insignia comes with the fords, so the first promotion lands before Greywater and Greywater can show it off
+  // (DIRECTION.md, the tenth pass); still three in Act I: this, band b4, and the Wennick reeve's badge
+  'chapter:smoke': ['handaxe', 'insignia'],
+  'chapter:greywater': ['gilded'],
   'band:b4:joined': ['insignia'], 'band:b4:beaten': ['insignia'],
   'band:b7:beaten': ['horseslayer'], // against Veyr's riders at Crownfall
   'band:b5:beaten': [{ record: 'tally' }],

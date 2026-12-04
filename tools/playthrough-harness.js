@@ -109,7 +109,8 @@ window.H = (() => {
     ev('battle', { name, attempt: tries, policy: pol, goal: s.ch.goal, result: B.over, reason: B.reason, turns: B.turn, limit: B.R.turnLimit,
       blueStart: blue0.length, blueDown: blue.filter((u) => u.dead).map((u) => u.name || u.cls), redTotal: red.length, redDown: red.filter((u) => u.dead).length,
       lowHp: blue.filter((u) => !u.dead && u.hp * 3 <= u.maxhp).map((u) => u.name || u.cls), notes, redKilled: kills.red,
-      talked: notes.filter(([k]) => k === 'talk').length, blueActs: acts, blueNames: blue0, bossFell });
+      talked: notes.filter(([k]) => k === 'talk').length, blueActs: acts, blueNames: blue0, bossFell,
+      levels: Object.fromEntries(blue.filter((u) => u.name).map((u) => [u.name.split(' ').slice(-1)[0], u.level])) }); // as the battle ends
     s.finish(); s.update(5000); // the victory banner, then the closing lines
     if (s.talk) s.talk.t = 1e9; // the closing line, typed out
     snap(`${title}: ${B.over === 'blue' ? 'won' : 'lost'} (${B.reason}), turn ${B.turn}`, B.over === 'blue' ? 'won' : 'lost');
@@ -154,7 +155,7 @@ window.H = (() => {
         if (s.walk) { s.update(1000); continue; }
         if (s.talk) { drainTalk(s, 'world'); continue; }
         if (s.menu) { choose(s.menu); s.confirm(); continue; }
-        if (!firstPromotable && G.company().some((sp) => P.canPromote(G.save, sp.name, sp.cls).ok)) { firstPromotable = { steps: G.save.steps, stage: stageOf(), won: (G.save.chron || {}).wins }; ev('promotable', firstPromotable); }
+        if (!firstPromotable && G.company().some((sp) => P.canPromote(G.save, sp.name, sp.cls).ok)) { firstPromotable = { steps: G.save.steps, stage: stageOf(), won: (G.save.chron || {}).wins, who: G.company().filter((sp) => P.canPromote(G.save, sp.name, sp.cls).ok).map((sp) => sp.name) }; ev('promotable', firstPromotable); }
         if (D.promote !== false) promoteReady(); // a player looks at the company screen when the badge shows
         return 'idle';
       }
