@@ -804,6 +804,8 @@ const HOLLOW = {
       [null, '"We\'re only elders because we\'re old," says Oswy Thatch. "Hessa hears it. I make sure everybody\'s been heard. Talk to her when you\'re ready."'],
     ] : c.s >= 2 && c.fate('b4') === 'joined' ? [
       [null, '"Tolley\'s men want to know who pays them," says Oswy Thatch. "I told them the same as everyone. Whoever asked them to stay."'],
+    ] : c.s >= 2 ? [
+      [null, '"Vantry\'s old reeve came up the road while you were gone," says Oswy Thatch. "No levy. He wanted to know if Hollowmarch needed a reeve. We said we\'d hold a hearing about it. He\'s still waiting."'],
     ] : [
       [null, '"Lord Vantry\'s reeve was here while you were gone," says Oswy Thatch. "Wanted his levy. We notched him and gave him dinner. He went away confused, which is the best kind of went away."'],
     ]) },

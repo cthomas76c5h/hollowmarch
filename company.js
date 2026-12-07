@@ -310,7 +310,7 @@ const SIEGE_TALK = [
   ] },
   { id: 'sluice', pri: 8, major: true, when: (c) => c.flags.greywaterHow === 'sluice', lines: () => [
     [null, 'Camp, the night after Greywater. The company is scraping moat mud off everything it owns.'],
-    ['tamsin', 'That sluice is older than the sea wall. Gold in its joints, and the Empire built its wall round it, eagle and all. Then Vantry built his castle on top of both, and nobody inside knew it was there.'],
+    ['tamsin', 'That sluice is older than the sea wall. Gold in its joints, and the Empire built its wall round it, eagle and all. Then somebody built a castle on top of both, and nobody inside it has wondered since. Vantry certainly never did.'],
     ['maud', 'My cousin\'s man knew.'],
     ['tamsin', 'Your cousin\'s man should be at the College.'],
     ['maud', "He'd hate it. No fish."],

@@ -1040,6 +1040,38 @@ A fresh agent did the same blind read of the new text (862 lines).
 
 Engine tests pass (86). The village loads with no errors. The new lines have not been read in play by a human.
 
+### The third archaeological review (2026-12-07)
+
+A fresh blind read of 1,072 lines, now including camp conversations.
+
+**The layers are unambiguous.** The reviewer told apart four ages before the present and gave the intended rule of thumb: gold joints, then black copper and poles, then eagle and strokes-and-crosses, then lion and star. It read every layering correctly: Banners forced into the Well-City floor; the Empire's wall round the gold wheel; the imperial road bending round the barrow; the lion and star over the eagle; the hall on imperial footings; the toll painted over the right. "The order A, C, D is unambiguous"; the Banners' place before the Empire rests on one inference (the road round the mound). Most of its findings were contradictions in story text that the earlier extractions had not included.
+
+**Fixed (the user: "run a third review and fix what it finds"):**
+
+| Finding | Fix |
+|---|---|
+| Dunmore "Old Guard", but "my father drilled under one of you" | "I served under one of you, and my father before me." |
+| The Guard and the road guard: one corps or two? | One. The insignia is "a tin badge of the old King's Guard... every rank wore it, from the road posts to the king's door". |
+| Corlis "held a torch" at the mill; at camp, "held the horses" | One account: "I held their horses while they lit it." |
+| Three Hollow Folk children came back, but five were in the cart | "Three of the five children from the cart". |
+| A "bundle in her arms", though the twins were five | "Something wrapped in a cloak over her shoulder" (vale.js, STORY.md). |
+| Where the king died | Garran: "He was in the room at Saltmere when Aldren died." |
+| "Vantry built his castle" on the sluice, though the castle is three hundred years old and outsiders knew of the sluice | "Somebody built a castle on top of both, and nobody inside it has wondered since. Vantry certainly didn't." (This was my own line from earlier in this pass.) |
+| A mile-stone "older than any road in the vale" | "beside a road nobody uses any more". |
+| The cliff shrine's yearly "Star's night", though the King's Star is rare | "When the King's Star is up... So did their grandparents' grandparents, the last time it came round." This matches STORY.md's Star that returns on a cycle. |
+| Vantry's reeve visiting after Vantry fell | After Greywater: his old reeve comes with no levy, asking whether Hollowmarch needs a reeve. |
+| The tally "burned" with the handprint, but "stamped" in the record | Both say burned. |
+
+**Not changed:**
+- Two findings were misreadings: the cart's "the children go home" only plays when the cart was opened, and Seraphine's "when I was twelve" fits her age of seventeen.
+- Left as deliberate:
+  - whether the Crownfall head (Well-City word, but a crown) belongs to the Well-Cities or the Banners;
+  - who erased the names;
+  - the Banners having no name;
+  - the bells, cloak and Mornish coin.
+
+Engine tests pass (86); the village loads with no errors.
+
 **Not built (proposed).**
 - (The court's banner-pole table and Crownfall's watchtower were built later the same day; see below.)
 - Saltmere's stone hand (prologue): same gold seams as the Sunken Hand.

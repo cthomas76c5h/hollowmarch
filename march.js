@@ -88,9 +88,9 @@ const PLACES = {
     [null, 'The cliff shrine. A star is cut over the door. In the floor there is a round stone lid with an iron ring, worn bright by hands.'],
     [null, 'Beside the lid stands one rough stone seat, with its back to the shaft, facing the door: whoever sat in it spoke for the shaft to everyone else. The floor under it is finer work, with gold in its joints, and it has cracked where the seat was forced into it. Either side of the door are sockets for poles, black copper, with a rag of red knotted in one.'],
     ['maud', "We tie a new rag on at midsummer. Red. For luck, Mother says. Whose luck, she doesn't say."],
-    ['ansel', 'On the Star\'s night the march folk lift the lid and say their question down into the dark. Then they put it back.'],
+    ['ansel', 'When the King\'s Star is up, the march folk lift the lid and say their question down into the dark. Then they put it back.'],
     ['wren', "What's down there?"],
-    ['ansel', "Nothing answers, if that's what you mean. They do it anyway. So did their grandparents."],
+    ['ansel', "Nothing answers, if that's what you mean. They do it anyway. So did their grandparents' grandparents, the last time it came round."],
     w.has('tamsin') ? ['tamsin', 'A lid over a shaft, a star over the door, and a rite nobody can explain. The College would give a Lamp for this floor.'] : null,
   ],
   'shrine-hill': () => [
@@ -114,7 +114,7 @@ const PLACES = {
     ['maud', 'The miller paid all three. Then the third lot burned him out for being late.'],
     s < 2 ? ['wren', "Who's he paying now?"] : null,
     s < 2 ? ['maud', "Nobody. That's what a burnt mill is for."] : null,
-    w.has('corlis') ? ['corlis', "I held a torch here. I'd like to tell you somebody else did."] : null,
+    w.has('corlis') ? ['corlis', "I was here. I held their horses while they lit it. I'd like to tell you that was somebody else."] : null,
     w.has('corlis') ? ['wren', "Then help him raise the wheel before we go."] : null,
     w.has('corlis') ? [null, 'It takes Corlis the rest of the afternoon, and the skin off both palms. Nobody helps him. He does not ask.'] : null,
   ],
@@ -150,7 +150,7 @@ const PLACES = {
     ['wren', "Nothing. It's waiting to be given something."],
     [null, 'Below the wrist, a woman of the Hollow Folk is cutting reeds. She looks at Wren for a long time.'],
     [null, '"You\'ve grown," she says. "The forest still counts you." Then she goes back to her reeds.'],
-    fate('b5') === 'beaten' && !found.cartLost ? [null, "Three children are cutting reeds beside her: the ones who came back up the forest road. None of them looks at the company. One leaves a twist of reed on Wren's boot."] : null,
+    fate('b5') === 'beaten' && !found.cartLost ? [null, "Three of the five children from the cart are cutting reeds beside her. None of them looks at the company. One leaves a twist of reed on Wren's boot."] : null,
     found.cartLost ? [null, 'Along the bank, five places have been cut back to the mud and left. Nobody is cutting reeds in them.'] : null,
   ],
   // Trade in counterfeit relics.
@@ -194,7 +194,7 @@ const PLACES = {
   ],
   // The border is younger than the road (the empire before the kings; Act III, Before the Crown). Proposed; for review.
   boundary: ({ w }) => [
-    [null, "A boundary stone in the long grass, older than any road in the vale. Avarre's lion is cut into one face of it and Veyr's star into the other, both over something worn much smoother."],
+    [null, "A boundary stone in the long grass, beside a road nobody uses any more. Avarre's lion is cut into one face of it and Veyr's star into the other, both over something worn much smoother."],
     w.has('tamsin') ? ['tamsin', "Under both of them: an eagle. Imperial. This was never a border stone. It's a mile-stone, from when the vale was the middle of one country and neither of those names had been thought of."] : ['maud', "Somebody's lion is sitting on somebody's star. The sheep use it for scratching. That's the only treaty that's held."],
     w.has('tamsin') ? ['wren', 'Then whose vale is it?'] : null,
     w.has('tamsin') ? ['tamsin', "The road's. Everybody walked it. That's what a mile-stone is for: so everyone counts the same miles."] : null,

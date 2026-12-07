@@ -20,13 +20,13 @@ export const CARRY = 5; // what one person can carry into a battle (the engine's
 /** things that never go into a battle: they are used between them */
 export const KIT = {
   insignia: { name: 'Old Guard insignia', note: `Promotes a companion of level ${PROMOTE_LEVEL} or more. Used at camp.`,
-    lore: "A tin badge of the old King's road guard, a lance and a lamp. There has been no king to grant rank for twelve years. Whoever pins one on now is deciding that for themselves." },
+    lore: "A tin badge of the old King's Guard, a lance and a lamp: every rank wore it, from the road posts to the king's door. There has been no king to grant rank for twelve years. Whoever pins one on now is deciding that for themselves." },
 };
 
 /** the company's record: things found that are evidence of something, kept for later (Act II reads them) */
 export const RECORD = {
   proclamations: { name: 'two proclamations', lore: "Two copies of the proclamation of King Aldren's death, from the Lamp safehouse. One says the ninth night of spring. The other says the twelfth, and is countersigned by the chamberlain, Oswin Thale. Garran says it was the ninth." },
-  tally: { name: 'an ash-grey tally', lore: "Nailed inside the Ferrier's cage-cart: a buyer's tally for five Hollow Folk children, paid in good silver, and stamped with a grey handprint. The reed-cutter would not touch it." },
+  tally: { name: 'an ash-grey tally', lore: "Nailed inside the Ferrier's cage-cart: a buyer's tally for five Hollow Folk children, paid in good silver, and burned with a grey handprint. The reed-cutter would not touch it." },
   rubbing: { name: 'a rubbing of the toll board', lore: "From the Spine checkpoint. Under Vantry's paint: 'By leave of the Crown, free passage to all who walk.' Over it: a copper a head, four for a coffin." },
   cloak: { name: 'a thread of royal weave', lore: "From the cloak on the alehouse wall at Ashby. Eleven winters ago an old man in court shoes took a coat from a widow's door in the snow and left this in its place. One veteran says he was a priest, one says a pedlar, one says a ghost. Tamsin says the weave was made for a queen." },
   plate: { name: 'the word on the bronze plate', lore: "From the lamp-house in the city with no name. In the old tongue the coronation rite still uses, it is the word for king, built backwards: 'the one who is answered'." },
@@ -179,7 +179,7 @@ export const GIFTS = [
     ['tamsin', "This is one of ours. A Lamp's own tome. The warden who kept this house would want it carried, not left."],
     ['garran', '(looking at the second proclamation) That countersign. Oswin Thale. The chamberlain.'],
     ['tamsin', 'You knew him?'],
-    ['garran', 'He was in the room when Aldren died. He knew it was the ninth as well as I do. ...Twelve years, and I never asked him why he signed the twelfth.']] },
+    ['garran', 'He was in the room at Saltmere when Aldren died. He knew it was the ninth as well as I do. ...Twelve years, and I never asked him why he signed the twelfth.']] },
   { id: 'toll-rubbing', place: 'checkpoint', when: (c) => c.w.has('tamsin'), record: 'rubbing', lines: [
     [null, 'Tamsin takes a rubbing of both boards, one over the other, on the same sheet.']] },
   { id: 'cloak', place: 'hamlet-vale', when: (c) => c.s >= 2 && c.w.has('tamsin'), record: 'cloak', lines: [

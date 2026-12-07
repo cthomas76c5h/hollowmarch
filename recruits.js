@@ -163,7 +163,7 @@ export const CAMP = [
     [null, 'Camp. Garran and Dunmore are cleaning their kit side by side and not speaking, which, among soldiers, is a conversation.'],
     ['Captain Edda Dunmore', 'You hold a lance like the old Guard.'],
     ['garran', 'I was the old Guard.'],
-    ['Captain Edda Dunmore', 'My father drilled under one of you. He said the Guard never asked who the king was. Only where.'],
+    ['Captain Edda Dunmore', 'I served under one of you, and my father before me. He said the Guard never asked who the king was. Only where.'],
     ['garran', "Your father was right. It's the worst thing anyone ever said about us."],
     [null, 'They go on cleaning their kit.'],
   ] },
