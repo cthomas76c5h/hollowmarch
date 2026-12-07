@@ -105,6 +105,9 @@ export const WEAPONS = {
     lore: 'The College lit nine lamps for the nine kingdoms whose scholars studied at Avel. Seven of the kingdoms no longer exist. The College still trims all nine wicks every night.' },
   refusal: { name: 'Edric\'s Refusal', kind: 'sword', mt: 4, hit: 85, crit: 0, rng: [1, 1], eff: 'boss', note: '×3 might against anyone who would be king: bosses and commanders.',
     lore: 'The sword of the king who was asked and would not sit. Its grip was never wrapped; it was never carried at a coronation. Somebody hid it in the cellars rather than melt it down, which is the nearest anyone came to remembering him.' },
+  // tenth pass: things that add a verb, not a number
+  boathook: { name: 'Boathook', kind: 'lance', mt: 5, hit: 85, crit: 0, rng: [1, 1], pull: 1, note: 'Drags the foe it hits back one tile, as the bearer steps away.',
+    lore: "An ash pole with an iron hook, from the ferry at the Twin Fords. Odo's men used it to fish people out of the river. It works just as well the other way." },
   oathblade: { name: 'Oathblade', kind: 'sword', mt: 8, hit: 90, crit: 10, rng: [1, 1], note: 'Garran\'s sword, sworn to Aldren III.' },
 };
 /** Things a unit carries that aren't weapons. Using one is the unit's action. */
@@ -115,6 +118,8 @@ export const ITEMS = {
   torch: { name: 'Torch', torch: 3, uses: 3, note: 'Lit: +3 sight until the end of your next phase. The enemy can see the bearer too. Lighting it ends the unit\'s action.' },
   flare: { name: 'Signal Flare', flare: 4, reach: 6, uses: 1, note: 'Fired toward the enemy keep, it bursts 6 tiles out and lights everything within 4 tiles of the burst until the end of your next phase, for both sides. Forests still hide. Firing it ends the unit\'s action.' },
   spyglass: { name: 'Spyglass', sight: 2, tool: true, note: '+2 sight while carried. Never used up.' },
+  pavise: { name: 'Pavise', tool: true, ward: true, note: 'While carried: arrows and spells from 2 or more tiles away do half damage.',
+    lore: 'A tall shield with a prop at the back, made for standing behind while someone shoots at you. Old guard issue, for sieges.' },
   // relics: carried, never used up. Their effects work from the bag.
   seal: { name: 'Seal of the Last Marshal', relic: true, note: 'Allies next to the bearer get +2 Def and +2 Res.',
     lore: 'A silver signet worn smooth. The marshals sealed their orders with it so their men would know an order came from someone who would be standing beside them when it was carried out.' },
@@ -151,6 +156,10 @@ export const ARTS = {
 export const artOf = (u) => (u && u.side === 'blue' && CLASSES[u.cls]?.tier && ARTS[u.look]?.id) || null;
 /** The art's entry in ARTS, by look, for a unit that has one. */
 export const artInfo = (u) => (artOf(u) ? ARTS[u.look] : null);
+/** Paid loyalty (Vantry, the tenth pass): a foe with `pays` pays the soldiers within that many tiles of him, and they
+ *  fight harder for it. Returns 1 if u is fighting inside a paymaster's ring (not the paymaster himself). */
+export const PAID = { dmg: 2, hit: 10 };
+export const isPaid = (B, u) => !!B.units && B.units.some((v) => v !== u && !v.dead && v.side === u.side && v.pays && manhattan(v.x, v.y, u.x, u.y) <= v.pays);
 /** Marked by Tamsin's Insight, and still marked. */
 export const isMarked = (B, u) => u.marked != null && (B.ph || 0) <= u.marked;
 /** Overwatch: the tiles a unit of `side` must stop on (within Maud's zone, if she's against them), or null. */
@@ -681,7 +690,7 @@ function fromSpec(B, id, side, spec, x, y) {
   const o = typeof spec === 'string' ? { cls: spec } : spec;
   const u = makeUnit(id, side, o.cls, x, y, o.extra || KITS[B.R.kits]?.[o.cls] || KITS[B.R.kits]?.[baseClass(o.cls)] || [], o.items || null); // a promoted class takes its base class's kit
   for (const [k, v] of Object.entries(o.boost || {})) { u[k] += v; if (k === 'hp') u.maxhp += v; }
-  for (const k of ['name', 'look', 'boss', 'quote', 'tag', 'stay', 'talk', 'guest', 'bound']) if (o[k] != null) u[k] = o[k];
+  for (const k of ['name', 'look', 'boss', 'quote', 'tag', 'stay', 'talk', 'guest', 'bound', 'pays']) if (o[k] != null) u[k] = o[k];
   if (u.bound) u.moved = true; // in chains: can't act until an ally reaches them
   if (o.level != null) u.level = o.level;
   else if (side === 'red' && B.foeLevel) u.level = B.foeLevel + (o.boss ? 3 : 0);
@@ -956,26 +965,27 @@ export function triangle(B, a, d) {
 /** Does a's weapon break d's kind (armour, horse)? */
 export const effective = (a, d) => { const e = weaponOf(a).eff; return !!e && (e === 'boss' ? !!(d.boss || d.lead) : e === CLASSES[d.cls].move); };
 /** One strike by `a` on `d`, who stands on terrain `dCh`: damage, shown hit %, crit %. */
-export function strikeStats(B, a, d, dCh) {
-  const R = B.R, w = weaponOf(a), T = TERRAIN[dCh], tri = triangle(B, a, d);
+export function strikeStats(B, a, d, dCh, dist = manhattan(a.x, a.y, d.x, d.y)) {
+  const R = B.R, w = weaponOf(a), T = TERRAIN[dCh], tri = triangle(B, a, d), paid = isPaid(B, a) ? 1 : 0;
   const power = (w.magic ? a.mag : a.str) + w.mt * (effective(a, d) ? 3 : 1) + tri * R.triDmg;
   const armour = (w.magic ? d.res : d.def) + T.def + relicBonus(B, d);
   const raw = R.defMode === 'pct' ? Math.round((power * 20) / (20 + armour)) : power - armour;
   const mk = isMarked(B, d) ? 1 : 0; // Insight: Tamsin has shown everyone where it's weak
+  const sum = raw + mk * ARTS.tamsin.dmg + paid * PAID.dmg, warded = dist >= 2 && carries(d, 'pavise'); // a pavise halves what comes from afar
   return {
     mercy: !!w.mercy,
-    dmg: Math.max(R.minDmg, raw + mk * ARTS.tamsin.dmg),
-    hit: clamp(w.hit + a.skl * 2 + tri * R.triHit + crownBonus(B, a) + mk * ARTS.tamsin.hit - (d.spd * 2 + T.avo), 0, 100),
+    dmg: Math.max(R.minDmg, warded ? Math.floor(sum / 2) : sum),
+    hit: clamp(w.hit + a.skl * 2 + tri * R.triHit + crownBonus(B, a) + mk * ARTS.tamsin.hit + paid * PAID.hit - (d.spd * 2 + T.avo), 0, 100),
     crit: clamp(w.crit + (CLASSES[a.cls].crit || 0) + (a.skl >> 1) - (d.skl >> 1), 0, 100),
   };
 }
 /** Both sides of an exchange: A is the attacker's strike, D the counter (null if none). */
 export function forecastAt(B, a, aCh, d, dCh, dist) {
-  const R = B.R, A = strikeStats(B, a, d, dCh);
+  const R = B.R, A = strikeStats(B, a, d, dCh, dist);
   A.n = a.spd - d.spd >= R.doubleAt ? 2 : 1;
   let D = null;
   if (R.counter && canHit(B, d, dist)) {
-    D = strikeStats(B, d, a, aCh);
+    D = strikeStats(B, d, a, aCh, dist);
     D.n = d.spd - a.spd >= R.doubleAt ? 2 : 1;
   }
   return { A, D };
@@ -1031,6 +1041,16 @@ export function exchange(B, a, d, f) {
       dst.dead = true;
       src.st.kills++;
       ev.push({ type: 'die', uid: dst.id });
+    }
+  }
+  // the Boathook: if the attacker's hook bit, it steps back a tile and drags the foe into the tile it left
+  if (weaponOf(a).pull && !a.dead && !d.dead && ev.some((e) => e.type === 'strike' && e.src === a.id && e.hit)) {
+    const bx = a.x + Math.sign(a.x - d.x), by = a.y + Math.sign(a.y - d.y), ok = (u, x, y) => x >= 0 && y >= 0 && x < B.M.w && y < B.M.h && !unitAt(B, x, y) && COST[CLASSES[u.cls].move][tileAt(B, x, y)] !== Infinity;
+    if (ok(a, bx, by) && COST[CLASSES[d.cls].move][tileAt(B, a.x, a.y)] !== Infinity) {
+      const from = [d.x, d.y], to = [a.x, a.y];
+      [a.x, a.y] = [bx, by]; [d.x, d.y] = to;
+      B.threat = null; B.cache.clear();
+      ev.push({ type: 'pull', src: a.id, dst: d.id, step: [bx, by], from, to });
     }
   }
   if (B.levels) {
@@ -1476,7 +1496,11 @@ function planUnit(B, u, P, foes, maps) {
     // a holding army returns to its posts; it still strikes whatever comes within reach
     const key = `post${u.id}`;
     goal = B.kf[key] || (B.kf[key] = field(B, u, [{ x: u.post[0], y: u.post[1] }]));
-  } else if (healer && friends.length) goal = field(B, u, friends);
+  } else if (healer && friends.length) {
+    // Sanctuary: Ansel goes where the wounded are, since his heal reaches everyone near him
+    const hurt = artOf(u) === 'sanctuary' ? friends.filter((v) => v.hp < v.maxhp) : [];
+    goal = field(B, u, hurt.length ? hurt : friends);
+  }
   else {
     const key = `g${CLASSES[u.cls].move}:${foes.map((e) => e.id).join(',')}`;
     goal = B.cache.get(key);
@@ -1550,7 +1574,10 @@ function planUnit(B, u, P, foes, maps) {
       const raid = S === 2 && e.y * w + e.x === hk ? 60 * o.kill + 45 * Math.min(1, o.dealt / e.hp) : 0;
       // a foe blocking their own keep is the door to winning by seizure: break it
       const door = S && e.y * w + e.x === ek ? 25 * o.kill + 15 * Math.min(1, o.dealt / e.hp) : 0;
-      const s = o.dealt * vE + P.kill * o.kill * vE - P.risk * (o.taken + P.death * o.die * vU) + raid + door + p;
+      // the Boathook: worth most against someone who means to stay put (a boss on his keep, a paymaster in his ring)
+      // (dragging a paid soldier out of the ring, or the paymaster away from his men, is worth more than a few points of damage)
+      const hook = WEAPONS[u.items[k].id].pull && o.kill < 0.9 ? (1 - o.kill) * (e.pays ? 12 : isPaid(B, e) ? 8 : e.boss || e.stay ? 5 : 0) : 0;
+      const s = o.dealt * vE + P.kill * o.kill * vE - P.risk * (o.taken + P.death * o.die * vU) + raid + door + hook + p;
       if (s > best.score) best = { uid: u.id, to: i, kind: 'attack', target: e.id, weapon: k, score: s };
       }
     }

@@ -143,6 +143,28 @@ export function promotionLines(key, short, to) {
   return [...(L[key] || [[null, `Wren pins the old guard's badge on ${short}. Nobody in the company says much. Nobody needs to.`]]), [null, `${short} is now a ${cls}.`]];
 }
 
+// ---------------------------------------------------------------- the first battle after rank
+// The first time one of the six goes into battle promoted, they say what has changed, in their own words, so the
+// player walks onto the field already thinking about how to use it (the tenth pass: a chance to show it off).
+export const ART_CUES = {
+  garran: [['garran', "Stay close to me today. Anyone standing beside me, I'll take the worst of it."]],
+  maud: [['maud', "Anything that comes within two lengths of me stops there. Let them try to run past."]],
+  wren: [['wren', "When someone's done, look to me. I'll send them in again."]],
+  ansel: [['ansel', "Keep together where I can reach you. One prayer carries to all of you now."]],
+  corlis: [['corlis', "I hit, and then I'm gone. Don't wait for me to stand still."]],
+  tamsin: [['tamsin', "Point me at the one you want dead. I'll show everyone where it's thin."]],
+};
+/** the cues owed by the promoted among these specs (each said once, ever) */
+export function artCues(save, specs) {
+  save.cued = save.cued || {};
+  const out = [];
+  for (const sp of specs) {
+    if (!sp.look || !ART_CUES[sp.look] || save.cued[sp.look] || !(E.CLASSES[sp.cls] && E.CLASSES[sp.cls].tier)) continue;
+    save.cued[sp.look] = 1; out.push(...ART_CUES[sp.look]);
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------- gifts: what the march gives, once each
 // place: the place id; when(c): c = { s, w, fate, found, flags, revisit }; then items into the packs, a record, lines.
 export const GIFTS = [
@@ -202,7 +224,7 @@ export function giftsAt(save, placeId, c) {
 export const SPOILS = {
   // the first insignia comes with the fords, so the first promotion lands before Greywater and Greywater can show it off
   // (DIRECTION.md, the tenth pass); still three in Act I: this, band b4, and the Wennick reeve's badge
-  'chapter:smoke': ['handaxe', 'insignia'],
+  'chapter:smoke': ['handaxe', 'insignia', 'boathook'], // the boathook: the fords' ferry, and the answer to a man who won't leave his keep
   'chapter:greywater': ['gilded'],
   'band:b4:joined': ['insignia'], 'band:b4:beaten': ['insignia'],
   'band:b7:beaten': ['horseslayer'], // against Veyr's riders at Crownfall

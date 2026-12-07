@@ -281,6 +281,12 @@ export class Tactics {
       this.wash(ctx, hit, HM.P.R, HM.P.S, now);
       if (this.mode === 'move') this.drawPath(ctx);
     }
+    // a paymaster inspected: the ring of tiles where his soldiers fight for his coin (engine.js isPaid)
+    if (this.mode === 'idle' && this.inspect && this.inspect.pays && !this.inspect.dead) {
+      const v = this.inspect, ring = new Set();
+      for (let y = 0; y < B.M.h; y++) for (let x = 0; x < B.M.w; x++) if (E.manhattan(x, y, v.x, v.y) <= v.pays) ring.add(this.idx(x, y));
+      this.wash(ctx, ring, HM.P.Y, HM.P.F, now);
+    }
     if (this.mode === 'target') {
       const t = this.targets.list[this.targets.i];
       this.wash(ctx, new Set([this.idx(t.x, t.y)]), this.targets.kind === 'attack' ? HM.P.R : HM.P.b, HM.P.w, now);
@@ -293,7 +299,9 @@ export class Tactics {
     // units, back to front, with the ground's say over their feet
     S.drawUnits(ctx, now, {
       mapFor: (u) => (u.moved && u.side === B.side && B.side === 'blue' && this.mode !== 'banner' ? SPENT : null),
-      decorate: (c, u, X, Y, w) => { if (!u.lead) return; const cX = X + 3 + (w - 24) / 2, cY = Y + 3; c.fillStyle = HM.P.Y; c.fillRect(cX, cY, 3, 1); c.fillRect(cX, cY - 1, 1, 1); c.fillRect(cX + 2, cY - 1, 1, 1); }, // a small crown over each commander
+      decorate: (c, u, X, Y, w) => {
+        if (!u.dead && E.isPaid(B, u)) { const cX = X + w - 7, cY = Y + 2; c.fillStyle = HM.P.K; c.fillRect(cX - 1, cY - 1, 5, 5); c.fillStyle = HM.P.Y; c.fillRect(cX, cY, 3, 3); c.fillStyle = HM.P.F; c.fillRect(cX + 1, cY + 1, 1, 1); } // paid: a coin over the head
+        if (!u.lead) return; const cX = X + 3 + (w - 24) / 2, cY = Y + 3; c.fillStyle = HM.P.Y; c.fillRect(cX, cY, 3, 1); c.fillRect(cX, cY - 1, 1, 1); c.fillRect(cX + 2, cY - 1, 1, 1); }, // a small crown over each commander
     });
     this.field.front(ctx);
     S.drawOver(ctx, now);
@@ -345,10 +353,12 @@ export class Tactics {
     const B = this.B, [cx, cy] = this.cursor, right = cx * 16 + this.x0 < 160;
     const u = this.unitAt(cx, cy);
     if (u) {
-      const x = right ? 206 : 6, name = u.name || (u.side === 'red' ? FOE[u.look] || 'Grey Pennant' : E.CLASSES[u.cls].name);
-      HM.panel(p, x, 6, 108, 42);
+      const tag = E.artInfo(u) ? E.artInfo(u).name.toLowerCase() : u.pays ? 'pays his men' : E.isPaid(B, u) ? 'paid' : ''; // the art, or Vantry's ring
+      const cl = `${E.CLASSES[u.cls].name.toLowerCase()}  lv ${u.level}`, W = Math.max(108, tag ? HM.textWidth(cl) + HM.textWidth(tag) + 26 : 0);
+      const x = right ? 314 - W : 6, name = u.name || (u.side === 'red' ? FOE[u.look] || 'Grey Pennant' : E.CLASSES[u.cls].name);
+      HM.panel(p, x, 6, W, 42);
       HM.text(p, name.length > 18 ? name.slice(0, 18) : name, x + 8, 11, 'k');
-      HM.text(p, `${E.CLASSES[u.cls].name.toLowerCase()}  lv ${u.level}`, x + 8, 21, 'x');
+      HM.text(p, cl, x + 8, 21, 'x'); if (tag) HM.text(p, tag, x + W - 8 - HM.textWidth(tag), 21, E.artInfo(u) ? 'T' : 'a');
       HM.text(p, 'hp', x + 8, 32, 'k'); HM.hpBar(p, x + 22, 34, this.S.hpOf(u), u.maxhp, 50, u.side === 'blue' ? 'T' : 'R');
       HM.text(p, `${this.S.hpOf(u)}`, x + 80, 32, 'k');
     }
@@ -377,7 +387,7 @@ export class Tactics {
       row('crit', `${f.A.crit}`, f.D ? `${f.D.crit}` : '-', 3);
       const tri = E.triangle(B, u, t);
       if (tri) HM.text(p, tri > 0 ? '▲' : '▼', X + 88, 35, tri > 0 ? 'T' : 'R');
-      HM.text(p, E.weaponOf(u).name, X + 8, 70, 'x');
+      HM.text(p, `${E.weaponOf(u).name}${E.weaponOf(u).pull ? ': drags' : ''}`, X + 8, 70, E.weaponOf(u).pull ? 'T' : 'x');
     } else if (T.kind === 'heal') {
       HM.text(p, `heal ${nm(t)}`, X + 8, 11, 'k'); HM.text(p, `+${E.healAmount(B, u, t)} hp`, X + 8, 24, 'T');
     } else if (T.kind === 'rally') {

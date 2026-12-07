@@ -95,3 +95,32 @@ test('the AI uses every art when it pays', () => {
   B2.units[1].moved = true;
   assert.equal(E.aiAction(B2, E.POLICIES.tactician).kind, 'rally');
 });
+
+// ---------------------------------------------------------------- the Fire Emblem slice: items with verbs, Vantry's ring
+test('Boathook: a hit drags the foe into the tile the bearer steps back from', () => {
+  const B = field([{ cls: 'rider', items: ['boathook'] }], [{ cls: 'warden', boost: { hp: 40 } }], [[4, 4], [5, 4]]);
+  const [a, d] = B.units;
+  B.dice = Array(20).fill(0); // every blow lands
+  const ev = E.exchange(B, a, d, E.forecast(B, a, 4, 4, d));
+  assert.ok(ev.some((e) => e.type === 'pull'));
+  assert.deepEqual([a.x, a.y, d.x, d.y], [3, 4, 4, 4]);
+});
+
+test('Pavise: blows from 2 or more tiles away do half damage; close ones do not', () => {
+  const B = field([{ cls: 'warden', items: ['lance', 'pavise'] }], ['archer', 'reaver'], [[4, 4], [6, 4], [5, 4]]);
+  const [w, archer, reaver] = B.units;
+  const far = E.strikeStats(B, archer, w, '.', 2), bare = (w.items.splice(1, 1), E.strikeStats(B, archer, w, '.', 2));
+  assert.equal(far.dmg, Math.floor(bare.dmg / 2));
+  w.items.push({ id: 'pavise', uses: null });
+  assert.equal(E.strikeStats(B, reaver, w, '.', 1).dmg, (w.items.pop(), E.strikeStats(B, reaver, w, '.', 1)).dmg);
+});
+
+test("Paid loyalty: Vantry's soldiers fight harder within his ring, not outside it, and not Vantry himself", () => {
+  const B = field(['warden'], [{ cls: 'warden', pays: 3, boss: true }, 'reaver'], [[9, 9], [2, 2], [4, 2]]);
+  const [blue, vantry, soldier] = B.units;
+  const inRing = E.strikeStats(B, soldier, blue, '.');
+  soldier.x = 9; soldier.y = 2;
+  const out = E.strikeStats(B, soldier, blue, '.');
+  assert.equal(inRing.dmg - out.dmg, E.PAID.dmg);
+  assert.ok(!E.isPaid(B, vantry));
+});

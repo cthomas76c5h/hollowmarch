@@ -19,6 +19,7 @@ export const WARES = [
   { id: 'killing', price: 1100, at: 0, says: 'A thin, wicked edge. I keep it on the wall so people ask about it.' },
   { id: 'silver', price: 1600, at: 0, says: "A knight's blade, from the Saltmere armoury the night it burned. I'd want it to go to someone who'd use it." },
   { id: 'horseslayer', price: 550, at: 1, says: 'Odo had riders. Vantry has more.' },
+  { id: 'pavise', price: 600, at: 1, says: "Vantry's archers shoot from the wall. Stand behind this, and let them. Arrows from afar, half the bite." },
   { id: 'hammer', price: 500, at: 1, says: 'For opening doors and men in plate. Same thing, mostly.' },
   { id: 'gale', price: 500, at: 1, says: 'The College sends me these to sell. I do not ask how they get here.' },
   { id: 'thunder', price: 650, at: 1, says: 'Loud. Hits hard. Misses often. Like my brother.' },
@@ -26,6 +27,9 @@ export const WARES = [
   { id: 'insignia', price: 2500, at: 2, one: true, says: "My own. I kept it twelve years for the day somebody deserved it. Pay me what it's worth and decide that for yourself." },
 ];
 const UNIQUE = new Set(['oathblade', 'gilded', 'lamplight', 'mercy', 'refusal', 'sovereign', 'insignia']); // never bought back
+/** after the fords, before Greywater: Hob tells the company the one thing worth knowing about Vantry (the tenth pass) */
+const HOB_ON_VANTRY = [['Hob Pellam', "Greywater, is it. Vantry pays his garrison by the hour, in that new coin of his. Men fight hard standing next to the man who pays them."],
+  ['Hob Pellam', "Draw them off him and they're just tired men in the rain. That's not advice. Advice costs extra."]];
 export const priceOf = (id) => (WARES.find((w) => w.id === id) || {}).price || 300;
 export const sellPrice = (id) => Math.floor(priceOf(id) / 2);
 export const canSell = (it) => !UNIQUE.has(it.id) && !KIT[it.id];
@@ -35,7 +39,7 @@ export class Shop {
   constructor({ save, stage, members, done }) {
     initKit(save); save.coin = save.coin || 0; save.bought = save.bought || {};
     this.save = save; this.stage = stage; this.members = members; this.done = done;
-    this.tab = 'buy'; this.i = 0; this.talk = new Dialogue([['Hob Pellam', this.greeting()]], { dim: 0.2 });
+    this.tab = 'buy'; this.i = 0; this.talk = new Dialogue([['Hob Pellam', this.greeting()], ...(stage === 1 ? HOB_ON_VANTRY : [])], { dim: 0.2 });
   }
   greeting() {
     const fresh = WARES.filter((w) => w.at === this.stage && w.at > 0);

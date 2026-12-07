@@ -90,7 +90,7 @@ with sync_playwright() as p:
             if goal and not pg.evaluate('H.failed()') and not pg.evaluate(f'!!H.save().flags.{goal}'): break  # stuck on the road: report it as it stands
         m = pg.evaluate('H.metrics()')
         m['errors'] = errs[:10]
-        log = [e for e in pg.evaluate('H.log') if e['type'] in ('battle', 'promote', 'promotable', 'campaign-failed', 'band-avoided', 'camp')]
+        log = [e for e in pg.evaluate('H.log') if e['type'] in ('battle', 'promote', 'promotable', 'campaign-failed', 'band-avoided', 'camp', 'kit', 'buy')]
         (out / f'{name}{"-classic" if MODE == "classic" else ""}-{seed}.json').write_text(json.dumps({'metrics': m, 'log': log}, indent=1), encoding='utf-8')
         if SNAP:
             sv = pg.evaluate('H.snapshot()')

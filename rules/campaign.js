@@ -198,7 +198,7 @@ export const CHAPTERS = [
         { at: [24, 15], ev: { event: 'The Night of Saltmere', source: 'Fishers at Greywater point' }, title: 'A fishers\' hamlet', item: 'horseslayer', text: '"A Veyrian ship anchored off the point last week. Violet sails. They were asking after a girl of seventeen with a silver mark on her left hand."' },
       ],
     },
-    goal: 'Fell Lord Mercer Vantry, or hold his castle keep through a whole enemy phase. The garrison keeps to its posts until you come close.',
+    goal: 'Fell Lord Mercer Vantry, or hold his castle keep through a whole enemy phase. The garrison keeps to its posts until you come close. Within 2 tiles of Vantry his soldiers are paid, and fight harder (a coin over their heads).',
     blue: [
       WREN,
       MILITIA('rider', 'Tobin the Drover', ['lance', 'javelin']),
@@ -212,7 +212,8 @@ export const CHAPTERS = [
       CORLIS,
     ],
     red: [
-      { ...who('vantry'), items: ['gilded', 'vulnerary'], boost: { hp: 6, def: 2, skl: 3 }, boss: true, quote: 'Feel the weight of it! A crown makes a king. Nothing else ever has.' },
+      // pays: 2 (engine.js isPaid): his soldiers within 2 tiles of him fight harder, for his melted coin
+      { ...who('vantry'), items: ['gilded', 'vulnerary'], boost: { hp: 6, def: 2, skl: 3 }, boss: true, pays: 2, quote: 'Feel the weight of it! A crown makes a king. Nothing else ever has.' },
       { cls: 'warden', look: 'vantry' },
       { cls: 'archer', look: 'vantry' },
       { cls: 'archer', look: 'vantry' },
@@ -252,7 +253,7 @@ export const CHAPTERS = [
       ['garran', 'Because I\'m not. And there were two cradles.'],
       ['herald', 'Riders! Violet banners on the vale road! Veyr has crossed the border!'],
     ],
-    lose: [[null, 'Greywater\'s gate holds, and the false king is crowned again at dawn. (Try again: the slayer blades in the villages make short work of his Wardens.)']],
+    lose: [[null, 'Greywater\'s gate holds, and the false king is crowned again at dawn. (Try again: the slayer blades in the villages make short work of his Wardens, and his soldiers are only paid while they stand near him.)']],
   },
   {
     act: 1,

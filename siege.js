@@ -13,12 +13,13 @@ const MOAT = [...Array.from({ length: 8 }, (_, k) => [11 + k, 6]), ...Array.from
 
 export const SIEGE = {
   turnLimit: 30, // a shut gate costs time: six more turns than the open-field chapter had
-  goal: "Fell Lord Mercer Vantry, or hold his keep through a whole enemy phase. The drawbridge is up: open the sluice by the sea, win over the captain at the bridge foot (Tamsin), or wait for Vantry to come out.",
+  goal: "Fell Lord Mercer Vantry, or hold his keep through a whole enemy phase. The drawbridge is up: open the sluice by the sea, win over the captain at the bridge foot (Tamsin), or wait for Vantry to come out. Within 2 tiles of Vantry his soldiers are paid, and fight harder (a coin over their heads): draw them off him.",
   intro: [
     [null, 'Greywater, in the rain. The drawbridge is up, and the moat is the width of a river.'],
     ['garran', "He's pulled the bridge. We'll not get a ladder across that water."],
     ['maud', "There's a sluice on the sea wall. Old one. My cousin's man says the moat used to drain out to the sea through it, before Vantry's time."],
     ['tamsin', "And the captain at the bridge foot is Edda Dunmore. Old Guard. She's been paid in Vantry's coin for a year. I wonder if she's ever turned one over."],
+    ['garran', "Look at the walls. They crowd round him like gulls round a herring boat. Near him, they're paid. Away from him, they're men in the rain."],
   ],
   visits: [
     { at: [18, 7], title: 'The sluice-gate', text: "An iron wheel on the sea wall, older than the castle: imperial work, gold in the joints. It turns, slowly. Somewhere under the bridge a gate opens to the sea, and the moat begins to run out.",

@@ -94,7 +94,7 @@ window.H = (() => {
       if (a && B.side === 'blue') acts++; // one of the player's own moves: a decision
       const evs = a ? E.apply(B, a) : E.endPhase(B);
       if (a && B.side === 'blue' && E.artOf(B.units[a.uid])) { const k = `${E.artOf(B.units[a.uid])}:${a.kind}`; artActs[k] = (artActs[k] || 0) + 1; } // what the promoted six actually do
-      for (const e of evs) { const k = e.type === 'heal' && e.by === 'sanctuary' ? 'sanctuary' : ['rally', 'mark', 'breach'].includes(e.type) ? e.type : null; if (k) arts[k] = (arts[k] || 0) + 1; }
+      for (const e of evs) { const k = e.type === 'heal' && e.by === 'sanctuary' ? 'sanctuary' : ['rally', 'mark', 'breach', 'pull'].includes(e.type) ? e.type : null; if (k) arts[k] = (arts[k] || 0) + 1; }
       for (const e of evs) if (e.type === 'die' && B.units[e.uid].side === 'red') { kills.red++; if (B.units[e.uid].boss) { bossFell = { phase: B.side, turn: B.turn, by: a ? (B.units[a.uid] || {}).name || null : null }; snap(`${title}: ${B.units[e.uid].name || 'their captain'} falls, turn ${B.turn}${bossFell.by ? `, to ${bossFell.by}` : ''}`, 'boss'); } }
       if (D.shots) for (const e of evs) {
         const u = B.units[e.uid];
@@ -157,13 +157,19 @@ window.H = (() => {
         if (s.menu) { choose(s.menu); s.confirm(); continue; }
         if (!firstPromotable && G.company().some((sp) => P.canPromote(G.save, sp.name, sp.cls).ok)) { firstPromotable = { steps: G.save.steps, stage: stageOf(), won: (G.save.chron || {}).wins, who: G.company().filter((sp) => P.canPromote(G.save, sp.name, sp.cls).ok).map((sp) => sp.name) }; ev('promotable', firstPromotable); }
         if (D.promote !== false) promoteReady(); // a player looks at the company screen when the badge shows
+        kitUp();
         return 'idle';
       }
       if (k === 'battle') { autoBattle(s); continue; }
       if (k === 'muster') { ev('muster', { cap: s.cap, people: s.people.length, went: [...s.picks] }); snap(`${s.title || 'who goes'}: ${s.picks.size} of ${s.people.length}`, 'muster'); s.march(); continue; } // keeps the last choice (muster.js)
       if (k === 'camp') { drainTalk(s, 'camp'); continue; }
       if (k === 'interior') { doInterior(s); continue; }
-      if (k === 'shop') { ev('shop', { coin: G.save.coin }); s.talk = null; s.cancel(); continue; } // looks at the wall, buys nothing (yet)
+      if (k === 'shop') { // looks at the wall; buys a pavise before Greywater if it can (the tenth pass's one purchase)
+        const has = (id) => (G.save.packs || []).some((i) => i.id === id) || Object.values(G.save.roster || {}).some((r) => (r.items || []).some((i) => i.id === id));
+        const w = s.wares().find((x) => x.id === 'pavise');
+        if (w && !has('pavise') && (G.save.coin || 0) >= w.price) { G.save.coin -= w.price; P.stow(G.save, 'pavise'); ev('buy', { id: 'pavise', coin: G.save.coin }); }
+        ev('shop', { coin: G.save.coin }); s.talk = null; s.cancel(); continue;
+      }
       if (k === 'interlude' || k === 'title') { s.update && s.update(5000); s.confirm(); continue; }
     }
     return 'stuck';
@@ -221,6 +227,22 @@ window.H = (() => {
         snap(`${name} promoted: ${E.CLASSES[to].name}`, 'promote', panel({ promotion: { name, look: sp.look, from: sp.cls, to, before: st(sp.cls), after: st(to) } })); }
     }
     return out;
+  }
+  /** what a player does with a new find: hand it to someone who can use it (the tenth pass's items with verbs) */
+  function kitUp() {
+    const WANT = { boathook: ['Sir Garran Vale', 'Tobin the Drover', 'Hollow Shield'], pavise: ['Wren', 'Maud Fenner', 'Sir Garran Vale'] }, sv = G.save;
+    for (const [id, names] of Object.entries(WANT)) {
+      const k = (sv.packs || []).findIndex((it) => it.id === id); if (k < 0) continue;
+      for (const n of names) {
+        const sp = G.company().find((x) => x.name === n); if (!sp) continue;
+        const kit = (sp.items || []).map((it) => (typeof it === 'object' ? { ...it } : { id: it, uses: E.ITEMS[it] ? E.ITEMS[it].uses ?? null : null }));
+        if (kit.length >= P.CARRY || (E.WEAPONS[id] && !E.WIELD[sp.cls].includes(E.WEAPONS[id].kind))) continue;
+        kit.push(sv.packs.splice(k, 1)[0]);
+        const r = (sv.roster[n] = sv.roster[n] || { level: sp.level || 1, xp: 0, gains: {} });
+        r.items = kit; r.issued = [...new Set([...(r.issued || []), ...(sp.items || []).map((i) => (typeof i === 'object' ? i.id : i))])];
+        ev('kit', { name: n, id }); break;
+      }
+    }
   }
   async function init() {
     E = await import('/rules/engine.js');

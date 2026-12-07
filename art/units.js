@@ -35,6 +35,35 @@
     '..KKK..KKK.KKK..KKK.....',
   ];
 
+  // Garran, promoted (paladin): the same knight, given rank by the march. A gold plume on the helm, a pennon on the lance,
+  // and a caparison in the company's Mist, trimmed gold, over the bay. Hand-placed over the v2 sprite, pixel for pixel.
+  const garranPaladin = [
+    '..............W.........',
+    '........KK...KwKKK......',
+    '.......KYYK..KUKYYK.....',
+    '......KYYKKK.KxKYK......',
+    '........KmmLKKxKK.......',
+    '........KLLPPKxK........',
+    '........KLpPPKxK........',
+    '.........KqpPKxK.KK.....',
+    '.......KtKqqKKxKKRRK....',
+    '......KtTmVVmPPKkRRRK...',
+    '.....KtTTmVYVmPPkRKRRK..',
+    '....KtTTTKVVVKKKkRRRRRRK',
+    '...KtTTTTKkkkKRRkRRKKrSK',
+    '..KtTTTtKUUUUUUUUURKKsK.',
+    '.KtTTttKUUUkUUUUUUUK....',
+    'KkKttKrrUUUKUUUUUUK.....',
+    'KkKKrrrrYUYUYUYUrrK.....',
+    'KkKKsrrrrrrrrrrrrsK.....',
+    'KkKKrrKsK..KsK.KrrK.....',
+    'KK.KrKKsK..KsK..KrK.....',
+    '..KrK.KsK..KsK..KrK.....',
+    '..KsK..KsK.KsK..KsK.....',
+    '..KxK..KxK.KxK..KxK.....',
+    '..KKK..KKK.KKK..KKK.....',
+  ];
+
   // The reluctant heir: slight, one oversized steel pauldron chased in gold, a too-big Sage cloak, short blade low.
   const wren = [
     '........................',
@@ -269,6 +298,7 @@
 
   HM.units = {
     garran: [garran, bob(garran, 12)],
+    'garran+': [garranPaladin, bob(garranPaladin, 12)], // promoted: sprites.js uses '<name>+' for the promoted form
     wren: [wren, bob(wren, 12)],
     seraphine: [seraphine, bob(seraphine, 12)],
     tamsin: [tamsin, bob(tamsin, 12)],

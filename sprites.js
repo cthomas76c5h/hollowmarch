@@ -23,7 +23,8 @@ export function spriteOf(u) {
 function makeSprite(u) {
   const units = HM.units || {}, troops = HM.troops || {};
   const named = NAMED[u.name];
-  if (named) return { frames: units[named] || null, map: null };
+  // the promoted form, where one has been drawn ('<name>+'); otherwise the same figure as before rank
+  if (named) return { frames: (BASE[u.cls] && units[named + '+']) || units[named] || null, map: null };
   // anyone else: the faction their look belongs to, or (for looks of the later acts) the side's default company
   const faction = FACTION_OF[u.look] || (u.side === 'red' ? 'pennant' : 'guard');
   const cls = BASE[u.cls] || u.cls;

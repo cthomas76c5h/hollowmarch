@@ -18,7 +18,7 @@ import { VALE, RIDERS } from './vale.js';
 import { hiddenLines, visit, goatLines, earlyLines } from './explore.js';
 import { Interior } from './interior.js';
 import { ROOMS } from './rooms.js';
-import { fielded, keep, spoils, giftsAt, stow, initKit, note, share, SHARE } from './progress.js';
+import { fielded, keep, spoils, giftsAt, stow, initKit, note, share, SHARE, artCues } from './progress.js';
 import { CompanyView } from './companyview.js';
 import { Shop } from './shop.js';
 import { MODES, isClassic, absent, fieldable, bury, lost, LAST_WORDS } from './classic.js';
@@ -158,7 +158,7 @@ const LINES = {
   greywater: () => [[null, 'Greywater. The grey banner is down from the keep, and the tenants are taking the old coin back out of the furnace.']],
 };
 const BATTLES = {
-  smoke: { field: 'ford', march: 'march on the fords', after: [[null, 'The fords are held. The road south is open.'], [null, 'The company turns for home at dusk, carrying its wounded.']] },
+  smoke: { field: 'ford', march: 'march on the fords', after: [[null, 'The fords are held. The road south is open.'], [null, "Odo's strongbox is full of bright new coin, still sharp at the edges. Greywater coin: Vantry has been paying the Pennants to hold the fords."], [null, 'The company turns for home at dusk, carrying its wounded.']] },
   greywater: { field: 'greywater', march: 'lay siege to greywater', after: [[null, 'Greywater has fallen. The Spine checkpoint stands unguarded, and beyond it, Crownfall vale.']] },
   crownfall: { field: 'crownfall', march: 'hold the vale', after: [[null, "Crownfall is held. The violet banners are gone over the border, and the King's Star stands a little higher every night."], [null, 'The company has one more night in Hollowmarch before the road to the capital.']] },
 };
@@ -341,6 +341,7 @@ function fightBand(band, opts, specs) {
     intro: opts.intro || (P.cart && P.cart.intro) || [['wren', 'Shields up. Nobody chases them into the trees.']],
     win: [], lose: [[null, 'The company falls back up the road, carrying its wounded.']], fall: lastWords, restart: () => startBand(band, opts),
   };
+  chapter.intro = [...chapter.intro, ...artCues(save, chapter.blue)]; // the newly promoted say what's changed
   const log = battleLog('band', def.id), then = opts.then || ((lines) => startWorld(afterBattle(lines)));
   screen = new Tactics({ field: f, map, chapter, seed: 23 + BANDS.indexOf(def), onEvents: listen(log), onEnd: (who, B) => {
     const s = save.bands[def.id];
@@ -429,6 +430,7 @@ function fightChapter(id, fieldId, specs) {
   if (id === 'smoke') chapter.intro = [...FORDS_INTRO, ...ch.intro.slice(2)]; // the village has already seen the smoke
   if (id === 'greywater') chapter = siege(chapter);
   if (id === 'crownfall') chapter = vale(chapter);
+  chapter.intro = [...chapter.intro, ...artCues(save, chapter.blue)]; // the newly promoted say what's changed
   // the deserters the company paid on the vale road (bands.js b7): down a sheep-track behind the castle on the third turn
   if (id === 'crownfall' && fate('b7') === 'hired') chapter.scenario = { ...chapter.scenario, reinforce: [...chapter.scenario.reinforce, HIRED] };
   screen = new Tactics({ field: f, map, chapter, seed: 11, onEvents: listen(log), onEnd: (who, B) => {

@@ -16,7 +16,7 @@ export function choreograph(S, e, opts = {}) {
   switch (e.type) {
     case 'move': return walk(S, S.actor(e.uid), e.path || [], opts.fast);
     case 'strike': return strike(S, e);
-    case 'die': return [...die(S, S.actor(e.uid)), ...(opts.replay ? [] : [{ dur: 0, start: () => S.hooks.die && S.hooks.die(B.units.find((u) => u.id === e.uid)) }])];
+    case 'die': return [...(B.units[e.uid] && B.units[e.uid].boss ? bossFalls(S, S.actor(e.uid), B.units[e.uid]) : die(S, S.actor(e.uid))), ...(opts.replay ? [] : [{ dur: 0, start: () => S.hooks.die && S.hooks.die(B.units.find((u) => u.id === e.uid)) }])];
     case 'heal': return heal(S, e);
     case 'item': return item(S, e);
     case 'level': {
@@ -82,6 +82,9 @@ export function choreograph(S, e, opts = {}) {
       return [{ dur: 300, start: () => { S.sfx.play('cast', { pan: S.pan(a), pitch: 0.8 }); const [x, y] = S.chest(a); S.lights.flash(x, y - 6, 14, 'U', 500); }, tick: (k) => { a.lift = 2 * ease.arc(k); }, end: () => { a.lift = 0; } },
         { dur: 560, start: () => { const [x, y] = S.feet(d); S.lights.flash(x, y - 8, 22, 'U', 900); S.fx.burst(x, y - 10, 'gold', S.rand(61), { n: 8 }); S.popup(d, 'marked', 'U', 1100); } }];
     }
+    // the Boathook: the bearer steps back and the hook drags the foe after it
+    case 'pull': return [{ dur: 160, start: () => { S.sfx.play('hit-blunt', { pan: S.pan(S.actor(e.dst)) }); S.popup(S.actor(e.dst), 'hooked!', 'Y', 800); } },
+      ...walk(S, S.actor(e.src), [e.step], true), ...walk(S, S.actor(e.dst), [e.to], true)];
     case 'breach': return [{ dur: 260, start: () => S.popup(S.actor(e.uid), `breach: ${e.left} more`, 'Y', 900) }];
     case 'shift': return [{ dur: 600, start: () => { S.cam.shake(0.5); S.sfx.play('hit-blunt', { big: true }); if (e.note) S.hooks.note && S.hooks.note(e.note, 2200); } }];
     case 'equip': return [{ dur: 120, start: () => S.sfx.play('draw', { pan: S.pan(S.actor(e.uid)) }) }];
@@ -228,6 +231,21 @@ function die(S, a) {
       a.sy = 1 - 0.55 * q; a.sx = 1 + 0.2 * q; a.fade = q; a.ox = Math.round(Math.sin(k * 40) * (1 - k) * 1.2) * (k < 0.25 ? 1 : 0);
     },
     end: () => { a.fade = 1; a.rest(); const [x, y] = S.feet(a); S.fx.burst(x, y - 2, 'dust', S.rand(30), { n: 8, w: 5 }); } }];
+}
+
+/** a boss falls with ceremony: the world stops, the light breaks, the name is said (the tenth pass: a fall worth celebrating) */
+function bossFalls(S, a, u) {
+  return [{ dur: 1500, start: () => {
+    a.flash = 200; S.dir.hitstop(320); S.cam.shake(0.8);
+    const [x, y] = S.feet(a);
+    S.lights.flash(x, y - 10, 60, 'F', 1400);
+    for (let i = 0; i < 3; i++) S.fx.burst(x, y - 4 - i * 6, 'gold', S.rand(70 + i), { n: 14, power: 1.6 });
+    S.sfx.play('die', { pan: S.pan(a) }); S.sfx.play('seize', { pan: S.pan(a) });
+    S.hooks.note && S.hooks.note(`${(u.name || 'Their captain')} falls!`, 2200);
+  }, tick: (k) => {
+    const q = ease.inCubic(Math.max(0, (k - 0.35) / 0.65));
+    a.sy = 1 - 0.55 * q; a.sx = 1 + 0.2 * q; a.fade = q; a.ox = k < 0.35 ? Math.round(Math.sin(k * 60) * 2) : 0;
+  }, end: () => { a.fade = 1; a.rest(); const [x, y] = S.feet(a); S.fx.burst(x, y - 2, 'dust', S.rand(31), { n: 14, w: 6 }); } }];
 }
 
 function heal(S, e) {
