@@ -22,7 +22,7 @@ export const SIEGE = {
     ['garran', "Look at the walls. They crowd round him like gulls round a herring boat. Near him, they're paid. Away from him, they're men in the rain."],
   ],
   visits: [
-    { at: [18, 7], title: 'The sluice-gate', text: "An iron wheel on the sea wall, older than the castle: imperial work, gold in the joints. It turns, slowly. Somewhere under the bridge a gate opens to the sea, and the moat begins to run out.",
+    { at: [18, 7], title: 'The sluice-gate', text: "An iron wheel in the sea wall, older than the castle and older than the wall: there is gold in its joints, and plain squared stone round it, with an eagle on the keystone. It turns, slowly. Somewhere under the bridge a gate opens to the sea, and the moat begins to run out.",
       shift: { id: 'sluice', tiles: MOAT, to: 's', note: 'The moat runs out to the sea. Wade the mud to the gate!' } },
     { at: [16, 7], title: 'The gate-stone', item: 'vulnerary', text: 'Cut over the bridge foot: LORD MERCER VANTRY, REX AVARIAE. The College would tell you Avarre has two Rs. The mason who cut it was paid in the new coin. Someone has left a flask in the niche below, for whoever reads it.' },
   ],

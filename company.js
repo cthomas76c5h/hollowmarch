@@ -310,7 +310,7 @@ const SIEGE_TALK = [
   ] },
   { id: 'sluice', pri: 8, major: true, when: (c) => c.flags.greywaterHow === 'sluice', lines: () => [
     [null, 'Camp, the night after Greywater. The company is scraping moat mud off everything it owns.'],
-    ['tamsin', 'That sluice was imperial. Gold in the joints. Vantry built his castle on top of a machine older than Avarre, and nobody inside knew it was there.'],
+    ['tamsin', 'That sluice is older than the sea wall. Gold in its joints, and the Empire built its wall round it, eagle and all. Then Vantry built his castle on top of both, and nobody inside knew it was there.'],
     ['maud', 'My cousin\'s man knew.'],
     ['tamsin', 'Your cousin\'s man should be at the College.'],
     ['maud', "He'd hate it. No fish."],
@@ -330,11 +330,11 @@ const VALE_TALK = [
   { id: 'odile', pri: 10, major: true, when: (c) => c.s >= 3, lines: () => [
     [null, 'Camp, the last night on the vale road. Wren is asleep. Garran is not.'],
     ['garran', "Twelve years I thought I'd carried the only one out. I was proud of it, Brother. God help me, I was proud."],
-    ['ansel', 'You carried the one you could carry. Odile Fane carried the other.'],
+    ['ansel', 'You carried the one you could carry. Mirren Fane carried the other.'],
     ['garran', 'I watched her go down the back stair and let her.'],
     ['ansel', "And because you let her, there are two of them. Neither of you was wrong that night, Garran. You were both just busy."],
   ] },
-  // on the road straight after Crownfall, not at camp: the one camp before the act ends belongs to Odile Fane
+  // on the road straight after Crownfall, not at camp: the one camp before the act ends belongs to Mirren Fane
   { id: 'folds', pri: 10, major: true, after: true, when: (c) => c.s >= 3 && c.flags.riders, lines: () => RIDERS.own },
   { id: 'veyr', pri: 8, when: (c) => c.s >= 3, lines: (c) => [
     [null, 'Camp. Everyone has an opinion about the princess of Veyr, and tonight they are all being said at once.'],

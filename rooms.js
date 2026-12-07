@@ -368,7 +368,7 @@ const CITY = {
       [null, 'Wren reaches up and fits the lamp-glass into the empty frame. It goes in with a small, satisfied click, as if it had been waiting for its own sound.'],
       [null, 'Out on its round, the lamplighter stops. It crosses the plaza, lifts its pole to the lamp, and the wick catches.'],
       [null, 'The stone door beside it slides open, with a sound like a breath let out.'],
-      ['garran', 'Twelve years in a march full of locked doors, and the one that opens only wanted its lamp mended.'],
+      ['garran', 'Twelve years in a march full of secrets, and the one door that opens only wanted its lamp mended.'],
     ] : [
       [null, 'The only dark lamp in the city. Its glass is gone. What is left of it has been swept into a tidy heap at the foot of the post.'],
       c.found.lampq ? ['wren', 'Somebody broke it. Somebody else swept it up. A whole glass has to be somewhere.'] : null,
@@ -609,7 +609,7 @@ function hollowGrid() {
   for (const [x, y] of [[2, 3], [19, 2], [2, 9], [20, 9]]) rect(x, y, 4, 3, 'C');
   for (const [x, y] of [[4, 14], [19, 14]]) rect(x, y, 4, 2, 'C');
   rect(14, 14, 4, 3, 'u');                           // the turnips
-  set(12, 8, 'T'); set(13, 8, 'T'); set(18, 7, 'W'); set(8, 7, 'P'); set(17, 11, 'B');
+  set(12, 8, 'T'); set(13, 8, 'T'); set(18, 7, 'W'); set(8, 7, 'P'); set(17, 11, 'B'); set(7, 11, 'E');
   set(12, 17, 'g'); set(13, 17, 'g');
   return g.map((r) => r.join(''));
 }
@@ -621,6 +621,16 @@ function paintHollow(p, I) {
     else if (c === 'u') { grass(p, X, Y, T, T); for (let py = Y + 2; py < Y + T; py += 5) { p.hline(X, X + 15, py, 's'); p.hline(X, X + 15, py + 1, 'r'); for (let px = X + 2; px < X + T; px += 4) { p.set(px, py - 1, 'G'); p.set(px + 1, py - 2, 'H'); } } }
     else grass(p, X, Y, T, T);
   }
+  // the blue stones: a broken ring round the well, flush with the grass, running on under the wisteria, the hall's corner
+  // and two cottages. Nobody built the green round them; the green is what's left of them (DIRECTION.md, the thirteenth
+  // pass). The city with no name has the same ring round its well, whole.
+  { const wx = 18 * T + 8, wy = 7 * T + 8, R = 56, N = 52;
+    for (let k = 0; k < N; k++) {
+      if (h2(k, 7) % 6 === 0) continue; // the stones that have gone into walls
+      const t = (k / N) * Math.PI * 2, x = Math.round(wx + Math.cos(t) * R * 1.5) - 3, y = Math.round(wy + Math.sin(t) * R) - 1;
+      if (!',.'.includes(I.cell((x + 3) >> 4, (y + 1) >> 4))) continue;
+      p.rect(x, y + 1, 7, 3, 'B'); p.hline(x + 1, x + 5, y, 'b'); p.set(x, y + 1, 'b'); p.hline(x, x + 6, y + 4, 'h'); p.set(x + 2 + (k % 3), y + 2, 'b');
+    } }
   // the woods round the march: crowns, back to front
   for (let y = 0; y < I.H; y++) for (let x = 0; x < I.W; x++) {
     if (I.cell(x, y) !== '#') continue;
@@ -641,6 +651,8 @@ function paintHollow(p, I) {
   { const X = 9 * T, Y = 2 * T, Wd = 8 * T, wallY = Y + 26;
     p.rect(X + 2, wallY, Wd - 4, 22, 'V'); for (let i = X + 2; i < X + Wd - 2; i++) for (let j = wallY; j < wallY + 22; j++) if ((j - wallY) % 6 === 0 || (i + ((j - wallY) / 6 | 0) * 5) % 12 === 0) p.set(i, j, 'v');
     p.rect(X - 2, Y - 10, Wd + 4, wallY - Y + 12, 'l'); for (let j = Y - 8; j < wallY; j += 4) p.hline(X - 2, X + Wd + 1, j, 'L'); p.hline(X - 2, X + Wd + 1, Y - 10, 'w'); p.hline(X - 2, X + Wd + 1, wallY + 1, 'x');
+    p.rect(X, wallY + 17, Wd, 5, 'V'); p.hline(X, X + Wd - 1, wallY + 17, 'w'); p.hline(X, X + Wd - 1, wallY + 21, 'x'); // the footings: one course of big squared stone, wider than the wall on it
+    for (let i = X + 6; i < X + Wd; i += 15) p.vline(i, wallY + 18, wallY + 20, 'x');
     for (const i of [14, 41, 86, 113]) { p.rect(X + i, wallY + 5, 6, 9, 'k'); p.vline(X + i + 3, wallY + 5, wallY + 13, 'x'); }
     p.rect(12 * T + 4, wallY + 4, 24, 18, 'r'); p.vline(12 * T + 16, wallY + 4, wallY + 21, 's'); p.hline(12 * T + 4, 12 * T + 27, wallY + 4, 's');
     p.ellipse(12 * T + 16, wallY + 12, 3, 3, 'R'); p.set(12 * T + 16, wallY + 12, 'F'); p.hline(12 * T + 6, 12 * T + 26, wallY + 12, 'x'); // the cord, and his seal on it
@@ -653,6 +665,9 @@ function paintHollow(p, I) {
   { const X = 8 * T + 5, Y = 7 * T - 12; p.rect(X, Y, 6, 26, 'r'); p.vline(X, Y, Y + 25, 's'); p.hline(X, X + 5, Y, 'S');
     for (let j = Y + 3; j < Y + 22; j += 2) p.hline(X + 1 + (h2(j, 1) % 2), X + 4, j, 'w');
     if (I.ctx.found.hearing || I.ctx.s >= 1) p.hline(X + 1, X + 4, Y + 23, 'Y'); } // the hearing's line: the newest, and the only one in ink
+  // Hob's whetstone: a squared stone on its side by his door, hollowed by knives, an eagle under the hollow
+  { const X = 7 * T, Y = 11 * T; p.ellipse(X + 8, Y + 13, 7, 2, 'h'); p.rect(X + 2, Y + 4, 12, 9, 'v'); p.rect(X + 2, Y + 3, 12, 8, 'V'); p.hline(X + 2, X + 13, Y + 3, 'w');
+    p.hline(X + 5, X + 10, Y + 5, 'v'); p.hline(X + 4, X + 11, Y + 6, 'x'); p.set(X + 7, Y + 8, 'v'); p.set(X + 6, Y + 9, 'v'); p.set(X + 8, Y + 9, 'v'); p.set(X + 7, Y + 9, 'x'); }
   // the bell on its post
   // the cairn for the company's dead (classic): a stone for each, smallest on top
   { const n = ((I.ctx.save && I.ctx.save.lost) || []).length, X = 15 * T + 8, Y = 7 * T + 13;
@@ -759,7 +774,7 @@ const THE_HEARING = (c) => [
 const HOLLOW = {
   id: 'hollowmarch', name: 'Hollowmarch', grid: hollowGrid(), start: [12, 15], leave: 'take the road',
   startAt: (c) => (c.s === 0 ? [6, 12] : [12, 15]),
-  solid: '#CMTWPB', exits: 'g',
+  solid: '#CMTWPBE', exits: 'g',
   paint: paintHollow, anim: animHollow, over: overHollow,
   setup: (I, c) => { UP = new Set(['garran', 'maud', 'ansel', 'tamsin', 'corlis', 'wren', 'kit', 'odile', 'dunmore'].filter((k) => risen(c, CAST_NAME[k]))); },
   onEnter: (c) => { if (c.s === 0) c.found.hm0 = 1; },
@@ -973,7 +988,7 @@ const HOLLOW = {
       [null, 'The old wisteria over the green, older than the hall and twice as stubborn. The households meet under it because it is dry under it, and because it belongs to nobody.'],
     ] },
     { id: 'post', name: 'the tally post', at: [[8, 7]], lines: (c) => [
-      [null, "The tally post. Every claim made on Hollowmarch is cut into it, a notch a demand: Odo Brask's crown tax, though Odo has no crown. Lord Vantry's levy, from over the hill. The old royal tithe, last asked for in the year the King died."],
+      [null, "The tally post. Every claim made on Hollowmarch is cut into it, a notch a demand: Odo Brask's crown tax, though Odo has no crown. Lord Vantry's levy, from down the Greywater road. The old royal tithe, last asked for in the year the King died."],
       ['maud', "We pay whoever comes with the most spears, and notch the rest. Hessa says the notches are so we remember who we owe. Oswy says they're so we remember who we don't."],
       c.found.hearing || c.s >= 1 ? [null, "Under the notches, newest of all and the only one in ink: the stone at the hawthorn, and a day's ploughing owed."] : null,
       c.s >= 1 ? [null, "Somebody has cut a line clean through Odo Brask's notches."] : null,
@@ -984,14 +999,27 @@ const HOLLOW = {
       [null, 'The roof is in good repair. There are new slates in it.'],
       ['wren', 'Who mends it?'],
       ['maud', 'Everybody. In case.'],
+      [null, 'The hall stands on a course of squared stone much finer than its walls, and a hand wider all round. The corner stone has a number cut in it, in letters nobody uses. The wall on top of it is a little crooked, as if whoever built it had not quite trusted what they were building on.'],
       lastNight(c) ? [null, "Tonight the doors stand open, and the seal lies in two pieces on the step. Inside, the hall smells of eleven years and fresh bread."] : null,
       c.w.has('tamsin') ? ['tamsin', "In the capital they'd call this march in rebellion. I've never met rebels who mend their lord's roof."] : null,
     ] },
-    { id: 'well', name: 'the well', at: [[18, 7]], lines: () => [
+    { id: 'well', name: 'the well', at: [[18, 7]], lines: (c) => [
       [null, "The well. The rota for cleaning it is carved on the windlass, and has been argued about for so long that nobody can read it any more. They argue about that instead."],
+      [null, 'The rim is worn into hollows, the shape of hands, all the way round.'],
+      c.found.cityIn ? [null, "Wren looks at the rota again. Some of the marks under it are not names. She has seen them before, on every lintel in the city with no name, where somebody took a chisel to them. Nobody here knew to."] : null,
+    ] },
+    { id: 'blue', name: 'the blue stones', at: [[13, 6], [16, 10], [23, 7], [22, 5]], lines: (c) => [
+      [null, 'A curve of blue stones, set flush in the grass and worn smooth. It runs round the well at a distance, under the wisteria, under a corner of the hall, and on beneath two cottage walls. In places a stone is missing, and there is a blue stone in the nearest wall instead.'],
+      ['maud', "You don't stand on the blue ones at a hearing. Nobody says why. You just don't."],
+      c.found.cityIn ? [null, 'In the city with no name the same ring goes round the well, whole, and the benches inside it all face in.'] : null,
+    ] },
+    { id: 'whetstone', name: "Hob's whetstone", at: [[7, 11]], lines: (c) => [
+      [null, "The stone Hob Pellam sharpens on: a squared block lying on its side by his door, dished in the middle by fifty years of knives. Under the dish, too deep to grind away, someone cut a bird with its wings spread, and a number in letters nobody uses."],
+      ['Hob Pellam', "Came out of the lane when they dug the drain. Best edge in the march. I don't ask a stone where it's been."],
+      c.save.record && c.save.record.stone ? [null, "It is the same bird as the one under the lion and the star, on the old stone in Crownfall vale."] : null,
     ] },
     { id: 'bell', name: 'the bell', at: [[17, 11]], lines: () => [
-      [null, "A ship's bell on a post, though Hollowmarch is three days from the sea and nobody remembers why. It rings for fire, for raiders and for weddings, and you are expected to tell from the way it rings."],
+      [null, "A ship's bell on a post, though Hollowmarch is a long way from the sea and nobody remembers why. It rings for fire, for raiders and for weddings, and you are expected to tell from the way it rings."],
     ] },
     { id: 'cairn', name: 'a cairn', at: [[15, 7]], when: (c) => (c.save.lost || []).length > 0, lines: (c) => [
       [null, `A cairn at the edge of the wisteria's shade, one stone for each: ${c.save.lost.join(', ')}. The children don't play on this side of the green.`],

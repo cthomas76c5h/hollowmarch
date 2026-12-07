@@ -201,7 +201,7 @@ export function paintWorld(flags = {}) {
     shadow([[X + 4, Y - 10], [X + 12, Y - 4], [X + 12, Y + 2], [X + 2, Y + 2]]);
     put(Y, () => { p.rect(X, Y - 12, 5, 12, 'V'); p.rect(X + 3, Y - 12, 2, 12, 'v'); p.hline(X, X + 4, Y - 12, 'w'); p.hline(X, X + 4, Y - 6, 'Y');
       p.set(X + 2, Y - 17, 'Y'); p.hline(X + 1, X + 3, Y - 16, 'Y'); p.set(X + 2, Y - 15, 'F'); p.set(X + 2, Y - 14, 'y'); }); }
-  // the Sunken Hand: a colossal stone hand of the Empire, fingers up out of the old forest, gold in its seams
+  // the Sunken Hand: a colossal stone hand of the Well-Cities (gold seams are theirs), fingers up out of the old forest, gold in its seams
   { const X = 6 * T, Y = 23 * T + 15;
     shadow([[X + 6, Y - 24], [X + 26, Y - 8], [X + 26, Y + 4], [X - 2, Y + 4]]);
     put(Y, () => {

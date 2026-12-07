@@ -1,6 +1,6 @@
 // Greywater, painted: the Chapter 2 battlefield. Evening on the southern road. A lord who calls himself King of Avarre
-// holds a moated castle on Greywater point: a medieval curtain wall raised on an imperial plinth (pale ashlar, gold in
-// its joints), with a Well-City well in the courtyard nobody remembers digging. The moat runs out into the sea.
+// holds a moated castle on Greywater point: a medieval curtain wall raised on an imperial plinth (pale ashlar, plain
+// joints, round an older gold-jointed sluice), with a Well-City well in the courtyard nobody remembers digging. The moat runs out into the sea.
 // The sun is down: everything takes the lilac evening, except the circles of firelight round the braziers and windows.
 // The rules grid is 20×11 tiles and fills the screen, set 2px down like Saltmere's.
 const HM = window.HM;
@@ -80,9 +80,9 @@ function paint() {
   p.rect(mx0, 0, 320 - mx0, my1, 't');
   for (let y = 0; y < my1; y++) for (let x = mx0; x < 320; x++) if (x >= cx0 && x < cx1 && y >= cy0 && y < cy1) continue; else if ((x - mx0 < 4) || (my1 - y < 4)) p.set(x, y, 'T');
   for (const [x, y, l] of [[mx0 + 5, 20, 5], [mx0 + 7, 60, 4], [mx0 + 4, 84, 6], [210, my1 - 8, 7], [262, my1 - 7, 5], [cx1 + 4, 40, 5]]) p.hline(x, x + l, y, 'U');
-  // revetment: the bank the Empire cut, gold in the joints
+  // revetment: the bank the Empire cut, squared stone
   p.rect(mx0 - 3, 0, 3, my1 + 3, 'V'); p.vline(mx0 - 1, 0, my1 + 1, 'v'); p.vline(mx0 - 3, 0, my1 + 2, 'w');
-  p.rect(mx0 - 3, my1, 320 - mx0 - 4 - 16, 3, 'V'); p.hline(mx0 - 3, 320 - 21, my1, 'v'); p.hline(mx0 - 3, 320 - 21, my1 + 2, 'Y');
+  p.rect(mx0 - 3, my1, 320 - mx0 - 4 - 16, 3, 'V'); p.hline(mx0 - 3, 320 - 21, my1, 'v'); p.hline(mx0 - 3, 320 - 21, my1 + 2, 'x');
   for (let y = 4; y < my1; y += 9) p.hline(mx0 - 3, mx0 - 1, y, 'x');
   for (let x = mx0 + 6; x < 300; x += 11) p.vline(x, my1, my1 + 2, 'x');
 
@@ -112,8 +112,8 @@ function paint() {
 
   // ---------------------------------------------------------------- the castle
   shadow([[cx1, cy0], [cx1 + 10, cy0 + 8], [cx1 + 10, cy1 + 14], [cx0 + 8, cy1 + 14], [cx0 + 8, cy1]]);
-  // the plinth's face where it rises out of the moat: imperial ashlar, a gold seam, the waterline
-  p.rect(cx0, cy1, cx1 - cx0, 9, 'V'); p.hline(cx0, cx1 - 1, cy1 + 4, 'Y'); p.hline(cx0, cx1 - 1, cy1 + 8, 'U'); p.hline(cx0, cx1 - 1, cy1 + 9, 'T');
+  // the plinth's face where it rises out of the moat: imperial ashlar, plain courses, the waterline
+  p.rect(cx0, cy1, cx1 - cx0, 9, 'V'); p.hline(cx0, cx1 - 1, cy1 + 4, 'v'); p.hline(cx0, cx1 - 1, cy1 + 8, 'U'); p.hline(cx0, cx1 - 1, cy1 + 9, 'T');
   for (let x = cx0 + 3; x < cx1; x += 12) { p.vline(x, cy1, cy1 + 3, 'v'); p.vline(x + 6, cy1 + 5, cy1 + 7, 'v'); }
   // the wall walk: a ring one tile thick, lit on its north and west, crenels on the outer edge
   p.rect(cx0, cy0, cx1 - cx0, cy1 - cy0, 'V');

@@ -104,8 +104,10 @@ const PLACES = {
   mill: ({ s, w, found }) => found.millTurning ? [
     [null, 'The mill at the fords. The wheel is back on its axle, and the stones are turning. Somebody has hung a sack of grain on the door, where the tallies were.'],
     [null, "Nobody is in. The sack has a note pinned to it in a child's hand: FOR WHOEVER IS HUNGRY. THE MILLER IS AT HIS SISTERS."],
+    [null, 'The race the wheel turns in again is a chamber of squared stone far too wide and deep for one wheel, with iron slots in either wall where gates once hung and a number cut over each, in letters nobody uses. Chest-high above the water, a bronze ring is set in the stone, the kind you tie a boat to.'],
   ] : [
     [null, 'The burnt mill. The wheel still turns in the race, carrying nothing.'],
+    [null, 'The race the wheel turns in is a chamber of squared stone far too wide and deep for one wheel, with iron slots in either wall where gates once hung and a number cut over each, in letters nobody uses. Chest-high above the water, a bronze ring is set in the stone, the kind you tie a boat to.'],
     [null, "Three tally-sticks are nailed to the door: one notched for the old royal tithe, one for Lord Vantry's levy, one for the Pennants' crown tax."],
     ['maud', 'The miller paid all three. Then the third lot burned him out for being late.'],
     s < 2 ? ['wren', "Who's he paying now?"] : null,

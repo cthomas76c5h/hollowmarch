@@ -80,7 +80,7 @@
   - the battle aftermaths;
   - what each band cost;
   - how Greywater fell;
-  - Odile Fane.
+  - Mirren Fane (was Odile Fane).
 - They are marked `major: true` in `company.js`. There are 18 written, because a band spared and a band driven off each get their own, and one playthrough hears about 13.
 - **Ordinary life is not budgeted.** Keep all of it:
   - weather, stew, cards and buckles;
@@ -887,6 +887,129 @@ The village marks each milestone by who has come up the road, not by speeches.
 - **Controls.** N turns the music off (remembered); M still silences everything.
 - **Measured.** Every track was rendered offline in the browser and measured (scratchpad `music_check.py`): about −29 dBFS RMS, peaks under 0.3, nothing clipped, so it sits under the sound effects. The early road is sparse by design (−35 dB). The tests check that every voice loops in step with its track and every note is in range. One campaign completed unchanged with the music running.
 - **Not judged.** Nobody has listened to it. Whether the tune is any good, and whether the instruments sound like instruments, needs a human ear. The WAVs are in the scratchpad `music/` folder.
+
+## Thirteenth pass: the remains (2026-12-07, the director; adds to the eleventh pass)
+
+**The note.** It builds on a video about Dark Souls II as archaeology: Majula's three layers, the soldiers still attacking a tree that was a giant, ships turned into roofs at No-Man's Wharf. The question is not what the cosmology is but what physical evidence shows that people lived here before the player arrived. It makes three asks:
+- Design the remains of three or four civilizations, and how later people inherited, misunderstood and reused them, before writing any more mythology.
+- Give every place a biography (what was here first, who built, who came after, what broke its purpose, how it's used now, what an observant player can see), and let that history generate level design.
+- Add an **archaeological review** beside the simulations: a reviewer who reconstructs the history from the environment alone, compared with the intended history.
+
+**What was already true.** This is already Hollowmarch's stated method. march.js opens: "let a thread of the past show through it... stone older than Avarre". The strata exist in STORY.md (Well-Cities, Age of Banners, Empire, Age of Crowns, Interregnum), and much of the evidence was already in the game:
+
+| Already in the game | Layer it shows |
+|---|---|
+| The cliff shrine: a lid over a shaft, questions said down it, "so did their grandparents" | Well-Cities, as a rite nobody understands |
+| The hill shrine: "you ask out loud, and you never tell anyone after" | Well-Cities, as a custom |
+| The hearing: standing in a ring, nobody sits | Well-Cities, as behaviour (the note's soldiers at the tree) |
+| The city with no name: names chiselled off every lintel, benches facing the well | Well-Cities, and an erasure (the note's defaced rulers) |
+| The Sunken Hand, and its twin half in Saltmere harbour | Empire |
+| The boundary stone: lion and star cut over an imperial eagle (a mile-stone) | Empire, Crowns: a palimpsest |
+| The imperial weir; Greywater's sluice "older than the castle"; Crownfall's imperial bridge | Empire, as waterworks |
+| The fallen head's word = the plate's word in the city | the oldest kingship, across two places |
+| The checkpoint: "free passage" painted over with a toll | Crowns, then the Interregnum overwriting it |
+| A ship's bell three days from the sea; the Point's unreadable boat | unexplained, deliberately |
+| Greywater's four ways in: an imperial sea-sluice, a bricked-up postern, the gate a turncoat opens, a sortie | history as level design (the note's Greywater proposal, mostly built) |
+
+**Adapted, not adopted.**
+- *Hollowmarch on an ancient harbour, the sea hundreds of miles away*: no. The game puts the sea three days off and Greywater on it. The same instinct is kept by making the Empire's **river** the lost geography: the Hollow was a navigable waterway from Greywater's sluice up past the weir to the fords. The ship's bell is no longer quite inexplicable; it is still not explained.
+- *Every location in the note's table*: the table is examples, not a list. Where something already did the job (Greywater's gates, Crownfall's bridge, the bell), it stays.
+
+### The intended history (for comparison; never said in the game)
+
+1. **The Well-Cities.** Towns round deep wells, where people decided things together, out loud. Material: hand-hollowed well-rims, a blue (lapis) ring round the well marking where the asking happens, benches facing in, bronze lamplighters, a script. Fate: the asking was taken by the Banners. What survives: rites (shafts, asking aloud), the hearing ring, and one whole city with its names cut off.
+2. **The Age of Banners.** War-kings who made the well ask in their voice. Material: banners nailed to meeting trees, mounds. In Act I only one trace: the bronze nails in the hollow oak, which the Hollow Folk now live under.
+3. **The Empire.** Roads with numbered mile-stones under an eagle, gold-seamed stone, colossi, harbours, sluices, locks and weirs: the Hollow carried boats inland. Fate: the river was let go, and the kingdoms cut the country along the road it had held together.
+4. **The Age of Crowns.** Avarre and Veyr, castles on imperial footings (Greywater, Lord Aubric's hall), seals, tithes, the lion and the star.
+5. **The Interregnum.** Everybody reusing everything: a mile-stone as a whetstone, a lock chamber as a mill race, a plaza as a village green.
+
+**Hollowmarch's biography.** A Well-City's plaza, then an imperial road post (the hall's footings, the mile-stone in the lane), then a margrave's hall built crooked on top, then a village that holds its hearings standing in the old ring without knowing why. Four layers in the home village, so that a player who has been to the city with no name sees the green differently when they come back.
+
+### Built (2026-12-07)
+
+| Where | Evidence | What it should make an observant player think |
+|---|---|---|
+| Hollowmarch green | **The blue stones**: a broken ring of blue stones flush in the grass round the well, running under the wisteria, the hall's corner and two cottages; missing stones are in nearby walls. Maud: "You don't stand on the blue ones at a hearing. Nobody says why." After the city: "the same ring goes round the well, whole." | The green was a plaza before it was a village, and the hearing is older than the village. |
+| the well | The rim is worn into hand-shaped hollows (as the city's is). After the city: some marks under the unreadable rota are the letters chiselled off the city's lintels. "Nobody here knew to." | The script survived here because nobody knew what it was. |
+| the margrave's hall | Painted footings: one course of squared, gold-jointed stone a hand wider than the wall, which sits a little crooked on it. | The lord's hall stands on imperial work. |
+| Hob's whetstone | A squared block by Hob's door, dished by knives; under the dish, an eagle and a number. "Came out of the lane when they dug the drain." Once Tamsin has read the vale's boundary stone: "the same bird". | An imperial road ran through the village; the mile-stone is now a whetstone. |
+| the burnt mill | The race is a cut-stone chamber far too big for one wheel, with gold in its joints, iron gate-slots in its walls and a mooring ring chest-high above the water. | The mill sits in an imperial lock; boats came up the Hollow. |
+| the hollow oak | A ring of bronze nail-heads at a tall man's height, mostly grown over: "Whatever they once held up has rotted away." | Somebody hung something on this tree long before the Hollow Folk lived under it. |
+
+Engine tests: 86 pass. The green was checked in the browser at two stages (scratchpad `green_check.py`): the stones read as worn stones in the grass, and no errors. Nothing touches battle rules, so the campaigns are unchanged.
+
+### The first archaeological review (2026-12-07)
+
+A fresh agent read only the player-facing text of Act I (853 lines pulled from the game files without code comments; scratchpad `extract.py`), with no docs, and reconstructed the history. Compared with the intended history above:
+
+**Read as intended.** Every piece built this pass landed:
+- "the village sits on a well-plaza... blue stones robbed into its walls";
+- "the erasure was not total: the old script survives in the village";
+- the hall on a foundation older than its walls;
+- the whetstone as an imperial mile-stone, and a road through Hollowmarch;
+- the mill race as a lock, so the Hollow was once navigable;
+- the oak's nails as human use before the Hollow Folk.
+
+It also found the cliff shrine to be the well rite in folk form, and that the crown inherits the "answered" title.
+
+**Not seen.**
+- **The Age of Banners is invisible.** The oak's nails read as "a plaque or band", not banners. That's one weak trace for a whole age.
+- **The Well-Cities and the Empire run together.** Both build in gold-jointed stone, and Greywater's "imperial" sluice-wheel is described as the twin of the city's wheel. The reviewer could not tell whether the Empire *is* the well-builders, and called it "muddle, not mystery". The new hall footings and mill lock (gold joints too) make this worse. **A decision for the director:** what marks the Empire apart? One proposal: imperial work is eagle, numbers and squared stone, without gold; gold joints mean the Well-Cities, and the Empire reused them.
+- **Dates disagree.** The weir is "a thousand years" unwalked, but imperial roads are "four hundred years" unkept, and nothing shows the gap between the Empire and the kingdoms.
+
+**Contradictions it flagged (existing text, not changed; each needs a call):**
+- "Three days from the sea", yet the overlook sees the sea and the strand is a local walk.
+- Vantry's levy comes "from over the hill", but Greywater is far south on the coast.
+- Wren's "a march full of locked doors" against Kit's "Nobody locks anything".
+- Odile Pennywort and Odile Fane: a shared first name will be read as a clue.
+- The boundary stone has lion and star "cut over" the eagle, but its record says "one province's name on each face".
+
+**Thin places**, each with the reviewer's one proposed piece of evidence:
+
+| Place | Proposed evidence |
+|---|---|
+| Odo's fort at the fords | a gold-jointed gate arch |
+| Wennick | its bell-post an eagle mile-stone stood on end |
+| Ashby | its hearth on blue stones |
+| the checkpoint | the chain anchored in a bronze ring like the mill's |
+| the Hill of Lost Hats | one corroded imperial helmet |
+| the cliff shrine | a king-list with its names chiselled out |
+
+None of these is built yet.
+
+**Faint links it suspected were meant:** the ship's bell and the drowned bell; the royal-weave cloak and the boat and coin that washed in eleven years ago.
+
+### Resolved (2026-12-07, the user: "go with your proposal and fix the contradictions")
+
+**The rule: gold joints are Well-City work.** Imperial work is plain squared stone, an eagle and numbers in letters nobody uses. The Empire built round the Well-Cities' works rather than replacing them. STORY.md's strata table now says so.
+- **Gold joints stay on Well-City work.** The city with no name, its wheel, the lamp-house, the weir, the Sunken Hand and Crownfall's head keep their gold. "A thousand years" now belongs only to gold-jointed things, and the imperial roads keep "four hundred years". That settles the clash in dates.
+- **Imperial work loses its gold**, in both text and paint:
+  - the fords' bridge, with stone newel caps instead of gilt;
+  - Crownfall's bridge;
+  - Greywater's plinth and revetment;
+  - the waystation at the Pennant camp;
+  - the hall's footings;
+  - the mill's lock, which now has a number cut over each gate-slot.
+- **Greywater's sluice belongs to both.** The wheel is gold-jointed, set in plain squared stone with an eagle on the keystone, "older than the wall". Tamsin says the Empire built its wall round it. So the wheel can still be the city wheel's twin.
+
+**The contradictions:**
+
+| Contradiction | Fix |
+|---|---|
+| The sea "three days" from Hollowmarch | The bell is "a long way from the sea". |
+| Vantry's levy "from over the hill" | Now "from down the Greywater road". |
+| Garran's "a march full of locked doors" | Now "a march full of secrets, and the one door that opens...", which no longer clashes with Kit's "Nobody locks anything". |
+| Two Odiles | Seraphine's carrier is renamed **Mirren Fane** (vale.js, company.js, STORY.md). Her name was marked "proposed, for the author to confirm", and the recruit Odile Pennywort is wired into saves and tests. |
+| The boundary stone's record ("one province's name on each face") | Now agrees with its scene: lion and star cut over the eagle. |
+
+**Checked:** engine tests pass (86); the village and the three battlefields load and paint with no errors (scratchpad `fields_check.py`).
+
+**Still open:** the Age of Banners has one trace in Act I, and the reviewer's thin places are unbuilt.
+
+**Not built (proposed).**
+- Crownfall: two old watch-towers on opposite banks, built by enemies, both facing the same way (east, toward the pass): the vale was once one side's.
+- The hollow oak's court: one of the Hollow Folk's tables is a banner-pole.
+- Saltmere's stone hand (prologue): same gold seams as the Sunken Hand.
 
 ## Things to protect
 

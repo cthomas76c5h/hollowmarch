@@ -18,7 +18,7 @@ const ss = (u) => u * u * (3 - 2 * u);
 export const PASSES = [
   { id: 'stones', tiles: [[9, 14], [9, 15]] }, // the Please Stones: across the Hollow, round the fords
   { id: 'goat', tiles: [[51, 7], [51, 6]] },   // the goat's track: up into the hidden valley
-  { id: 'weir', tiles: [[48, 13], [48, 14]] }, // the imperial weir: down into Crownfall vale, round the Spine
+  { id: 'weir', tiles: [[48, 13], [48, 14]] }, // the Well-City weir (gold seam): down into Crownfall vale, round the Spine
   // the lantern's roads (the city with no name): ways nobody else can see, open to whoever carries the Lamplighter's
   // Lantern. One through the Spine above Wennick into the vale; one up into a sealed cave over the strand.
   { id: 'lamproad', lamp: true, tiles: [[37, 20], [38, 20]] },
@@ -140,9 +140,11 @@ const HIDDEN = {
   ] : fate('b5') === 'beaten' ? [
     [null, 'A hollow oak, so old its heart has gone. Tonight there is a door in it, painted green, exactly the size of a person. It was not there yesterday.'],
     [null, 'Behind it, stairs go down among roots, and the roots are full of small lights.'],
+    [null, 'Round the trunk at the height of a tall man runs a ring of bronze nail-heads, green with age, most of them grown over. Whatever they once held up has rotted away. The bark has swallowed them as if it had decided to keep them.'],
   ] : [
     [null, 'A hollow oak, so old its heart has gone. On the bark, about the height of a knee, someone has carved a very small door.'],
     [null, 'Beside it, smaller still: CLOSED. And under that, smaller: TO STRANGERS.'],
+    [null, 'Round the trunk at the height of a tall man runs a ring of bronze nail-heads, green with age, most of them grown over. Whatever they once held up has rotted away. The bark has swallowed them as if it had decided to keep them.'],
     ['maud', "Hollow Folk. They open to people they owe, and nobody else. Don't knock. They'll know."],
   ]),
   // a fairy ring in the north woods, and a night Wren went missing (proposed)

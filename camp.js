@@ -1,6 +1,6 @@
 // A Pennant camp by the road, painted: where the company runs into a roaming band of Grey Pennants.
 // The road comes in from the west and crosses a brook on a timber bridge; the band has camped past it, in the stumps of
-// an imperial waystation (pale ashlar, gold in the joints), round a cook fire, under its grey rag. Two fords cross the
+// an imperial waystation (pale ashlar, plain joints), round a cook fire, under its grey rag. Two fords cross the
 // brook above and below the bridge. One picture, three lights: afternoon (the march and the vale), evening (the
 // Greywater road) and the deep shade of the old forest, with more trees closing in around the edges.
 // The rules grid is 20×11 tiles and fills the screen, set 2px down like Saltmere's.
@@ -107,7 +107,7 @@ function paint(mood) {
     const X = px(x) + 3, Y = py(y) + 14;
     shadow([[X + 9, Y - hgt], [X + 15, Y - hgt + 4], [X + 16, Y + 2], [X + 2, Y + 2]]);
     p.rect(X, Y - hgt, 10, hgt, 'V'); p.rect(X + 7, Y - hgt, 3, hgt, 'v'); p.hline(X, X + 9, Y - hgt, 'w');
-    for (let k = Y - hgt + 4; k < Y; k += 4) p.hline(X, X + 9, k, (k >> 2) % 2 ? 'Y' : 'x'); // courses, gold in every other joint
+    for (let k = Y - hgt + 4; k < Y; k += 4) p.hline(X, X + 9, k, 'x'); // courses, squared and plain
     p.set(X + 2, Y - hgt - 1, 'V'); p.set(X + 3, Y - hgt - 1, 'w'); // the broken top
     for (const [dx, dy] of [[-4, 1], [12, 0], [-2, -2]]) { p.rect(X + dx, Y + dy, 3, 2, 'V'); p.set(X + dx + 2, Y + dy + 1, 'v'); } // fallen blocks
   }

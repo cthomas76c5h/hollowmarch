@@ -7,7 +7,7 @@
 //   parley  wound her, then reach her with Wren through her guard: she stands her army down, and comes to talk
 //   fell    strike her down: her guard carries her off alive, and an officer brings her words
 // After the battle, at the fallen head of Crownfall, the sisters meet (or don't), and Garran learns who carried the
-// other child out of Saltmere. Canon: a Veyrian woman who had served at the Avarran court (here, Odile Fane); the
+// other child out of Saltmere. Canon: a Veyrian woman who had served at the Avarran court (here, Mirren Fane); the
 // childless king of Veyr raised her; Morvane always knew what she was.
 
 export const VALE = {
@@ -92,8 +92,8 @@ export const VALE = {
       ['seraphine', "What's a snare?"],
       ['wren', '...I could show you. It takes a morning.'],
       ['seraphine', "I've never had a morning. Every day in Veyr, forty people tell me what I want before I want it."],
-      ['seraphine', "The woman who carried me to Veyr was named Odile Fane. She had been our mother's lady at your court. She died when I was nine. She never told me there were two of us."],
-      ['garran', '(from the dark) ...Odile Fane.'],
+      ['seraphine', "The woman who carried me to Veyr was named Mirren Fane. She had been our mother's lady at your court. She died when I was nine. She never told me there were two of us."],
+      ['garran', '(from the dark) ...Mirren Fane.'],
       ['garran', "I saw her on the back stair that night with a bundle in her arms. I thought she'd taken the silver. I let her go."],
       ['seraphine', 'Then you let me go. Thank you, Sir Garran.'],
       ['wren', 'What does your Chancellor want with you?'],
@@ -107,9 +107,9 @@ export const VALE = {
     held: [
       [null, 'Night, at the fallen head of Crownfall. A Veyrian rider comes up the valley road under a white cloth, leaves a letter on the stone, and goes.'],
       ['tamsin', '(reading) "You held. That is all you did, and it was enough. Veyr\'s generals would like to know who taught a march to hold a line. I would like to know who cuts your hair, and I already do."'],
-      ['tamsin', '"The woman who carried me to Veyr was Odile Fane, our mother\'s lady. She never told me there were two of us. My father\'s Chancellor did. He wants me in the Throne Below when the Star is over it."'],
+      ['tamsin', '"The woman who carried me to Veyr was Mirren Fane, our mother\'s lady. She never told me there were two of us. My father\'s Chancellor did. He wants me in the Throne Below when the Star is over it."'],
       ['tamsin', '"Find the regalia before he does, sister. Or before I must. S."'],
-      ['garran', '...Odile Fane. I saw her on the back stair that night with a bundle in her arms. I thought it was the silver.'],
+      ['garran', '...Mirren Fane. I saw her on the back stair that night with a bundle in her arms. I thought it was the silver.'],
       ['wren', 'It was the rest of the family silver, Garran.'],
     ],
     fell: [
@@ -118,8 +118,8 @@ export const VALE = {
       ['garran', "You didn't know."],
       ['wren', 'I knew. Tamsin showed me her hand before it started.'],
       [null, 'A Veyrian officer comes up the valley road under a white cloth, alone.'],
-      [null, '"The princess lives. She says: well struck. She says the woman who carried her to Veyr was Odile Fane, your mother\'s lady. And she says: find the regalia before the Chancellor does. Or before she must."'],
-      ['garran', "...Odile Fane. I saw her on the back stair that night with a bundle. I thought she'd taken the silver."],
+      [null, '"The princess lives. She says: well struck. She says the woman who carried her to Veyr was Mirren Fane, your mother\'s lady. And she says: find the regalia before the Chancellor does. Or before she must."'],
+      ['garran', "...Mirren Fane. I saw her on the back stair that night with a bundle. I thought she'd taken the silver."],
       ['wren', "Next time I'll talk first, Garran. Whatever it costs."],
     ],
   },

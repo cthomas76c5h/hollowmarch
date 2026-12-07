@@ -77,12 +77,12 @@ function paint() {
     for (let y = cy - 9; y <= cy + 9; y++) for (let x = cx - 14; x <= cx + 14; x++) { const d = ((x - cx) / 14) ** 2 + ((y - cy) / 9) ** 2; if (wet(x, y) > 0.5 && (d < 0.8 || (d < 1 && (x + y) % 2))) p.set(x, y, (x * 5 + y * 3) % 11 === 0 ? 'G' : (y + 40) % 4 < 2 ? 'U' : 'T'); }
     for (const [dx, dy] of [[-9, -3], [-3, 1], [3, -2], [8, 2], [-6, 5]]) { p.ellipse(cx + dx, cy + dy, 2, 1, 'v'); p.hline(cx + dx - 1, cx + dx + 1, cy + dy - 1, 'V'); p.set(cx + dx + 2, cy + dy + 2, 'w'); }
   }
-  // the imperial bridge in the north: squared ivory stone, gold in the joints, older than either kingdom
+  // the imperial bridge in the north: squared ivory stone, plain joints, older than either kingdom
   { const X = px(12) - 6, Y = py(3) + 2;
-    p.rect(X, Y, 28, 12, 'V'); p.hline(X, X + 27, Y, 'w'); p.hline(X, X + 27, Y + 11, 'x'); p.hline(X, X + 27, Y + 6, 'Y');
+    p.rect(X, Y, 28, 12, 'V'); p.hline(X, X + 27, Y, 'w'); p.hline(X, X + 27, Y + 11, 'x'); p.hline(X, X + 27, Y + 6, 'v');
     for (let i = 0; i < 28; i += 7) p.vline(X + i, Y + 1, Y + 10, 'v');
     p.rect(X + 8, Y + 12, 12, 3, 'k'); p.hline(X + 8, X + 19, Y + 15, 'u');
-    for (const xx of [X - 2, X + 27]) { p.rect(xx, Y - 3, 3, 5, 'V'); p.hline(xx, xx + 2, Y - 3, 'w'); p.set(xx + 1, Y - 4, 'Y'); }
+    for (const xx of [X - 2, X + 27]) { p.rect(xx, Y - 3, 3, 5, 'V'); p.hline(xx, xx + 2, Y - 3, 'w'); p.set(xx + 1, Y - 4, 'w'); }
   }
   // the timber bridge on the valley road
   { const X = px(10) - 5, Y = py(9);
@@ -122,7 +122,7 @@ function paint() {
   for (let y = 0; y < 11; y++) for (let x = 0; x < 20; x++) if (at(x, y) === 'f') SPOTS[(x * 3 + y) % 3].forEach(([dx, dy, r], k) => tree(px(x) + dx, py(y) + dy, r, (x + y + k) % 3 === 0 ? 'pine' : 'oak'));
 
   // ---------------------------------------------------------------- the head of Crownfall
-  // A colossal crowned head of the Empire, sunk to the chin where it fell, tipped a little to its right. It looks
+  // A colossal crowned head, older than the Empire (gold seams are the Well-Cities'), sunk to the chin where it fell, tipped a little to its right. It looks
   // toward the castle with its eyes shut. One point of its crown has broken off and lies in the grass.
   { const X = px(14), Y = py(7) + 10; // the middle of the face
     shadow([[X + 4, Y - 14], [X + 20, Y - 4], [X + 22, Y + 12], [X - 6, Y + 12]]);

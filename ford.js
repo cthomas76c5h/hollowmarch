@@ -1,5 +1,5 @@
 // The Twin Fords of Hollowmarch, painted: the Chapter 1 battlefield, and the place where the march meets the road south.
-// Afternoon light. The river Hollow runs down the middle; an imperial stone bridge (gold in its joints) and a timber
+// Afternoon light. The river Hollow runs down the middle; an imperial stone bridge (squared stone) and a timber
 // footbridge the march built itself cross it; two fords between them. Smoke rises from the mill on the east bank.
 // The rules grid is the engine's 'ford' map (14×10); the picture is 320×180 with the grid set in it at (48, 10),
 // and the painted country around the grid frames it.
@@ -42,13 +42,13 @@ function paint() {
     for (let i = 0; i < 6; i++) { const X = rx0 + 3 + i * 5, yy = Y + 7 + (i % 2); p.ellipse(X, yy, 2, 1, 'v'); p.hline(X - 1, X + 1, yy - 1, 'V'); p.set(X + 2, yy + 2, 'w'); p.set(X + 3, yy + 2, 'w'); }
     for (let xx = rx0 + 2; xx < rx1 - 3; xx += 3) p.set(xx, Y + 13 + (xx % 2), 'w');
   }
-  // ---- the imperial bridge (row 2): squared stone, gold in its joints, an arch over dark water. Older than the march.
+  // ---- the imperial bridge (row 2): squared stone, plain joints (gold is the Well-Cities'; DIRECTION.md, the thirteenth pass), an arch over dark water. Older than the march.
   { const Y = py(2);
     p.rect(rx0 - 4, Y + 1, 40, 13, 'V'); p.hline(rx0 - 4, rx0 + 35, Y + 1, 'w'); p.hline(rx0 - 4, rx0 + 35, Y + 13, 'x');
     for (let i = 0; i < 40; i += 8) p.vline(rx0 - 4 + i, Y + 2, Y + 12, 'v');
-    p.hline(rx0 - 4, rx0 + 35, Y + 7, 'Y'); p.hline(rx0, rx0 + 31, Y + 2, 'w');
+    p.hline(rx0 - 4, rx0 + 35, Y + 7, 'v'); p.hline(rx0, rx0 + 31, Y + 2, 'w');
     p.rect(rx0 - 4, Y + 14, 40, 2, 'v'); p.rect(rx0 + 6, Y + 14, 20, 2, 'k'); p.hline(rx0 + 6, rx0 + 25, Y + 16, 'u');
-    for (const xx of [rx0 - 5, rx0 + 35]) { p.rect(xx, Y - 3, 4, 6, 'V'); p.hline(xx, xx + 3, Y - 3, 'w'); p.set(xx + 1, Y - 4, 'Y'); } // newel posts with gilt caps
+    for (const xx of [rx0 - 5, rx0 + 35]) { p.rect(xx, Y - 3, 4, 6, 'V'); p.hline(xx, xx + 3, Y - 3, 'w'); p.set(xx + 1, Y - 4, 'w'); } // newel posts with stone caps
     // ivy has the downstream side
     for (const [x, y] of [[rx0 + 30, Y + 12], [rx0 + 33, Y + 13], [rx0 - 2, Y + 12]]) { p.rect(x, y, 3, 2, 'g'); p.set(x + 1, y + 2, 'h'); }
   }
