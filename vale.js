@@ -22,7 +22,7 @@ export const VALE = {
     // Morvane, first named: sincere, and wrong about what a desperate yes is worth (DIRECTION.md, second pass)
     ['seraphine', "My father's Chancellor taught me to keep that list. Morvane. He says a realm that cannot stop burning should be asked, once, what it wants, and then held to the answer."],
     ['wren', 'Held by whom?'],
-    ['seraphine', "...Keep your march, then. Veyr will hold this vale until the King's Star sets, so that no Avarran with a crown reaches the capital while it's overhead. Your march won't go hungry for it. We pay for what we take."],
+    ['seraphine', "...Keep your march, then. Veyr will hold this vale every night the King's Star is up, so that no Avarran with a crown reaches the capital while it's overhead. Your march won't go hungry for it. We pay for what we take."],
     ['garran', 'The shepherds say so. It frightens them.'],
     ['seraphine', "...Who cuts your hair?"],
     ['wren', "Maud. With the shears she uses on the sheep."],
@@ -72,7 +72,7 @@ export const VALE = {
       ['seraphine', "Then let me make one. Veyr withdraws to the pass. Not because you've beaten me. Because you came through my guard to talk instead of to kill."],
     ],
     held: [
-      [null, "The King's Star touches the western hills. The Veyrian mages' fire gutters, and the horns sound the withdrawal."],
+      [null, "The King's Star touches the western hills. The Veyrian mages draw their fire from it, and with it gone their fire gutters. The horns sound the withdrawal. Seraphine will not spend another night of the Star on this vale."],
       ['seraphine', 'You held. That is all you did, and it was enough. Fall back!'],
     ],
     fell: [

@@ -1072,6 +1072,43 @@ A fresh blind read of 1,072 lines, now including camp conversations.
 
 Engine tests pass (86); the village loads with no errors.
 
+### The fourth archaeological review (2026-12-07)
+
+A blind read of 1,073 lines. This time the reviewer was told which questions are deliberately open, and asked to check years, ages, head counts and who could be present.
+
+**The archaeology holds.** It gave all five ages with the intended signatures, rated the Banners "medium-high" as a distinct age ("the order is clear"), and found every exception to its rule of thumb intended. It checked these and found them consistent:
+- twelve years without a king, and Aubric dead eleven;
+- Dunmore's eleven years and one;
+- Tolley's five men, Jory's three foragers, the five children, the twenty riders against nine dead;
+- Mirren's dates;
+- the spring the king died.
+
+**Fixed (the user: "run a fourth review and fix what it finds"):**
+
+| Finding | Fix |
+|---|---|
+| Maud's mother is alive on the green and at camp, but "would have laughed" at the insignia and "used to hum" for the fiddler | Alive everywhere: "My mother will laugh herself sick"; the tune she "hums over the washing". |
+| The mill wheel "still turns in the race", yet Corlis has to raise it; "help him" has no him | The wheel has come off its axle and lies rocking in the race; "Then put his wheel back up." |
+| Two old soldiers at Ashby, three answers about the cloak | The two soldiers say priest and pedlar; the widow says ghost. |
+| Tobin names Tamsin before she has joined | "Put that in whatever gets written." |
+| "Ree" at camp is never introduced | "Ree, the Greywater lamp warden". |
+| The stone's record shares the forty-one crossings between both kingdoms; Seraphine charges only Avarran lords | The record says Avarran lords. |
+| The King's Star "sets" to end the battle, but rises higher every night | Veyr holds the vale "every night the King's Star is up". In the held outcome, the mages draw their fire from the Star, so when it sets their fire gutters, and Seraphine will not spend another night of it on the vale. |
+| "My father set that stone and his father before him" | "set that stone back after every flood". |
+| Too faint: the mill race as a lock | Tamsin at the burnt mill: "Gate-slots, numbered gates, and a ring to tie a boat to. Somebody brought boats up the Hollow once. Big ones." |
+
+**Not changed:**
+- The cart's "the children go home" line again: it only plays when the cart was opened.
+- Hob's horn "forty years behind my counter": he has been quartermaster that long, and of nothing else for twelve.
+- Dunmore calling Tamsin "Hale": it is her surname.
+- Left faint on purpose:
+  - Ashby's blue hearth-stones as a second well-ring;
+  - the knots on the cords;
+  - the watchtower's tally;
+  - the Banners taking the answered one's seat. The fourth review called this "the best story in the file"; it is for a careful player to put together.
+
+All modules pass a syntax check; engine tests pass (86); the village and the three battlefields load with no errors.
+
 **Not built (proposed).**
 - (The court's banner-pole table and Crownfall's watchtower were built later the same day; see below.)
 - Saltmere's stone hand (prologue): same gold seams as the Sunken Hand.

@@ -108,14 +108,15 @@ const PLACES = {
     [null, "Nobody is in. The sack has a note pinned to it in a child's hand: FOR WHOEVER IS HUNGRY. THE MILLER IS AT HIS SISTERS."],
     [null, 'The race the wheel turns in again is a chamber of squared stone far too wide and deep for one wheel, with iron slots in either wall where gates once hung and a number cut over each in strokes and crosses. Chest-high above the water, an iron ring is set in the stone, the kind you tie a boat to.'],
   ] : [
-    [null, 'The burnt mill. The wheel still turns in the race, carrying nothing.'],
+    [null, 'The burnt mill. The wheel has come off its axle and lies in the race, rocking in the current, carrying nothing.'],
     [null, 'The race the wheel turns in is a chamber of squared stone far too wide and deep for one wheel, with iron slots in either wall where gates once hung and a number cut over each in strokes and crosses. Chest-high above the water, an iron ring is set in the stone, the kind you tie a boat to.'],
     [null, "Three tally-sticks are nailed to the door: one notched for the old royal tithe, one for Lord Vantry's levy, one for the Pennants' crown tax."],
     ['maud', 'The miller paid all three. Then the third lot burned him out for being late.'],
     s < 2 ? ['wren', "Who's he paying now?"] : null,
     s < 2 ? ['maud', "Nobody. That's what a burnt mill is for."] : null,
+    w.has('tamsin') ? ['tamsin', 'Gate-slots, numbered gates, and a ring to tie a boat to. Somebody brought boats up the Hollow once. Big ones.'] : null,
     w.has('corlis') ? ['corlis', "I was here. I held their horses while they lit it. I'd like to tell you that was somebody else."] : null,
-    w.has('corlis') ? ['wren', "Then help him raise the wheel before we go."] : null,
+    w.has('corlis') ? ['wren', "Then put his wheel back up before we go."] : null,
     w.has('corlis') ? [null, 'It takes Corlis the rest of the afternoon, and the skin off both palms. Nobody helps him. He does not ask.'] : null,
   ],
   // Documents that disagree with themselves. (The night Aldren died, Act III, chapter 8.)

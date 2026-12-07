@@ -110,7 +110,7 @@ const ROAD = [
     ['corlis', '...Fair.'],
   ] },
   { id: 'eleven', pri: 2, when: (c) => c.s >= 2, lines: () => [
-    [null, 'Camp, late. Tamsin is reading by the last of the fire. Ree is asleep under Tamsin\'s blanket.'],
+    [null, 'Camp, late. Tamsin is reading by the last of the fire. Ree, the Greywater lamp warden, is asleep under Tamsin\'s blanket.'],
     ['ansel', 'You gave Ree your blanket.'],
     ['tamsin', "She was shivering. I don't sleep anyway."],
     ['ansel', 'Why not?'],

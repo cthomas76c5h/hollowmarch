@@ -554,7 +554,7 @@ const COURT = {
       [null, '"Counting is the best thing there is," she says. "You find out what you have."'],
     ] },
     { id: 'fiddler', name: 'the fiddler', npc: true, at: [15, 11], flip: true, draw: folk('duelist', FIDDLE), lines: () => [
-      [null, "A Hollow Folk fiddler is playing a tune that goes round and round. It is the tune Maud's mother used to hum over the washing."],
+      [null, "A Hollow Folk fiddler is playing a tune that goes round and round. It is the tune Maud's mother hums over the washing."],
       ['maud', "...She never said where she got it."],
       ['ansel', 'I have been dancing to it for one song. I am told it has been most of an hour.'],
     ] },
@@ -810,7 +810,7 @@ const HOLLOW = {
       [null, '"Lord Vantry\'s reeve was here while you were gone," says Oswy Thatch. "Wanted his levy. We notched him and gave him dinner. He went away confused, which is the best kind of went away."'],
     ]) },
     { id: 'dav', name: 'Dav Rook', npc: true, at: [10, 10], draw: villager('duelist', HOMESPUN), lines: (c) => (before(c) ? [
-      [null, '"The hawthorn," says Dav Rook. "Tell them the hawthorn, Wren. My father set that stone and his father before him."'],
+      [null, '"The hawthorn," says Dav Rook. "Tell them the hawthorn, Wren. My father set that stone back after every flood, and his father before him."'],
     ] : [[null, "Dav Rook is ploughing Ellin Fenwick's furrow for her, very carefully, so that nobody could possibly say it wasn't done properly."]]) },
     { id: 'ellin', name: 'Ellin Fenwick', npc: true, at: [15, 10], flip: true, draw: villager('archer', HOMESPUN), lines: (c) => (before(c) ? [
       [null, '"I ploughed to the ditch," says Ellin Fenwick. "The ditch is where the ditch is. I didn\'t move it. The river did."'],
@@ -929,7 +929,7 @@ const HOLLOW = {
       ['Old Nan Ebbe', "I'm told I'm coming with you, next time. I'm told that by me."],
     ]) },
     { id: 'tobin', name: 'Tobin the Drover', npc: true, at: [14, 15], when: home('Tobin the Drover'), draw: villager('rider', HOMESPUN), lines: (c) => [
-      [null, c.s === 1 ? '"I saw the smoke first," says Tobin. "Me. Put that in whatever Tamsin writes. Who\'s Tamsin? Somebody will be. Somebody always ends up writing it down."' : '"The goat is not a war-goat," says Tobin, to nobody, in the tone of a man who has had to say it before.'],
+      [null, c.s === 1 ? '"I saw the smoke first," says Tobin. "Me. Put that in whatever gets written. Somebody will write it. Somebody always ends up writing it down."' : '"The goat is not a war-goat," says Tobin, to nobody, in the tone of a man who has had to say it before.'],
     ] },
     { id: 'jory', name: 'one of Jory\'s people', npc: true, at: [16, 14], when: (c) => c.s >= 1 && c.fate('b1') === 'fed', draw: villager('archer', HOMESPUN), lines: (c) => (lastNight(c) ? [
       [null, `"Jory says if the capital keeps you, he'll come down and fetch you back," she says. "He says it like a joke. It isn't one."`],

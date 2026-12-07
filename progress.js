@@ -31,7 +31,7 @@ export const RECORD = {
   cloak: { name: 'a thread of royal weave', lore: "From the cloak on the alehouse wall at Ashby. Eleven winters ago an old man in court shoes took a coat from a widow's door in the snow and left this in its place. One veteran says he was a priest, one says a pedlar, one says a ghost. Tamsin says the weave was made for a queen." },
   plate: { name: 'the word on the bronze plate', lore: "From the lamp-house in the city with no name. In the old tongue the coronation rite still uses, it is the word for king, built backwards: 'the one who is answered'." },
   head: { name: "the word on Crownfall's crown", lore: "Cut round the band of the fallen stone head at Crownfall, in the old tongue: 'the one who is answered'. Not a king's name. A king's title, from before there were kings." },
-  stone: { name: 'the boundary stone', lore: "In the long grass of Crownfall vale: an imperial mile-stone, Avarre's lion cut into one face and Veyr's star into the other, both over the eagle. The border Avarre and Veyr have crossed forty-one times in twelve years is a dead empire's line for collecting taxes." },
+  stone: { name: 'the boundary stone', lore: "In the long grass of Crownfall vale: an imperial mile-stone, Avarre's lion cut into one face and Veyr's star into the other, both over the eagle. The border Avarran lords have crossed forty-one times in twelve years is a dead empire's line for collecting taxes." },
   survey: { name: 'the imperial survey', lore: "A bronze tube from the palm of the Sunken Hand: the empire's survey of the march, on vellum that hasn't rotted. Its roads are the old ones, along the sea under Greywater's cliff and up to Crownfall's watchtower, and nobody has kept or guarded them for four hundred years. Where a battle has one, the company can march in by it." },
   reed: { name: 'a twist of reed', lore: 'From the child the company carried home from the Ferrier\'s cart. It does not do anything. Wren keeps it in her sleeve.' },
 };
@@ -136,7 +136,7 @@ export function promotionLines(key, short, to) {
   const L = {
     wren: [['maud', 'Hold still.'], [null, 'Maud pins the badge on Wren crooked, then straightens it.'], ['wren', "Who's giving me this?"], ['maud', "We are. There's nobody else left to. Mind you deserve it."]],
     garran: [[null, 'Wren holds out the badge. Garran looks at it a long time.'], ['garran', 'I took mine off the night Aldren died.'], ['wren', "Then this one isn't his. It's ours."], ['garran', '...Then I\'ll wear it.']],
-    maud: [['maud', 'Rank. At my age. My mother would have laughed herself sick.'], ['ansel', 'Your mother would have pinned it on herself, I think.'], ['maud', '...She would. Give it here.']],
+    maud: [['maud', 'Rank. At my age. My mother will laugh herself sick.'], ['ansel', 'Your mother will pin it on herself, I think.'], ['maud', '...She will. Give it here.']],
     ansel: [['ansel', "I took vows against rank."], ['wren', "It isn't rank. It's a badge that says we'll follow you into a burning house."], ['ansel', "...That, I can carry."]],
     tamsin: [['tamsin', "For the record: the College doesn't recognise field promotions by a march."], ['garran', 'Noted.'], ['tamsin', "...I'll keep it anyway. For the record."]],
     corlis: [['corlis', "Me? I was a Pennant at the new moon."], ['maud', "And now you're not. That's what the badge says. Don't make me a liar."], [null, 'Corlis pins it on himself, very carefully, as if it might go off.']],
@@ -185,7 +185,7 @@ export const GIFTS = [
   { id: 'cloak', place: 'hamlet-vale', when: (c) => c.s >= 2 && c.w.has('tamsin'), record: 'cloak', lines: [
     [null, 'On the alehouse wall hangs a cloak nobody wears: dark blue, very fine, worn through at one shoulder as if something heavy had been carried in it a long way.'],
     [null, '"Eleven winters back," says the widow, "an old man in court shoes took my Tam\'s coat off the door in the snow, and left that. Fair trade, I call it."'],
-    [null, 'The veterans at once disagree. A priest. A pedlar. A ghost. They were all there.'],
+    [null, 'The two old soldiers at once disagree. A priest. A pedlar. "A ghost," says the widow. They were all there.'],
     ['tamsin', "That's royal weave. Made for a queen, and carried a long way by someone who wasn't one."]] },
   { id: 'sovereign', place: 'hamlet-coast', when: (c) => c.s >= 2 && c.w.has('tamsin'), item: 'sovereign', lines: [
     ['tamsin', "The name on that blue boat. It isn't a name nobody can read. It's Mornish: a moneychanger's script. 'The Honest Weight'."],
