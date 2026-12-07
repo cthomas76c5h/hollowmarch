@@ -44,6 +44,23 @@ export const VALE = {
     ['wren', 'I came through your guard to say it.'],
     ['seraphine', 'So you did. VANGUARD! Stand down! Hold where you are!'],
   ] },
+  // the second problem (DIRECTION.md, twelfth pass): Vantry's lordless horse, the riders who went up the shepherds' road
+  // after Greywater (RIDERS), come over the pass on the fifth turn and burn the vale's farms. Veyr doesn't: Seraphine
+  // hangs her own for looting. The farms burn whether or not the company has been to them: guard them, or ride the
+  // raiders down, while the vale is held or won.
+  raiders: { turn: 5, side: 'red', at: [8, 0], note: "Vantry's lordless horse comes over the shepherds' road with torches! They're making for the farms!", units: [
+    { cls: 'rider', look: 'vantry' }, { cls: 'rider', look: 'vantry' }, { cls: 'rider', look: 'vantry', items: ['lance', 'javelin'] }] },
+  warned: "Vantry's horse, over the shepherds' road with torches, as Corlis said. They're making for the farms!",
+  homes: [
+    { at: [6, 1], title: "The shepherds' croft" },
+    { at: [7, 7], title: 'The old watch house' },
+    { at: [2, 10], title: 'A croft on the west road' },
+    { at: [12, 10], title: "Ashby's lower farm" },
+  ],
+  homesGoal: " From the fifth turn, Vantry's riders will burn any farm they reach: four in the vale.",
+  homesAfter: (n, of) => (n === of ? [[null, "Every farm in the vale is standing. Ashby sends up bread to the castle, still warm, and won't take coin for it."]]
+    : n === 0 ? [[null, "Every farm in the vale is burned. The people of Ashby walk up to the castle in the evening with what they carried out, and nobody says anything about whose fault it was."]]
+    : [[null, `${of - n === 1 ? 'One farm' : `${of - n} farms`} in the vale burned. Ashby takes the families in, the vale way: a door on its hinges for whoever needs it.`]]),
   /** B.reason -> how the battle ended */
   how: (reason) => (reason === 'talk' ? 'parley' : reason === 'survive' ? 'held' : 'fell'),
   /** what is said on the field as it ends */

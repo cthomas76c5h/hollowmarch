@@ -281,7 +281,7 @@ window.H = (() => {
       items: [...new Set([...(sv.packs || []).map((i) => i.id), ...carried])].filter((i) => !['sword', 'lance', 'bow', 'tome', 'staff', 'vulnerary', 'axe', 'oathblade', 'insignia'].includes(i)),
       record: Object.keys(sv.record || {}), talks: Object.keys(sv.talks || {}).length, keyScenes: KEY.filter((k) => (sv.talks || {})[k]),
       found: Object.keys(sv.found || {}).length, fates: Object.fromEntries(Object.entries(sv.bands || {}).map(([k, b]) => [k, b.fate || (b.rest > 999 ? 'avoided' : null)])),
-      mill: { miller: (sv.found || {}).miller || null, ferry: (sv.found || {}).ferry || null }, // the fords' second problem (DIRECTION.md, twelfth pass)
+      mill: { miller: (sv.found || {}).miller || null, ferry: (sv.found || {}).ferry || null, ledgers: (sv.found || {}).ledgers || null, valeFarms: (sv.found || {}).valeFarms ?? null }, // the second problems (DIRECTION.md, twelfth pass)
       mode: sv.mode, lost: sv.lost || [],
       greywaterHow: (sv.flags || {}).greywaterHow || null, riders: !!(sv.flags || {}).riders, // Corlis warned Garran after Greywater (vale.js RIDERS)
       crownfallHow: (sv.flags || {}).crownfallHow || null,

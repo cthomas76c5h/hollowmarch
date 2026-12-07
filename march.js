@@ -197,11 +197,13 @@ const PLACES = {
     w.has('tamsin') ? ['tamsin', "The road's. Everybody walked it. That's what a mile-stone is for: so everyone counts the same miles."] : null,
   ],
   // Veterans who remember the same war differently. (The Burning of Avel, chapter 5.)
-  'hamlet-vale': ({ s, w, fate }) => [
+  'hamlet-vale': ({ s, w, fate, found }) => [
     [null, 'Ashby in the vale. Two old soldiers on a bench outside the alehouse are arguing about the burning of Avel, twenty years ago.'],
     [null, '"Veyr fired it." "Lightning fired it. I saw the sky." "You saw the bottom of a bottle." They were both there.'],
     w.has('tamsin') ? ['tamsin', "Write both down. One day someone will want the version that lost the argument."] : null,
     s >= 3 ? [null, 'Since the Veyrians came over the pass, they have found something new to disagree about: Crownfall.'] : null,
+    s >= 3 && found.valeFarms != null && found.valeFarms < 4 ? [null, "The families from the burned farms are sleeping in the alehouse. The two old soldiers have given up their bench to them, and argue standing."] : null,
+    s >= 3 && found.valeFarms === 4 ? [null, "Every farm in the vale is standing. Somebody has hung a Mist pennant over the alehouse door, and the old soldiers are arguing about whose idea it was."] : null,
     [null, "Across the lane a widow is hanging her husband's good coat on the door, the vale way. It stays there until the cherry blossom, and then it goes to whoever needs it."],
     s >= 2 ? ['ansel', 'Ashby holds a cheese fair at midsummer. The prize is a goat. It has been the same goat for six years, and nobody will say how.'] : null,
   ],

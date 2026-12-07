@@ -129,6 +129,13 @@ function paint() {
     if ((y - cy0) % 5 === 0 || (x + row * 4) % 9 === 0) p.set(x, y, 'x'); else if ((x * 3 + y) % 17 === 0) p.set(x, y, 'V');
   }
   { const X = px(17) + 8, Y = py(3) + 9; p.ellipse(X, Y, 6, 4, 'n'); p.ellipse(X, Y - 1, 6, 3, 'N'); p.ellipse(X, Y - 1, 4, 2, 'B'); p.ellipse(X, Y - 1, 2, 1, 'K'); p.set(X - 4, Y - 3, 'U'); for (const dx of [-6, 0, 5]) p.set(X + dx, Y + 1, 'Y'); }
+  // the counting-house against the west wall: slate roof, an iron-bound door, shutters (siege.js SIEGE.counting)
+  { const X = px(13), Y = py(3);
+    shadow([[X + 15, Y + 1], [X + 18, Y + 4], [X + 18, Y + 15], [X + 15, Y + 15]]);
+    p.rect(X + 1, Y + 4, 14, 11, 'V'); p.rect(X + 11, Y + 4, 4, 11, 'v'); for (let j = Y + 6; j < Y + 15; j += 3) p.hline(X + 1, X + 14, j, 'x');
+    p.rect(X, Y - 1, 16, 6, 'l'); for (let j = Y; j < Y + 5; j += 2) p.hline(X, X + 15, j, 'L'); p.hline(X, X + 15, Y + 5, 'k');
+    p.rect(X + 8, Y + 8, 5, 7, 'r'); p.hline(X + 8, X + 12, Y + 10, 'x'); p.hline(X + 8, X + 12, Y + 13, 'x'); p.set(X + 11, Y + 11, 'Y'); // iron-bound door
+    p.rect(X + 3, Y + 8, 3, 3, 'k'); p.vline(X + 4, Y + 8, Y + 10, 's'); } // shutters
   // wisteria has the south-west corner, and is pulling it down
   for (const [x, n] of [[cx0 + 6, 9], [cx0 + 10, 13], [cx0 + 14, 8], [cx0 + 19, 11], [cx0 + 24, 6], [cx0 + 30, 9]]) {
     p.ellipse(x, cy1 - 3, 3, 2, 'g');

@@ -181,7 +181,9 @@ const MILL = {
 const LINES = {
   fords: () => [[null, "The Twin Fords. Odo Brask's grey rag is gone from the fort. The road south is open."]],
   crownfall: () => [[null, 'Crownfall Vale. The great stone head lies where it fell, and someone has hung a Mist pennant from its crown.']],
-  greywater: () => [[null, 'Greywater. The grey banner is down from the keep, and the tenants are taking the old coin back out of the furnace.']],
+  greywater: () => [[null, 'Greywater. The grey banner is down from the keep, and the tenants are taking the old coin back out of the furnace.'],
+    (save.found || {}).ledgers === 'saved' ? [null, "Pim Asher has nailed the rolls to the counting-house door, a page a day. There is always a crowd."]
+      : (save.found || {}).ledgers === 'burned' ? [null, 'The counting-house is still a shell. The tenants have started a roll of their own, from memory, and it disagrees with itself.'] : null].filter(Boolean),
 };
 const BATTLES = {
   smoke: { field: 'ford', march: 'march on the fords', after: [[null, 'The fords are held. The road south is open.'], [null, "Odo's strongbox is full of bright new coin, still sharp at the edges. Greywater coin: Vantry has been paying the Pennants to hold the fords."], [null, 'The company turns for home at dusk, carrying its wounded.']] },
@@ -488,15 +490,18 @@ function siege(ch) {
   const at = ch.intro.findIndex(([who, text]) => who === 'wren' && /from Hollowmarch/.test(text));
   const intro = at < 0 ? [...ch.intro, ...SIEGE.intro] : [...ch.intro.slice(0, at + 1), ...SIEGE.intro, ...ch.intro.slice(at + 1)];
   const s = ch.scenario;
-  return { ...ch, red, intro, goal: SIEGE.goal, rules: { ...ch.rules, turnLimit: SIEGE.turnLimit },
-    scenario: { ...s, visits: [...SIEGE.visits, SIEGE.postern, ...s.visits], shifts: [...(s.shifts || []), ...SIEGE.shifts], reinforce: [...s.reinforce, ...SIEGE.reinforce] } };
+  return { ...ch, red, intro: [...intro, ...SIEGE.countingIntro], goal: SIEGE.goal + SIEGE.countingGoal, rules: { ...ch.rules, turnLimit: SIEGE.turnLimit },
+    scenario: { ...s, visits: [...SIEGE.visits, SIEGE.postern, SIEGE.counting, ...s.visits], shifts: [...(s.shifts || []), ...SIEGE.shifts], reinforce: [...s.reinforce, ...SIEGE.reinforce] } };
 }
 
 /** Crownfall as Act I's close: a parley first, three ways to end it, the sisters after (vale.js) */
 function vale(ch) {
   const red = ch.red.map((sp, k) => (k === 0 ? { ...sp, talk: VALE.talk } : sp)); // the princess will listen to Wren, once she's losing
   const intro = save.flags.riders ? [VALE.intro[0], ...RIDERS.smoke, ...VALE.intro.slice(1)] : VALE.intro; // the upper folds, if Garran was warned
-  return { ...ch, red, intro, goal: VALE.goal, win: (B) => [...VALE.win[VALE.how(B.reason)], ...VALE.winTail] };
+  // Vantry's horse, and the farms they burn (the second problem): only they burn, Veyr never does
+  const raiders = save.flags.riders ? { ...VALE.raiders, note: VALE.warned } : VALE.raiders, sc = ch.scenario;
+  const scenario = { ...sc, homes: VALE.homes, raze: 1, razeLook: 'vantry', reinforce: [...(sc.reinforce || []), raiders] };
+  return { ...ch, red, intro, scenario, goal: VALE.goal + VALE.homesGoal, win: (B) => [...VALE.win[VALE.how(B.reason)], ...VALE.winTail] };
 }
 // the fallen head of Crownfall, for the sisters' scene: Wren west of the head, Seraphine east, the others behind
 const HEAD_SEATS = [[12.2, 7.2, 1], [15.4, 7.0, -1], [11.6, 8.3, 1], [12.4, 8.6, 1], [15.8, 8.2, -1]];
@@ -532,11 +537,14 @@ function fightChapter(id, fieldId, specs) {
       const gone = remember(B, specs); save.flags[id] = true; const warned = !lost(save, 'Corlis') && !lost(save, 'Sir Garran Vale');
       // Dunmore joins if Tamsin won her over at all, whatever opened the castle first; in classic, not if she fell after
       const dun = B.units.find((u) => u.name === 'Captain Edda Dunmore'), dunmoreJoins = log.talked.includes('Captain Edda Dunmore') && !(isClassic(save) && dun && dun.dead); if (warned) save.flags.riders = 1; // Corlis warns, and Garran won't listen
-      startWorld(afterBattle([...SIEGE.after[how], ...(warned ? RIDERS.warn : []), ...(dunmoreJoins ? [...(how === 'turncoat' ? MEETINGS.dunmore() : MEETINGS.dunmoreLate()), ...join(save, 'Captain Edda Dunmore')] : []), ...gone, ...BATTLES[id].after, ...chapterShare(id, B, specs), ...chapterCoin(id), ...spoils(save, 'chapter:greywater')])); return;
+      const ch0 = SIEGE.counting, burned = (B.razedAt || []).includes(ch0.at[1] * B.M.w + ch0.at[0]); save.found = save.found || {}; save.found.ledgers = burned ? 'burned' : 'saved';
+      const ledgers = [...SIEGE.countingAfter[save.found.ledgers], ...(burned ? [] : earn(600, 'the counting-house, in the old coin'))];
+      startWorld(afterBattle([...SIEGE.after[how], ...ledgers, ...(warned ? RIDERS.warn : []), ...(dunmoreJoins ? [...(how === 'turncoat' ? MEETINGS.dunmore() : MEETINGS.dunmoreLate()), ...join(save, 'Captain Edda Dunmore')] : []), ...gone, ...BATTLES[id].after, ...chapterShare(id, B, specs), ...chapterCoin(id), ...spoils(save, 'chapter:greywater')])); return;
     }
     if (who === 'blue' && id === 'crownfall') { // the sisters, after: at the fallen head of Crownfall
       const how = VALE.how(B.reason); save.flags.crownfallHow = how;
-      const gone = remember(B, specs); const shared = [...gone, ...chapterShare(id, B, specs), ...chapterCoin(id)]; save.flags[id] = true; writeSave();
+      const standing = Object.keys(B.homes || {}).length; save.found = save.found || {}; save.found.valeFarms = standing; // the vale's farms the raiders didn't reach
+      const gone = remember(B, specs); const shared = [...VALE.homesAfter(standing, VALE.homes.length), ...gone, ...chapterShare(id, B, specs), ...chapterCoin(id)]; save.flags[id] = true; writeSave();
       screen = new Campfire({ lines: VALE.after[how], field: 'crownfall', seats: HEAD_SEATS, view: HEAD_VIEW, done: () => startWorld(afterBattle([...BATTLES[id].after, ...shared])) });
       return;
     }

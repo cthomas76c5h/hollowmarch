@@ -734,9 +734,11 @@ export function newBattle({ map = 'ford', blue, red, rules = {}, seed = 1, first
   const M = buildMap(map);
   const R = { ...RULES, ...rules };
   if (R.economy === 'map') R.economy = !!MAPS[map].economy;
-  const B = { R, M, units: [], side: first, first, turn: 1, rng: makeRng(seed), dice: null, over: null, reason: null, cover: 0, ends: 0, cache: new Map(), threat: null, kf: {}, seizers: scenario.seizers || ['blue', 'red'], anySeize: scenario.anySeize || [], reinforce: scenario.reinforce || [], raze: scenario.raze === true ? 1 : scenario.raze || 0, protect: scenario.protect || [], shifts: scenario.shifts || [], star: scenario.star || null, depth: scenario.depth || 0, fog: !!scenario.fog, memo: { blue: {}, red: {} }, levels: !!scenario.levels, foeLevel: scenario.foeLevel || 0, foeGrowth: scenario.foeGrowth || 0, lvRng: makeRng((seed ^ 0x5bd1e995) >>> 0), timeWin: scenario.timeWin || null, promoteAt: scenario.promoteAt ?? LEVEL.promote, visits: {}, gold: { blue: ECON.start, red: ECON.start }, own: {}, cap: {}, recruits: { blue: 0, red: 0 } };
+  const B = { R, M, units: [], side: first, first, turn: 1, rng: makeRng(seed), dice: null, over: null, reason: null, cover: 0, ends: 0, cache: new Map(), threat: null, kf: {}, seizers: scenario.seizers || ['blue', 'red'], anySeize: scenario.anySeize || [], reinforce: scenario.reinforce || [], raze: scenario.raze === true ? 1 : scenario.raze || 0, razeLook: [].concat(scenario.razeLook || []), protect: scenario.protect || [], shifts: scenario.shifts || [], star: scenario.star || null, depth: scenario.depth || 0, fog: !!scenario.fog, memo: { blue: {}, red: {} }, levels: !!scenario.levels, foeLevel: scenario.foeLevel || 0, foeGrowth: scenario.foeGrowth || 0, lvRng: makeRng((seed ^ 0x5bd1e995) >>> 0), timeWin: scenario.timeWin || null, promoteAt: scenario.promoteAt ?? LEVEL.promote, visits: {}, gold: { blue: ECON.start, red: ECON.start }, own: {}, cap: {}, recruits: { blue: 0, red: 0 } };
   Object.assign(B.gold, scenario.gold || {});
-  for (const v of scenario.visits || []) B.visits[v.at[1] * M.w + v.at[0]] = { item: v.item, text: v.text, title: v.title, ev: v.ev, shift: v.shift, hidden: !!v.hidden, kindle: !!v.kindle, cry: !!v.cry }; // cry: people inside, who wave until saved or burned
+  // homes: people who stay put all battle (a visit doesn't take them away); a raider who stops on one burns it
+  B.homes = {}; for (const h of scenario.homes || []) B.homes[h.at[1] * M.w + h.at[0]] = { title: h.title, cry: true };
+  for (const v of scenario.visits || []) B.visits[v.at[1] * M.w + v.at[0]] = { item: v.item, text: v.text, title: v.title, ev: v.ev, shift: v.shift, hidden: !!v.hidden, kindle: !!v.kindle, cry: !!v.cry, until: v.until || 0, lost: v.lost || null }; // cry: people inside, who wave until saved or burned
   for (const [side, army] of [['blue', blue], ['red', red]]) {
     const slots = M.deploy[side];
     B.cap[side] = slots.length + ECON.extra;
@@ -1255,11 +1257,11 @@ export function apply(B, act) {
     ev.push({ type: 'capture', uid: u.id, at: here, from });
   }
   if (!u.dead && u.side === 'blue') ev.push(...lampReveal(B)); // the lantern, first: a cache stepped on is a cache found
-  const visit = B.visits && B.visits[here];
-  if (visit && !u.dead && u.side === 'red' && B.raze && B.turn >= B.raze && B.M.t[here] === 'v') {
-    delete B.visits[here];
+  const visit = B.visits && B.visits[here], home = B.homes && B.homes[here];
+  if ((visit || home) && !u.dead && u.side === 'red' && B.raze && B.turn >= B.raze && B.M.t[here] === 'v' && razes(B, u)) {
+    delete B.visits[here]; delete B.homes[here]; delete B.own[here]; // a burned village pays nobody
     (B.razedAt = B.razedAt || []).push(here); // the ruin stays on the field
-    ev.push({ type: 'raze', uid: u.id, at: here, title: visit.title });
+    ev.push({ type: 'raze', uid: u.id, at: here, title: (visit || home).title });
   }
   if (visit && !u.dead && u.side === 'blue' && !visit.hidden) {
     delete B.visits[here];
@@ -1282,6 +1284,8 @@ export function apply(B, act) {
   else if (B.R.seize === 1 && !u.dead && canSeize(B, u) && u.y * w + u.x === keepOf(B, other(u.side))) { B.over = u.side; B.reason = 'seize'; ev.push({ type: 'seize', uid: u.id }); }
   return ev;
 }
+/** who burns: every red unit, or only those whose look the scenario names (razeLook: raiders among an army that doesn't loot) */
+const razes = (B, u) => !(B.razeLook && B.razeLook.length) || B.razeLook.includes(u.look);
 /** The place itself moves: tiles change (walls slide open). Occupied tiles are left alone. */
 function shift(B, sh) {
   const w = B.M.w, t = [...B.M.t], done = [];
@@ -1340,6 +1344,11 @@ export function endPhase(B) {
   const ev = [];
   for (const sh of B.shifts) if (sh.turn === B.turn && (sh.side || 'blue') === B.side) ev.push(shift(B, sh));
   for (const r of B.reinforce) if (r.turn === B.turn && r.side === B.side) ev.push(...arrive(B, r));
+  // a place on a clock (until: a turn): if nobody of the company has reached it by the enemy's phase that turn, it's gone
+  if (B.side === 'red') for (const [k, v] of Object.entries(B.visits || {})) if (v.until && B.turn >= v.until) {
+    delete B.visits[k]; (B.razedAt = B.razedAt || []).push(+k);
+    ev.push({ type: 'lost', at: +k, title: v.title, note: v.lost });
+  }
   if (B.star) {
     // the Star's light: whoever carries the regalia is heard; whoever carries none is burned
     for (const v of B.units) {
@@ -1559,7 +1568,7 @@ function planUnit(B, u, P, foes, maps) {
     if (B.visits && B.visits[i] && !B.visits[i].hidden && u.side === 'blue') s += (B.visits[i].kindle ? 30 : 12) * (lead ? 0.5 : 1); // someone is waiting to talk (or a wick to light)
     if (B.units.some((v) => v.bound && !v.dead && v.side === u.side && manhattan(v.x, v.y, i % w, (i / w) | 0) === 1)) s += 40; // strike off the chains
     if (B.star && !regaliaOf(u) && u.tag !== 'throne' && inStar(B, i % w, (i / w) | 0)) s -= 2; // the light burns
-    if (B.raze && B.turn >= B.raze && B.visits && B.visits[i] && u.side === 'red' && B.M.t[i] === 'v' && !holding) s += 8; // the hunters' orders: burn it all
+    if (B.raze && B.turn >= B.raze && B.visits && (B.visits[i] || (B.homes && B.homes[i])) && u.side === 'red' && B.M.t[i] === 'v' && !holding && razes(B, u)) s += B.razeLook.length ? 30 : 8; // the hunters' orders: burn it all (raiders named for it want little else)
     // ground that pays: villages bring gold every turn, forts and castles let you recruit
     if (B.R.economy && !holding && CAPTURE.has(B.M.t[i]) && B.own[i] !== u.side) s += (P.econ ?? 1) * (B.M.t[i] === 'v' ? 10 : 7) * (lead ? 0.3 : 1);
     return s;

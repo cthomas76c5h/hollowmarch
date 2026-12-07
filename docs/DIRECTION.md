@@ -801,8 +801,8 @@ Dark Souls II joins the three pillars as **atmosphere, melancholy, sanctuary and
    | Twin Fords | rout Odo / hold his fort | **the mill's people**: two cottages on the east bank, fired from turn 4 | **built** |
    | Wick-room | survive the keepers | light the wicks rather than break the keepers | already there (lamphouse.js) |
    | Pennant bands | settle the band | the cart at b5 (opened or lost) | partly there; other bands to follow |
-   | Greywater | take the castle | proposed: Vantry's records or the tenants, at risk as the siege goes on | not started |
-   | Crownfall | hold the vale | proposed: Ashby, protected while pursuing the parley | not started |
+   | Greywater | take the castle | **the counting-house**: the old coin, the rolls and the clerk, fired on turn 10 | **built** |
+   | Crownfall | hold the vale | **the vale's farms**: Vantry's lordless horse burns them from turn 5 | **built** |
 
 2. **Promotions are acknowledged at home.** The fourth dimension (character acknowledgement) had only the art cues in battle. Now the first time the company comes home after someone is promoted, Hollowmarch marks it, in the march's way: no speeches.
 3. **The village shows the company's history** (the milestone table): who you saved, who joined, who you lost.
@@ -828,6 +828,21 @@ Dark Souls II joins the three pillars as **atmosphere, melancholy, sanctuary and
   The battle got no harder: Pennants who stop to burn are Pennants not in the line, which is the trade the second problem is meant to offer. Saving both is the hard part (8 of 40), as intended. Turn 3 cost Wren more often (6 of 40); turn 5 made the burning rarer.
 
   **Campaigns** (9: 3 seeds per doctrine, no forced wins; harness `metrics.mill`): **8 of 9 finished** (7 of 9 before; aggressive 2 now gets through the fords; aggressive 3 still loses it, as before). The bot mostly lets the cottages burn: the aggressive doctrine saved the miller in 2 runs, mixed and restrained saved nobody, because their policies hold the line. That measures the bot, which never chooses to send someone away; for a player the choice is the point.
+
+### Greywater and Crownfall's second problems (implemented 2026-12-07)
+
+Neither could copy the fords. **Veyr doesn't loot** (Seraphine hangs her own for it), so Crownfall's burning had to come from someone else; and at both battles the company passes the field's villages on its first two turns, so a threat that a visit ends was never a threat (measured: with Greywater's three villages raided from turn 4, all three were visited first in 30 of 30). Three small engine rules, each tested (`test/second.test.mjs`, 79 tests in all):
+- `razeLook`: only units with that look burn (raiders inside an army that doesn't), and they want little else (+30 to a village they can burn, against +8 for ordinary raiders).
+- `homes`: people who stay put all battle. A visit doesn't empty them; only a raider stopping on the tile does, and a burned village pays nobody (its income goes too).
+- `until`: a visit on a clock. If nobody of the company has reached it by the enemy phase of that turn, it is lost (event `lost`, a note, the ruin stays). The field shows a pip for each turn left over it.
+
+**Greywater: the counting-house** (siege.js `SIEGE.counting`, painted against the courtyard's west wall at (13,3)). Pim Asher, Vantry's clerk, has barred himself in with the tax rolls and three chests of the old coin that never reached the furnace; Vantry has it fired on the tenth turn. Tamsin says so in the intro; the goal says so. Getting someone inside first saves it (+600 coin: an Old Guard insignia at Hob's is 2500), and so does winning before the tenth turn. The second problem is tied to the siege plan: unopposed, it is 7 movement from the bridge foot once Dunmore lowers the bridge, 9 after the sluice, 21 from the start by the postern, and the sortie only opens the gate on turn 7. Quick plans save it; waiting for Vantry barely can. It sits two tiles from Vantry, inside his paid ring, so whoever goes in pays for it. Afterwards: the rolls nailed to the counting-house door, a page a day, or a shell and a roll the tenants write from memory that disagrees with itself.
+- **Measured:** the AI-vs-AI sim can't measure it: its company wins by catching Vantry outside on his sortie and almost never enters the courtyard (1 to 2 of 30 even with the clock at 24). Outcomes are unchanged by it (15 of 30 at level 4 either way). The judgment that turn 10 is fair rests on the distances above.
+
+**Crownfall: the vale's farms** (vale.js `VALE.raiders`, `VALE.homes`). Vantry's lordless horse, the riders who went up the shepherds' road after Greywater (RIDERS), come over the north pass on the fifth turn, three of them, and burn any farm they stop on: the shepherds' croft, the old watch house, a croft on the west road, Ashby's lower farm. If Corlis warned Garran, the note says so. Guard them, or ride the raiders down, while holding the vale or reaching Seraphine. Afterwards: all four standing, Ashby sends up bread and won't take coin; some burned, Ashby takes the families in; and Ashby itself remembers after Crownfall (march.js).
+- **Measured** (AI both sides, 30 seeds, the company raised to level 6; at level 7 the sim company fells Seraphine by turn 7 and the riders barely matter): won 10 of 30 against 7 without the riders; farms standing at the end: all four in 16, three in 4, two in 9, one in 1. Riders on turn 3 were too harsh on the croft by the pass (burned in 28 of 30).
+
+**Campaigns** (9, 3 seeds per doctrine, no forced wins): unchanged, **8 of 9 finished** (aggressive 3 still loses the fords). Greywater took the same number of tries in every run, Crownfall the same or fewer. The counting-house was saved in 3 of 8 (the quick aggressive wins and one mixed); the vale's farms standing: 4 in five runs, 3 in two, 1 in one.
 
 ### The Return, begun (implemented 2026-12-07)
 

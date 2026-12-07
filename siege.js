@@ -29,6 +29,20 @@ export const SIEGE = {
   // a fourth way in, for whoever carries the Lamplighter's Lantern (the city with no name): only the lantern shows it
   postern: { at: [10, 3], hidden: true, title: 'A postern under the ivy', text: "The lantern shows a line of stepping stones just under the moat, and a low door in the wall above them: a postern, bricked up by somebody in a hurry. The bricks come out by hand.",
     shift: { id: 'postern', tiles: [[11, 3], [12, 3]], to: 's', note: 'The postern is open: wade the stepping stones into the courtyard! (No horse will take it.)' } },
+  // the second problem (DIRECTION.md, twelfth pass): the counting-house in the courtyard, with the old coin not yet
+  // melted and the clerk who kept the rolls. Vantry has it fired on the tenth turn: whoever gets inside first saves it.
+  // The quick ways in (the turncoat, the sluice) leave time; waiting for the sortie barely does.
+  counting: { at: [13, 3], title: 'The counting-house', cry: true, until: 10,
+    lost: "Smoke from the courtyard: Vantry's men have fired the counting-house, with the rolls and the old coin in it.",
+    text: "Pim Asher, Vantry's clerk, has barred himself in with the tax rolls and three chests of the old coin, kings' faces and all, that never reached the furnace. \"He said burn it,\" says the clerk. \"I can't read a thing I've burned.\"" },
+  countingGoal: ' The counting-house in the courtyard holds the old coin and the rolls: Vantry will fire it on the tenth turn. Get someone inside first.',
+  countingIntro: [
+    ['tamsin', "And the counting-house, in the courtyard. Every tax he's taken is on a roll in there. If he loses, he burns it. Men like Vantry always do."],
+  ],
+  countingAfter: {
+    saved: [[null, "Pim Asher hands Tamsin the rolls of Greywater, every tenant's name and every coin taken. The tenants come up to the counting-house all evening, to hear their own names read out."]],
+    burned: [[null, "The counting-house is a shell. The tenants stand around it in the rain. Nobody will ever know now what Vantry took from whom, and every one of them is sure it was more."]],
+  },
   // the captain at the bridge foot (the red army's ninth, campaign.js): Old Guard, paid in melted kings
   turncoat: { cls: 'duelist', name: 'Captain Edda Dunmore', look: 'vantry', items: ['sword', 'javelin'], boost: { hp: 3, skl: 2 },
     talk: { by: 'Tamsin Hale', lines: [

@@ -309,9 +309,13 @@ export class Tactics {
       ctx.fillStyle = HM.P.W; if (on !== 1) { ctx.fillRect(X, Y - 3, 1, 3); ctx.fillRect(X - 1, Y - 2, 3, 1); }
     }
     // people still inside a cottage the raiders mean to fire: a cloth waved from the window, so the player sees who is waiting
-    for (const [k, v] of Object.entries(B.visits || {})) {
+    for (const [k, v] of [...Object.entries(B.visits || {}), ...Object.entries(B.homes || {})]) {
       if (!v.cry) continue;
       const [x, y] = this.tileOf(+k), X = x * 16 + this.x0, Y = y * 16 + y0, up = Math.floor(now / 300 + x) % 2;
+      if (v.until) { // on a clock: a pip for each turn left, the last one burning
+        const left = Math.max(0, v.until - B.turn);
+        for (let p = 0; p < Math.min(left + 1, 6); p++) { ctx.fillStyle = HM.P.K; ctx.fillRect(X + 2 + p * 3, Y - 3, 3, 3); ctx.fillStyle = left === 0 || p === left ? HM.P.E : HM.P.F; ctx.fillRect(X + 3 + p * 3, Y - 2, 1, 1); }
+      }
       ctx.fillStyle = HM.P.P; ctx.fillRect(X + 3, Y + 10, 2, 1); ctx.fillRect(X + 2, Y + 9, 1, 1); // an arm out of the window
       ctx.fillStyle = HM.P.K; ctx.fillRect(X - 2, Y + (up ? 6 : 8), 5, 4);
       ctx.fillStyle = HM.P.b; ctx.fillRect(X - 1, Y + (up ? 7 : 9), 3, 2); // a blue kerchief, flapping
