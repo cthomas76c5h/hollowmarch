@@ -151,6 +151,32 @@ function resetSave() { for (const k of Object.keys(save)) delete save[k]; Object
 let hasSave = loadSave();
 // the fords, as the company comes down to them from the hearing (the village itself has already said who they are)
 const FORDS_INTRO = [[null, 'The Twin Fords. On the east bank the mill is burning, and grey rags are moving between the smoke and the water.']];
+// The fords' second problem (DIRECTION.md, the twelfth pass): the mill's people are still on the east bank, in two
+// cottages the Pennants will fire from the fourth turn. Winning is the fords; winning and getting to them first means
+// sending someone across, away from the line. Whoever is saved is standing in Hollowmarch when the company comes home.
+const MILL = {
+  raze: 4,
+  visits: [
+    { at: [8, 0], key: 'miller', title: "The miller's cottage", item: 'vulnerary', cry: true, text: 'Cobb Hesketh, the miller, and his two girls are under the floorboards, where they have been since the first torch. "Is it them or you?" he says, and only comes up when he hears a Hollowmarch voice. He presses his medicine box on whoever came.' },
+    { at: [9, 9], key: 'ferry', title: 'The ferry-house', item: 'javelin', cry: true, text: `Agna Reed, who keeps the ferry, has barred her door with the boat and is sitting behind it with an eel-spear. "Took you long enough," she says. Then: "Here. You throw it. I've no arm left for it today."` },
+  ],
+  intro: [
+    [null, "Across the water, a cloth is waving from the window of the miller's cottage. Downstream, the ferry-house door is barred from the inside."],
+    ['maud', "Cobb and his girls are still in there. And Agna, at the ferry. They'll burn the cottages next."],
+    ['garran', "Not straight away. They'll want us first. You have till they stop wanting us."],
+  ],
+  goal: " The mill's people are in the two cottages on the east bank: from the fourth turn the Pennants will fire them. Reach them first.",
+  /** after the fords: who came out, and what Hollowmarch will remember */
+  after(log) {
+    const got = new Set(log.visits.map(([t]) => t)), fd = (save.found = save.found || {}), out = [];
+    for (const v of MILL.visits) fd[v.key] = got.has(v.title) ? 'saved' : 'burned';
+    if (fd.miller === 'saved' && fd.ferry === 'saved') out.push([null, "Cobb Hesketh, his girls and Agna Reed walk home to Hollowmarch with the company, the girls on Tobin's horse."]);
+    else if (fd.miller === 'saved') out.push([null, "Cobb Hesketh and his girls walk home with the company. Agna Reed's ferry-house is a black square on the bank. Nobody finds her."]);
+    else if (fd.ferry === 'saved') out.push([null, "Agna Reed walks home with the company, carrying her boat-pole. The miller's cottage is a black square on the bank, and she won't look at it."]);
+    else out.push([null, `The miller's cottage and the ferry-house are black squares on the bank. ${lost(save, 'Maud Fenner') ? 'Wren' : 'Maud'} goes down to look, alone, and comes back and says nothing.`]);
+    return out;
+  },
+};
 // what a battle place says once its battle is won (everything else speaks from march.js)
 const LINES = {
   fords: () => [[null, "The Twin Fords. Odo Brask's grey rag is gone from the fort. The road south is open."]],
@@ -488,7 +514,12 @@ function fightChapter(id, fieldId, specs) {
   const reinforce = (ch.scenario.reinforce || []).map((r, k) => ({ ...r, at: (f.reinforceAt || [])[k] || r.at }));
   const log = battleLog('chapter', id);
   let chapter = { ...ch, fall: lastWords, restart: () => startChapter(id, fieldId), blue: raise(specs), scenario: { ...ch.scenario, visits, reinforce, promoteAt: Infinity }, rules: { ...ch.rules } };
-  if (id === 'smoke') chapter.intro = [...FORDS_INTRO, ...ch.intro.slice(2)]; // the village has already seen the smoke
+  if (id === 'smoke') { // the village has already seen the smoke; the mill's people are still over the water
+    const rest = ch.intro.slice(2), odo = rest.findIndex(([who]) => who === 'odo'); // Odo's 'burn the rest of it' lands on the cottages
+    chapter.intro = [...FORDS_INTRO, ...rest.slice(0, odo), ...MILL.intro, ...rest.slice(odo)];
+    chapter.goal = ch.goal + MILL.goal;
+    chapter.scenario = { ...chapter.scenario, raze: MILL.raze, visits: [...chapter.scenario.visits, ...MILL.visits] };
+  }
   if (id === 'greywater') chapter = siege(chapter);
   if (id === 'crownfall') chapter = vale(chapter);
   chapter.intro = [...chapter.intro, ...artCues(save, chapter.blue)]; // the newly promoted say what's changed
@@ -509,7 +540,7 @@ function fightChapter(id, fieldId, specs) {
       screen = new Campfire({ lines: VALE.after[how], field: 'crownfall', seats: HEAD_SEATS, view: HEAD_VIEW, done: () => startWorld(afterBattle([...BATTLES[id].after, ...shared])) });
       return;
     }
-    if (who === 'blue' && id === 'smoke') { const gone = remember(B, specs); save.flags[id] = true; save.at = [9, 5]; joryAmbush([...BATTLES.smoke.after, ...gone, ...chapterShare(id, B, specs), ...chapterCoin(id), ...spoils(save, 'chapter:smoke')]); return; }
+    if (who === 'blue' && id === 'smoke') { const gone = remember(B, specs); save.flags[id] = true; save.at = [9, 5]; joryAmbush([...BATTLES.smoke.after, ...MILL.after(log), ...gone, ...chapterShare(id, B, specs), ...chapterCoin(id), ...spoils(save, 'chapter:smoke')]); return; }
     if (who === 'blue') { const gone = remember(B, specs); save.flags[id] = true; startWorld(afterBattle([...gone, ...BATTLES[id].after])); }
     else startChapter(id, fieldId);
   } });

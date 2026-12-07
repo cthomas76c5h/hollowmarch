@@ -777,6 +777,64 @@ Dark Souls II joins the three pillars as **atmosphere, melancholy, sanctuary and
 | Do they pursue optional discoveries? | secrets found (`found`) | measurable for the route, not for desire |
 | Do they return home voluntarily? | the bot walks a fixed route | **not measurable**: judgment only |
 
+## Twelfth pass: a company becomes a legend (2026-12-07, the director; adds to the tenth and eleventh passes)
+
+**The idea:** *you are raising a company of heroes in a world that was not built for heroes.* Explore like Zelda (curiosity creates opportunities), fight like Fire Emblem (victory needs tactical ingenuity), discover like Dark Souls (geography reveals forgotten history), return like Final Fantasy (celebrate growth, deepen relationships). **Homecoming is the fourth beat**: a moment to appreciate what was done before the next problem. The aim at the end of Act I: the player leaves the march for the capital a little reluctantly, because it became home and the company became people they care about.
+
+**Most of this note was already decided or built** (tenth and eleventh passes); it is recorded here so it isn't rebuilt:
+
+| The note asks for | Where it already stands |
+|---|---|
+| Promotions that change appearance, verb and stats | built: six arts (`ARTS`), promoted sprites for all six, promotion at level 4 with the first insignia at the fords |
+| Discoveries that change tactics (the lantern as the model) | built: the Lantern's roads, battle caches and Greywater's postern; the Long Light |
+| Greywater with competing plans | built: sluice, turncoat, sortie, postern |
+| Crownfall with several resolutions | built: parley, held, fell |
+| Home that evolves, the Return | planned in the eleventh pass; **started in this pass** (below) |
+| No food clock, no grinding, no procedural map, no quest markers, mysteries left unexplained | already decisions (the ten decisions; the third pass's finite loop; the eleventh pass's "landmarks over markers") |
+
+**New, and accepted (judgment, 2026-12-07):**
+
+1. **Every battle has a second problem.** Winning isn't the hard part; winning *and* getting everything you wanted is. The safe plan should not be the best plan, and the second problem is where a single unit gets to be a hero away from the line.
+
+   | Battle | Primary | Second problem | Status |
+   |---|---|---|---|
+   | Twin Fords | rout Odo / hold his fort | **the mill's people**: two cottages on the east bank, fired from turn 4 | **built** |
+   | Wick-room | survive the keepers | light the wicks rather than break the keepers | already there (lamphouse.js) |
+   | Pennant bands | settle the band | the cart at b5 (opened or lost) | partly there; other bands to follow |
+   | Greywater | take the castle | proposed: Vantry's records or the tenants, at risk as the siege goes on | not started |
+   | Crownfall | hold the vale | proposed: Ashby, protected while pursuing the parley | not started |
+
+2. **Promotions are acknowledged at home.** The fourth dimension (character acknowledgement) had only the art cues in battle. Now the first time the company comes home after someone is promoted, Hollowmarch marks it, in the march's way: no speeches.
+3. **The village shows the company's history** (the milestone table): who you saved, who joined, who you lost.
+4. **Three more discoveries of the lantern's kind** were proposed. Judgment on each: the **Imperial Survey** (alternative deployment positions) is new and fits Greywater's several approaches: first candidate. The **Old Marching Horn** (call distant allies or local forces) *is* the eleventh pass's earned help (bands fed, spared or won over answering in a hard battle): build it as that, with the horn as its object. The **Forgotten Seal** (negotiate through old imperial allegiances) overlaps Tamsin's talks and the parley: deferred.
+5. **Points of interest by kind**, as a target to audit, not to force: about 30% mechanical (tools, relics, roads, recruits), 25% historical, 25% human, 20% wonder (things that exist without explanation: the drowned bell, the Hill of Lost Hats). If everything pays, exploration becomes shopping; if nothing does, it detaches from play.
+6. **A campaign-state view** (P1): runs compared side by side, to see where different players' companies diverge and where they converge. The harness already logs most of it (`levels`, `kit`, fates, `found`); what's missing is the comparison.
+7. **The emotional rhythm is designed, not left to chance**: discovery, danger, triumph, respite, in turn. After Greywater especially: time to enjoy the victory, hand out equipment, promote, revisit, before Crownfall.
+
+**Roadmap** (the note's, mapped onto what exists): P0: the fords' second problem (done), victory and homecoming (started), transformative promotions (done apart from home acknowledgement, now done). P1: discoveries feeding tactics (the Survey, the Horn as earned help), different band encounters, Greywater's second problem, the campaign-state view. P2: Hollowmarch after Greywater and Crownfall (visitors, the final gathering), then Act II, only once Act I is satisfying.
+
+### The fords' second problem: the mill's people (implemented 2026-12-07)
+
+- **On the field.** Two cottages on the east bank (ford.js `COTTAGES`, `v` on the grid): the miller's up the bank at (8,0), the ferry-house down it at (9,9), both across the river from the company. A blue kerchief waves from each window while someone is inside (tactics.js, visit `cry`). From the **fourth turn** (`raze: 4`) a Pennant that stops on one burns it: the engine already had raze (b-camp hunters); it now also remembers the ruin (`B.razedAt`) and the field shows it black, with embers. The goal text and three intro lines say so ("You have till they stop wanting us"), placed before Odo's "burn the rest of it". Whoever gets there first saves them: the miller gives a vulnerary, the ferrywoman an eel-spear (javelin).
+- **After.** `save.found.miller` and `save.found.ferry` are `saved` or `burned`; the road home says which (game.js `MILL.after`).
+- **At home.** Whoever was saved is standing in Hollowmarch: Cobb Hesketh the miller and his girls by the well (his line changes once Corlis has raised the wheel); Agna Reed outside the end cottage, promising one free crossing. If anyone burned, the households set out bowls of salt by the wisteria.
+- **Measured** (AI on both sides, the fords' own company, 40 seeds; scratchpad `fords_sim.mjs`). Placement was the decision: cottages next to Odo's camp were burned before anyone could reach them (0 of 80 saved by turn 4); cottages in the river's lee are a real choice.
+
+  | | won | Wren lost | saved neither / one / both | blue fallen (avg) |
+  |---|---|---|---|---|
+  | before (no cottages) | 27 of 40 | 1 | – | 2.9 |
+  | cottages at (8,0), (9,9), burned from turn 4 | 35 of 40 | 1 | 12 / 20 / 8 | 2.5 |
+
+  The battle got no harder: Pennants who stop to burn are Pennants not in the line, which is the trade the second problem is meant to offer. Saving both is the hard part (8 of 40), as intended. Turn 3 cost Wren more often (6 of 40); turn 5 made the burning rarer.
+
+  **Campaigns** (9: 3 seeds per doctrine, no forced wins; harness `metrics.mill`): **8 of 9 finished** (7 of 9 before; aggressive 2 now gets through the fords; aggressive 3 still loses it, as before). The bot mostly lets the cottages burn: the aggressive doctrine saved the miller in 2 runs, mixed and restrained saved nobody, because their policies hold the line. That measures the bot, which never chooses to send someone away; for a player the choice is the point.
+
+### The Return, begun (implemented 2026-12-07)
+
+rooms.js `HOLLOW`. From the fords on, the company stands in the village where they live: Garran on his step (his plume beside him once promoted), Ansel on the hall steps, Maud at the well; from Greywater, Tamsin copying the tally post and Corlis mending Old Nan's fence; Kit, Odile and Dunmore once they have joined (Dunmore teaching Pell Fenwick the gate watch, ahead of the last night's hearing). Promoted members are drawn in their promoted sprites. **The honours**: the first visit home after each promotion, one line of how the march marks it (Garran's lance gets a sprig of wisteria; the children make Maud a gold feather). **The cairn**: in classic, a stone at the edge of the wisteria's shade for each of the company lost, named when you look; Old Nan and Tobin no longer stand on the green after they've fallen.
+
+**Not done:** music (still the biggest sensory gap); Hollowmarch after Greywater as its own milestone (visitors, new equipment); the final gathering before the capital as a scene rather than the hearing alone.
+
 ## Things to protect
 
 - Ide Carrow.

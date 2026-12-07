@@ -7,10 +7,12 @@ const HM = window.HM;
 const { Pix, SHADE, LIGHT } = HM;
 
 export const OX = 48, OY = 10;
+/** the two cottages on the east bank with people in them (fields.js, the fords' second problem) */
+export const COTTAGES = [[8, 0], [9, 9]];
 const T = 16;
 export const rows = [
-  '..f..h~~..f...', '.F..ff~~.h....', '....f.==..ff..', '..h...ss....h.', '.f..f.~~.f.F..',
-  '..F.f.~~.f..f.', '.h....ss...h..', '..ff..==.f....', '....h.~~ff..F.', '...f..~~h..f..',
+  '..f..h~~v.f...', '.F..ff~~.h....', '....f.==..ff..', '..h...ss....h.', '.f..f.~~.f.F..',
+  '..F.f.~~.f..f.', '.h....ss...h..', '..ff..==.f....', '....h.~~ff..F.', '...f..~~hv.f..',
 ];
 const at = (x, y) => (x < 0 || y < 0 || x >= 14 || y >= 10 ? null : rows[y][x]);
 const px = (x) => OX + x * T, py = (y) => OY + y * T;
@@ -124,6 +126,16 @@ function paint() {
     p.poly([[X + 4, Y + 4], [X + 8, Y], [X + 12, Y + 4]], 'k'); // the roof is open
     p.ellipse(X - 6, Y + 12, 7, 7, 'r'); p.ellipse(X - 6, Y + 12, 5, 5, 'G'); for (let a = 0; a < 8; a++) p.line(X - 6, Y + 12, X - 6 + Math.round(Math.cos(a * 0.785) * 7), Y + 12 + Math.round(Math.sin(a * 0.785) * 7), 's'); // the wheel
     p.rect(X + 6, Y + 13, 4, 7, 'k');
+  }
+  // ---- the mill's people: the miller's cottage up the east bank, the ferry-house down it (v on the grid). The Pennants
+  // fire them from the fourth turn; the tactics screen draws who waves from the window, and what is left after.
+  for (const [x, y] of COTTAGES) {
+    const X = px(x), Y = py(y);
+    shadow([[X + 14, Y + 6], [X + 19, Y + 10], [X + 19, Y + 16], [X + 3, Y + 16]]);
+    p.rect(X + 2, Y + 7, 12, 8, 'V'); for (let i = X + 2; i < X + 14; i++) for (let j = Y + 7; j < Y + 15; j++) if ((j - Y) % 4 === 3 || (i + ((j - Y) >> 2) * 3) % 7 === 0) p.set(i, j, 'v');
+    p.poly([[X, Y + 8], [X + 8, Y], [X + 16, Y + 8]], 'y'); for (let i = X + 2; i < X + 15; i += 3) p.line(X + 8, Y + 1, i, Y + 7, 'Y'); p.hline(X + 1, X + 15, Y + 8, 's');
+    p.rect(X + 9, Y + 10, 3, 5, 'r'); p.set(X + 11, Y + 12, 'Y'); // the door, barred
+    p.rect(X + 4, Y + 10, 3, 2, 'k'); // the window
   }
   // ---- the waystone: an imperial milestone, its numbers worn off, under a wisteria that has had it for a century
   { const X = 26, Y = 76;

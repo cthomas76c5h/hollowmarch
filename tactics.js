@@ -308,6 +308,21 @@ export class Tactics {
       ctx.fillStyle = on ? HM.P.Y : HM.P.F; ctx.fillRect(X - 2, Y, 5, 1);
       ctx.fillStyle = HM.P.W; if (on !== 1) { ctx.fillRect(X, Y - 3, 1, 3); ctx.fillRect(X - 1, Y - 2, 3, 1); }
     }
+    // people still inside a cottage the raiders mean to fire: a cloth waved from the window, so the player sees who is waiting
+    for (const [k, v] of Object.entries(B.visits || {})) {
+      if (!v.cry) continue;
+      const [x, y] = this.tileOf(+k), X = x * 16 + this.x0, Y = y * 16 + y0, up = Math.floor(now / 300 + x) % 2;
+      ctx.fillStyle = HM.P.P; ctx.fillRect(X + 3, Y + 10, 2, 1); ctx.fillRect(X + 2, Y + 9, 1, 1); // an arm out of the window
+      ctx.fillStyle = HM.P.K; ctx.fillRect(X - 2, Y + (up ? 6 : 8), 5, 4);
+      ctx.fillStyle = HM.P.b; ctx.fillRect(X - 1, Y + (up ? 7 : 9), 3, 2); // a blue kerchief, flapping
+    }
+    // what the raiders burned: the roof gone, the walls black, embers still going up
+    for (const k of B.razedAt || []) {
+      const [x, y] = this.tileOf(k), X = x * 16 + this.x0, Y = y * 16 + y0;
+      ctx.fillStyle = HM.P.K; ctx.globalAlpha = 0.7; ctx.fillRect(X + 1, Y + 1, 14, 14); ctx.globalAlpha = 1;
+      ctx.fillStyle = HM.P.k; ctx.fillRect(X + 3, Y + 7, 2, 8); ctx.fillRect(X + 11, Y + 8, 2, 7); ctx.fillRect(X + 3, Y + 13, 10, 2);
+      for (let e = 0; e < 3; e++) { const a = ((now / 1400 + e / 3 + x * 0.17) % 1); ctx.fillStyle = a < 0.4 ? HM.P.F : a < 0.75 ? HM.P.E : HM.P.D; ctx.fillRect(X + 5 + e * 3 + Math.round(Math.sin(a * 6 + e) * 1.5), Y + 10 - Math.round(a * 14), 1, 1); }
+    }
     // units, back to front, with the ground's say over their feet
     S.drawUnits(ctx, now, {
       mapFor: (u) => (u.moved && u.side === B.side && B.side === 'blue' && this.mode !== 'banner' ? SPENT : null),

@@ -736,7 +736,7 @@ export function newBattle({ map = 'ford', blue, red, rules = {}, seed = 1, first
   if (R.economy === 'map') R.economy = !!MAPS[map].economy;
   const B = { R, M, units: [], side: first, first, turn: 1, rng: makeRng(seed), dice: null, over: null, reason: null, cover: 0, ends: 0, cache: new Map(), threat: null, kf: {}, seizers: scenario.seizers || ['blue', 'red'], anySeize: scenario.anySeize || [], reinforce: scenario.reinforce || [], raze: scenario.raze === true ? 1 : scenario.raze || 0, protect: scenario.protect || [], shifts: scenario.shifts || [], star: scenario.star || null, depth: scenario.depth || 0, fog: !!scenario.fog, memo: { blue: {}, red: {} }, levels: !!scenario.levels, foeLevel: scenario.foeLevel || 0, foeGrowth: scenario.foeGrowth || 0, lvRng: makeRng((seed ^ 0x5bd1e995) >>> 0), timeWin: scenario.timeWin || null, promoteAt: scenario.promoteAt ?? LEVEL.promote, visits: {}, gold: { blue: ECON.start, red: ECON.start }, own: {}, cap: {}, recruits: { blue: 0, red: 0 } };
   Object.assign(B.gold, scenario.gold || {});
-  for (const v of scenario.visits || []) B.visits[v.at[1] * M.w + v.at[0]] = { item: v.item, text: v.text, title: v.title, ev: v.ev, shift: v.shift, hidden: !!v.hidden, kindle: !!v.kindle };
+  for (const v of scenario.visits || []) B.visits[v.at[1] * M.w + v.at[0]] = { item: v.item, text: v.text, title: v.title, ev: v.ev, shift: v.shift, hidden: !!v.hidden, kindle: !!v.kindle, cry: !!v.cry }; // cry: people inside, who wave until saved or burned
   for (const [side, army] of [['blue', blue], ['red', red]]) {
     const slots = M.deploy[side];
     B.cap[side] = slots.length + ECON.extra;
@@ -1258,6 +1258,7 @@ export function apply(B, act) {
   const visit = B.visits && B.visits[here];
   if (visit && !u.dead && u.side === 'red' && B.raze && B.turn >= B.raze && B.M.t[here] === 'v') {
     delete B.visits[here];
+    (B.razedAt = B.razedAt || []).push(here); // the ruin stays on the field
     ev.push({ type: 'raze', uid: u.id, at: here, title: visit.title });
   }
   if (visit && !u.dead && u.side === 'blue' && !visit.hidden) {

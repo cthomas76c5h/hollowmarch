@@ -654,6 +654,9 @@ function paintHollow(p, I) {
     for (let j = Y + 3; j < Y + 22; j += 2) p.hline(X + 1 + (h2(j, 1) % 2), X + 4, j, 'w');
     if (I.ctx.found.hearing || I.ctx.s >= 1) p.hline(X + 1, X + 4, Y + 23, 'Y'); } // the hearing's line: the newest, and the only one in ink
   // the bell on its post
+  // the cairn for the company's dead (classic): a stone for each, smallest on top
+  { const n = ((I.ctx.save && I.ctx.save.lost) || []).length, X = 15 * T + 8, Y = 7 * T + 13;
+    if (n) { p.ellipse(X, Y + 1, 8, 2, 'h'); for (let k = 0; k < n; k++) { const r = Math.max(2, 5 - k), y = Y - 2 - k * 3, x = X + ((k % 2) ? 1 : -1); p.ellipse(x, y + 1, r, 2, 'x'); p.ellipse(x, y, r, 2, 'V'); p.hline(x - r + 2, x, y - 1, 'w'); } } }
   { const X = 17 * T + 8, Y = 11 * T; p.vline(X - 6, Y - 14, Y + 13, 'r'); p.vline(X + 6, Y - 14, Y + 13, 'r'); p.hline(X - 7, X + 7, Y - 14, 's'); p.ellipse(X, Y - 6, 4, 5, 'y'); p.rect(X - 4, Y - 6, 9, 4, 'y'); p.hline(X - 5, X + 5, Y - 2, 'Y'); p.set(X, Y - 1, 'k'); }
 }
 function animHollow(q, now, cx, cy) {
@@ -666,10 +669,40 @@ function overHollow(p, now, cx, cy) {
 }
 /** a villager, in the march's own colours; a member of the cast, in their own */
 const villager = (cls, map) => folk(cls, map);
-const castAt = (key) => (c, X, Y, now, n) => { const fr = (HM.units || {})[key]; if (!fr) return; c.fillStyle = 'rgba(31,28,42,0.4)'; c.fillRect(X + 2, Y + 13, 12, 2); HM.blit(c, fr[Math.floor(now / 520 + n.x) % fr.length], X - 4, Y - 8, { flip: n.flip }); };
+const CAST_NAME = { garran: 'Sir Garran Vale', maud: 'Maud Fenner', ansel: 'Brother Ansel', tamsin: 'Tamsin Hale', corlis: 'Corlis', wren: 'Wren', kit: 'Kit Sallow', odile: 'Odile Pennywort', dunmore: 'Captain Edda Dunmore' };
+let UP = new Set(); // whose promoted form to show at home (HOLLOW.setup)
+const castAt = (key) => (c, X, Y, now, n) => { const fr = (UP.has(key) && (HM.units || {})[key + '+']) || (HM.units || {})[key]; if (!fr) return; c.fillStyle = 'rgba(31,28,42,0.4)'; c.fillRect(X + 2, Y + 13, 12, 2); HM.blit(c, fr[Math.floor(now / 520 + n.x) % fr.length], X - 4, Y - 8, { flip: n.flip }); };
 const kid = (c, X, Y, now, n) => { c.fillStyle = 'rgba(31,28,42,0.4)'; c.fillRect(X + 4, Y + 13, 8, 2); HM.blit(c, CHILD, X + 2, Y + 2 - (((now / 300 + n.x) | 0) % 2), { flip: n.flip }); };
 const ELDER = { r: 'v', R: 'V', s: 'x' }, HOMESPUN = { r: 's', R: 'S' };
 const before = (c) => c.s === 0 && !c.found.hearing;
+
+// ---------------------------------------------------------------- the Return (DIRECTION.md, the eleventh and twelfth passes)
+// Home after the road: the company stands where it lives, the recruits where they've settled, the people saved at the
+// fords on the green, and anyone the company lost has a stone. Lines are small on purpose: this is where nothing is asked.
+const rec = (c, name) => (c.save.roster || {})[name] || null;
+const fell = (c, name) => !!(rec(c, name) && rec(c, name).fallen);
+const risen = (c, name) => !!(rec(c, name) && rec(c, name).cls); // a roster class is only ever a promoted one (progress.js)
+/** home, and not lost: the six from the fords on, Tamsin and Corlis from Greywater, recruits once they've joined */
+const home = (name, stage = 1) => (c) => c.s >= stage && !fell(c, name);
+const settled = (name) => (c) => c.s >= 1 && !fell(c, name) && !!(c.save.joined || {})[name];
+/** the first time home after someone is promoted: how Hollowmarch marks it (no speech; the march doesn't make them) */
+const HONOURS = {
+  'Sir Garran Vale': [null, "Hessa Mott ties a sprig of wisteria to Garran's lance, the way the march marks a bride or a boundary stone. Nobody makes a speech. Garran stands at the back anyway."],
+  'Maud Fenner': [null, 'The children have made Maud a gold feather out of a goose quill and egg-yolk. She wears it all afternoon, and tells anyone who asks that it is regulation.'],
+  Wren: [null, "Nobody calls Wren captain to her face. Old Nan does it behind her back, loudly, so that she'll hear."],
+  'Brother Ansel': [null, 'Somebody has left a basket of peas on the hall steps under Brother Ansel\'s new stole, as an offering, or a hint.'],
+  Corlis: [null, 'Dav Rook shakes Corlis by the hand at the gate, in front of everybody, and holds on a moment longer than he has to.'],
+  'Tamsin Hale': [null, 'Oswy Thatch asks Tamsin to read the whole tally post aloud, for the record. It takes an hour. Nobody leaves.'],
+};
+const honour = (c) => {
+  const fd = c.found, out = []; fd.honoured = fd.honoured || {};
+  for (const [name, r] of Object.entries(c.save.roster || {})) {
+    if (!r || !r.cls || r.fallen || fd.honoured[name]) continue;
+    fd.honoured[name] = 1;
+    out.push(HONOURS[name] || [null, `${name} walks the green in the company's colours, and the children follow at a respectful distance.`]);
+  }
+  return out;
+};
 
 const THE_HEARING = (c) => [
   [null, 'Under the wisteria, the hearing. No chair and no table: the households stand round in a ring, and whoever has something to say steps into it.'],
@@ -696,6 +729,7 @@ const HOLLOW = {
   startAt: (c) => (c.s === 0 ? [6, 12] : [12, 15]),
   solid: '#CMTWPB', exits: 'g',
   paint: paintHollow, anim: animHollow, over: overHollow,
+  setup: (I, c) => { UP = new Set(['garran', 'maud', 'ansel', 'tamsin', 'corlis', 'wren', 'kit', 'odile', 'dunmore'].filter((k) => risen(c, CAST_NAME[k]))); },
   onEnter: (c) => { if (c.s === 0) c.found.hm0 = 1; },
   intro: (c) => {
     if (c.s === 0) return c.found.hm0 ? [] : [
@@ -707,6 +741,8 @@ const HOLLOW = {
     ];
     const out = [...(c.before || [])], m = c.place && c.place();
     if (m && !c.save.seen[`hollowmarch@${m.key}`]) { c.save.seen[`hollowmarch@${m.key}`] = 1; out.push(...m.lines); }
+    if ((c.found.miller === 'burned' || c.found.ferry === 'burned') && !c.found.salt) { c.found.salt = 1; out.push([null, "By the wisteria the households have set out bowls of salt, the march's way, for the ones from the fords who didn't come up the road."]); }
+    out.push(...honour(c));
     return out;
   },
   stay: (c) => (before(c) ? [['maud', "The hearing's at noon, Wren, and Hessa's already under the wisteria. The road will keep."]] : null),
@@ -729,6 +765,75 @@ const HOLLOW = {
       ['wren', 'I know.'],
       [null, '"Then say so. That\'s all I want. That somebody says so."'],
     ] : [[null, '"He ploughs straighter than I do," says Ellin Fenwick. "Don\'t tell him."']]) },
+    { id: 'garran-home', name: 'Sir Garran Vale', npc: true, at: [4, 12], when: home('Sir Garran Vale'), draw: castAt('garran'), lines: (c) => (risen(c, 'Sir Garran Vale') ? [
+      [null, 'Garran is on his step, facing the road. His new plume lies on the step beside him. Eleven people and a goat have told him it is very fine.'],
+      ['garran', "It's for the far end of a field, so they know where to come. It isn't for here."],
+    ] : c.s === 1 ? [
+      [null, 'Garran is on his step again, facing the road. The whetstone is getting some use now.'],
+      ['garran', "You did well at the fords. Don't let them tell you so too often. It goes to the knees."],
+    ] : c.s === 2 ? [
+      ['garran', 'Twelve years I sat on this step waiting for the road to come for you. It came. I find I don\'t miss the waiting.'],
+    ] : [
+      [null, 'Garran is on his step for the last time, with nothing in his hands at all.'],
+    ]) },
+    { id: 'ansel-home', name: 'Brother Ansel', npc: true, at: [11, 5], when: home('Brother Ansel'), draw: castAt('ansel'), lines: (c) => (risen(c, 'Brother Ansel') ? [
+      [null, "Ansel's staff, with its little sun, leans against the hall door. The children take turns standing in its light to see if it mends scraped knees. He has told them it does."],
+      ['ansel', 'It does not. But a child who believes it stops picking the scab, which is most of medicine.'],
+    ] : [
+      [null, "Brother Ansel is back on the hall's steps, under Lord Aubric's seal, with a bowl of peas and a queue of militia waiting to show him their stitches."],
+      ['ansel', "Nobody comes to me when they're well. It is the great sorrow of the work, and also its great comfort."],
+    ]) },
+    { id: 'maud-home', name: 'Maud Fenner', npc: true, at: [19, 7], flip: true, when: home('Maud Fenner'), draw: castAt('maud'), lines: (c) => (risen(c, 'Maud Fenner') ? [
+      [null, 'Maud has hung her longbow on the well-post where everyone can see it, and is pretending she hasn\'t.'],
+      ['maud', 'It\'s drying. Bows have to dry.'],
+    ] : c.s === 1 ? [
+      [null, 'Maud is at the well, washing the fords out of her sleeves.'],
+      ['maud', "Every child in the village wants to stand on the high bank now. I've told them the high bank is where you stand when you're the one who has to hit something."],
+    ] : [
+      ['maud', "Mother wants to know when I'm coming home. I told her I'm standing in it."],
+    ]) },
+    { id: 'tamsin-home', name: 'Tamsin Hale', npc: true, at: [7, 6], when: home('Tamsin Hale', 2), draw: castAt('tamsin'), lines: (c) => (risen(c, 'Tamsin Hale') ? [
+      [null, "Tamsin's hip-lamp is lit, in broad day. She says it's for reading. Oswy Thatch says it's for being looked at, and that he approves."],
+    ] : [
+      [null, 'Tamsin is copying the tally post into a book, notch by notch, with her tongue between her teeth.'],
+      ['tamsin', 'Every notch is a claim, and every claim is somebody\'s lie about who rules here. Nobody in the College has ever had a better source.'],
+    ]) },
+    { id: 'corlis-home', name: 'Corlis', npc: true, at: [10, 15], when: home('Corlis', 2), draw: castAt('corlis'), lines: (c) => (risen(c, 'Corlis') ? [
+      [null, "Corlis is mending Old Nan Ebbe's fence in the company's sash."],
+      ['Old Nan Ebbe', "He sleeps in it. I've told him it wants washing. He says it'll wash out."],
+    ] : [
+      [null, "Corlis is mending Old Nan Ebbe's fence. She stands over him telling him he's doing it wrong, which is how Nan lets somebody know they're forgiven."],
+    ]) },
+    { id: 'kit-home', name: 'Kit Sallow', npc: true, at: [21, 6], when: settled('Kit Sallow'), draw: castAt('kit'), lines: (c) => (risen(c, 'Kit Sallow') ? [
+      ['Kit Sallow', "They gave me a sash. Me. I've checked the hem twice for coin. Nothing. It's just a sash. It's just... mine."],
+    ] : [
+      [null, 'Kit Sallow is sitting on a wall sorting hats into piles nobody else understands.'],
+      ['Kit Sallow', 'Nice village. Nobody locks anything. I find that very relaxing, and slightly insulting.'],
+    ]) },
+    { id: 'odile-home', name: 'Odile Pennywort', npc: true, at: [22, 12], when: settled('Odile Pennywort'), draw: castAt('odile'), lines: () => [
+      [null, 'Odile Pennywort is lying on her front by a cottage wall, looking at it through her lens.'],
+      ['Odile Pennywort', "Your village has a lichen nobody has named. I've named it after the goat. Don't tell the goat."],
+    ] },
+    { id: 'dunmore-home', name: 'Captain Edda Dunmore', npc: true, at: [11, 16], when: settled('Captain Edda Dunmore'), draw: castAt('dunmore'), lines: () => [
+      [null, 'Edda Dunmore has taken the gate watch without being asked, and is teaching Pell Fenwick how to stand it.'],
+      ['Captain Edda Dunmore', "Eleven years at Greywater and I never knew a soul in the town. Here I've been asked to three suppers and a wedding."],
+    ] },
+    // the people the company got to first at the fords (game.js MILL)
+    { id: 'cobb', name: 'Cobb Hesketh, the miller', npc: true, at: [17, 6], when: (c) => c.s >= 1 && c.found.miller === 'saved', draw: villager('mender', HOMESPUN), lines: (c) => (c.s === 1 ? [
+      [null, 'Cobb Hesketh the miller, in a borrowed coat, with a daughter hanging off each arm.'],
+      ['Cobb Hesketh', "We'll be under your feet till the mill's raised. The girls want to know if the company takes millers. I said only ones who can fight. They said I can't. They're right."],
+    ] : c.found.millTurning ? [
+      ['Cobb Hesketh', "The wheel's turning. Somebody raised it while I was up here. I know who. I'll not say his name. I'll send him flour."],
+    ] : [
+      ['Cobb Hesketh', 'I go down to the mill most mornings and look at it. The girls say it won\'t mend from being looked at.'],
+    ]) },
+    { id: 'cobb-girls', name: "the miller's girls", npc: true, at: [16, 6], when: (c) => c.s >= 1 && c.found.miller === 'saved', draw: kid, lines: () => [
+      [null, '"We were under the floor," says the older girl. "It was a very good floor."'],
+    ] },
+    { id: 'agna', name: 'Agna Reed, the ferrywoman', npc: true, at: [23, 6], flip: true, when: (c) => c.s >= 1 && c.found.ferry === 'saved', draw: villager('warden', HOMESPUN), lines: () => [
+      [null, 'Agna Reed, on an upturned bucket outside the end cottage, oiling her boat-pole.'],
+      ['Agna Reed', "The ferry's on the bottom of the Hollow. When it's raised I'll take your company over for nothing. Once. After that it's a copper, same as anybody."],
+    ] },
     { id: 'garran', name: 'Sir Garran Vale', npc: true, at: [4, 12], when: (c) => c.s === 0, draw: castAt('garran'), lines: () => [
       [null, 'Garran is on his step, the way he is every morning, facing the road. He has a whetstone in his hand and has not used it for some time.'],
       ['garran', "Speak plainly at the hearing, and short. Nobody under the wisteria has ever been persuaded by a long sentence."],
@@ -741,7 +846,7 @@ const HOLLOW = {
       [null, "Brother Ansel is sitting on the hall's steps, under Lord Aubric's seal, shelling peas into his lap."],
       ['ansel', "Nobody minds me sitting here. I asked the seal. It said nothing, which in my experience of lords is consent."],
     ] },
-    { id: 'nan', name: 'Old Nan Ebbe', npc: true, at: [8, 15], draw: villager('mender', { r: 'u', R: 'U' }), lines: (c) => (c.s === 0 ? [
+    { id: 'nan', name: 'Old Nan Ebbe', npc: true, at: [8, 15], when: (c) => !fell(c, 'Old Nan Ebbe'), draw: villager('mender', { r: 'u', R: 'U' }), lines: (c) => (c.s === 0 ? [
       [null, 'Old Nan Ebbe, in her doorway, with her shawl on backwards on purpose.'],
       ['Old Nan Ebbe', "Speak up at the hearing. Hessa's deaf on the left and pretends she isn't. Stand on her right."],
     ] : c.s === 1 ? [
@@ -751,7 +856,7 @@ const HOLLOW = {
     ] : [
       ['Old Nan Ebbe', "I'm told I'm coming with you, next time. I'm told that by me."],
     ]) },
-    { id: 'tobin', name: 'Tobin the Drover', npc: true, at: [14, 15], when: (c) => c.s >= 1, draw: villager('rider', HOMESPUN), lines: (c) => [
+    { id: 'tobin', name: 'Tobin the Drover', npc: true, at: [14, 15], when: home('Tobin the Drover'), draw: villager('rider', HOMESPUN), lines: (c) => [
       [null, c.s === 1 ? '"I saw the smoke first," says Tobin. "Me. Put that in whatever Tamsin writes. Who\'s Tamsin? Somebody will be. Somebody always ends up writing it down."' : '"The goat is not a war-goat," says Tobin, to nobody, in the tone of a man who has had to say it before.'],
     ] },
     { id: 'jory', name: 'one of Jory\'s people', npc: true, at: [16, 14], when: (c) => c.s >= 1 && c.fate('b1') === 'fed', draw: villager('archer', HOMESPUN), lines: () => [
@@ -790,6 +895,10 @@ const HOLLOW = {
     ] },
     { id: 'bell', name: 'the bell', at: [[17, 11]], lines: () => [
       [null, "A ship's bell on a post, though Hollowmarch is three days from the sea and nobody remembers why. It rings for fire, for raiders and for weddings, and you are expected to tell from the way it rings."],
+    ] },
+    { id: 'cairn', name: 'a cairn', at: [[15, 7]], when: (c) => (c.save.lost || []).length > 0, lines: (c) => [
+      [null, `A cairn at the edge of the wisteria's shade, one stone for each: ${c.save.lost.join(', ')}. The children don't play on this side of the green.`],
+      c.s >= 3 ? [null, 'Someone has put a sprig of fresh wisteria on every stone tonight. Nobody saw who.'] : null,
     ] },
     { id: 'stone', name: 'the boundary stone', at: [[12, 10]], when: before, lines: () => [
       [null, "The boundary stone, dragged up to the green on a sledge for the hearing. Under the moss someone cut a rook on one side and a fern on the other, a long time ago, when both families agreed which side was which."],
