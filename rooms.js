@@ -8,7 +8,7 @@
 // Each room is a grid of letters (what blocks, what is what), a painter for that grid, the things to look at and the
 // people to talk to. Lines take ctx: { s, w, fate, found, flags, save }. Proposed canon: see docs/STORY.md.
 import { reveal } from './explore.js';
-import { note, stow } from './progress.js';
+import { note, stow, nameOf } from './progress.js';
 
 const HM = window.HM;
 const T = 16;
@@ -704,6 +704,38 @@ const honour = (c) => {
   return out;
 };
 
+// ---------------------------------------------------------------- after Greywater, and the last night (the twelfth pass)
+// The road comes to Hollowmarch: whoever the company was kind to, and whoever it got to in time, is on the green the night
+// before the capital. Nobody gives a speech. The leaving is chosen at the gate, and "not yet" is always an answer.
+const lastNight = (c) => c.s === 3;
+const GATHERED = [
+  ['Ide Carrow', (c) => c.fate('b3') === 'spared'],
+  ['Marta Quell', (c) => c.fate('b6') === 'sent'],
+  ['Petra Voss', (c) => c.fate('b7') === 'hired'],
+  ['a Hollow Folk family', (c) => c.fate('b5') === 'beaten' && !c.found.cartLost],
+  ["Jory Pask's foragers", (c) => c.fate('b1') === 'fed'],
+  ['the miller and his girls', (c) => c.found.miller === 'saved'],
+  ['Agna Reed', (c) => c.found.ferry === 'saved'],
+  ['Pim Asher', (c) => c.found.ledgers === 'saved'],
+  ["Greywater's tenants", () => true],
+  ['two shepherds from the vale', (c) => (c.found.valeFarms || 0) >= 3],
+];
+const andList = (xs) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+const FAREWELL = (c) => [
+  [null, `At the gate, under fresh wisteria, the march has come to see the company off: ${andList(['every household', ...GATHERED.filter(([, ok]) => ok(c)).map(([n]) => n)])}.`],
+  ...(fell(c, 'Sir Garran Vale') ? [
+    [null, 'Garran would have told her she could stay. Nobody says it for him. Wren says it to herself, at the gate, and answers it.'],
+    ['wren', 'Lock the gate behind us.'],
+  ] : [
+    ['garran', 'You could stay. The march needs a captain more than Avarre needs a queen.'],
+    ['wren', 'You carried me out of a burning city so I could stay in a village?'],
+    ['garran', 'I carried you out so you could choose.'],
+    ['wren', 'Then I choose. Lock the gate behind us.'],
+  ]),
+  [null, 'Hessa Mott locks the gate behind them. Then, when the company is out of sight, she goes back and leaves it on the latch.'],
+  [null, 'End of Act I.'],
+];
+
 const THE_HEARING = (c) => [
   [null, 'Under the wisteria, the hearing. No chair and no table: the households stand round in a ring, and whoever has something to say steps into it.'],
   ['Hessa Mott', "The spring flood shifted the stone between Rook's strip and Fenwick's. Dav says it stood by the hawthorn. Ellin says by the ditch. Wren runs her snares along that hedge. Wren?"],
@@ -746,9 +778,10 @@ const HOLLOW = {
     return out;
   },
   stay: (c) => (before(c) ? [['maud', "The hearing's at noon, Wren, and Hessa's already under the wisteria. The road will keep."]] : null),
+  farewell: (c) => (lastNight(c) && !c.found.departed ? { yes: 'take the road to the capital', no: 'not yet', then: () => { c.found.departed = 1; }, lines: FAREWELL(c) } : null),
   npcs: [
     { id: 'hessa', name: 'Hessa Mott', npc: true, at: [11, 9], ends: before, draw: villager('mender', ELDER), lines: (c) => (before(c) ? THE_HEARING(c) : [
-      [null, c.s >= 2 ? '"Every household sent somebody up the road behind you," says Hessa Mott. "Nobody told them to. We\'d have had to hold a hearing about it."' : '"You were sent," says Hessa Mott, "and you came back. That is most of what we ask of anybody."'],
+      [null, c.s >= 3 ? `"Go on, then," says Hessa Mott. "We'll hold a hearing about it while you're gone. You won't be asked to speak."` : c.s >= 2 ? '"Every household sent somebody up the road behind you," says Hessa Mott. "Nobody told them to. We\'d have had to hold a hearing about it."' : '"You were sent," says Hessa Mott, "and you came back. That is most of what we ask of anybody."'],
     ]), after: (c, I) => { if (before(c)) { c.found.hearing = 1; I.repaint(); I.leave(); } } },
     { id: 'oswy', name: 'Oswy Thatch', npc: true, at: [14, 9], flip: true, draw: villager('warden', ELDER), lines: (c) => (before(c) ? [
       [null, '"We\'re only elders because we\'re old," says Oswy Thatch. "Hessa hears it. I make sure everybody\'s been heard. Talk to her when you\'re ready."'],
@@ -775,15 +808,22 @@ const HOLLOW = {
       ['garran', 'Twelve years I sat on this step waiting for the road to come for you. It came. I find I don\'t miss the waiting.'],
     ] : [
       [null, 'Garran is on his step for the last time, with nothing in his hands at all.'],
+      ['garran', "Say your goodbyes. Take your time over it. I'll be at the gate."],
     ]) },
-    { id: 'ansel-home', name: 'Brother Ansel', npc: true, at: [11, 5], when: home('Brother Ansel'), draw: castAt('ansel'), lines: (c) => (risen(c, 'Brother Ansel') ? [
+    { id: 'ansel-home', name: 'Brother Ansel', npc: true, at: [11, 5], when: home('Brother Ansel'), draw: castAt('ansel'), lines: (c) => (lastNight(c) ? [
+      [null, "Brother Ansel has broken Lord Aubric's seal on the hall doors. Nobody stopped him. The trestle tables are out on the green for the first time in eleven years."],
+      ['ansel', 'The seal was keeping the hall for an heir. I have decided, on its behalf, that the heir is whoever is hungry.'],
+    ] : risen(c, 'Brother Ansel') ? [
       [null, "Ansel's staff, with its little sun, leans against the hall door. The children take turns standing in its light to see if it mends scraped knees. He has told them it does."],
       ['ansel', 'It does not. But a child who believes it stops picking the scab, which is most of medicine.'],
     ] : [
       [null, "Brother Ansel is back on the hall's steps, under Lord Aubric's seal, with a bowl of peas and a queue of militia waiting to show him their stitches."],
       ['ansel', "Nobody comes to me when they're well. It is the great sorrow of the work, and also its great comfort."],
     ]) },
-    { id: 'maud-home', name: 'Maud Fenner', npc: true, at: [19, 7], flip: true, when: home('Maud Fenner'), draw: castAt('maud'), lines: (c) => (risen(c, 'Maud Fenner') ? [
+    { id: 'maud-home', name: 'Maud Fenner', npc: true, at: [19, 7], flip: true, when: home('Maud Fenner'), draw: castAt('maud'), lines: (c) => (lastNight(c) ? [
+      ['maud', "Mother's packed me enough bread for a siege. I told her it's a capital, not a siege."],
+      ['maud', "She said she's heard about capitals."],
+    ] : risen(c, 'Maud Fenner') ? [
       [null, 'Maud has hung her longbow on the well-post where everyone can see it, and is pretending she hasn\'t.'],
       ['maud', 'It\'s drying. Bows have to dry.'],
     ] : c.s === 1 ? [
@@ -792,36 +832,49 @@ const HOLLOW = {
     ] : [
       ['maud', "Mother wants to know when I'm coming home. I told her I'm standing in it."],
     ]) },
-    { id: 'tamsin-home', name: 'Tamsin Hale', npc: true, at: [7, 6], when: home('Tamsin Hale', 2), draw: castAt('tamsin'), lines: (c) => (risen(c, 'Tamsin Hale') ? [
+    { id: 'tamsin-home', name: 'Tamsin Hale', npc: true, at: [7, 6], when: home('Tamsin Hale', 2), draw: castAt('tamsin'), lines: (c) => (lastNight(c) ? [
+      ['tamsin', "I've copied the whole post. The College will ask me what Hollowmarch is. I'm going to hand them this and watch them try to file it."],
+    ] : risen(c, 'Tamsin Hale') ? [
       [null, "Tamsin's hip-lamp is lit, in broad day. She says it's for reading. Oswy Thatch says it's for being looked at, and that he approves."],
     ] : [
       [null, 'Tamsin is copying the tally post into a book, notch by notch, with her tongue between her teeth.'],
       ['tamsin', 'Every notch is a claim, and every claim is somebody\'s lie about who rules here. Nobody in the College has ever had a better source.'],
     ]) },
-    { id: 'corlis-home', name: 'Corlis', npc: true, at: [10, 15], when: home('Corlis', 2), draw: castAt('corlis'), lines: (c) => (risen(c, 'Corlis') ? [
+    { id: 'corlis-home', name: 'Corlis', npc: true, at: [10, 15], when: home('Corlis', 2), draw: castAt('corlis'), lines: (c) => (lastNight(c) ? [
+      ['corlis', "First time I've been sorry to leave anywhere. I don't know what to do with it."],
+      ['wren', 'Carry it. It weighs less than you think.'],
+    ] : risen(c, 'Corlis') ? [
       [null, "Corlis is mending Old Nan Ebbe's fence in the company's sash."],
       ['Old Nan Ebbe', "He sleeps in it. I've told him it wants washing. He says it'll wash out."],
     ] : [
       [null, "Corlis is mending Old Nan Ebbe's fence. She stands over him telling him he's doing it wrong, which is how Nan lets somebody know they're forgiven."],
     ]) },
-    { id: 'kit-home', name: 'Kit Sallow', npc: true, at: [21, 6], when: settled('Kit Sallow'), draw: castAt('kit'), lines: (c) => (risen(c, 'Kit Sallow') ? [
+    { id: 'kit-home', name: 'Kit Sallow', npc: true, at: [21, 6], when: settled('Kit Sallow'), draw: castAt('kit'), lines: (c) => (lastNight(c) ? [
+      ['Kit Sallow', "Everybody's given me something for the road. Bread, socks, a knife. I've never been given so much and stolen so little. I feel unwell."],
+    ] : risen(c, 'Kit Sallow') ? [
       ['Kit Sallow', "They gave me a sash. Me. I've checked the hem twice for coin. Nothing. It's just a sash. It's just... mine."],
     ] : [
       [null, 'Kit Sallow is sitting on a wall sorting hats into piles nobody else understands.'],
       ['Kit Sallow', 'Nice village. Nobody locks anything. I find that very relaxing, and slightly insulting.'],
     ]) },
-    { id: 'odile-home', name: 'Odile Pennywort', npc: true, at: [22, 12], when: settled('Odile Pennywort'), draw: castAt('odile'), lines: () => [
+    { id: 'odile-home', name: 'Odile Pennywort', npc: true, at: [22, 12], when: settled('Odile Pennywort'), draw: castAt('odile'), lines: (c) => (lastNight(c) ? [
+      ['Odile Pennywort', "I've taught the children to press lichen. By spring they'll have named every wall in the march, and half of them after the goat."],
+    ] : [
       [null, 'Odile Pennywort is lying on her front by a cottage wall, looking at it through her lens.'],
       ['Odile Pennywort', "Your village has a lichen nobody has named. I've named it after the goat. Don't tell the goat."],
-    ] },
-    { id: 'dunmore-home', name: 'Captain Edda Dunmore', npc: true, at: [11, 16], when: settled('Captain Edda Dunmore'), draw: castAt('dunmore'), lines: () => [
+    ]) },
+    { id: 'dunmore-home', name: 'Captain Edda Dunmore', npc: true, at: [11, 16], when: settled('Captain Edda Dunmore'), draw: castAt('dunmore'), lines: (c) => (lastNight(c) ? [
+      ['Captain Edda Dunmore', "Pell has the watch. He stands it well. Don't tell him: he'll start standing it proudly, and that's how gates get left open."],
+    ] : [
       [null, 'Edda Dunmore has taken the gate watch without being asked, and is teaching Pell Fenwick how to stand it.'],
       ['Captain Edda Dunmore', "Eleven years at Greywater and I never knew a soul in the town. Here I've been asked to three suppers and a wedding."],
-    ] },
+    ]) },
     // the people the company got to first at the fords (game.js MILL)
     { id: 'cobb', name: 'Cobb Hesketh, the miller', npc: true, at: [17, 6], when: (c) => c.s >= 1 && c.found.miller === 'saved', draw: villager('mender', HOMESPUN), lines: (c) => (c.s === 1 ? [
       [null, 'Cobb Hesketh the miller, in a borrowed coat, with a daughter hanging off each arm.'],
       ['Cobb Hesketh', "We'll be under your feet till the mill's raised. The girls want to know if the company takes millers. I said only ones who can fight. They said I can't. They're right."],
+    ] : lastNight(c) ? [
+      ['Cobb Hesketh', c.found.millTurning ? "Flour for the road. Ground this morning. Don't argue with me, it's ground." : "When the wheel's up I'll grind for the capital. They'll not have tasted flour like it. Nobody has."],
     ] : c.found.millTurning ? [
       ['Cobb Hesketh', "The wheel's turning. Somebody raised it while I was up here. I know who. I'll not say his name. I'll send him flour."],
     ] : [
@@ -859,17 +912,59 @@ const HOLLOW = {
     { id: 'tobin', name: 'Tobin the Drover', npc: true, at: [14, 15], when: home('Tobin the Drover'), draw: villager('rider', HOMESPUN), lines: (c) => [
       [null, c.s === 1 ? '"I saw the smoke first," says Tobin. "Me. Put that in whatever Tamsin writes. Who\'s Tamsin? Somebody will be. Somebody always ends up writing it down."' : '"The goat is not a war-goat," says Tobin, to nobody, in the tone of a man who has had to say it before.'],
     ] },
-    { id: 'jory', name: 'one of Jory\'s people', npc: true, at: [16, 14], when: (c) => c.s >= 1 && c.fate('b1') === 'fed', draw: villager('archer', HOMESPUN), lines: () => [
+    { id: 'jory', name: 'one of Jory\'s people', npc: true, at: [16, 14], when: (c) => c.s >= 1 && c.fate('b1') === 'fed', draw: villager('archer', HOMESPUN), lines: (c) => (lastNight(c) ? [
+      [null, `"Jory says if the capital keeps you, he'll come down and fetch you back," she says. "He says it like a joke. It isn't one."`],
+    ] : [
       [null, "One of the foragers from the road, in a borrowed shirt, pulling turnips. She doesn't look up."],
       [null, '"Maud counts the spoons," she says, at last. "Every night. In front of us. I\'d do the same."'],
+    ]) },
+    // after Greywater: the town comes up the road to see how a hearing is done (siege.js, the counting-house)
+    { id: 'tenants', name: "Greywater's tenants", npc: true, at: [5, 6], when: (c) => c.s >= 2, draw: villager('duelist', HOMESPUN), lines: (c) => (c.s === 2 ? [
+      [null, 'Three tenants from Greywater, in their good coats, standing at the edge of the green as if it might be private.'],
+      ['Greywater tenant', "We came to see how it's done. The hearing. Vantry's gone, and nobody at home knows who says what's whose."],
+      ['wren', 'You stand in a ring. Whoever has something to say steps into it. Nobody sits.'],
+      ['Greywater tenant', 'Nobody sits.'],
+      [null, 'The three of them look at one another. The oldest writes it down.'],
+      c.found.ledgers === 'burned' ? ['Greywater tenant', "The rolls burned with the counting-house, so nobody knows what anybody owes. Some call that a mercy. The ones who were owed call it something else."] : null,
+    ] : [
+      ['Greywater tenant', "We held our first hearing under the willow by the counting-house. The mill went to the widow. Nobody sat."],
+      c.found.ledgers === 'burned'
+        ? ['Greywater tenant', 'We had to go by what everybody remembered, without the rolls. It took three days. It held.']
+        : ['Greywater tenant', 'Pim read out the rolls first, every name. Some of us had never heard our own.'],
+    ]) },
+    { id: 'pim', name: 'Pim Asher, the clerk', npc: true, at: [16, 9], when: (c) => c.s >= 2 && c.found.ledgers === 'saved', draw: villager('arcanist', ELDER), lines: (c) => (c.s === 2 ? [
+      [null, "Pim Asher, Vantry's clerk, with the Greywater rolls under his arm, reading the tally post with professional disapproval."],
+      ['Pim Asher', 'Vantry wrote Hollowmarch down as paid in full. Twice. Once in his own hand, and once in his steward\'s, in different years.'],
+      ['Pim Asher', "I've told Oswy. He's cutting it on the post. He says it's the best line on there."],
+    ] : [
+      ['Pim Asher', "I'm to keep the rolls for Greywater while you're gone. Every name and every coin. I've never been trusted with anything I wasn't told to burn."],
+    ]) },
+    // the last night: whoever the company was kind to on the road (bands.js) comes up for it
+    { id: 'ide', name: 'Ide Carrow', npc: true, at: [9, 12], when: (c) => lastNight(c) && c.fate('b3') === 'spared', draw: villager('warden', HOMESPUN), lines: () => [
+      [null, 'Ide Carrow, of the Point road, with a basket of smoked fish over her shoulder.'],
+      ['Ide Carrow', "The Point heard you were going to the capital. They sent fish. I'm to say it isn't tribute. It's fish."],
+    ] },
+    { id: 'marta', name: 'Marta Quell', npc: true, at: [16, 12], flip: true, when: (c) => lastNight(c) && c.fate('b6') === 'sent', draw: villager('rider', HOMESPUN), lines: () => [
+      ['Marta Quell', "Wennick gave us the low fields. The children have a school, if you call a barn a school. We do."],
+      ['Marta Quell', "We'll not take from anybody again. If that's worth anything as a promise, it's yours."],
+    ] },
+    { id: 'petra', name: 'Petra Voss', npc: true, at: [19, 12], flip: true, when: (c) => lastNight(c) && c.fate('b7') === 'hired', draw: villager('duelist', HOMESPUN), lines: () => [
+      ['Petra Voss', 'Paid, fought, and still alive. The first two happen to deserters all the time. The third one never does.'],
+      ['Petra Voss', "If the capital wants sheep-tracks, I know a few. That one's free."],
+    ] },
+    { id: 'reed', name: 'a Hollow Folk child', npc: true, at: [8, 10], when: (c) => lastNight(c) && c.fate('b5') === 'beaten' && !c.found.cartLost, draw: kid, lines: () => [
+      [null, 'A Hollow Folk child in reed sandals, staring up at the wisteria with deep suspicion.'],
+      [null, '"We don\'t meet under trees," says the child. "We meet on the water. You can\'t lie on the water. It moves."'],
     ] },
     // the quartermaster: the march's armoury, for coin (shop.js). Old road guard; still keeps the books.
     { id: 'hob', name: 'Hob Pellam, the quartermaster', npc: true, at: [5, 12], draw: villager('warden', ELDER), lines: (c) => [
       [null, c.seen && c.seen('hob') ? 'Hob Pellam, at his counter in the west cottage door.' : "In the west cottage door, behind a counter made of a door, sits Hob Pellam: quartermaster of the old road guard, and of nothing else for twelve years. The wall behind him is hung with blades."],
       ['Hob Pellam', c.s === 0 ? 'Going down to the fords? Then you want something sharper than hope. Coin first.' : 'Back again. The wall has changed. Have you?'],
+      c.s === 2 ? ['Hob Pellam', "Your Greywater tenants carted half of Vantry's armoury up the road to sell me. I've called it restitution. They called it Tuesday."] : null,
+      c.s >= 1 && c.save.lastBuy ? ['Hob Pellam', `How's the ${nameOf(c.save.lastBuy)}? Bring it back if it bends. I'll swear it was like that when you bought it.`] : null,
     ], after: (c) => c.shop && c.shop() },
     { id: 'kid1', name: 'a child', npc: true, at: [7, 8], draw: kid, lines: (c) => [
-      [null, c.s === 0 ? "Two children are playing at hearings. One of them is the boundary stone, and is taking it very seriously." : c.fate('b4') === 'joined' ? 'The children have stopped playing at Pennants and started playing at road guard. Nobody can agree who pays whom.' : 'The children are playing at the fords. Everybody wants to be Maud on the high bank.'],
+      [null, lastNight(c) ? 'The children are playing at leaving. Everybody wants to be the company. Nobody wants to be the gate.' : c.s === 0 ? "Two children are playing at hearings. One of them is the boundary stone, and is taking it very seriously." : c.fate('b4') === 'joined' ? 'The children have stopped playing at Pennants and started playing at road guard. Nobody can agree who pays whom.' : 'The children are playing at the fords. Everybody wants to be Maud on the high bank.'],
     ] },
     { id: 'kid2', name: 'a child', npc: true, at: [9, 8], flip: true, draw: kid, lines: () => [[null, '"I\'m not allowed to talk," says the child. "I\'m a stone."']] },
   ],
@@ -882,12 +977,14 @@ const HOLLOW = {
       ['maud', "We pay whoever comes with the most spears, and notch the rest. Hessa says the notches are so we remember who we owe. Oswy says they're so we remember who we don't."],
       c.found.hearing || c.s >= 1 ? [null, "Under the notches, newest of all and the only one in ink: the stone at the hawthorn, and a day's ploughing owed."] : null,
       c.s >= 1 ? [null, "Somebody has cut a line clean through Odo Brask's notches."] : null,
+      c.s >= 2 && c.found.ledgers === 'saved' ? [null, "Under Lord Vantry's levy, in Oswy's careful hand: PAID IN FULL. TWICE. BY HIS OWN BOOKS."] : null,
     ] },
     { id: 'hall', name: "the margrave's hall", at: [[12, 4], [13, 4]], lines: (c) => [
       [null, "Lord Aubric's hall. He died the winter after the Crown fell, with no son and no will, and his steward sealed the doors with his seal and rode off to find an heir. The steward has not come back either."],
       [null, 'The roof is in good repair. There are new slates in it.'],
       ['wren', 'Who mends it?'],
       ['maud', 'Everybody. In case.'],
+      lastNight(c) ? [null, "Tonight the doors stand open, and the seal lies in two pieces on the step. Inside, the hall smells of eleven years and fresh bread."] : null,
       c.w.has('tamsin') ? ['tamsin', "In the capital they'd call this march in rebellion. I've never met rebels who mend their lord's roof."] : null,
     ] },
     { id: 'well', name: 'the well', at: [[18, 7]], lines: () => [

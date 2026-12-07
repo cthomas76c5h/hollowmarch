@@ -844,11 +844,34 @@ Neither could copy the fords. **Veyr doesn't loot** (Seraphine hangs her own for
 
 **Campaigns** (9, 3 seeds per doctrine, no forced wins): unchanged, **8 of 9 finished** (aggressive 3 still loses the fords). Greywater took the same number of tries in every run, Crownfall the same or fewer. The counting-house was saved in 3 of 8 (the quick aggressive wins and one mixed); the vale's farms standing: 4 in five runs, 3 in two, 1 in one.
 
+### The Imperial Survey and the Old Marching Horn (implemented 2026-12-07)
+
+Two discoveries of the lantern's kind: each changes how a battle can be fought, not a number on a sheet.
+
+**The Imperial Survey** changes *where the company begins*. Found in the palm of the Sunken Hand once the fords are won (progress.js GIFTS `survey`, kept in the company's record). Where a battle has a surveyed road the overworld offers a second way in beside "march in" (game.js `SURVEY`, overworld `ways`): at **Greywater**, "march in by the sea road": four of the company (foot only, never Wren, archers and blades first, never the city's own defenders) start on the strand by the sluice-gate, under Dunmore and the wall; at **Crownfall**, "march in by the old watch road": three start at the old watchtower over the imperial bridge and the shepherds' road. The intro names who went.
+- **Measured** (AI both sides, 30 seeds, second problems on): Greywater 13 of 30 against 15: the bot splits its company and never uses the strand party to turn the sluice on the first turn, which is the point of it; a player will. Crownfall 22 of 30 against 10, **but the farms pay for it**: with three forward the watch house burned in 22 runs (10 without) and only 6 runs kept all four farms (16 without). A real trade, which is what a discovery should offer.
+
+**The Old Marching Horn** is the eleventh pass's earned help, given an object. Hob gives it at Hollowmarch once anyone on the road owes the company a kindness (progress.js GIFTS `horn`). Whoever carries it can blow it once a battle (engine `canHorn`, action `horn`, a menu entry): the people the company was kind to come in at the field's edge and act the next turn (game.js `FRIENDS`, at most three): Jory Pask if his people were fed, Ide Carrow if spared, a Hollow Folk archer if the Ferrier's cart was opened, Marta Quell if her families were sent to Wennick. Stronger at Crownfall (two levels). The AI blows it from its second phase on. Kindness becomes help you can take or leave, never a score.
+- **Measured:** at Greywater it is worth about 5 to 10 wins in 30 (15 without; 18 to 26 with one to four friends, within the noise of 30 seeds), hence the cap of three; at Crownfall about 2 (10 to 12) and a farm or two saved.
+- **Campaigns** (9): unchanged, 8 of 9 finished, no forced wins. The mixed and restrained doctrines all earned the horn and blew it once or twice a campaign; the aggressive doctrine never earned it. Every finished run found the survey, but the bot always takes the plain way in, so the survey is measured by the battle sims only.
+
 ### The Return, begun (implemented 2026-12-07)
 
 rooms.js `HOLLOW`. From the fords on, the company stands in the village where they live: Garran on his step (his plume beside him once promoted), Ansel on the hall steps, Maud at the well; from Greywater, Tamsin copying the tally post and Corlis mending Old Nan's fence; Kit, Odile and Dunmore once they have joined (Dunmore teaching Pell Fenwick the gate watch, ahead of the last night's hearing). Promoted members are drawn in their promoted sprites. **The honours**: the first visit home after each promotion, one line of how the march marks it (Garran's lance gets a sprig of wisteria; the children make Maud a gold feather). **The cairn**: in classic, a stone at the edge of the wisteria's shade for each of the company lost, named when you look; Old Nan and Tobin no longer stand on the green after they've fallen.
 
-**Not done:** music (still the biggest sensory gap); Hollowmarch after Greywater as its own milestone (visitors, new equipment); the final gathering before the capital as a scene rather than the hearing alone.
+**Not done:** music (still the biggest sensory gap); the campaign-state comparison view.
+
+### Hollowmarch after Greywater, and the last night (implemented 2026-12-07)
+
+The village marks each milestone by who has come up the road, not by speeches.
+
+- **After Greywater**: three of Greywater's tenants stand at the edge of the green, come to see how a hearing is done ("Nobody sits." The oldest writes it down). If the counting-house was saved, Pim Asher is reading the tally post with professional disapproval: Vantry wrote Hollowmarch down as paid in full, twice, and Oswy cuts it on the post ("PAID IN FULL. TWICE. BY HIS OWN BOOKS."). If it burned, the tenants say nobody knows what anybody owes. Hob's wall gains a Marshal's Lance (1300, Mt 9) out of Vantry's armoury, carted up by the tenants. Hob also remembers the last thing the company bought from him (`save.lastBuy`).
+- **The last night** (after Crownfall): the scene is walked, not told. The arrival keeps the news and Pell's hearing; then the ring "breaks up into a supper", and the rest is on the green:
+  - Ansel has broken Lord Aubric's seal and the hall tables are out. Every member of the company and every recruit has a goodbye line.
+  - The road comes by fate: Ide Carrow with fish (b3 spared), Marta Quell from Wennick (b6 sent), Petra Voss (b7 hired), a Hollow Folk child (b5 beaten, cart not lost), Jory's forager. So do Greywater's tenants (who held their first hearing under a willow; "Nobody sat.") and Pim with the rolls.
+- **The leaving is chosen at the gate** (interior.js `room.farewell`): "take the road to the capital" or "not yet", which steps Wren back onto the green. The farewell names everyone who came, in order of the road. Garran's "You could stay... I carried you out so you could choose" moved here from the arrival. If Garran fell (classic), nobody says it for him; Wren says it to herself. "Hessa Mott locks the gate behind them. Then, when the company is out of sight, she goes back and leaves it on the latch." End of Act I. Sets `found.departed`.
+- A kind road fills the green; a hard road leaves the households and Greywater's tenants. That contrast is the point: the same night, built by what the company did.
+- Checked in the browser for both stages and both kinds of road (scratchpad `gathering_check.py`); the harness takes the road at the gate if it gets there. Campaigns (9) are unchanged: 8 of 9 finished, no forced wins. But a campaign run ends at Crownfall without walking home, so the bot never sees the last night. **All of the new dialogue needs the user's read.**
 
 ## Things to protect
 

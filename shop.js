@@ -24,6 +24,7 @@ export const WARES = [
   { id: 'gale', price: 500, at: 1, says: 'The College sends me these to sell. I do not ask how they get here.' },
   { id: 'thunder', price: 650, at: 1, says: 'Loud. Hits hard. Misses often. Like my brother.' },
   { id: 'elixir', price: 450, at: 1, says: 'One flask, all your blood back. Do not ask what is in it.' },
+  { id: 'wardlance', price: 1300, at: 2, says: "Out of Vantry's armoury. Your tenants carted it up here to sell me, which I'm told is called restitution. A marshal's lance. The marshal won't want it back." },
   { id: 'insignia', price: 2500, at: 2, one: true, says: "My own. I kept it twelve years for the day somebody deserved it. Pay me what it's worth and decide that for yourself." },
 ];
 const UNIQUE = new Set(['oathblade', 'gilded', 'lamplight', 'mercy', 'refusal', 'sovereign', 'insignia']); // never bought back
@@ -60,7 +61,7 @@ export class Shop {
     if (this.tab === 'buy') {
       const w = rows[this.i];
       if (this.save.coin < w.price) { sfx.play('ui-back'); this.talk = new Dialogue([['Hob Pellam', "That's more than you've got. Win something first. It'll still be here."]], { dim: 0.2 }); return; }
-      this.save.coin -= w.price; stow(this.save, w.id); if (w.one) this.save.bought[w.id] = 1;
+      this.save.coin -= w.price; stow(this.save, w.id); if (w.one) this.save.bought[w.id] = 1; this.save.lastBuy = w.id; // Hob remembers (rooms.js)
       sfx.play('coin');
       this.talk = new Dialogue([[null, `${nameOf(w.id)}, into the packs. (Hand it out from the company screen: x on the road.)`]], { dim: 0.2 });
       this.i = Math.min(this.i, this.rows().length - 1);

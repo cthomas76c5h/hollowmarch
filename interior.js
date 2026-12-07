@@ -79,6 +79,14 @@ export class Interior {
   leave() {
     const no = this.room.stay ? this.room.stay(this.ctx) : null; // somewhere Wren is wanted first
     if (no) { if (this.back) { const [x, y] = this.back; this.wren.x = x; this.wren.y = y; this.wren.px = x * T; this.wren.py = y * T; } this.route = null; this.held = null; this.say(no); return; }
+    // a leaving that has to be chosen (Hollowmarch's last night): asked at the gate, and "not yet" is always an answer
+    const ask = !this.asked && this.room.farewell ? this.room.farewell(this.ctx) : null;
+    if (ask) {
+      const stepBack = () => { if (this.back) { const [x, y] = this.back; this.wren.x = x; this.wren.y = y; this.wren.px = x * T; this.wren.py = y * T; } };
+      this.route = null; this.held = null;
+      this.menu = { i: 1, items: [[ask.yes, () => { this.asked = true; if (ask.then) ask.then(); this.say(ask.lines, () => this.leave()); }], [ask.no, stepBack]] };
+      return;
+    }
     const lines = this.room.exitLines ? this.room.exitLines(this.ctx) : null; this.onExit && this.onExit(lines);
   }
   point(x, y) { this.hover = [Math.floor((x + this.cam[0]) / T), Math.floor((y + this.cam[1]) / T)]; }

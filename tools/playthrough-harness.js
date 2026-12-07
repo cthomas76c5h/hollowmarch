@@ -142,6 +142,7 @@ window.H = (() => {
       }
     }
     if (G.screen === s) s.leave();
+    if (G.screen === s && s.menu) { s.menu.i = 0; s.confirm(); drainTalk(s, 'interior:farewell'); } // the last night's gate: take the road
   }
   doInterior.seen = new Set();
 

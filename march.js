@@ -76,11 +76,8 @@ const PLACES = {
       [null, `Pell looks at the ring. Nobody answers. ${['Maud Fenner', 'Tobin the Drover'].filter((n) => !gone.has(n)).map((n) => `${n.split(' ')[0]} is going. `).join('')}The goat is going.`],
       ['wren', 'Then you keep it this winter. If you still want the road at the thaw, you come, and your mother walks you to the gate. Does the green agree?'],
       [null, "Hands go up round the ring. Dav Rook's goes up first. Ellin's goes up last, and slowest, and stays up."],
-      ['garran', 'You could stay. The march needs a captain more than Avarre needs a queen.'],
-      ['wren', 'You carried me out of a burning city so I could stay in a village?'],
-      ['garran', 'I carried you out so you could choose.'],
-      ['wren', 'Then I choose. Lock the gate behind us.'],
-      [null, 'End of Act I.'],
+      // the rest of the night is walked, not told: goodbyes on the green, and the leaving chosen at the gate (rooms.js FAREWELL)
+      [null, 'The ring breaks up into a supper. People have come up the road for it who were never asked.'],
     ];
   },
 
