@@ -5,7 +5,7 @@ import { drawFord, OX as FORD_X, OY as FORD_Y, rows as FORD_ROWS } from './ford.
 import { drawGreywater, OY as GREY_Y, rows as GREY_ROWS } from './greywater.js';
 import { drawCamp, OY as CAMP_Y, rows as CAMP_ROWS, DEPLOY as CAMP_DEPLOY, KEEP as CAMP_KEEP } from './camp.js';
 import { drawCrownfall, OY as CROWN_Y, rows as CROWN_ROWS, ENTRIES as CROWN_ENTRIES } from './crownfall.js';
-import { drawLamphouse, OX as LAMP_X, OY as LAMP_Y, rows as LAMP_ROWS, DEPLOY as LAMP_DEPLOY, KEEP as LAMP_KEEP } from './lamphouse.js';
+import { drawLamphouse, OX as LAMP_X, OY as LAMP_Y, rows as LAMP_ROWS, DEPLOY as LAMP_DEPLOY, KEEP as LAMP_KEEP, LEVELS as DEEP } from './lamphouse.js';
 
 const HM = window.HM;
 
@@ -70,7 +70,7 @@ export const FIELDS = {
     name: 'Crownfall Vale',
     rows: CROWN_ROWS,
     y0: CROWN_Y,
-    draw: (c, t) => drawCrownfall(c, t),
+    draw: (c, t, B) => drawCrownfall(c, t, B), // the meltwater changes the ground: the ford
     front: () => {},
     ambience: { weather: ['pollen'], wind: 0.7 },
     deploy: {
@@ -98,6 +98,25 @@ FIELDS.lamphouse = {
   places: { '7,1': 'The north wick', '7,7': 'The south wick', '13,4': 'The great wick', '0,4': 'The stair' },
   visitAt: {},
   caches: [{ at: [13, 1], title: "The lamplighters' cupboard", item: 'elixir', text: 'Behind a stone that is not quite flush, a cupboard of spare wicks and oil, and one stoppered flask with a sun stamped on it.' }],
+};
+
+// the descent below the wick-room (game.js DEEP): the cistern, and the foot of the well
+FIELDS.cistern = {
+  name: 'The cistern', rows: DEEP.cistern.rows, x0: LAMP_X, y0: LAMP_Y,
+  draw: (c, t, B) => drawLamphouse(c, t, B, DEEP.cistern), front: () => {},
+  ambience: { wind: 0 },
+  hold: ['red'],
+  deploy: DEEP.cistern.deploy, keep: DEEP.cistern.keep,
+  places: { '7,7': 'The valve', '13,4': 'The stair down', '4,3': 'A walkway', '4,5': 'A walkway', '10,3': 'A walkway', '0,4': 'The stair' },
+  visitAt: {}, caches: [],
+};
+FIELDS.wellfoot = {
+  name: 'The foot of the well', rows: DEEP.wellfoot.rows, x0: LAMP_X, y0: LAMP_Y,
+  draw: (c, t, B) => drawLamphouse(c, t, B, DEEP.wellfoot), front: () => {},
+  ambience: { wind: 0 },
+  deploy: DEEP.wellfoot.deploy, keep: DEEP.wellfoot.keep,
+  places: { '13,4': 'The ledge', '7,4': 'Under the well', '0,4': 'The stair' },
+  visitAt: {}, caches: [],
 };
 
 // a roaming band's camp by the road, in the light of the region where the company meets it

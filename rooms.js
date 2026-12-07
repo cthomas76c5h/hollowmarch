@@ -9,6 +9,7 @@
 // people to talk to. Lines take ctx: { s, w, fate, found, flags, save }. Proposed canon: see docs/STORY.md.
 import { reveal } from './explore.js';
 import { note, stow, nameOf } from './progress.js';
+import { DEEP } from './deep.js';
 
 const HM = window.HM;
 const T = 16;
@@ -427,7 +428,11 @@ const CITY = {
       [null, "(Whoever carries the Lamplighter's Lantern sees what is hidden. On the march, the company sees further, and finds roads nobody else can see. In battle, the bearer finds what is hidden within 3 tiles.)"],
     ], after: (c, I) => { c.found.lamp = 1; if (c.save) { c.save.got = c.save.got || {}; if (!c.save.got.lantern) { c.save.got.lantern = 1; I.say([stow(c.save, 'lantern')]); } } I.repaint(); } },
     // under the lamp-house: the wick-room, and its keepers (an optional battle, game.js wickRoom)
-    { id: 'stair', name: 'a stair going down', at: [[25, 10]], when: (c) => !!c.found.lit, lines: (c) => (c.found.wick === 'lit' ? [
+    { id: 'stair', name: 'a stair going down', at: [[25, 10]], when: (c) => !!c.found.lit, lines: (c) => (c.found.deep >= 3 ? DEEP.finished : c.found.wick && c.descent ? [
+      ...(c.found.wick === 'lit' ? [[null, 'The wick-room. Every lamp in it burns now. The bronze keepers stand in their alcoves, and as Wren passes on the stair, each of them bows.']]
+        : [[null, 'The wick-room. Its lamps burn, and its keepers lie where they fell. Nobody has swept up after them. Nobody here sweeps up after anything any more.']]),
+      ...DEEP.stair[1],
+    ] : c.found.wick === 'lit' ? [
       [null, 'The wick-room. Every lamp in it burns now. The bronze keepers stand in their alcoves, and as Wren passes on the stair, each of them bows.'],
     ] : c.found.wick === 'broken' ? [
       [null, 'The wick-room. Its lamps burn, and its keepers lie where they fell. Nobody has swept up after them. Nobody here sweeps up after anything any more.'],
@@ -436,7 +441,7 @@ const CITY = {
       [null, 'Down there something of bronze is standing very still among cold lamps. More than one something.'],
       ['garran', "Keepers. Like the lamplighter, but they've not been given a job in a long while. They'll not thank us for waking them."],
       c.w.has('tamsin') ? ['tamsin', 'Those lamps are wicks for the whole city. Light them and I think the keepers would stand aside. Break the keepers and the lamps will light anyway, eventually.'] : ['ansel', 'There are lamps down there, unlit. I think that is what they are keeping.'],
-    ]), after: (c, I) => { if (!c.found.wick && c.guardian) I.menu = { i: 1, items: [['go down to the wick-room', () => c.guardian()], ['not yet', () => {}]] }; } },
+    ]), after: (c, I) => { const items = c.descent ? c.descent() : !c.found.wick && c.guardian ? [['go down to the wick-room', () => c.guardian()], ['not yet', () => {}]] : null; if (items) I.menu = { i: 1, items }; } },
     { id: 'overlook', name: 'the overlook', at: [[1, 9], [1, 10]], lines: (c) => (c.found.overlook ? [
       [null, 'The overlook. The march lies open below, as far as the sea.'],
     ] : [

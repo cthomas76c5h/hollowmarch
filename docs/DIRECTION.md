@@ -1113,6 +1113,51 @@ All modules pass a syntax check; engine tests pass (86); the village and the thr
 - (The court's banner-pole table and Crownfall's watchtower were built later the same day; see below.)
 - Saltmere's stone hand (prologue): same gold seams as the Sunken Hand.
 
+## Fourteenth pass: density over size (2026-12-07, the director; adds to the tenth to thirteenth passes)
+
+**The finding** (from a discussion of Dragon's Dogma and Bitterblack Isle): a better game *to play* is not a better game *as a work*. Content gives the player something to do, systems give different ways to do it, and meaning gives a reason to care. Hollowmarch should be judged on all three, not on how many battles, regions or recruits it has. **Mastering a world is more satisfying than completing a map.**
+
+**The asks:**
+- **Geography as a system, not a backdrop.** Weather, ground and broken routes should change how a place is crossed and fought over.
+- **Dungeons as expeditions:** the player goes deeper rather than clearing, tension builds, resources run down, retreating is a decision, and a feared place becomes familiar.
+- **A small world of distinct regions.** Each region gets: a rule of its own that affects exploration and battle, one substantial interconnected dungeon, a civilisation with its own grievances, people worth recruiting and coming back to, shortcuts that change how the map fits together, and discoveries that recast earlier regions.
+- **The theme carried by mechanics:** recruitment, promotion, casualties, coming home and choosing whom to protect.
+
+**A correction to the note.** The note names *belonging* as Hollowmarch's theme. Belonging is **Act I's** movement (table above). The game's theme is "How do you know a king when he isn't wearing a crown?" (STORY.md), and the commander rule carries it. Both already run through the mechanics: the crowned unit is the army; recruits, the muster, the classic-mode cairn and the Return carry belonging. Nothing needs to change here.
+
+**What it repeats:** shortcuts that change the map (the Please Stones, the goat's track, the weir, the lantern's roads, Greywater's postern); discoveries that recast places (the thirteenth pass's matching evidence); people to come back to (the Return); mechanical depth and expression (arts, items with verbs, promotions, the Survey, the Horn); a small world over a big one (Act I is one march).
+
+**Audit: Act I's places against the region checklist** (as the code stands):
+
+| Place | Rule of its own | Dungeon | People and grievance | Shortcut | Recasts |
+|---|---|---|---|---|---|
+| The Hollow and the fords | river and ford terrain (engine), the mill | the hollow oak (small) | yes | the Please Stones | the blue stone ring |
+| Greywater | the drained moat, the clock; ~~its rain is decoration only~~ the rain: mud and wet bows (built) | none: a siege | yes | the postern | the sluice wheel |
+| Crownfall vale | ~~none of its own~~ the meltwater drowns the ford (built) | none | yes | the weir, the goat's track | the head |
+| The city with no name | the water puzzle, the lantern | yes; ~~no danger~~ the descent below it (built) | the lamplighters | the lantern's roads | most of the game |
+
+**The two real gaps:**
+1. **Weather and ground are pictures, not rules.** Battle weather (embers, pollen, rain) is drawn but changes nothing.
+2. **The one dungeon is a puzzle, not an expedition.** It never wears the company down, so there is no tension to master and no choice about turning back.
+
+**Built (2026-12-07, the user: "yes, build both"):**
+
+*Weather as a rule.* Engine terrain `m` **Mud** (move cost foot 2, armour 3, horse 3; no defence, no avoid change, no cover; only weather makes it). A turn shift with `wet: true` sets `B.wet`, and from then on every bow hits `WET_BOW` (15) worse, on both sides.
+- **Greywater** (siege.js `rain`): on the third turn the rain sets in. The low fields south of the road go to mud (the roads stay hard), and every bowstring goes slack, Vantry's wall archers and Maud alike. Drawn in greywater.js as trodden ground with puddles and a ragged edge. **Mud alone was only a penalty** (level-4 company, 20 seeds × 3 styles: 30 wins in 60 dry, 17 in the mud, and 20 even with the mud cut to the far rows). With the wet strings it is a change of plan for both sides: **28 in 60** (level 1, the worst case: 13 dry, 10 wet).
+- **Crownfall** (vale.js `flood`): meltwater off the Spine. On the sixth turn the river rises and the ford goes under: two crossings left, both bridges. It cuts both ways: Veyr's shortest road to the castle, and the company's shortest road to the princess. **The weir the company raised in the city with no name (rooms.js, the iron wheel) holds the water back until the eighth turn**, with Garran saying so: a discovery that changes play. Maud warns in the intro, and the goal says the turn. Drawn in crownfall.js. Sims (level 1, no weir): 46 wins in 60, as before.
+
+*The city as an expedition: the descent* (deep.js, landing.js, game.js `descend`; lamphouse.js `LEVELS`). **Lantern oil was not used:** the game says the Lantern's flame "needs no feeding". The resources that run down are the company itself (wounds, vulneraries, people) and the stores.
+- Below the wick-room the stair goes on down: **the cistern** (two black channels under the plaza, bronze walkways; a valve at the south end drains the far channel, which opens the east bank both ways; win by getting anyone onto the stair down, or by breaking every keeper) and **the foot of the well** (a round room, daylight far above, floor worn into hollows by people sitting; a clay lamp burning on a ledge; keepers come down the stair behind the company; win by taking the lamp or breaking every keeper).
+- **Wounds carry** from chamber to chamber (engine spec `wound`), and so do used-up vulneraries. Whoever falls is carried and sits out the rest of the descent (in classic, they're dead). Nobody new joins on the way.
+- **A landing after each chamber:** go on down; rest (one store, once a landing: everyone still standing is mended, the fallen stay carried); or climb back up. Halving the wounds made no measurable difference (9 vs 10 well-foot wins in 16), so a rest mends fully: the store is the price, and the fallen remain the pressure.
+- **What sticks:** the wick-room stays done. The cistern doesn't: climb out above it and the valve closes, and the keepers fold back into their alcoves. So the well-foot is reached in one go from the cistern, or not at all. Once won, it's done (`found.deep = 3`). The stair-head in the lamp-house offers the shortcut past the wick-room once that is done.
+- **Rewards:** the cistern, the first time, gives an elixir and 300 coin. The well-foot gives the **Well-Lamp** (engine `welllamp`, a tool: at the start of each phase the bearer and every adjacent ally recover 3 HP), which makes the bearer a place to stand together.
+- **Sims** (scratchpad `deep_sim2.py`, the engine's AI, no resting). A level-1 company is a worst case: it clears the wick-room about a third of the time, and the cistern rarely. **At level 3–4: the wick-room 32 of 32, the cistern 31 of 32, the well-foot 17 of 31.** Losses cluster where the company arrives short of people. That's the intended shape: the deep end is a gamble that resting, retreating and who you bring change.
+- Engine tests: `test/weather.test.mjs` (mud, wet bows, wounds, the Well-Lamp). 91 pass.
+- **Not checked by a human:** whether the cistern's valve reads as a choice in play. The AI rarely uses it.
+
+**Not taken:** a bigger overworld; the note's illustrative region names (it says itself they aren't lore); its claims about a 2026 Dragon's Dogma II expansion, which have no bearing on this game.
+
 ## Things to protect
 
 - Ide Carrow.

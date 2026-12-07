@@ -67,12 +67,15 @@ export const TERRAIN = {
   o: { name: 'Flagstones', def: 0, avo: 0 },
   r: { name: 'Rubble', def: 1, avo: 15, cover: true },
   T: { name: 'Shrine', def: 2, avo: 20, cover: true, heal: true },
+  m: { name: 'Mud', def: 0, avo: 0 }, // weather's ground: rain on a field (fields.js `weather`), never authored into a map
 };
+/** rain (a shift with wet: true, like Greywater's): wet bowstrings, for everyone, from then on */
+export const WET_BOW = 15;
 const X = Infinity;
 export const COST = {
-  foot: { '.': 1, f: 2, h: 3, F: 1, '~': X, '=': 1, s: 3, M: 4, '^': X, v: 1, '-': 1, C: 1, '#': X, d: 2, o: 1, r: 2, T: 1 },
-  armor: { '.': 1, f: 3, h: X, F: 1, '~': X, '=': 1, s: 4, M: X, '^': X, v: 1, '-': 1, C: 1, '#': X, d: 3, o: 1, r: 3, T: 1 },
-  horse: { '.': 1, f: 3, h: X, F: 1, '~': X, '=': 1, s: X, M: X, '^': X, v: 1, '-': 1, C: 1, '#': X, d: 3, o: 1, r: 4, T: 1 },
+  foot: { '.': 1, f: 2, h: 3, F: 1, '~': X, '=': 1, s: 3, M: 4, '^': X, v: 1, '-': 1, C: 1, '#': X, d: 2, o: 1, r: 2, T: 1, m: 2 },
+  armor: { '.': 1, f: 3, h: X, F: 1, '~': X, '=': 1, s: 4, M: X, '^': X, v: 1, '-': 1, C: 1, '#': X, d: 3, o: 1, r: 3, T: 1, m: 3 },
+  horse: { '.': 1, f: 3, h: X, F: 1, '~': X, '=': 1, s: X, M: X, '^': X, v: 1, '-': 1, C: 1, '#': X, d: 3, o: 1, r: 4, T: 1, m: 3 },
 };
 /**
  * Weapons. `eff` names a movement type the weapon is made to break (armour, horse): against it, might
@@ -124,6 +127,9 @@ export const ITEMS = {
   longlight: { name: 'Long Light', tool: true, healRange: 3, note: "While carried: the bearer's staff heals an ally up to 3 tiles away.",
     lore: "A mender's staff of the old empire, crowned with a lamp-glass instead of a ring. Hung in a cave in the Spine for someone who would carry it to people who could not come to it." },
   horn: { name: 'Old Marching Horn', tool: true, horn: true, note: "The road guard's horn. Once a battle, blown, it calls whoever the company has been kind to on the road: they come in at the field's edge, and act the turn after. Blowing it ends the bearer's action." },
+  // the descent under the lamp-house (game.js DEEP): found at the well-foot
+  welllamp: { name: 'Well-Lamp', tool: true, note: 'While carried: at the start of each of your phases, the bearer and every ally next to it recover 3 HP.',
+    lore: 'A lamp of plain fired clay, older than the bronze city over it, from a ledge at the bottom of the well. The ledge is worn into a ring of hollows where people sat round it with their knees touching.' },
   pavise: { name: 'Pavise', tool: true, ward: true, note: 'While carried: arrows and spells from 2 or more tiles away do half damage.',
     lore: 'A tall shield with a prop at the back, made for standing behind while someone shoots at you. Old guard issue, for sieges.' },
   // relics: carried, never used up. Their effects work from the bag.
@@ -705,6 +711,7 @@ function fromSpec(B, id, side, spec, x, y) {
     u[k] += n; if (k === 'hp') u.maxhp += n;
   }
   if (o.xp != null) u.xp = o.xp;
+  if (o.wound) u.hp = Math.max(1, u.maxhp - o.wound); // an expedition: they come in carrying the last fight's wounds (game.js descent)
   if (o.gains) u.gains = { ...o.gains }; // a record of past level-ups; the stats themselves come in through boost
   if (B.levels && u.level >= B.promoteAt && PROMOTE[u.cls]) promote(u); // a veteran of level 10 or more has already promoted
   return u;
@@ -1000,7 +1007,7 @@ export function strikeStats(B, a, d, dCh, dist = manhattan(a.x, a.y, d.x, d.y)) 
   return {
     mercy: !!w.mercy,
     dmg: Math.max(R.minDmg, warded ? Math.floor(sum / 2) : sum),
-    hit: clamp(w.hit + a.skl * 2 + tri * R.triHit + crownBonus(B, a) + mk * ARTS.tamsin.hit + paid * PAID.hit - (d.spd * 2 + T.avo), 0, 100),
+    hit: clamp(w.hit + a.skl * 2 + tri * R.triHit + crownBonus(B, a) + mk * ARTS.tamsin.hit + paid * PAID.hit - (B.wet && w.kind === 'bow' ? WET_BOW : 0) - (d.spd * 2 + T.avo), 0, 100),
     crit: clamp(w.crit + (CLASSES[a.cls].crit || 0) + (a.skl >> 1) - (d.skl >> 1), 0, 100),
   };
 }
@@ -1297,6 +1304,7 @@ export function apply(B, act) {
 const razes = (B, u) => !(B.razeLook && B.razeLook.length) || B.razeLook.includes(u.look);
 /** The place itself moves: tiles change (walls slide open). Occupied tiles are left alone. */
 function shift(B, sh) {
+  if (sh.wet) B.wet = true; // the weather has turned: bows hit worse (WET_BOW)
   const w = B.M.w, t = [...B.M.t], done = [];
   for (const [x, y] of sh.tiles) if (!unitAt(B, x, y)) { t[y * w + x] = sh.to || 'o'; done.push([x, y]); }
   B.M = { ...B.M, t: t.join('') };
@@ -1376,6 +1384,14 @@ export function endPhase(B) {
     const n = Math.min(5 + (B.depth || 0), v.maxhp - v.hp);
     v.hp += n;
     ev.push({ type: 'heal', src: null, dst: v.id, amt: n, hp: v.hp, by: 'ring' });
+  }
+  // the well-lamp: whoever stands with its bearer (and the bearer) mends a little at the start of each phase
+  for (const v of B.units) {
+    if (v.dead || v.side !== B.side || v.hp >= v.maxhp) continue;
+    if (!B.units.some((b) => !b.dead && b.side === v.side && carries(b, 'welllamp') && manhattan(b.x, b.y, v.x, v.y) <= 1)) continue;
+    const n = Math.min(3, v.maxhp - v.hp);
+    v.hp += n;
+    ev.push({ type: 'heal', src: null, dst: v.id, amt: n, hp: v.hp, by: 'welllamp' });
   }
   if (B.R.fortHeal) {
     for (const v of B.units) {

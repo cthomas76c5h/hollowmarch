@@ -231,11 +231,21 @@ function paint() {
 }
 
 let baseCv = null;
-export function drawCrownfall(c, now) {
+/** B: the battle, if there is one: the meltwater drowns the ford (vale.js `flood`) */
+export function drawCrownfall(c, now, B) {
   if (!baseCv) { const p = paint(); baseCv = document.createElement('canvas'); baseCv.width = 320; baseCv.height = 180; p.draw(baseCv.getContext('2d')); }
   c.drawImage(baseCv, 0, 0);
   // the river glints, and the standards stir
   const q = new Pix(320, 180), t = Math.floor(now / 500);
+  if (B && B.M.t[6 * 20 + 11] === '~') { // the ford under the meltwater: the stones gone, the water fast and pale
+    const cx = px(11) + 8, cy = py(6) + 8, run = Math.floor(now / 180);
+    for (let y = cy - 10; y <= cy + 10; y++) for (let x = cx - 15; x <= cx + 15; x++) {
+      const d = ((x - cx) / 15) ** 2 + ((y - cy) / 10) ** 2; if (d > 1 || (d > 0.8 && (x + y) % 2)) continue;
+      const w = Math.sin((y + run) / 2.2 + x / 9);
+      q.set(x, y, w > 0.88 ? 'U' : w > 0.6 ? 'T' : d < 0.45 ? 'u' : 't');
+    }
+    for (const [dx, dy] of [[-9, -3], [3, -2], [8, 2]]) if ((t + dx) % 3) q.hline(cx + dx - 1, cx + dx + 2, cy + dy + ((run >> 1) % 2), 'w'); // foam where the stones were
+  }
   for (const [x, y, ph] of [[196, 26, 0], [190, 58, 1], [181, 90, 2], [172, 140, 1], [168, 172, 3]]) if ((t + ph) % 4) q.hline(x, x + 2, y, 'U');
   if (t % 2) { q.set(px(3) + 18, py(5) - 30, 'T'); q.set(px(17) + 12, py(5) - 14, 'w'); }
   q.draw(c, 0, 0);

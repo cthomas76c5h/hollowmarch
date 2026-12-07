@@ -25,6 +25,8 @@ import { Shop } from './shop.js';
 import { MODES, isClassic, absent, fieldable, bury, lost, LAST_WORDS } from './classic.js';
 import { joinedSpecs, join, MEETINGS, kitFinds } from './recruits.js';
 import { Muster, CITY, capOf, choose, arrange, remember as rememberMuster } from './muster.js';
+import { DEEP } from './deep.js';
+import { Landing } from './landing.js';
 
 const HM = window.HM;
 const cv = document.getElementById('screen'), ctx = cv.getContext('2d');
@@ -486,8 +488,79 @@ function fightWick(specs) {
     if (who !== 'blue') { enterRoom('city', WICK.lose); return; }
     const gone = remember(B, specs), how = B.reason === 'kindle' ? 'lit' : 'broken';
     save.found.wick = how; writeSave();
-    enterRoom('city', [...WICK[how], stow(save, 'insignia'), ...gone]);
+    landing(0, specs, carried(B, specs, null), [...WICK[how], stow(save, 'insignia'), ...gone, ...DEEP.landing[0]]);
   } });
+}
+
+// ---------------------------------------------------------------- the descent (deep.js; DIRECTION.md, fourteenth pass)
+// Below the wick-room: the cistern and the foot of the well, fought one after another by the company that came down,
+// carrying its wounds. A landing between: go on, rest (a store), or climb out. The wick-room stays done; the cistern
+// fills again if the company climbs out above it; the well-foot, once won, is done.
+/** how deep the company has made it stick: 0 nothing, 1 the wick-room, 3 the well-foot (the cistern never sticks) */
+const deepDone = () => Math.max((save.found && save.found.deep) || 0, save.found && save.found.wick ? 1 : 0);
+/** the stair-head in the lamp-house: what the company can do there (null: nothing to go down for) */
+function descentChoices() {
+  const d = deepDone();
+  if (d >= 3) return null;
+  return [[d ? 'go down past the wick-room, to the cistern' : 'go down to the wick-room', () => goDown(d)], ['not yet', () => {}]];
+}
+function goDown(level) {
+  if (level === 0) return wickRoom();
+  const f = FIELDS[DEEP.fields[level]];
+  muster(standing().blue, f.deploy.blue.length, DEEP.names[level], (specs) => chamber(level, specs, { wounds: {}, out: [] }), () => enterRoom('city'));
+}
+/** what the company carries out of a won chamber: everyone's wounds, and who has fallen (carried from here on) */
+function carried(B, specs, was) {
+  const out = new Set((was && was.out) || []), wounds = {};
+  for (const u of B.units) {
+    if (u.side !== 'blue' || !u.name || u.guest || !specs.some((sp) => sp.name === u.name)) continue;
+    if (u.dead) out.add(u.name); else wounds[u.name] = u.maxhp - u.hp;
+  }
+  return { wounds, out: [...out], rested: false };
+}
+/** a chamber below the wick-room, fought by whoever is still standing, as hurt as they are */
+function chamber(level, specs, carry) {
+  const name = DEEP.fields[level], f = FIELDS[name], map = registerField(name);
+  const going = specs.filter((sp) => !carry.out.includes(sp.name) && !lost(save, sp.name));
+  const blue = raise(going).map((sp) => (carry.wounds[sp.name] ? { ...sp, wound: carry.wounds[sp.name] } : sp));
+  const chapter = {
+    id: 'deep' + level, blue, red: DEEP.red[level], foeLevel: DEEP.foeLevel[level],
+    rules: { seize: DEEP.seize[level], commander: true, economy: false, turnLimit: DEEP.turns[level] },
+    scenario: { promoteAt: Infinity, leaderless: ['red'], seizers: ['blue'], anySeize: ['blue'], reinforce: DEEP.wake[level], visits: DEEP.visits[level] },
+    goal: DEEP.goal[level], intro: DEEP.intro[level], win: [], lose: [], fall: lastWords, restart: () => chamber(level, specs, carry),
+  };
+  const log = battleLog('band', 'deep' + level);
+  screen = new Tactics({ field: f, map, chapter, seed: 71 + level, onEvents: listen(log), onEnd: (who, B) => {
+    commit(save.chron, log, who === 'blue', B);
+    if (who !== 'blue') { enterRoom('city', DEEP.lose[level]); return; }
+    const gone = remember(B, going), next = carried(B, going, carry), lines = [...DEEP.won[level], ...gone];
+    save.got = save.got || {};
+    const sp = DEEP.spoils[level];
+    if (sp && !save.got['deep' + level]) { save.got['deep' + level] = 1; lines.push(stow(save, sp.item), ...earn(sp.coin, sp.from)); }
+    if (level === DEEP.fields.length - 1) { save.found.deep = 3; writeSave(); enterRoom('city', lines); return; }
+    writeSave();
+    landing(level, specs, next, [...lines, ...DEEP.landing[level]]);
+  } });
+}
+/** the landing under chamber `level`, just won: go on, rest, or climb out */
+function landing(level, specs, carry, lines) {
+  const f = FIELDS[DEEP.fields[level]];
+  const people = () => raise(specs.filter((sp) => sp.name && !sp.guest && !lost(save, sp.name))).map((sp) => {
+    const max = E.CLASSES[sp.cls].hp + ((sp.boost || {}).hp || 0), w = carry.wounds[sp.name] || 0;
+    return { name: sp.name, maxhp: max, hp: Math.max(1, max - w), out: carry.out.includes(sp.name) };
+  });
+  const L = new Landing({ field: f, title: `the stair below ${DEEP.names[level]}`, lines, people, options: () => [
+    [`go on down to ${DEEP.names[level + 1]}`, () => chamber(level + 1, specs, carry)],
+    [carry.rested ? 'rest (done)' : `rest on the stair  (1 store, ${save.stores || 0} left)`, () => {
+      if (carry.rested) return;
+      if (!(save.stores > 0)) { L.say(DEEP.restNone); return; }
+      save.stores -= 1; carry.rested = true;
+      for (const k of Object.keys(carry.wounds)) carry.wounds[k] = 0;
+      writeSave(); L.say(DEEP.rest);
+    }],
+    ['climb back up', () => enterRoom('city', DEEP.climb[level])],
+  ] });
+  screen = L;
 }
 
 /** the road home from the fords: Odo's last foragers, frightened, between the company and Hollowmarch. The first
@@ -544,8 +617,9 @@ function vale(ch) {
   const intro = save.flags.riders ? [VALE.intro[0], ...RIDERS.smoke, ...VALE.intro.slice(1)] : VALE.intro; // the upper folds, if Garran was warned
   // Vantry's horse, and the farms they burn (the second problem): only they burn, Veyr never does
   const raiders = save.flags.riders ? { ...VALE.raiders, note: VALE.warned } : VALE.raiders, sc = ch.scenario;
-  const scenario = { ...sc, homes: VALE.homes, raze: 1, razeLook: 'vantry', reinforce: [...(sc.reinforce || []), raiders] };
-  return { ...ch, red, intro, scenario, goal: VALE.goal + VALE.homesGoal, win: (B) => [...VALE.win[VALE.how(B.reason)], ...VALE.winTail] };
+  const weir = !!(save.found && save.found.weir); // the meltwater, and the old weir that holds some of it back
+  const scenario = { ...sc, homes: VALE.homes, raze: 1, razeLook: 'vantry', reinforce: [...(sc.reinforce || []), raiders], shifts: [...(sc.shifts || []), VALE.flood(weir)] };
+  return { ...ch, red, intro: [...intro, ...VALE.floodIntro(weir)], scenario, goal: VALE.goal + VALE.homesGoal + VALE.floodGoal(weir), win: (B) => [...VALE.win[VALE.how(B.reason)], ...VALE.winTail] };
 }
 // the fallen head of Crownfall, for the sisters' scene: Wren west of the head, Seraphine east, the others behind
 const HEAD_SEATS = [[12.2, 7.2, 1], [15.4, 7.0, -1], [11.6, 8.3, 1], [12.4, 8.6, 1], [15.8, 8.2, -1]];
@@ -625,7 +699,7 @@ const camp = {
 
 function enterRoom(id, before = null) {
   initKit(save); writeSave();
-  const ctx = { ...marchCtx(), fate, found: save.found, flags: save.flags, save, before, place: () => placeLines('hollowmarch', save), guardian: () => wickRoom(),
+  const ctx = { ...marchCtx(), fate, found: save.found, flags: save.flags, save, before, place: () => placeLines('hollowmarch', save), guardian: () => wickRoom(), descent: () => descentChoices(), deepDone,
     shop: () => { const back = screen; screen = new Shop({ save, stage: stageOf(save.flags), members: company, done: () => { writeSave(); screen = back; } }); } };
   screen = new Interior({ room: ROOMS[id], ctx, onExit: (lines) => {
     if (id === 'hollowmarch' && !save.flags.smoke) { startChapter('smoke', 'ford'); return; } // the hearing is over: the smoke
@@ -711,5 +785,5 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.hollowmarch = { get screen() { return screen; }, set screen(v) { screen = v; }, enterRoom, wickRoom, startChapter, siege, vale, HEAD_SEATS, HEAD_VIEW, startWorld, startBand, joryAmbush, company, save, writeSave, SAVE_KEY, camp, Campfire, CompanyView };
+window.hollowmarch = { get screen() { return screen; }, set screen(v) { screen = v; }, enterRoom, wickRoom, goDown, startChapter, siege, vale, HEAD_SEATS, HEAD_VIEW, startWorld, startBand, joryAmbush, company, save, writeSave, SAVE_KEY, camp, Campfire, CompanyView };
 window.ready = true;

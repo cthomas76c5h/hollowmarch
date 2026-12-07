@@ -51,6 +51,19 @@ export const VALE = {
   raiders: { turn: 5, side: 'red', at: [8, 0], note: "Vantry's lordless horse comes over the shepherds' road with torches! They're making for the farms!", units: [
     { cls: 'rider', look: 'vantry' }, { cls: 'rider', look: 'vantry' }, { cls: 'rider', look: 'vantry', items: ['lance', 'javelin'] }] },
   warned: "Vantry's horse, over the shepherds' road with torches, as Corlis said. They're making for the farms!",
+  // the weather's rule (DIRECTION.md, fourteenth pass): meltwater off the Spine. As the Star climbs the river rises,
+  // and the ford in the middle of the vale goes under: after that the vale has two crossings, both bridges. It cuts
+  // both ways: Veyr's shortest road to the castle, and the company's shortest road to the princess. The Well-City weir
+  // the company raised in the city with no name (rooms.js, the iron wheel) still holds water back: it buys two turns.
+  flood: (weir) => ({ id: 'flood', turn: weir ? 8 : 6, side: 'blue', tiles: [[11, 6]], to: '~',
+    note: weir ? 'The meltwater comes down at last, two turns late. The ford is gone: cross by the bridges.' : 'Meltwater off the Spine: the river rises, and the ford is gone. Cross by the bridges.' }),
+  floodGoal: (weir) => ` The river is rising: the ford goes under on the ${weir ? 'eighth' : 'sixth'} turn.`,
+  floodIntro: (weir) => (weir ? [
+    ['maud', "River's the colour of milk. That's snow coming down off the Spine. By noon you'll not wade that ford."],
+    ['garran', 'Not by noon. That weir we raised in the Hollow is holding half of it back. We have a little longer than Veyr thinks.'],
+  ] : [
+    ['maud', "River's the colour of milk. That's snow coming down off the Spine. By noon you'll not wade that ford."],
+  ]),
   homes: [
     { at: [6, 1], title: "The shepherds' croft" },
     { at: [7, 7], title: 'The old watch house' },

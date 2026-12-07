@@ -219,7 +219,7 @@ let baseCv = null;
 let groundKey = null, groundCv = null;
 function ground(tiles) {
   const t = (x, y) => (tiles ? tiles[y * 20 + x] : at(x, y));
-  const key = tiles ? Array.from({ length: 11 }, (_, y) => tiles.slice(y * 20 + 11, y * 20 + 20)).join('') : 'start';
+  const key = tiles || 'start';
   if (key === groundKey) return groundCv;
   const q = new Pix(320, 180);
   // mud where the moat ran out: dark silt, the stone lining showing, puddles left behind
@@ -231,6 +231,23 @@ function ground(tiles) {
       q.set(gx, gy, pool > 1.55 ? 't' : pool > 1.4 ? 'T' : h % 29 === 0 ? 'K' : h % 9 === 0 ? 'r' : 's');
     }
     if (!top) q.hline(X, X + T - 1, Y, 'k'); // wet silt along the lining
+  }
+  // the rain's mud on the low fields (siege.js MUD): the grass trodden into wet grey-brown earth, puddles holding the
+  // sky. Drawn as a soft field, not tiles: its edge wanders by up to a third of a tile, and the grass shows through.
+  for (let y = 0; y < 11; y++) for (let x = 0; x < 11; x++) if (t(x, y) === 'm') {
+    const X = px(x), Y = py(y), soft = (dx, dy) => t(x + dx, y + dy) !== 'm';
+    for (let j = 0; j < T; j++) for (let i = 0; i < T; i++) {
+      const gx = X + i, gy = Y + j; if (gy >= 180) continue;
+      const h = ((gx * 73856093) ^ (gy * 19349663)) >>> 0, wob = 2.5 + 2.5 * Math.sin(gx / 3.1 + gy / 4.7) * Math.cos(gy / 2.3 - gx / 5.9);
+      const edge = Math.min(soft(-1, 0) ? i : 99, soft(1, 0) ? T - 1 - i : 99, soft(0, -1) ? j : 99, soft(0, 1) ? T - 1 - j : 99);
+      if (edge < wob || (edge < wob + 2 && h % 3)) continue; // ragged into the grass
+      const pool = Math.sin(gx / 6 + gy / 11) + Math.sin(gy / 2.7 - gx / 14), patch = Math.sin(gx / 4.3 + gy / 6.1) + 0.7 * Math.sin(gy / 3.3 - gx / 8.9);
+      if (pool > 1.62) q.set(gx, gy, pool > 1.66 && Math.sin(gy / 2.7 - gx / 14 + 0.5) > 0.97 ? 'T' : 't'); // a puddle, the grey sky in it
+      else if (pool > 1.52) q.set(gx, gy, 'h'); // its wet rim
+      else if (patch > 1.1 && h % 9) q.set(gx, gy, 'h'); // trodden darker
+      else if (patch < -1.2 && h % 4) continue; // grass still standing
+      else q.set(gx, gy, h % 53 === 0 ? 'v' : 'x');
+    }
   }
   // the postern the Lamplighter's Lantern found (siege.js): stepping stones in the moat, a low dark door in the wall
   if (t(12, 3) === 's') {

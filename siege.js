@@ -11,9 +11,13 @@ const BRIDGE = [15, 6];
 // the moat's south arm and its west arm: what the sluice drains (the sea end stays sea)
 const MOAT = [...Array.from({ length: 8 }, (_, k) => [11 + k, 6]), ...Array.from({ length: 6 }, (_, k) => [11, k])];
 
+// the low fields south of the road, between the company's camp and the moat: what the rain turns to mud
+const MUD = [[7, 8], [8, 8], [9, 8], [10, 8], [13, 8], [14, 8], [15, 8], [4, 9], [5, 9], [7, 9], [8, 9], [10, 9], [11, 9], [13, 9], [14, 9], [15, 9],
+  [5, 10], [6, 10], [7, 10], [8, 10], [9, 10], [10, 10], [11, 10], [12, 10], [14, 10], [15, 10]];
+
 export const SIEGE = {
   turnLimit: 30, // a shut gate costs time: six more turns than the open-field chapter had
-  goal: "Fell Lord Mercer Vantry, or hold his keep through a whole enemy phase. The drawbridge is up: open the sluice by the sea, win over the captain at the bridge foot (Tamsin), or wait for Vantry to come out. Within 2 tiles of Vantry his soldiers are paid, and fight harder (a coin over their heads): draw them off him.",
+  goal: "Fell Lord Mercer Vantry, or hold his keep through a whole enemy phase. The drawbridge is up: open the sluice by the sea, win over the captain at the bridge foot (Tamsin), or wait for Vantry to come out. Within 2 tiles of Vantry his soldiers are paid, and fight harder (a coin over their heads): draw them off him. From the third turn it rains: the low fields south of the road go to mud, and bows hit less often, theirs and yours.",
   intro: [
     [null, 'Greywater, in the rain. The drawbridge is up, and the moat is the width of a river.'],
     ['garran', "He's pulled the bridge. We'll not get a ladder across that water."],
@@ -51,7 +55,12 @@ export const SIEGE = {
       ['tamsin', "Six of them, if you melt enough. He's paying you in the treasury's ashes. Whose soldier are you?"],
       ['Captain Edda Dunmore', "Not his. Not any more. GATE! It's Dunmore! Lower the bridge!"],
     ], shift: { id: 'turncoat', tiles: [BRIDGE], to: '=', note: 'Dunmore signals the gate. The drawbridge comes down!' } } },
-  shifts: [{ id: 'sortie', turn: 7, side: 'red', tiles: [BRIDGE], to: '=', note: "Vantry's household riders sally from the gate!" }],
+  // the weather's rule (DIRECTION.md, fourteenth pass): the rain sets in on the third turn. The low fields south of the
+  // road go to mud (the roads stay hard), and every bowstring on the field goes slack: Vantry's wall archers and Maud
+  // alike. Mud alone made the siege harder for the company and nothing else (sims, level 4: 30 wins in 60 dry, 17 in
+  // the mud); the wet strings make the rain a change of plan for both sides, not a penalty for one.
+  shifts: [{ id: 'sortie', turn: 7, side: 'red', tiles: [BRIDGE], to: '=', note: "Vantry's household riders sally from the gate!" },
+    { id: 'rain', turn: 3, side: 'blue', tiles: MUD, to: 'm', wet: true, note: 'The rain sets in. The low fields go to mud, and every bowstring on the field goes slack.' }],
   reinforce: [
     { turn: 4, side: 'red', at: [0, 8], note: "Grey Pennants on the road behind you, paid in Vantry's new coin.", units: [
       { cls: 'reaver', look: 'pennant' }, { cls: 'archer', look: 'pennant' }] },
