@@ -198,6 +198,8 @@ export const GIFTS = [
     ['wren', 'And they hang their looters over it.'],
     ['garran', 'Laws change. Smiths don\'t.'],
     [null, '(A blade that never strikes the killing blow: a foe it would kill is left at 1 HP instead.)']] },
+  // the Lamplighter's Lantern's treasure (explore.js): a staff that heals from three tiles away
+  { id: 'longlight', place: 'lampcave', when: () => true, item: 'longlight', lines: [] },
   { id: 'stone', place: 'boundary', when: (c) => c.w.has('tamsin'), record: 'stone', lines: [] },
   // the recruits (recruits.js): join, and the scene that says so. Kit on the hill any time after the fords; Odile at
   // Wennick only until Greywater falls, after which Wennick says where she went

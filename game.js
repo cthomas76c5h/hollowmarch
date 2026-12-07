@@ -328,6 +328,8 @@ function startBand(band, opts = {}) {
   // a band met on the road can still be walked away from; one met in the story (Jory's ambush) can't
   muster(standing().blue, f.deploy.blue.length, PEOPLE[def.id].leader.name, (specs) => fightBand(band, opts, specs), opts.then ? null : () => startWorld());
 }
+/** what only the Lamplighter's Lantern shows on a field: hidden until a bearer comes within 3 tiles (engine.js lampReveal) */
+const lampCaches = (f) => (f.caches || []).map((c) => ({ ...c, hidden: true }));
 function fightBand(band, opts, specs) {
   const def = BANDS.find((b) => b.id === band.id), P = PEOPLE[def.id], id = 'camp-' + BAND_MOOD[def.home], f = FIELDS[id], map = registerField(id);
   const army = bandArmy(def.id, regionOf(def.at[0], def.at[1]).level);
@@ -336,7 +338,7 @@ function fightBand(band, opts, specs) {
   const chapter = {
     id: `band:${def.id}`, blue: raise(specs), red: army.red, foeLevel: army.foeLevel, foe: army.foe || undefined,
     rules: { seize: 0, commander: true, economy: false, turnLimit: 20 },
-    scenario: { promoteAt: Infinity, ...(P.cart ? { visits: [{ at: P.cart.at, title: P.cart.title, text: P.cart.text }] } : {}) },
+    scenario: { promoteAt: Infinity, visits: [...(P.cart ? [{ at: P.cart.at, title: P.cart.title, text: P.cart.text }] : []), ...lampCaches(f)] },
     goal: opts.goal || (P.cart && P.cart.goal) || `Fell ${P.leader.name}, or rout the band.${talker ? ` ${P.talk.by === 'Sir Garran Vale' ? 'Garran' : P.talk.by.split(' ')[0]} could talk ${P.leader.name} down${P.talk.wounded ? ', once they are losing' : ''}.` : ''} Wren commands: if Wren falls, the company falls back.`,
     intro: opts.intro || (P.cart && P.cart.intro) || [['wren', 'Shields up. Nobody chases them into the trees.']],
     win: [], lose: [[null, 'The company falls back up the road, carrying its wounded.']], fall: lastWords, restart: () => startBand(band, opts),
@@ -357,6 +359,65 @@ function fightBand(band, opts, specs) {
     then([...cart, [null, P.win], ...gone, [null, `The band's stores go into the company's packs (+${loot}).`], ...earn(P.coin || 200, `${P.leader.name}'s purse`), ...spoils(save, `band:${def.id}:beaten`)]);
   } });
 }
+/** The wick-room under the lamp-house (the city with no name): the Zelda slice's optional guardian. The keepers are not
+ *  evil (DIRECTION.md, Act III: the imperial guardians); light the three wicks and they stand down, or break them. Either
+ *  way the city gives the company its old rank-badge, and the city remembers which. Back into the city after. */
+const WICK = {
+  red: [
+    { cls: 'warden', name: 'The wick-warden', look: 'bronzewarden', boss: true, items: ['lance', 'javelin'], boost: { hp: 14, str: 3, skl: 4, def: 4, res: 3 } },
+    { cls: 'warden', name: 'Bronze keeper', look: 'bronze', items: ['lance'], boost: { spd: 2, str: 2, skl: 2 } },
+    { cls: 'warden', name: 'Bronze keeper', look: 'bronze', items: ['lance'], boost: { spd: 2, str: 2, skl: 2 } },
+    { cls: 'warden', name: 'Bronze keeper', look: 'bronze', items: ['lance'], boost: { spd: 2, str: 2, skl: 2 } },
+  ],
+  wicks: [
+    { at: [7, 1], title: 'The north wick', kindle: true, text: 'A bronze lamp as tall as a child, its wick dry and whole. It takes a spark from the lantern-flint and burns up gold.' },
+    { at: [7, 7], title: 'The south wick', kindle: true, text: 'The south lamp catches with a small sound, like somebody remembering a name.' },
+    { at: [13, 4], title: 'The great wick', kindle: true, text: 'The great lamp at the end of the room. When it catches, every lamp in the city above flickers once, together.' },
+  ],
+  // on the third turn two more keepers step out of the walls by the great wick: the room is waking up
+  wake: [1, 7].map((y, k) => ({ turn: 3, side: 'red', at: [13, y], ...(k ? {} : { note: 'Two more keepers step out of the walls by the great wick. The room is waking up.' }),
+    units: [{ cls: 'warden', name: 'Bronze keeper', look: 'bronze', items: ['lance'], boost: { spd: 2, str: 2, skl: 2 } }] })),
+  goal: 'Light the three wicks (stop a unit on each), or break every keeper. Nobody commands the keepers. Wren commands the company: if Wren falls, it goes back up the stair.',
+  intro: [
+    [null, 'The stair comes down into a long low room cut in the mountain. Three bronze lamps stand cold in their alcoves. Among them, the keepers.'],
+    [null, 'As the company comes off the stair, the keepers turn their heads, all at once, with a sound like a bell that has forgotten how to ring.'],
+    ['garran', "They're not angry. They're doing their job. That's worse."],
+    ['wren', 'Then we give them a reason to stop. Light the lamps.'],
+  ],
+  lit: [
+    [null, 'The great wick catches. Above, every lamp in the city flickers once, together.'],
+    [null, 'The keepers lower their lances. One by one they walk back into their alcoves, and as Wren passes, each of them bows.'],
+    [null, "In the warden's alcove, on a hook where a lamp should hang, there is a badge of green bronze: a lamp, and a word nobody can read. It is the city's own rank, and the warden holds it out."],
+  ],
+  broken: [
+    [null, 'The last keeper falls with a sound like a cracked bell.'],
+    [null, 'The company lights the wicks anyway. It is very quiet in the wick-room afterwards.'],
+    [null, "On the warden's hook hangs a badge of green bronze: a lamp, and a word nobody can read. Nobody holds it out. Wren takes it."],
+  ],
+  lose: [[null, 'The company falls back up the stair. Below, the keepers turn back to their lamps, as if nothing had happened at all.']],
+};
+function wickRoom() {
+  const f = FIELDS.lamphouse;
+  muster(standing().blue, f.deploy.blue.length, 'The wick-room', (specs) => fightWick(specs), () => enterRoom('city'));
+}
+function fightWick(specs) {
+  const f = FIELDS.lamphouse, map = registerField('lamphouse');
+  const chapter = {
+    id: 'wick', blue: raise(specs), red: WICK.red, foeLevel: 3,
+    rules: { seize: 0, commander: true, economy: false, turnLimit: 15 },
+    scenario: { promoteAt: Infinity, leaderless: ['red'], reinforce: WICK.wake, visits: [...WICK.wicks, ...lampCaches(f)] }, // no keeper commands the others
+    goal: WICK.goal, intro: [...WICK.intro, ...artCues(save, raise(specs))], win: [], lose: WICK.lose, fall: lastWords, restart: () => wickRoom(),
+  };
+  const log = battleLog('band', 'wick');
+  screen = new Tactics({ field: f, map, chapter, seed: 71, onEvents: listen(log), onEnd: (who, B) => {
+    commit(save.chron, log, who === 'blue', B);
+    if (who !== 'blue') { enterRoom('city', WICK.lose); return; }
+    const gone = remember(B, specs), how = B.reason === 'kindle' ? 'lit' : 'broken';
+    save.found.wick = how; writeSave();
+    enterRoom('city', [...WICK[how], stow(save, 'insignia'), ...gone]);
+  } });
+}
+
 /** the road home from the fords: Odo's last foragers, frightened, between the company and Hollowmarch. The first
  *  fight the company can end without winning it (DIRECTION.md, second pass: teach restraint before Crownfall). */
 function joryAmbush(before) {
@@ -402,7 +463,7 @@ function siege(ch) {
   const intro = at < 0 ? [...ch.intro, ...SIEGE.intro] : [...ch.intro.slice(0, at + 1), ...SIEGE.intro, ...ch.intro.slice(at + 1)];
   const s = ch.scenario;
   return { ...ch, red, intro, goal: SIEGE.goal, rules: { ...ch.rules, turnLimit: SIEGE.turnLimit },
-    scenario: { ...s, visits: [...SIEGE.visits, ...s.visits], shifts: [...(s.shifts || []), ...SIEGE.shifts], reinforce: [...s.reinforce, ...SIEGE.reinforce] } };
+    scenario: { ...s, visits: [...SIEGE.visits, SIEGE.postern, ...s.visits], shifts: [...(s.shifts || []), ...SIEGE.shifts], reinforce: [...s.reinforce, ...SIEGE.reinforce] } };
 }
 
 /** Crownfall as Act I's close: a parley first, three ways to end it, the sisters after (vale.js) */
@@ -422,7 +483,7 @@ function startChapter(id, fieldId) {
 function fightChapter(id, fieldId, specs) {
   const ch = CHAPTERS.find((c) => c.id === id), f = FIELDS[fieldId], map = registerField(fieldId);
   // the chapter's visits, moved onto this field's own doors
-  const visits = (ch.scenario.visits || []).map((v) => ({ ...v, at: f.visitAt[v.title] || v.at }));
+  const visits = [...(ch.scenario.visits || []).map((v) => ({ ...v, at: f.visitAt[v.title] || v.at })), ...lampCaches(f)];
   // and its columns, onto this field's own passes and roads
   const reinforce = (ch.scenario.reinforce || []).map((r, k) => ({ ...r, at: (f.reinforceAt || [])[k] || r.at }));
   const log = battleLog('chapter', id);
@@ -477,7 +538,7 @@ const camp = {
 
 function enterRoom(id, before = null) {
   initKit(save); writeSave();
-  const ctx = { ...marchCtx(), fate, found: save.found, flags: save.flags, save, before, place: () => placeLines('hollowmarch', save),
+  const ctx = { ...marchCtx(), fate, found: save.found, flags: save.flags, save, before, place: () => placeLines('hollowmarch', save), guardian: () => wickRoom(),
     shop: () => { const back = screen; screen = new Shop({ save, stage: stageOf(save.flags), members: company, done: () => { writeSave(); screen = back; } }); } };
   screen = new Interior({ room: ROOMS[id], ctx, onExit: (lines) => {
     if (id === 'hollowmarch' && !save.flags.smoke) { startChapter('smoke', 'ford'); return; } // the hearing is over: the smoke
@@ -542,5 +603,5 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.hollowmarch = { get screen() { return screen; }, set screen(v) { screen = v; }, enterRoom, startChapter, siege, vale, HEAD_SEATS, HEAD_VIEW, startWorld, startBand, joryAmbush, company, save, writeSave, SAVE_KEY, camp, Campfire, CompanyView };
+window.hollowmarch = { get screen() { return screen; }, set screen(v) { screen = v; }, enterRoom, wickRoom, startChapter, siege, vale, HEAD_SEATS, HEAD_VIEW, startWorld, startBand, joryAmbush, company, save, writeSave, SAVE_KEY, camp, Campfire, CompanyView };
 window.ready = true;

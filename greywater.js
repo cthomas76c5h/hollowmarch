@@ -225,6 +225,14 @@ function ground(tiles) {
     }
     if (!top) q.hline(X, X + T - 1, Y, 'k'); // wet silt along the lining
   }
+  // the postern the Lamplighter's Lantern found (siege.js): stepping stones in the moat, a low dark door in the wall
+  if (t(12, 3) === 's') {
+    const X = px(11), Y = py(3);
+    for (const [ox, oy] of [[2, 4], [8, 9], [3, 13]]) { q.ellipse(X + ox + 2, Y + oy + 1, 3, 2, 'k'); q.ellipse(X + ox + 2, Y + oy, 3, 2, 'v'); q.hline(X + ox + 1, X + ox + 3, Y + oy - 1, 'V'); }
+    const D = px(12); q.rect(D + 3, Y - 2, 10, 17, 'K'); q.rect(D + 4, Y - 1, 8, 16, 'k'); q.hline(D + 2, D + 13, Y - 3, 'v'); q.hline(D + 2, D + 13, Y - 4, 'V');
+    for (const [ox, oy] of [[1, 15], [13, 14], [14, 11]]) q.rect(D + ox, Y + oy, 3, 2, 'r'); // the bricks, pulled out and dropped
+    q.set(D + 8, Y + 6, 'T'); q.set(D + 9, Y + 9, 'T'); // water inside, catching the light
+  }
   // the drawbridge: down across the moat, or up, its underside shut over the gate arch
   const X = px(15), Y = py(6);
   if (t(15, 6) === '=') {

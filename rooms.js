@@ -1,12 +1,14 @@
 // The insides of the march's hidden places (explore.js finds them; interior.js walks them).
 //   the city with no name: a Well-City in a valley behind the mountain, roofless and whole. Its bronze lamplighter
-//     still lights every lamp in the city, and wants the one dark lamp lit (a small errand, a sealed door).
+//     still lights every lamp in the city, and wants the one dark lamp lit. A puzzle dungeon (DIRECTION.md, the tenth
+//     pass): the iron wheel moves the city's water between the street of doors and the east channel, the lamp-glass is
+//     carried, the lamp-house holds the Lamplighter's Lantern, and under it the wick-room has its keepers.
 //   the court under the leaves: the Hollow Folk's hall of living wood, under the hollow oak. It opens only to people
 //     the Hollow Folk owe.
 // Each room is a grid of letters (what blocks, what is what), a painter for that grid, the things to look at and the
 // people to talk to. Lines take ctx: { s, w, fate, found, flags, save }. Proposed canon: see docs/STORY.md.
 import { reveal } from './explore.js';
-import { note } from './progress.js';
+import { note, stow } from './progress.js';
 
 const HM = window.HM;
 const T = 16;
@@ -169,6 +171,17 @@ function cityGrid() {
   set(23, 8, 'D'); set(1, 9, 'o'); set(1, 10, 'o'); set(13, 19, 'g'); set(14, 19, 'g');
   return g.map((r) => r.join(''));
 }
+// The city's water. The wheel by the well sends it one way or the other: into the street of doors in the west (the
+// child's house, the weaver's, the overlook: flooded when the company first comes), or along the east channel, which
+// cuts the dark lamp and the lamp-house off from the plaza. found.flow: 0 as found, 1 turned.
+const WEST = (() => { const r = []; for (let y = 7; y <= 12; y++) for (let x = 1; x <= 6; x++) r.push([x, y]); return r; })();
+const CHANNEL = [[21, 7], [21, 8], [21, 9], [21, 10], [21, 11]];
+const BASE = cityGrid();
+/** lay the water where the wheel sends it */
+function flow(I, f) {
+  for (const [x, y] of WEST) if (',.'.includes(BASE[y][x])) I.grid[y][x] = f ? BASE[y][x] : 'c';
+  for (const [x, y] of CHANNEL) I.grid[y][x] = f ? 'c' : BASE[y][x];
+}
 const RING = (() => { const r = []; for (let x = 7; x <= 20; x++) r.push([x, 6]); for (let y = 7; y <= 13; y++) r.push([20, y]); for (let x = 19; x >= 7; x--) r.push([x, 13]); for (let y = 12; y >= 7; y--) r.push([7, y]); return r; })();
 const LAMPS = [[8, 7], [19, 7], [8, 12], [19, 12], [12, 15], [15, 15], [3, 8]];
 
@@ -189,6 +202,7 @@ function paintCity(p, I) {
     if (d >= 30 && d < 32) p.set(px, py, 'b'); else if (d >= 29 && d < 33) p.set(px, py, 'B');
     else if (d >= 44 && d < 45 && h2(px, py) % 3) p.set(px, py, 'b');
   }
+  paintWater(p, I);
   peaks(p, I);
   thinWalls(p, I);
   // doorways: posts, and the lintel with its name chiselled away
@@ -222,12 +236,40 @@ function paintCity(p, I) {
   { const X = 5 * T, Y = 15 * T; p.rect(X + 1, Y + 2, 14, 10, 'v'); p.rect(X + 1, Y + 1, 14, 9, 'V'); for (let i = 2; i < 14; i++) for (let j = 2; j < 8; j++) if ((i + j) % 3) p.set(X + i, Y + j, 'm');
     if (!I.ctx.found.glass) { p.ellipse(X + 8, Y + 4, 3, 3, 'U'); p.set(X + 7, Y + 3, 'W'); } }
   { const X = 2 * T, Y = 14 * T; for (const [a, b] of [[3, -2], [4, -3], [5, -2], [8, -3], [9, -2], [11, -3], [12, -2], [12, -3]]) p.set(X + a, Y + b, 'w'); } // chalk on the child's wall
+  if (I.ctx.found.lit) { const X = 25 * T, Y = 10 * T; // the stair down to the wick-room: steps going into the dark
+    p.rect(X + 1, Y + 1, 14, 14, 'K'); for (let k = 0; k < 4; k++) { p.hline(X + 2 + k, X + 13 - k, Y + 2 + k * 3, k ? 'I' : 'v'); p.hline(X + 2 + k, X + 13 - k, Y + 3 + k * 3, 'k'); }
+    if (I.ctx.found.wick) { p.set(X + 7, Y + 13, 'F'); p.set(X + 8, Y + 13, 'E'); } } // and, once lit, the wicks at the bottom
   { const X = 25 * T, Y = 7 * T; p.rect(X + 4, Y + 1, 8, 6, 'n'); p.rect(X + 5, Y + 2, 6, 4, 'N'); p.hline(X + 6, X + 9, Y + 4, 'n'); } // the bronze plate
+}
+/** the water, wherever the wheel has sent it; the dry bed and the wet stone wherever it has gone from */
+function paintWater(p, I) {
+  const wet = (x, y) => I.cell(x, y) === 'c';
+  for (const [x, y] of [...WEST, ...CHANNEL]) {
+    const X = x * T, Y = y * T, chan = x === 21;
+    if (!wet(x, y) && !chan && !',.'.includes(BASE[y][x])) continue;
+    if (wet(x, y)) {
+      for (let j = 0; j < T; j++) for (let i = 0; i < T; i++) { const h = h2(X + i, Y + j); p.set(X + i, Y + j, Math.sin((X + i) / 6 + (Y + j) / 3) > 0.85 ? 'T' : h % 23 === 0 ? 'U' : (Y + j) % 5 === 0 && h % 3 ? 't' : 'u'); }
+      if (!wet(x, y - 1)) { p.hline(X, X + T - 1, Y, 'v'); p.hline(X, X + T - 1, Y + 1, 'x'); } // the stone lip
+      if (!wet(x - 1, y) && chan) { p.vline(X, Y, Y + T - 1, 'v'); p.vline(X + 1, Y, Y + T - 1, 'x'); }
+      if (!wet(x + 1, y) && chan) { p.vline(X + T - 1, Y, Y + T - 1, 'x'); }
+    } else if (chan) { // the east channel, dry: a stone gutter across the street, silt in the bottom, a slab to step on
+      p.rect(X + 1, Y, 14, T, 'x'); p.rect(X + 3, Y, 10, T, 'I');
+      for (let j = 0; j < T; j++) for (let i = 3; i < 13; i++) if (h2(X + i, Y + j) % 7 === 0) p.set(X + i, Y + j, 'k');
+      p.vline(X + 1, Y, Y + T - 1, 'v'); p.vline(X + 14, Y, Y + T - 1, 'v');
+      if (y === 9 || y === 10) { p.rect(X + 1, Y + 3, 14, 9, 'V'); p.hline(X + 1, X + 14, Y + 3, 'w'); p.hline(X + 1, X + 14, Y + 11, 'x'); }
+    } else for (let j = 0; j < T; j += 1) for (let i = 0; i < T; i++) { // the street of doors, drained: wet stone, puddles left behind
+      const gx = X + i, gy = Y + j, pool = Math.sin(gx / 7) + Math.sin(gy / 3 + gx / 11);
+      if (pool > 1.5) p.set(gx, gy, pool > 1.7 ? 'T' : 't'); else if (h2(gx, gy) % 31 === 0) p.set(gx, gy, 'h');
+    }
+  }
+  // the culverts the water comes and goes by, under the jar house and the harp house
+  for (const [X, Y] of [[21 * T + 3, 7 * T - 4], [21 * T + 3, 12 * T - 2]]) { p.rect(X, Y, 10, 6, 'K'); p.hline(X - 1, X + 10, Y - 1, 'v'); }
 }
 /** what moves in the city: lamp flames, the lit door, and the glow round the lamps */
 function animCity(q, now, cx, cy, I) {
   const lamps = [...LAMPS, ...(I.ctx.found.lit ? [[23, 8]] : [])];
   for (const [x, y] of lamps) { const X = x * T - cx, Y = y * T - cy; if (X < -20 || X > 340 || Y < -30 || Y > 200) continue; for (let a = 0; a < 10; a++) { const t = a * 0.63 + now / 1600; q.set(X + 8 + Math.round(Math.cos(t) * 9), Y - 10 + Math.round(Math.sin(t) * 6), ((now / 200) | 0) % 2 && a % 2 ? 'S' : null); } }
+  for (const [x, y] of [...WEST, ...CHANNEL]) if (I.cell(x, y) === 'c') { const X = x * T - cx, Y = y * T - cy, k = ((now / 380) | 0) + x * 3 + y * 5; if (X < -16 || X > 330 || Y < -16 || Y > 190) continue; if (k % 4 === 0) q.hline(X + (k % 9), X + (k % 9) + 3, Y + 4 + (k % 7), 'U'); if (k % 5 === 1) q.hline(X + 2 + (k % 6), X + 4 + (k % 6), Y + 9 + (k % 5), 'T'); }
   if (I.ctx.found.lamp == null && I.cell(24, 9) !== 'X') { const X = 26 * T - cx, Y = 9 * T - cy; q.vline(X + 8, Y - 2, Y + 12, 'x'); q.rect(X + 5, Y - 4, 6, 7, 'N'); q.set(X + 7, Y - 2, ((now / 130) | 0) % 3 ? 'F' : 'E'); q.set(X + 8, Y - 1, 'F'); }
 }
 function overCity(p, now, cx, cy, I) {
@@ -246,25 +288,33 @@ function overCity(p, now, cx, cy, I) {
 
 const CITY = {
   id: 'city', name: 'the city with no name', grid: cityGrid(), start: [13, 18], leave: 'leave the city',
-  solid: '#HWwbLDoX', exits: 'g',
+  startAt: (c) => (c.before && c.before.length ? [25, 9] : [13, 18]), // back up the stair from the wick-room: in the lamp-house
+  solid: '#HWwbLDoXc', exits: 'g',
   paint: paintCity, anim: animCity, over: overCity,
-  setup(I, c) { if (c.found.lit) I.grid[9][24] = 'd'; },
-  onEnter: (c) => { c.found.cityIn = 1; },
-  intro: (c) => (c.found.cityIn ? [] : [
+  setup(I, c) { if (c.found.lit) I.grid[9][24] = 'd'; flow(I, c.found.flow || 0); },
+  onEnter: (c) => {
+    c.found.cityIn = 1;
+    if (c.found.lamp && c.save && !(c.save.got || {}).lantern) { c.save.got = c.save.got || {}; c.save.got.lantern = 1; stow(c.save, 'lantern'); } // a march that took the lantern before it was a thing to carry
+  },
+  /** what Wren has in her hands: shown in the corner while she walks */
+  carry: (c) => (c.found.glass && !c.found.lit ? 'the lamp-glass' : null),
+  intro: (c) => (c.before && c.before.length ? c.before : c.found.cityIn ? [] : [
     [null, 'Through the gate, the city is very quiet. Grass grows in the joints of the flagstones, and the joints are gold.'],
     ['garran', "Somebody's lit every lamp."],
     ['wren', "Somebody's still lighting them."],
+    [null, 'Down the west street the stones dip into a long pool of still water, and the doors along it stand in it up to their sills.'],
   ]),
   npcs: [
     { id: 'lamplighter', name: 'the lamplighter', npc: true, at: RING[0], route: RING, pace: 650, draw: drawLamplighter,
       rest: (n) => (LAMPS.some(([x, y]) => Math.abs(x - n.x) + Math.abs(y - n.y) === 1) ? 1400 : 0),
       lines: (c) => {
         const f = c.found;
+        if (f.wick === 'broken') return [[null, 'The lamplighter is on its round. It does not lift its pole to Wren any more. It does not stop, either.']];
         if (f.lit) return [[null, 'The lamplighter is on its round. As it passes, it lifts its pole to Wren, the way a man lifts his hat.']];
         if (f.glass) return [
-          [null, 'Wren holds out the lamp-glass. The lamplighter takes it in both hands, very carefully, the way you take something from a child.'],
-          [null, 'It walks to the dark lamp by the stone door, fits the glass, and lights it. Then the stone door slides open, with a sound like a breath let out.'],
-          ['garran', 'Twelve years in a march full of locked doors, and the one that opens only wanted its lamp mended.'],
+          [null, 'Wren holds out the lamp-glass. The lamplighter looks at it for a long moment, and does not take it.'],
+          [null, 'It points its pole at the dark lamp again, and then, very slightly, at Wren.'],
+          ['wren', "...I'm to do it myself."],
         ];
         if (f.lampq) return [[null, 'The lamplighter points its pole at the dark lamp again, with enormous patience.']];
         return [
@@ -275,7 +325,7 @@ const CITY = {
           c.w.has('corlis') ? ['corlis', "It's given us a job. I've never been given a job by a lamp-post before."] : ['garran', "I've had worse orders from better-looking officers."],
         ];
       },
-      after: (c, I) => { if (c.found.glass && !c.found.lit) { c.found.lit = 1; I.grid[9][24] = 'd'; I.repaint(); } else c.found.lampq = 1; } },
+      after: (c) => { c.found.lampq = 1; } },
   ],
   things: [
     { id: 'well', name: 'the well', at: [[13, 9], [14, 9], [13, 10], [14, 10]], lines: (c) => (c.found.echo ? [
@@ -288,15 +338,22 @@ const CITY = {
       c.w.has('tamsin') ? ['tamsin', "That isn't an echo. An echo comes back once, and it isn't sure of anything."] : ['maud', '...Say something else.'],
       c.w.has('tamsin') ? null : ['wren', 'No. I think it heard me.'],
     ]), after: (c) => { c.found.echo = 1; } },
-    { id: 'wheel', name: 'the iron wheel', at: [[16, 9]], lines: (c) => (c.found.weir ? [
-      [null, 'The wheel is turned as far as it goes. Far below, the weir holds across the Hollow.'],
-    ] : [
-      [null, c.s >= 2 ? "An iron wheel with gold in its joints, twin to the sluice-wheel on Greywater's sea wall." : 'An iron wheel with gold in its joints. It is cold, and it has not moved in a very long time.'],
-      ['wren', 'Garran. Help me turn it.'],
-      [null, 'Far below, something heavy grinds in the river. From the edge of the valley the company watches a stone weir rise out of the Hollow, straight across into Crownfall vale.'],
-      ['garran', "A road into the vale that doesn't go past the Spine. Nobody has walked it in a thousand years."],
-      ['maud', "Then nobody's kept the far end of it either. Whatever lives over there will be glad of the company."],
-    ]), after: (c) => { c.found.weir = 1; } },
+    { id: 'wheel', name: 'the iron wheel', at: [[16, 9]], lines: (c) => {
+      const first = !c.found.wheeled, out = c.found.flow ? [
+        [null, 'Wren leans on the wheel and it turns back the way it came, easier this time.'],
+        [null, 'The east channel gurgles and runs dry. Behind the company, the water comes back up the street of doors, quietly, to the sills.'],
+      ] : [
+        [null, first ? (c.s >= 2 ? "An iron wheel with gold in its joints, twin to the sluice-wheel on Greywater's sea wall." : 'An iron wheel with gold in its joints. It is cold, and it has not moved in a very long time.') : 'The iron wheel. Wren puts her shoulder to it.'],
+        first ? ['wren', 'Garran. Help me turn it.'] : null,
+        [null, 'Under the plaza something heavy shifts. The pool in the west street begins to sink, gurgling away under the stones, and the street of doors comes up out of it, wet and shining.'],
+        [null, 'On the east side of the plaza, an empty stone channel fills from end to end. The water has to go somewhere.'],
+      ];
+      if (first && !c.found.weir) out.push(
+        [null, 'Far below, something else grinds in the river. From the edge of the valley the company watches a stone weir rise out of the Hollow, straight across into Crownfall vale.'],
+        ['garran', "A road into the vale that doesn't go past the Spine. Nobody has walked it in a thousand years."],
+        ['maud', "Then nobody's kept the far end of it either. Whatever lives over there will be glad of the company."]);
+      return out;
+    }, after: (c, I) => { c.found.flow = c.found.flow ? 0 : 1; c.found.wheeled = 1; c.found.weir = 1; flow(I, c.found.flow); I.repaint(); } },
     { id: 'benches', name: 'a stone bench', at: [[10, 8], [17, 8], [10, 11], [17, 11]], lines: () => [
       [null, 'Stone benches all round the well, and every one of them faces inward, towards it. Nobody built a bench here to look at the view.'],
       ['ansel', 'People sat here to listen to each other. Or to the well. I am not sure they would have seen a difference.'],
@@ -307,9 +364,15 @@ const CITY = {
     ] },
     { id: 'dark', name: 'the dark lamp', at: [[23, 8]], lines: (c) => (c.found.lit ? [
       [null, 'The lamp by the stone door burns like all the others now. It is impossible to tell which one was dark.'],
+    ] : c.found.glass ? [
+      [null, 'Wren reaches up and fits the lamp-glass into the empty frame. It goes in with a small, satisfied click, as if it had been waiting for its own sound.'],
+      [null, 'Out on its round, the lamplighter stops. It crosses the plaza, lifts its pole to the lamp, and the wick catches.'],
+      [null, 'The stone door beside it slides open, with a sound like a breath let out.'],
+      ['garran', 'Twelve years in a march full of locked doors, and the one that opens only wanted its lamp mended.'],
     ] : [
       [null, 'The only dark lamp in the city. Its glass is gone. What is left of it has been swept into a tidy heap at the foot of the post.'],
-    ]) },
+      c.found.lampq ? ['wren', 'Somebody broke it. Somebody else swept it up. A whole glass has to be somewhere.'] : null,
+    ]), after: (c, I) => { if (c.found.glass && !c.found.lit) { c.found.lit = 1; I.grid[9][24] = 'd'; I.repaint(); } } },
     { id: 'door', name: 'a stone door', at: [[24, 9]], when: (c) => !c.found.lit, lines: () => [
       [null, 'A door of solid stone banded with bronze, with a lamp carved over it. It has no handle, no keyhole and no name.'],
       ['maud', "Doors like that open for whoever they're for. Knocking won't help."],
@@ -345,6 +408,7 @@ const CITY = {
       [null, 'A stone bed-shelf, too small for anyone grown. On it, wrapped in a blanket that has worn to lace, is a lamp-glass, whole.'],
       ['wren', 'Somebody was keeping this safe.'],
       [null, c.found.lampq ? 'It is exactly the size of the empty frame on the dark lamp. Wren takes it, and folds the blanket back the way it was.' : 'Wren takes it, and folds the blanket back the way it was.'],
+      [null, '(Wren carries the lamp-glass.)'],
     ]), after: (c) => { c.found.glass = 1; } },
     { id: 'plate', name: 'a bronze plate', at: [[25, 7]], when: (c) => !!c.found.lit, lines: (c) => (c.w.has('tamsin') ? [
       [null, 'A bronze plate on the lamp-house wall, with one word on it in letters nobody uses any more.'],
@@ -360,8 +424,19 @@ const CITY = {
       [null, "On a hook in the lamp-house hangs a small lantern of green bronze: the lamplighter's spare, with a flame in it that needs no feeding."],
       ['wren', 'Is this for us?'],
       [null, 'Out in the street, the lamplighter lifts its pole once. It might be a yes.'],
-      [null, '(With the lantern, the company sees further on the road, and the map fills in faster.)'],
-    ], after: (c, I) => { c.found.lamp = 1; I.repaint(); } },
+      [null, "(Whoever carries the Lamplighter's Lantern sees what is hidden. On the march, the company sees further, and finds roads nobody else can see. In battle, the bearer finds what is hidden within 3 tiles.)"],
+    ], after: (c, I) => { c.found.lamp = 1; if (c.save) { c.save.got = c.save.got || {}; if (!c.save.got.lantern) { c.save.got.lantern = 1; I.say([stow(c.save, 'lantern')]); } } I.repaint(); } },
+    // under the lamp-house: the wick-room, and its keepers (an optional battle, game.js wickRoom)
+    { id: 'stair', name: 'a stair going down', at: [[25, 10]], when: (c) => !!c.found.lit, lines: (c) => (c.found.wick === 'lit' ? [
+      [null, 'The wick-room. Every lamp in it burns now. The bronze keepers stand in their alcoves, and as Wren passes on the stair, each of them bows.'],
+    ] : c.found.wick === 'broken' ? [
+      [null, 'The wick-room. Its lamps burn, and its keepers lie where they fell. Nobody has swept up after them. Nobody here sweeps up after anything any more.'],
+    ] : [
+      [null, 'Behind the lantern hook a stair goes down into the rock, and the dark at the bottom of it is the first real dark in the city.'],
+      [null, 'Down there something of bronze is standing very still among cold lamps. More than one something.'],
+      ['garran', "Keepers. Like the lamplighter, but they've not been given a job in a long while. They'll not thank us for waking them."],
+      c.w.has('tamsin') ? ['tamsin', 'Those lamps are wicks for the whole city. Light them and I think the keepers would stand aside. Break the keepers and the lamps will light anyway, eventually.'] : ['ansel', 'There are lamps down there, unlit. I think that is what they are keeping.'],
+    ]), after: (c, I) => { if (!c.found.wick && c.guardian) I.menu = { i: 1, items: [['go down to the wick-room', () => c.guardian()], ['not yet', () => {}]] }; } },
     { id: 'overlook', name: 'the overlook', at: [[1, 9], [1, 10]], lines: (c) => (c.found.overlook ? [
       [null, 'The overlook. The march lies open below, as far as the sea.'],
     ] : [

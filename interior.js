@@ -181,10 +181,18 @@ export class Interior {
       const s = this.room.name, w = HM.textWidth(s) + 14, k = Math.min(1, this.titleT / 400, (2600 - this.titleT) / 300);
       HM.panel(p, 6 - Math.round((1 - k) * (w + 8)), 160, w, 16); HM.text(p, s, 13 - Math.round((1 - k) * (w + 8)), 164, 'x');
     }
+    // what Wren is carrying (a room's errand: the lamp-glass), in the corner, with a small picture of it
+    const carry = this.room.carry ? this.room.carry(this.ctx) : null;
+    if (carry && !this.talk) {
+      const s = carry, w = HM.textWidth(s) + 30, x = 314 - w;
+      HM.panel(p, x, 158, w, 18); HM.text(p, s, x + 24, 163, 'k');
+      const gx = x + 13, gy = 167, k = Math.floor(now / 500) % 4; // the glass: a round lamp-glass catching the light
+      p.ellipse(gx, gy, 5, 5, 'K'); p.ellipse(gx, gy, 4, 4, 'u'); p.ellipse(gx, gy, 3, 3, 'U'); p.set(gx - 1 + (k % 2), gy - 2, 'W'); p.hline(gx - 2, gx + 2, gy - 5, 'n'); p.hline(gx - 2, gx + 2, gy + 5, 'n');
+    }
     const it = !this.talk && !this.walk && !this.menu ? this.facing() : null;
     if (it && it.name) { const s = it.name, w = HM.textWidth(s) + 16, x = 160 - w / 2; HM.panel(p, x, 4, w, 18); HM.text(p, s, x + 8, 9, 'k'); const h = it.npc ? 'z  talk' : 'z  look'; HM.text(p, h, 160 - HM.textWidth(h) / 2, 25, 'w', 'K'); }
     if (this.menu) {
-      const m = this.menu, w = 76, h = m.items.length * 11 + 10, x = 160 - w / 2, y = 70;
+      const m = this.menu, w = Math.max(76, ...m.items.map(([s]) => HM.textWidth(s) + 26)), h = m.items.length * 11 + 10, x = 160 - w / 2, y = 70;
       HM.panel(p, x, y, w, h); m.box = [x, y, w];
       m.items.forEach(([s], i) => HM.text(p, s, x + 16, y + 5 + i * 11, i === m.i ? 'k' : 'x'));
       p.stamp(['.KKK.....', 'KwwwKKKK.', 'KwVwwwwwK', 'KwVVKKKK.', 'KvVVwK...', '.KvvVK...', '..KKK....'], x + 3 + (Math.floor(now / 300) % 2), y + 5 + m.i * 11);

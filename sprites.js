@@ -25,6 +25,8 @@ function makeSprite(u) {
   const named = NAMED[u.name];
   // the promoted form, where one has been drawn ('<name>+'); otherwise the same figure as before rank
   if (named) return { frames: (BASE[u.cls] && units[named + '+']) || units[named] || null, map: null };
+  // a look drawn for itself (art/guardians.js: the bronze keepers of the city with no name)
+  if (HM.looks && HM.looks[u.look]) return { frames: HM.looks[u.look], map: null };
   // anyone else: the faction their look belongs to, or (for looks of the later acts) the side's default company
   const faction = FACTION_OF[u.look] || (u.side === 'red' ? 'pennant' : 'guard');
   const cls = BASE[u.cls] || u.cls;

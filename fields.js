@@ -5,6 +5,7 @@ import { drawFord, OX as FORD_X, OY as FORD_Y, rows as FORD_ROWS } from './ford.
 import { drawGreywater, OY as GREY_Y, rows as GREY_ROWS } from './greywater.js';
 import { drawCamp, OY as CAMP_Y, rows as CAMP_ROWS, DEPLOY as CAMP_DEPLOY, KEEP as CAMP_KEEP } from './camp.js';
 import { drawCrownfall, OY as CROWN_Y, rows as CROWN_ROWS, ENTRIES as CROWN_ENTRIES } from './crownfall.js';
+import { drawLamphouse, OX as LAMP_X, OY as LAMP_Y, rows as LAMP_ROWS, DEPLOY as LAMP_DEPLOY, KEEP as LAMP_KEEP } from './lamphouse.js';
 
 const HM = window.HM;
 
@@ -40,6 +41,8 @@ export const FIELDS = {
     keep: { blue: [2, 5], red: [11, 4] }, // the engine's mirror map, unfolded
     places: {},
     visitAt: {},
+    // what only the Lamplighter's Lantern shows (engine.js lampReveal): one on each field, off the line of battle
+    caches: [{ at: [10, 0], title: 'A tin box in the alder roots', item: 'elixir', text: "Somebody at the ferry buried their savings where the river couldn't find them. The lantern could. Inside, wrapped in oilcloth: a physician's elixir, sealed with wax." }],
   },
   greywater: {
     name: 'Greywater',
@@ -56,6 +59,7 @@ export const FIELDS = {
       red: [[15, 3], [14, 3], [16, 3], [13, 2], [17, 2], [13, 4], [17, 4], [15, 5], [14, 7], [15, 2], [12, 8], [10, 0]],
     },
     keep: { blue: [2, 9], red: [15, 3] },
+    caches: [], // Greywater's lantern-find is a way in, not a thing: the postern (siege.js)
     places: {
       '15,3': "The false king's keep", '15,5': 'The gatehouse', '15,6': 'The drawbridge', '18,7': 'The sluice-gate', '16,7': 'The gate-stone', '14,7': 'The bridge foot', '7,2': "The miller's widow",
       '10,4': 'A Lamp safehouse', '9,9': 'A tenant farm', '17,9': "A fishers' hamlet",
@@ -84,6 +88,18 @@ export const FIELDS = {
   },
 };
 
+// the wick-room under the lamp-house, in the city with no name (the Zelda slice's guardian)
+FIELDS.lamphouse = {
+  name: 'The wick-room', rows: LAMP_ROWS, x0: LAMP_X, y0: LAMP_Y,
+  draw: (c, t, B) => drawLamphouse(c, t, B), front: () => {},
+  ambience: { wind: 0 },
+  hold: ['red'], // the keepers keep to their lamps until somebody comes close
+  deploy: LAMP_DEPLOY, keep: LAMP_KEEP,
+  places: { '7,1': 'The north wick', '7,7': 'The south wick', '13,4': 'The great wick', '0,4': 'The stair' },
+  visitAt: {},
+  caches: [{ at: [13, 1], title: "The lamplighters' cupboard", item: 'elixir', text: 'Behind a stone that is not quite flush, a cupboard of spare wicks and oil, and one stoppered flask with a sun stamped on it.' }],
+};
+
 // a roaming band's camp by the road, in the light of the region where the company meets it
 for (const [mood, name] of [['day', 'A Pennant camp'], ['dusk', 'A Pennant camp at dusk'], ['deep', 'A Pennant camp in the old forest']]) {
   FIELDS['camp-' + mood] = {
@@ -93,6 +109,7 @@ for (const [mood, name] of [['day', 'A Pennant camp'], ['dusk', 'A Pennant camp 
       smoke: [[16 * 16 + 8, CAMP_Y + 5 * 16 + 4]], lights: [{ x: 16 * 16 + 8, y: CAMP_Y + 5 * 16 + 10, r: mood === 'day' ? 16 : 30, c: 'E', flicker: 0.2 }],
       fireflies: mood === 'day' ? 0 : mood === 'dusk' ? 8 : 16, wind: 0.3 },
     deploy: CAMP_DEPLOY, keep: CAMP_KEEP,
+    caches: [{ at: [17, 0], title: "The band's real stores", item: 'vulnerary', text: "Under the ferns, a sack the band didn't put out where its sergeant could count it. Somebody was saving for a better road." }],
     places: { '16,5': 'The cook fire', '12,5': 'The brook bridge', '12,2': 'The upper ford', '12,8': 'The lower ford', '15,3': 'The waystation', '17,3': 'The waystation', '15,6': 'The waystation' },
     visitAt: {},
   };

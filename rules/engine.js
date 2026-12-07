@@ -118,6 +118,11 @@ export const ITEMS = {
   torch: { name: 'Torch', torch: 3, uses: 3, note: 'Lit: +3 sight until the end of your next phase. The enemy can see the bearer too. Lighting it ends the unit\'s action.' },
   flare: { name: 'Signal Flare', flare: 4, reach: 6, uses: 1, note: 'Fired toward the enemy keep, it bursts 6 tiles out and lights everything within 4 tiles of the burst until the end of your next phase, for both sides. Forests still hide. Firing it ends the unit\'s action.' },
   spyglass: { name: 'Spyglass', sight: 2, tool: true, note: '+2 sight while carried. Never used up.' },
+  // the city with no name (the Zelda slice): what the lamplighters leave the company
+  lantern: { name: "Lamplighter's Lantern", tool: true, lamp: 3, note: 'While carried: shows what is hidden within 3 tiles of the bearer (on the march, the roads nobody else can see).',
+    lore: "A small lantern of green bronze with a flame that needs no feeding. It was the lamplighter's spare. It does not light the dark so much as remind it what was there." },
+  longlight: { name: 'Long Light', tool: true, healRange: 3, note: "While carried: the bearer's staff heals an ally up to 3 tiles away.",
+    lore: "A mender's staff of the old empire, crowned with a lamp-glass instead of a ring. Hung in a cave in the Spine for someone who would carry it to people who could not come to it." },
   pavise: { name: 'Pavise', tool: true, ward: true, note: 'While carried: arrows and spells from 2 or more tiles away do half damage.',
     lore: 'A tall shield with a prop at the back, made for standing behind while someone shoots at you. Old guard issue, for sieges.' },
   // relics: carried, never used up. Their effects work from the bag.
@@ -720,6 +725,7 @@ export const itemSlots = (u) => u.items.map((it, k) => k).filter((k) => ITEMS[u.
  * raze: the turn from which red units burn the villages they stop on (their visit is lost; true = from the start), protect: names whose death loses the battle, timeWin: who wins when the
  * turns run out (else a draw), visits: [{ at: [x, y], item, text, shift? }] that the first blue unit to stop there collects (a shift there changes the ground, like
  * a turn's shift: { id, tiles, to, note }); a foe's talk may carry a shift too, made when it is won over;
+ * leaderless: sides with no commander (the wick-room's keepers: felling the first of them ends nothing),
  * promoteAt: the level at which units promote on their own (default LEVEL.promote; Infinity when the story promotes them) }.
  */
 export function newBattle({ map = 'ford', blue, red, rules = {}, seed = 1, first = 'blue', scenario = {} }) {
@@ -730,13 +736,14 @@ export function newBattle({ map = 'ford', blue, red, rules = {}, seed = 1, first
   if (R.economy === 'map') R.economy = !!MAPS[map].economy;
   const B = { R, M, units: [], side: first, first, turn: 1, rng: makeRng(seed), dice: null, over: null, reason: null, cover: 0, ends: 0, cache: new Map(), threat: null, kf: {}, seizers: scenario.seizers || ['blue', 'red'], anySeize: scenario.anySeize || [], reinforce: scenario.reinforce || [], raze: scenario.raze === true ? 1 : scenario.raze || 0, protect: scenario.protect || [], shifts: scenario.shifts || [], star: scenario.star || null, depth: scenario.depth || 0, fog: !!scenario.fog, memo: { blue: {}, red: {} }, levels: !!scenario.levels, foeLevel: scenario.foeLevel || 0, foeGrowth: scenario.foeGrowth || 0, lvRng: makeRng((seed ^ 0x5bd1e995) >>> 0), timeWin: scenario.timeWin || null, promoteAt: scenario.promoteAt ?? LEVEL.promote, visits: {}, gold: { blue: ECON.start, red: ECON.start }, own: {}, cap: {}, recruits: { blue: 0, red: 0 } };
   Object.assign(B.gold, scenario.gold || {});
-  for (const v of scenario.visits || []) B.visits[v.at[1] * M.w + v.at[0]] = { item: v.item, text: v.text, title: v.title, ev: v.ev, shift: v.shift };
+  for (const v of scenario.visits || []) B.visits[v.at[1] * M.w + v.at[0]] = { item: v.item, text: v.text, title: v.title, ev: v.ev, shift: v.shift, hidden: !!v.hidden, kindle: !!v.kindle };
   for (const [side, army] of [['blue', blue], ['red', red]]) {
     const slots = M.deploy[side];
     B.cap[side] = slots.length + ECON.extra;
     B.own[keepOf(B, side)] = side;
-    army.slice(0, slots.length).forEach((c, i) => { const u = fromSpec(B, B.units.length, side, c, slots[i][0], slots[i][1]); u.post = [slots[i][0], slots[i][1]]; u.lead = i === 0; if (u.lead && B.R.commander) { u.hp += 6; u.maxhp += 6; u.def += 2; u.res += 2; } B.units.push(u); });
+    army.slice(0, slots.length).forEach((c, i) => { const u = fromSpec(B, B.units.length, side, c, slots[i][0], slots[i][1]); u.post = [slots[i][0], slots[i][1]]; u.lead = i === 0 && !(scenario.leaderless || []).includes(side); if (u.lead && B.R.commander) { u.hp += 6; u.maxhp += 6; u.def += 2; u.res += 2; } B.units.push(u); });
   }
+  B.lampAtStart = lampReveal(B); // what the lantern shows from where the company stands
   return B;
 }
 export const tileAt = (B, x, y) => B.M.t[y * B.M.w + x];
@@ -857,7 +864,20 @@ export function rangeOf(B, u, w = weaponOf(u)) {
   return [w.kind === 'bow' && B.R.bowMelee ? 1 : w.rng[0], w.rng[1] + more];
 }
 /** how far u's staff reaches: 1, or a hierarch's 2 */
-export const healRange = (u) => (CLASSES[u.cls] && CLASSES[u.cls].healRange) || 1;
+export const healRange = (u) => Math.max((CLASSES[u.cls] && CLASSES[u.cls].healRange) || 1, ...(u.items || []).map((it) => ITEMS[it.id]?.healRange || 0)); // and the Long Light's 3
+/** how far u's carried lantern shows what is hidden: 0 without one */
+export const lampOf = (u) => Math.max(0, ...(u.items || []).map((it) => ITEMS[it.id]?.lamp || 0));
+/** The lantern's light (the tenth pass): hidden visits within a blue lantern-bearer's reach come to light. Returns the events. */
+export function lampReveal(B) {
+  const ev = [], w = B.M.w;
+  for (const [k, v] of Object.entries(B.visits || {})) {
+    if (!v.hidden) continue;
+    const x = k % w, y = (k / w) | 0;
+    const by = B.units.find((u) => !u.dead && u.side === 'blue' && lampOf(u) && manhattan(u.x, u.y, x, y) <= lampOf(u));
+    if (by) { v.hidden = false; v.found = true; ev.push({ type: 'lamp', uid: by.id, at: +k, title: v.title }); }
+  }
+  return ev;
+}
 /** can healer m mend t from (x, y)? */
 export const canMend = (m, t, x, y) => { const d = manhattan(t.x, t.y, x, y); return d >= 1 && d <= healRange(m); };
 /** Can u strike at this distance with the weapon it holds (this is what counters use)? */
@@ -1234,13 +1254,15 @@ export function apply(B, act) {
     B.own[here] = u.side;
     ev.push({ type: 'capture', uid: u.id, at: here, from });
   }
+  if (!u.dead && u.side === 'blue') ev.push(...lampReveal(B)); // the lantern, first: a cache stepped on is a cache found
   const visit = B.visits && B.visits[here];
   if (visit && !u.dead && u.side === 'red' && B.raze && B.turn >= B.raze && B.M.t[here] === 'v') {
     delete B.visits[here];
     ev.push({ type: 'raze', uid: u.id, at: here, title: visit.title });
   }
-  if (visit && !u.dead && u.side === 'blue') {
+  if (visit && !u.dead && u.side === 'blue' && !visit.hidden) {
     delete B.visits[here];
+    if (visit.kindle && !Object.values(B.visits).some((v) => v.kindle)) B.kindled = true; // the last wick lit
     const full = !!visit.item && u.items.length >= 5;
     if (visit.item && !full) u.items.push({ id: visit.item, uses: ITEMS[visit.item] ? ITEMS[visit.item].uses ?? null : null });
     ev.push({ type: 'visit', uid: u.id, at: here, item: visit.item, text: visit.text, title: visit.title, full, ev: visit.ev || null });
@@ -1254,6 +1276,7 @@ export function apply(B, act) {
   else if (!alive('blue')) { B.over = 'red'; B.reason = 'rout'; }
   else if (fallen) { B.over = other(fallen.side); B.reason = 'commander'; }
   else if (talkedDown) { B.over = u.side; B.reason = 'talk'; }
+  else if (B.kindled) { B.over = 'blue'; B.reason = 'kindle'; } // every wick lit: the guardians stand down
   else if (B.protect.length && B.units.some((v) => v.dead && B.protect.includes(v.name) && ev.some((e) => e.type === 'die' && e.uid === v.id))) { B.over = 'red'; B.reason = 'protect'; }
   else if (B.R.seize === 1 && !u.dead && canSeize(B, u) && u.y * w + u.x === keepOf(B, other(u.side))) { B.over = u.side; B.reason = 'seize'; ev.push({ type: 'seize', uid: u.id }); }
   return ev;
@@ -1532,7 +1555,7 @@ function planUnit(B, u, P, foes, maps) {
       if (i === hk && guard) s += 25 * (P.seize ?? 1);
       if (hf) s -= 5 * Math.max(0, hf[i] - u.mov); // the garrison stays within a move of home
     }
-    if (B.visits && B.visits[i] && u.side === 'blue') s += 12 * (lead ? 0.5 : 1); // someone is waiting to talk
+    if (B.visits && B.visits[i] && !B.visits[i].hidden && u.side === 'blue') s += (B.visits[i].kindle ? 30 : 12) * (lead ? 0.5 : 1); // someone is waiting to talk (or a wick to light)
     if (B.units.some((v) => v.bound && !v.dead && v.side === u.side && manhattan(v.x, v.y, i % w, (i / w) | 0) === 1)) s += 40; // strike off the chains
     if (B.star && !regaliaOf(u) && u.tag !== 'throne' && inStar(B, i % w, (i / w) | 0)) s -= 2; // the light burns
     if (B.raze && B.turn >= B.raze && B.visits && B.visits[i] && u.side === 'red' && B.M.t[i] === 'v' && !holding) s += 8; // the hunters' orders: burn it all

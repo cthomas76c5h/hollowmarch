@@ -26,6 +26,9 @@ export const SIEGE = {
       shift: { id: 'sluice', tiles: MOAT, to: 's', note: 'The moat runs out to the sea. Wade the mud to the gate!' } },
     { at: [16, 7], title: 'The gate-stone', item: 'vulnerary', text: 'Cut over the bridge foot: LORD MERCER VANTRY, REX AVARIAE. The College would tell you Avarre has two Rs. The mason who cut it was paid in the new coin. Someone has left a flask in the niche below, for whoever reads it.' },
   ],
+  // a fourth way in, for whoever carries the Lamplighter's Lantern (the city with no name): only the lantern shows it
+  postern: { at: [10, 3], hidden: true, title: 'A postern under the ivy', text: "The lantern shows a line of stepping stones just under the moat, and a low door in the wall above them: a postern, bricked up by somebody in a hurry. The bricks come out by hand.",
+    shift: { id: 'postern', tiles: [[11, 3], [12, 3]], to: 's', note: 'The postern is open: wade the stepping stones into the courtyard! (No horse will take it.)' } },
   // the captain at the bridge foot (the red army's ninth, campaign.js): Old Guard, paid in melted kings
   turncoat: { cls: 'duelist', name: 'Captain Edda Dunmore', look: 'vantry', items: ['sword', 'javelin'], boost: { hp: 3, skl: 2 },
     talk: { by: 'Tamsin Hale', lines: [
@@ -41,10 +44,11 @@ export const SIEGE = {
     { turn: 7, side: 'red', at: [15, 4], units: [{ cls: 'rider', look: 'vantry' }, { cls: 'rider', look: 'vantry' }] },
   ],
   /** how the company got in, from the battle's shifts (first one wins): 'sluice' | 'turncoat' | 'sortie' */
-  how: (shifts) => shifts.find((id) => ['sluice', 'turncoat', 'sortie'].includes(id)) || 'sortie',
+  how: (shifts) => shifts.find((id) => ['sluice', 'turncoat', 'postern', 'sortie'].includes(id)) || 'sortie',
   after: {
     sluice: [[null, "They'll tell it in the march as the day Hollowmarch walked through Vantry's moat. Most of the company is still getting the mud out of its boots."]],
     turncoat: [[null, "Captain Dunmore stands apart from both armies with Vantry's coin in her open hand. Nobody is sure yet what to call her."]],
+    postern: [[null, "Nobody in Greywater can say how Hollowmarch got into the courtyard. Vantry's steward swears the postern was bricked up in his grandfather's time. It was. Badly."]],
     sortie: [[null, 'Vantry opened his own gate in the end. Garran says most sieges end that way: somebody inside gets tired of waiting.']],
   },
 };

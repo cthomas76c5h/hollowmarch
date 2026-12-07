@@ -40,7 +40,11 @@ export class Tactics {
     this.cursor = [...this.B.units.find((u) => u.side === 'blue').post];
     this.mode = 'intro'; this.banner = null;
     this.talk = new Dialogue(chapter.intro || []);
-    this.after = () => this.phaseBanner('blue');
+    this.after = () => { // the lantern, if someone carries it, has already seen something from where the company stands
+      const lit = this.B.lampAtStart || [];
+      if (lit.length) this.note = { text: `The lantern shows ${lit.length > 1 ? 'something hidden, more than once' : `something: ${lit[0].title.toLowerCase()}`}.`, t: 2400 };
+      this.phaseBanner('blue');
+    };
   }
 
   // ------------------------------------------------------------------ helpers
@@ -295,6 +299,14 @@ export class Tactics {
       const i = +k, [x, y] = this.tileOf(i), X = x * 16 + this.x0 + 12, Y = y * 16 + y0 + 1, c = side === 'blue' ? HM.P.U : HM.P.a;
       ctx.fillStyle = HM.P.K; ctx.fillRect(X - 1, Y - 1, 1, 9); ctx.fillRect(X, Y - 1, 5, 5);
       ctx.fillStyle = c; ctx.fillRect(X, Y, 4, 3);
+    }
+    // what the lantern found and nobody has taken yet: a glint of gold on the ground, breathing
+    for (const [k, v] of Object.entries(B.visits || {})) {
+      if (!v.found || v.hidden) continue;
+      const [x, y] = this.tileOf(+k), X = x * 16 + this.x0 + 8, Y = y * 16 + y0 + 9, on = Math.floor(now / 260 + x) % 3;
+      ctx.fillStyle = HM.P.y; ctx.fillRect(X - 3, Y + 1, 7, 2);
+      ctx.fillStyle = on ? HM.P.Y : HM.P.F; ctx.fillRect(X - 2, Y, 5, 1);
+      ctx.fillStyle = HM.P.W; if (on !== 1) { ctx.fillRect(X, Y - 3, 1, 3); ctx.fillRect(X - 1, Y - 2, 3, 1); }
     }
     // units, back to front, with the ground's say over their feet
     S.drawUnits(ctx, now, {

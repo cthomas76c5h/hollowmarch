@@ -77,6 +77,7 @@ function build() {
   const P = { H: [9, 5], T: [23, 12], o: [27, 16], L: [19, 21], V: [31, 20], S: [37, 4], R: [6, 23], G: [13, 30], C: [45, 25], x: [38, 26] };
   for (const [c, [x, y]] of Object.entries(P)) set(x, y, c);
   set(46, 32, 'V'); set(15, 33, 'V'); set(44, 9, 'S');
+  set(38, 37, 'r'); // a cave in the Spine, sealed in the rock above the strand: only the Lamplighter's Lantern finds the way (explore.js)
   return g.map((r) => r.join(''));
 }
 export const WORLD = build();
@@ -107,6 +108,7 @@ export const PLACES = {
   '3,7': { id: 'ring', name: 'A ring of mushrooms', kind: 'hidden', hidden: true },
   '15,24': { id: 'hats', name: 'The Hill of Lost Hats', kind: 'hidden', hidden: true },
   '26,36': { id: 'bell', name: 'The bell in the shallows', kind: 'hidden', hidden: true },
+  '38,37': { id: 'lampcave', name: 'A cave in the Spine', kind: 'hidden', hidden: true },
 };
 
 /** Who can walk where. Fords open once the Twin Fords are won; the checkpoint once Greywater has fallen. */

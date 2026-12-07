@@ -19,9 +19,15 @@ export const PASSES = [
   { id: 'stones', tiles: [[9, 14], [9, 15]] }, // the Please Stones: across the Hollow, round the fords
   { id: 'goat', tiles: [[51, 7], [51, 6]] },   // the goat's track: up into the hidden valley
   { id: 'weir', tiles: [[48, 13], [48, 14]] }, // the imperial weir: down into Crownfall vale, round the Spine
+  // the lantern's roads (the city with no name): ways nobody else can see, open to whoever carries the Lamplighter's
+  // Lantern. One through the Spine above Wennick into the vale; one up into a sealed cave over the strand.
+  { id: 'lamproad', lamp: true, tiles: [[37, 20], [38, 20]] },
+  { id: 'lampstair', lamp: true, tiles: [[36, 37], [37, 37]] },
 ];
-const PASS_AT = new Map(PASSES.flatMap((p) => p.tiles.map(([x, y]) => [`${x},${y}`, p.id])));
-export const passOpen = (x, y, found) => { const id = PASS_AT.get(`${x},${y}`); return !!(id && found && found[id]); };
+/** is this secret way open? the lantern's roads open for the lantern; the rest once they are found */
+export const isOpen = (ps, found) => !!(found && (ps.lamp ? found.lamp : found[ps.id]));
+const PASS_AT = new Map(PASSES.flatMap((p) => p.tiles.map(([x, y]) => [`${x},${y}`, p])));
+export const passOpen = (x, y, found) => { const ps = PASS_AT.get(`${x},${y}`); return !!(ps && isOpen(ps, found)); };
 
 /** the secrets, for the map's margin: id, short name, where */
 export const SECRETS = [
@@ -34,6 +40,7 @@ export const SECRETS = [
   { id: 'overlook', name: 'the overlook', at: [50, 4] },
   { id: 'hats', name: 'hill of lost hats', at: [15, 24] },
   { id: 'bell', name: 'the drowned bell', at: [26, 36] },
+  { id: 'lampcave', name: 'the long light', at: [38, 37] },
 ];
 
 // ---------------------------------------------------------------- what the company sees, and when
@@ -91,6 +98,7 @@ export function visit(id, save, fate) {
   if (id === 'ring') f.ring = 1;
   if (id === 'hats') f.hats = 1;
   if (id === 'bell') f.bell = 1;
+  if (id === 'lampcave') f.lampcave = 1;
 }
 /** the hill shrine has a goat on its roof, until somebody follows it */
 export const goatLines = (c) => (c.found.goat ? [] : [
@@ -156,6 +164,17 @@ const HIDDEN = {
     ['ansel', 'There is a rule. You may take one, if you leave one.'],
     [null, 'Garran thinks about it, and leaves nothing and takes nothing. Wren leaves her hood and takes a straw hat with a blue ribbon. It fits as if it had been waiting for her.'],
     w.has('corlis') ? ['corlis', "I know a man in Greywater who'd sell this whole hill back to the march, one hat at a time."] : null,
+  ]),
+  // the lantern's treasure: a lamp-crowned staff in a cave nobody without the lantern could find. (The staff itself is
+  // a gift, progress.js GIFTS: it goes into the packs as this is said.)
+  lampcave: ({ found }) => (found.lampcave ? [
+    [null, 'The cave in the Spine. The lamp-niche where the staff hung is empty, and the lantern-light finds nothing else.'],
+  ] : [
+    [null, "In the lantern's light the rock above the strand is not rock at all: there are steps cut in it, worn by feet, going up into the Spine."],
+    [null, 'At the top, a cave, dry and swept. Lamp-niches in the walls, all of them dark but one, and in that one, on two bronze pegs, a staff crowned with a lamp-glass instead of a ring.'],
+    ['ansel', 'A mender made this. You can tell by the grip. It is worn on the side you hold out to someone.'],
+    ['wren', 'Somebody left it for whoever could find it.'],
+    ['garran', 'Then it was left for us. Nobody else in the march has a lamplighter owing them a favour.'],
   ]),
   // a mystery that is never solved
   bell: ({ found }) => (found.bell ? [
@@ -279,6 +298,19 @@ export function drawSecrets(p, now, fog, found, cx, cy, wren) {
   if (on(15, 24)) { const [X, Y] = at2(15, 24); [[2, 6, 'Y'], [9, 3, 'R'], [12, 9, 'B'], [5, 11, 'A'], [13, 13, 'S'], [7, 8, 'w']].forEach(([ox, oy, c]) => { p.hline(X + ox - 1, X + ox + 1, Y + oy + 1, HM.SHADE[c]); p.set(X + ox, Y + oy, c); }); }
   // the drowned bell, and its congregation
   if (on(26, 36)) { const [X, Y] = at2(26, 36); p.stamp(['..nn..', '.nNNn.', '.nNNn.', 'nNNNNn', 'nnnnnn'], X + 5, Y + 6); const r = ((now / 350) | 0) % 4; if (r < 3) for (let a = 0; a < 12; a++) { const t = (a / 12) * Math.PI * 2; p.set(X + 8 + Math.round(Math.cos(t) * (5 + r * 2)), Y + 11 + Math.round(Math.sin(t) * (2 + r)), 'U'); } }
+  // the lantern's roads: once the company carries the lantern, a stair worn into the rock, lit by small lamps that were
+  // always there and nobody else can see
+  if (found.lamp) for (const ps of PASSES.filter((q) => q.lamp)) for (const [x, y] of ps.tiles) if (on(x, y)) {
+    const [X, Y] = at2(x, y);
+    for (let i = 0; i < 16; i += 2) { const k = (i >> 1) % 2; p.hline(X + i, X + i + 1, Y + 8 + k, 'V'); p.hline(X + i, X + i + 1, Y + 9 + k, 'x'); } // the worn steps
+    for (const [lx, ly, ph] of [[4, 1, 0], [12, 4, 2]]) { // small lamps along it, each in its own little light
+      const fl = (((now / 160) | 0) + x + ph) % 4; p.vline(X + lx, Y + ly + 1, Y + ly + 6, 'x');
+      p.set(X + lx, Y + ly, fl ? 'F' : 'E'); if (fl !== 2) { p.set(X + lx - 1, Y + ly, 'E'); p.set(X + lx + 1, Y + ly, 'E'); p.set(X + lx, Y + ly - 1, 'W'); }
+    }
+  }
+  if (on(38, 37)) { const [X, Y] = at2(38, 37); // the cave's mouth: an arch of dressed stone in the rock, dark inside
+    p.rect(X + 3, Y + 5, 11, 10, 'x'); p.ellipse(X + 8, Y + 5, 5, 4, 'x'); p.rect(X + 5, Y + 7, 7, 8, 'K'); p.ellipse(X + 8, Y + 7, 3, 3, 'K'); p.hline(X + 2, X + 14, Y + 15, 'v');
+    if (found.lamp && !found.lampcave && ((now / 500) | 0) % 2) { p.set(X + 8, Y + 9, 'F'); p.set(X + 8, Y + 8, 'E'); } }
   // a twinkle where something is still waiting to be found, if the company is close
   for (const sct of SECRETS) {
     if (found[sct.id] || sct.id === 'goat') continue;
@@ -312,7 +344,7 @@ export function drawMap(p, now, fog, found, flags, wren) {
     }
   }
   // the opened ways
-  for (const ps of PASSES) if (found[ps.id]) for (const [x, y] of ps.tiles) if (fog.mapped(x, y)) p.rect(ox + x * S + 1, oy + y * S, 2, S, ps.id === 'weir' ? 'Y' : 'V');
+  for (const ps of PASSES) if (isOpen(ps, found)) for (const [x, y] of ps.tiles) if (fog.mapped(x, y)) p.rect(ox + x * S + 1, oy + y * S, 2, S, ps.id === 'weir' || ps.lamp ? 'Y' : 'V');
   // places: villages in clay, battles in wax red (dark once won), secrets found in wisteria
   for (const [k, pl] of Object.entries(PLACES)) {
     const [x, y] = k.split(',').map(Number); if (!fog.mapped(x, y)) continue;
