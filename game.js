@@ -212,6 +212,8 @@ const places = {
   /** said once at a battle place before the march menu */
   preBattle: (pl) => (pl.id === 'crownfall' && save.flags.greywater && !save.seen['head@word'] ? (save.seen['head@word'] = 1, headLines()) : null),
   run: (pl) => startChapter(pl.chapter, BATTLES[pl.chapter].field),
+  /** other ways into a battle: the Imperial Survey's roads */
+  ways: (pl) => { const fid = BATTLES[pl.chapter] && BATTLES[pl.chapter].field; return save.record && save.record.survey && SURVEY[fid] ? [[SURVEY[fid].march, () => startChapter(pl.chapter, fid, 'survey')]] : []; },
   lines: (pl) => {
     if (pl.hidden) return hiddenLines(pl.id, { ...marchCtx(), fate, found: save.found || {}, flags: save.flags });
     if (pl.id === 'hollowmarch') return [[null, 'Hollowmarch. The wisteria over the gate, and the smoke of a dozen chimneys.']];
@@ -275,6 +277,45 @@ function muster(blue, slots, title, go, back) {
     // custom: the player has chosen a team themselves at least once; from then on their choice is what's remembered
     go: (chosen, changed) => { save.muster = rememberMuster(save.muster, names, chosen, changed); writeSave(); fight(chosen); } });
 }
+// ---------------------------------------------------------------- the twelfth pass: discoveries that change the battle
+// The Old Marching Horn (Hob gives it once anyone on the road owes the company a kindness): blown once a battle, it
+// calls them. Earned help as the difficulty the player chooses (the eleventh pass): kindness is help you can take or leave.
+const FRIENDS = [
+  { band: 'b1', fate: 'fed', spec: { cls: 'duelist', name: 'Jory Pask', look: 'militia', guest: true, level: 3, items: ['sword', 'vulnerary'] } },
+  { band: 'b3', fate: 'spared', spec: { cls: 'warden', name: 'Ide Carrow', look: 'militia', guest: true, level: 4, items: ['lance', 'javelin'] } },
+  { band: 'b5', fate: 'beaten', when: () => !(save.found || {}).cartLost, spec: { cls: 'archer', name: 'Hollow Folk archer', look: 'militia', guest: true, level: 4, items: ['bow'] } },
+  { band: 'b6', fate: 'sent', spec: { cls: 'rider', name: 'Marta Quell', look: 'militia', guest: true, level: 4, items: ['lance', 'vulnerary'] } },
+];
+const HORN_AT = { greywater: [0, 9], crownfall: [1, 7] }; // the road behind the company; the sheep-track behind the castle
+/** whoever answers the horn now, at the strength of the chapter they come to */
+function friends(id) {
+  const up = id === 'crownfall' ? 2 : 0;
+  return FRIENDS.filter((f) => fate(f.band) === f.fate && (!f.when || f.when())).slice(0, 3).map((f) => ({ ...f.spec, level: f.spec.level + up })); // three at most: help, not an army
+}
+const andList = (names) => names.join(', ').replace(/, ([^,]*)$/, ' and $1');
+const hornNote = (units) => `The horn goes out over the march. ${andList(units.map((u) => u.name))} ${units.length > 1 ? 'answer' : 'answers'} it.`;
+// The Imperial Survey (in the palm of the Sunken Hand, after the fords): the old empire's roads, which no lord has kept
+// and no garrison watches. Where a field has one, the company may march in by it, and some of them start somewhere else.
+const SURVEY = {
+  greywater: { march: 'march in by the sea road', n: 4, foot: true, slots: [[17, 8], [16, 9], [16, 10], [16, 8]],
+    lines: (who) => [[null, `By the survey's sea road, under the cliff where Vantry keeps no watch, ${who} come out on the strand by the sluice-gate. The rest of the company takes the road.`],
+      ['garran', "The empire put a road where nobody would think to guard one. It's the only thing the empire and I agree on."]] },
+  crownfall: { march: 'march in by the old watch road', n: 3, slots: [[9, 3], [7, 2], [10, 3]],
+    lines: (who) => [[null, `By the survey's watch road, ${who} reach the old watchtower before dawn. It looks over the imperial bridge and the shepherds' road both.`]] },
+};
+/** who takes the surveyed road: never Wren (the company's colours stay with the column), the best suited first */
+const SURVEY_FIRST = ['archer', 'marksman', 'duelist', 'blademaster', 'reaver', 'ravager', 'arcanist', 'magister', 'warden', 'bastion', 'rider', 'paladin', 'mender', 'hierarch'];
+function surveyMap(fieldId, blue) {
+  const f = FIELDS[fieldId], sv = SURVEY[fieldId], base = E.MAPS['field-' + fieldId];
+  const ok = blue.map((sp, i) => [sp, i]).filter(([sp, i]) => i > 0 && i < f.deploy.blue.length && sp.name && !sp.guest && !CITY.has(sp.name) && (!sv.foot || E.CLASSES[sp.cls].move === 'foot'));
+  ok.sort((a, b) => SURVEY_FIRST.indexOf(a[0].cls) - SURVEY_FIRST.indexOf(b[0].cls) || a[1] - b[1]);
+  const picked = new Set(ok.slice(0, sv.n).map(([, i]) => i));
+  const road = f.deploy.blue.filter(([x, y]) => !sv.slots.some(([a, b]) => a === x && b === y));
+  let r = 0, k = 0; const deploy = blue.slice(0, f.deploy.blue.length).map((sp, i) => (picked.has(i) ? sv.slots[k++] : road[r++])).filter(Boolean);
+  const id = `field-${fieldId}-survey`; E.MAPS[id] = { ...base, deploy: { ...base.deploy, blue: deploy } };
+  return { id, who: andList([...picked].map((i) => blue[i].name.replace(/^(Sir|Brother|Old|Captain|Sergeant) /, '').split(' ')[0])) };
+}
+
 const STORY = { levels: true, promoteAt: Infinity }; // rank is the company's to give (progress.js), never automatic
 const HIRED = { turn: 3, side: 'blue', at: [1, 7], note: 'Petra Voss and her deserters come down a sheep-track behind the castle!', units: [
   { cls: 'duelist', name: 'Petra Voss', look: 'militia', guest: true, level: 5, items: ['sword', 'vulnerary'], boost: { hp: 2, skl: 2 } },
@@ -507,12 +548,12 @@ function vale(ch) {
 const HEAD_SEATS = [[12.2, 7.2, 1], [15.4, 7.0, -1], [11.6, 8.3, 1], [12.4, 8.6, 1], [15.8, 8.2, -1]];
 const HEAD_VIEW = [136, 60];
 
-function startChapter(id, fieldId) {
+function startChapter(id, fieldId, way = null) {
   const ch = CHAPTERS.find((c) => c.id === id), f = FIELDS[fieldId];
-  muster(ch.blue, f.deploy.blue.length, ch.title.split(' · ').pop(), (specs) => fightChapter(id, fieldId, specs), () => startWorld());
+  muster(ch.blue, f.deploy.blue.length, ch.title.split(' · ').pop(), (specs) => fightChapter(id, fieldId, specs, way), () => startWorld());
 }
-function fightChapter(id, fieldId, specs) {
-  const ch = CHAPTERS.find((c) => c.id === id), f = FIELDS[fieldId], map = registerField(fieldId);
+function fightChapter(id, fieldId, specs, way = null) {
+  const ch = CHAPTERS.find((c) => c.id === id), f = FIELDS[fieldId]; let map = registerField(fieldId);
   // the chapter's visits, moved onto this field's own doors
   const visits = [...(ch.scenario.visits || []).map((v) => ({ ...v, at: f.visitAt[v.title] || v.at })), ...lampCaches(f)];
   // and its columns, onto this field's own passes and roads
@@ -528,6 +569,10 @@ function fightChapter(id, fieldId, specs) {
   if (id === 'greywater') chapter = siege(chapter);
   if (id === 'crownfall') chapter = vale(chapter);
   chapter.intro = [...chapter.intro, ...artCues(save, chapter.blue)]; // the newly promoted say what's changed
+  // the Imperial Survey: some of the company come in by a road nobody guards
+  if (way === 'survey' && SURVEY[fieldId]) { const sv = surveyMap(fieldId, chapter.blue); map = sv.id; chapter.intro = [...chapter.intro, ...SURVEY[fieldId].lines(sv.who)]; }
+  // the Old Marching Horn: whoever the company was kind to, if anyone is owed (the horn itself must be carried: engine canHorn)
+  { const units = HORN_AT[id] ? friends(id) : []; if (units.length) chapter.scenario = { ...chapter.scenario, horn: { at: HORN_AT[id], units, note: hornNote(units) } }; }
   // the deserters the company paid on the vale road (bands.js b7): down a sheep-track behind the castle on the third turn
   if (id === 'crownfall' && fate('b7') === 'hired') chapter.scenario = { ...chapter.scenario, reinforce: [...chapter.scenario.reinforce, HIRED] };
   screen = new Tactics({ field: f, map, chapter, seed: 11, onEvents: listen(log), onEnd: (who, B) => {

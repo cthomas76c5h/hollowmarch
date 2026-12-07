@@ -123,6 +123,7 @@ export const ITEMS = {
     lore: "A small lantern of green bronze with a flame that needs no feeding. It was the lamplighter's spare. It does not light the dark so much as remind it what was there." },
   longlight: { name: 'Long Light', tool: true, healRange: 3, note: "While carried: the bearer's staff heals an ally up to 3 tiles away.",
     lore: "A mender's staff of the old empire, crowned with a lamp-glass instead of a ring. Hung in a cave in the Spine for someone who would carry it to people who could not come to it." },
+  horn: { name: 'Old Marching Horn', tool: true, horn: true, note: "The road guard's horn. Once a battle, blown, it calls whoever the company has been kind to on the road: they come in at the field's edge, and act the turn after. Blowing it ends the bearer's action." },
   pavise: { name: 'Pavise', tool: true, ward: true, note: 'While carried: arrows and spells from 2 or more tiles away do half damage.',
     lore: 'A tall shield with a prop at the back, made for standing behind while someone shoots at you. Old guard issue, for sieges.' },
   // relics: carried, never used up. Their effects work from the bag.
@@ -718,6 +719,8 @@ export const canTalk = (u, t) => willListen(t) && !t.dead && t.side !== u.side &
 export const talkTargets = (B, u, x, y) => B.units.filter((t) => !t.dead && willListen(t) && t.side !== u.side && t.talk.by === u.name && inCall(t, manhattan(x, y, t.x, t.y)));
 /** The unit's usable weapons, as item slots. */
 export const weaponSlots = (u) => u.items.map((it, k) => k).filter((k) => isWeapon(u.items[k].id) && WIELD[u.cls].includes(WEAPONS[u.items[k].id].kind));
+/** may u blow the marching horn: carried, not yet blown this battle, and somebody out there to answer it */
+export const canHorn = (B, u) => !!(B.horn && !B.hornBlown && u.side === 'blue' && u.items.some((it) => ITEMS[it.id] && ITEMS[it.id].horn));
 export const itemSlots = (u) => u.items.map((it, k) => k).filter((k) => ITEMS[u.items[k].id] && !ITEMS[u.items[k].id].relic && !ITEMS[u.items[k].id].tool && u.items[k].uses > 0);
 /**
  * scenario (optional, for story chapters): { seizers: sides that may take a keep, anySeize: sides whose every unit may (not just the commander), gold: starting gold by side,
@@ -734,7 +737,7 @@ export function newBattle({ map = 'ford', blue, red, rules = {}, seed = 1, first
   const M = buildMap(map);
   const R = { ...RULES, ...rules };
   if (R.economy === 'map') R.economy = !!MAPS[map].economy;
-  const B = { R, M, units: [], side: first, first, turn: 1, rng: makeRng(seed), dice: null, over: null, reason: null, cover: 0, ends: 0, cache: new Map(), threat: null, kf: {}, seizers: scenario.seizers || ['blue', 'red'], anySeize: scenario.anySeize || [], reinforce: scenario.reinforce || [], raze: scenario.raze === true ? 1 : scenario.raze || 0, razeLook: [].concat(scenario.razeLook || []), protect: scenario.protect || [], shifts: scenario.shifts || [], star: scenario.star || null, depth: scenario.depth || 0, fog: !!scenario.fog, memo: { blue: {}, red: {} }, levels: !!scenario.levels, foeLevel: scenario.foeLevel || 0, foeGrowth: scenario.foeGrowth || 0, lvRng: makeRng((seed ^ 0x5bd1e995) >>> 0), timeWin: scenario.timeWin || null, promoteAt: scenario.promoteAt ?? LEVEL.promote, visits: {}, gold: { blue: ECON.start, red: ECON.start }, own: {}, cap: {}, recruits: { blue: 0, red: 0 } };
+  const B = { R, M, units: [], side: first, first, turn: 1, rng: makeRng(seed), dice: null, over: null, reason: null, cover: 0, ends: 0, cache: new Map(), threat: null, kf: {}, seizers: scenario.seizers || ['blue', 'red'], anySeize: scenario.anySeize || [], reinforce: scenario.reinforce || [], raze: scenario.raze === true ? 1 : scenario.raze || 0, razeLook: [].concat(scenario.razeLook || []), horn: scenario.horn && scenario.horn.units && scenario.horn.units.length ? scenario.horn : null, hornBlown: false, protect: scenario.protect || [], shifts: scenario.shifts || [], star: scenario.star || null, depth: scenario.depth || 0, fog: !!scenario.fog, memo: { blue: {}, red: {} }, levels: !!scenario.levels, foeLevel: scenario.foeLevel || 0, foeGrowth: scenario.foeGrowth || 0, lvRng: makeRng((seed ^ 0x5bd1e995) >>> 0), timeWin: scenario.timeWin || null, promoteAt: scenario.promoteAt ?? LEVEL.promote, visits: {}, gold: { blue: ECON.start, red: ECON.start }, own: {}, cap: {}, recruits: { blue: 0, red: 0 } };
   Object.assign(B.gold, scenario.gold || {});
   // homes: people who stay put all battle (a visit doesn't take them away); a raider who stops on one burns it
   B.homes = {}; for (const h of scenario.homes || []) B.homes[h.at[1] * M.w + h.at[0]] = { title: h.title, cry: true };
@@ -1224,6 +1227,12 @@ export function apply(B, act) {
       ev.push({ type: 'heal', src: null, dst: v.id, amt: k, hp: v.hp, by: 'sanctuary' });
     }
     ev.push(...gainXp(B, u, 20 + Math.min(15, n + more))); // a mender learns from every wound it closes
+  }
+  else if (act.kind === 'horn' && canHorn(B, u)) { // the marching horn: whoever the company was kind to, at the field's edge
+    B.hornBlown = true;
+    ev.push({ type: 'horn', uid: u.id, note: B.horn.note || null });
+    ev.push(...arrive(B, { side: u.side, at: B.horn.at, units: B.horn.units }));
+    B.threat = null; B.cache.clear();
   }
   else if (act.kind === 'rally' && rallyTargets(B, u, u.x, u.y).includes(B.units[act.target])) {
     const t = B.units[act.target];
@@ -1739,6 +1748,8 @@ function aiPlan(B, P) {
   const mine = B.units.filter((v) => !v.dead && v.side === B.side && !v.moved);
   if (!mine.length) return null;
   if (P.random) return randomAction(B, mine[Math.floor(rand(B) * mine.length)]);
+  // the marching horn: the AI calls its friends once the fighting has started (its second phase on)
+  if (B.turn >= 2) { const h = mine.find((u) => canHorn(B, u)); if (h) return { uid: h.id, to: h.y * B.M.w + h.x, kind: 'horn' }; }
   const foes = foesOf(B, B.side), maps = threatMaps(B);
   let best = null;
   for (const u of mine) {

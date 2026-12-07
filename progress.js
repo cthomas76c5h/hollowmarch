@@ -32,6 +32,7 @@ export const RECORD = {
   plate: { name: 'the word on the bronze plate', lore: "From the lamp-house in the city with no name. In the old tongue the coronation rite still uses, it is the word for king, built backwards: 'the one who is answered'." },
   head: { name: "the word on Crownfall's crown", lore: "Cut round the band of the fallen stone head at Crownfall, in the old tongue: 'the one who is answered'. Not a king's name. A king's title, from before there were kings." },
   stone: { name: 'the boundary stone', lore: "In the long grass of Crownfall vale: an imperial marker, one province's name on each face. The border Avarre and Veyr have crossed forty-one times in twelve years is a dead empire's line for collecting taxes." },
+  survey: { name: 'the imperial survey', lore: "A bronze tube from the palm of the Sunken Hand: the empire's survey of the march, on vellum that hasn't rotted. Its roads are the old ones, along the sea under Greywater's cliff and up to Crownfall's watchtower, and nobody has kept or guarded them for four hundred years. Where a battle has one, the company can march in by it." },
   reed: { name: 'a twist of reed', lore: 'From the child the company carried home from the Ferrier\'s cart. It does not do anything. Wren keeps it in her sleeve.' },
 };
 
@@ -206,6 +207,22 @@ export const GIFTS = [
   { id: 'kit', place: 'hats', when: (c) => c.s >= 1, join: 'Kit Sallow', lines: MEETINGS.kit },
   { id: 'odile', place: 'hamlet-east', when: (c) => c.s === 1, join: 'Odile Pennywort', lines: MEETINGS.odile },
   { id: 'odile-gone', place: 'hamlet-east', when: (c, save) => c.s >= 2 && !hasJoined(save, 'Odile Pennywort'), lines: MEETINGS.odileGone },
+  // the twelfth pass: discoveries that change the battle. The Imperial Survey changes where the company can begin one
+  // (game.js SURVEY); the Old Marching Horn calls whoever the company was kind to on the road (game.js FRIENDS)
+  { id: 'survey', place: 'hand', when: (c) => c.s >= 1, record: 'survey', lines: [
+    [null, "In the palm of the stone hand, under a drift of leaves, something catches the light: a bronze tube, capped and sealed, as if the hand had been holding it out all along."],
+    [null, 'Inside, rolled tight, a map on vellum. Roads in a careful red hand, and fortresses, and mile-stones, all of the march, none of it in any shape the march has now.'],
+    ['garran', "An imperial survey. The old army drew these for marching, not for lords. Look: a road along the sea under Greywater's cliff. And one up to the watchtower over Crownfall."],
+    ['wren', "Nobody uses them?"],
+    ['garran', "Nobody remembers them. Which is the next best thing to a road of your own."],
+    [null, '(Where a battle has a surveyed road, the company can march in by it: some of them start somewhere the enemy is not watching.)'],
+  ] },
+  { id: 'horn', place: 'hollowmarch', item: 'horn', when: (c) => c.s >= 1 && (c.fate('b1') === 'fed' || c.fate('b3') === 'spared' || (c.fate('b5') === 'beaten' && !c.found.cartLost) || c.fate('b6') === 'sent'), lines: [
+    [null, 'Hob Pellam is waiting at the gate with something long, wrapped in a feed sack.'],
+    ['Hob Pellam', "The road guard's marching horn. Forty years it hung behind my counter. When a post was in trouble it blew this, and every farm that owed the guard a kindness came running with whatever they had."],
+    ['Hob Pellam', "Nobody's owed the guard a kindness in twelve years. I hear people on the road owe you a few."],
+    [null, '(The Old Marching Horn: once a battle, whoever carries it can blow it, and the people the company has been kind to come. Who comes depends on what the company did on the road.)'],
+  ] },
   { id: 'reed', place: 'hand', when: (c) => c.fate('b5') === 'beaten' && !c.found.cartLost, record: 'reed', lines: [] },
 ];
 /** the gifts a place has for the company now (granted as they are said) */

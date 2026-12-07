@@ -149,6 +149,7 @@ export class Tactics {
     if (rally.length) items.push(['rally', () => this.chooseTarget('rally', rally)]);
     const marks = E.markTargets(B, u, x, y);
     if (marks.length) items.push(['insight', () => this.chooseTarget('mark', marks)]);
+    if (E.canHorn(B, u)) items.push(['horn', () => { this.mode = 'anim'; this.act({ uid: u.id, to: this.pending, kind: 'horn' }); }]); // the marching horn: the company's friends, called
     const talkers = E.talkTargets(B, u, x, y);
     if (talkers.length) items.push(['talk', () => this.chooseTarget('talk', talkers)]);
     const keep = B.M.keeps.red;

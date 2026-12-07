@@ -70,6 +70,7 @@ export function choreograph(S, e, opts = {}) {
       const a = S.actor(e.uid), [x, y] = S.feet(a);
       return [{ dur: 800, start: () => { S.fx.burst(x, y - 6, 'ember', S.rand(5), { n: 20, w: 7 }); S.lights.flash(x, y - 8, 26, 'E', 900); S.sfx.play('hit-ember'); S.popup(a, 'razed', 'E', 900); } }];
     }
+    case 'horn': { const a = S.actor(e.uid); return [{ dur: 700, start: () => { S.popup(a, 'the horn', 'Y', 1100); S.sfx.play('level', { pan: S.pan(a) }); S.cam.shake(0.15); if (e.note) S.hooks.note && S.hooks.note(e.note, 2600); }, tick: (k) => { a.lift = 2 * ease.arc(Math.min(1, k * 2)); }, end: () => { a.lift = 0; } }]; }
     case 'lost': return [{ dur: 900, start: () => { S.cam.shake(0.4); S.sfx.play('hit-ember'); if (e.note) S.hooks.note && S.hooks.note(e.note, 2600); } }]; // a place on a clock, gone (engine.js until)
     case 'free': return [{ dur: 500, start: () => S.popup(S.actor(e.dst), 'freed', 'U', 800) }];
     // the company's arts (engine.js ARTS): each says its name as it happens, so the player learns what changed

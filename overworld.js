@@ -233,7 +233,7 @@ export class Overworld {
         if (asked || !this.seen({ id: `early:${pl.id}` })) this.say(this.onPlace && this.onPlace.early ? this.onPlace.early(pl) : [[null, `${pl.name}. The road beyond this point is still being built.`]]);
         return;
       }
-      const menu = () => { this.menu = { i: 0, title: pl.name, items: [[pl.march || 'march in', () => this.onPlace.run(pl)], ['not yet', () => {}]] }; };
+      const menu = () => { this.menu = { i: 0, title: pl.name, items: [[pl.march || 'march in', () => this.onPlace.run(pl)], ...(this.onPlace.ways ? this.onPlace.ways(pl) : []), ['not yet', () => {}]] }; };
       const pre = this.onPlace.preBattle ? this.onPlace.preBattle(pl) : null;
       if (pre && pre.length) this.say(pre, menu); else menu();
       return;

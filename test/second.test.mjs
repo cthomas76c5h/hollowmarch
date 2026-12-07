@@ -52,3 +52,28 @@ test('until: a place on a clock is lost when the enemy phase of that turn begins
   E.endPhase(C); E.endPhase(C); E.endPhase(C);
   assert.ok(!(C.razedAt || []).length, 'nothing left to burn');
 });
+
+// ---------------------------------------------------------------- the Old Marching Horn (game.js FRIENDS)
+const friend = { cls: 'duelist', name: 'Jory Pask', guest: true, level: 3 };
+test('the horn: carried, blown once, and whoever is owed comes in at the field edge', () => {
+  const B = field([{ cls: 'duelist', name: 'Wren', items: ['sword', 'horn'] }, 'archer'], ['warden'], [[3, 3], [4, 4], [12, 9]], { horn: { at: [0, 0], units: [friend, { ...friend, name: 'Ide Carrow', cls: 'warden' }] } });
+  const [wren, archer] = B.units;
+  assert.ok(!E.canHorn(B, archer), 'only whoever carries it');
+  assert.ok(E.canHorn(B, wren));
+  const ev = E.apply(B, { uid: wren.id, to: idx(B, 3, 3), kind: 'horn' });
+  assert.ok(ev.some((e) => e.type === 'horn'));
+  const came = B.units.filter((u) => u.guest && u.side === 'blue');
+  assert.deepEqual(came.map((u) => u.name).sort(), ['Ide Carrow', 'Jory Pask']);
+  assert.ok(came.every((u) => E.manhattan(u.x, u.y, 0, 0) <= 2), 'at the edge it was set to');
+  assert.ok(!E.canHorn(B, wren), 'once a battle');
+});
+test('the horn: nobody owed, nothing to blow', () => {
+  const B = field([{ cls: 'duelist', name: 'Wren', items: ['sword', 'horn'] }], ['warden'], [[3, 3], [12, 9]], {});
+  assert.ok(!E.canHorn(B, B.units[0]));
+});
+test('the AI blows the horn from its second phase', () => {
+  const B = field([{ cls: 'duelist', name: 'Wren', items: ['sword', 'horn'] }], ['warden'], [[3, 3], [12, 9]], { horn: { at: [0, 0], units: [friend] } });
+  assert.notEqual((E.aiAction(B, E.POLICIES.tactician) || {}).kind, 'horn', 'not on the first');
+  B.turn = 2;
+  assert.equal(E.aiAction(B, E.POLICIES.tactician).kind, 'horn');
+});

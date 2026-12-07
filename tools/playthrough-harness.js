@@ -94,7 +94,7 @@ window.H = (() => {
       if (a && B.side === 'blue') acts++; // one of the player's own moves: a decision
       const evs = a ? E.apply(B, a) : E.endPhase(B);
       if (a && B.side === 'blue' && E.artOf(B.units[a.uid])) { const k = `${E.artOf(B.units[a.uid])}:${a.kind}`; artActs[k] = (artActs[k] || 0) + 1; } // what the promoted six actually do
-      for (const e of evs) { const k = e.type === 'heal' && e.by === 'sanctuary' ? 'sanctuary' : ['rally', 'mark', 'breach', 'pull'].includes(e.type) ? e.type : null; if (k) arts[k] = (arts[k] || 0) + 1; }
+      for (const e of evs) { const k = e.type === 'heal' && e.by === 'sanctuary' ? 'sanctuary' : ['rally', 'mark', 'breach', 'pull', 'horn'].includes(e.type) ? e.type : null; if (k) arts[k] = (arts[k] || 0) + 1; }
       for (const e of evs) if (e.type === 'die' && B.units[e.uid].side === 'red') { kills.red++; if (B.units[e.uid].boss) { bossFell = { phase: B.side, turn: B.turn, by: a ? (B.units[a.uid] || {}).name || null : null }; snap(`${title}: ${B.units[e.uid].name || 'their captain'} falls, turn ${B.turn}${bossFell.by ? `, to ${bossFell.by}` : ''}`, 'boss'); } }
       if (D.shots) for (const e of evs) {
         const u = B.units[e.uid];
@@ -230,7 +230,7 @@ window.H = (() => {
   }
   /** what a player does with a new find: hand it to someone who can use it (the tenth pass's items with verbs) */
   function kitUp() {
-    const WANT = { boathook: ['Sir Garran Vale', 'Tobin the Drover', 'Hollow Shield'], pavise: ['Wren', 'Maud Fenner', 'Sir Garran Vale'] }, sv = G.save;
+    const WANT = { boathook: ['Sir Garran Vale', 'Tobin the Drover', 'Hollow Shield'], pavise: ['Wren', 'Maud Fenner', 'Sir Garran Vale'], horn: ['Wren', 'Brother Ansel', 'Maud Fenner'] }, sv = G.save;
     for (const [id, names] of Object.entries(WANT)) {
       const k = (sv.packs || []).findIndex((it) => it.id === id); if (k < 0) continue;
       for (const n of names) {
