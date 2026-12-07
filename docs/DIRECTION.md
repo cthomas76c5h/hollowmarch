@@ -703,7 +703,7 @@ What was already there: Greywater is a siege with three ways in (siege.js: the s
 - **Items with verbs:** the **Boathook** (fords spoils; lance, might 5: a hit drags the foe back a tile as the bearer steps away, to pull a man off his keep or out of the ring; the forecast says "drags") and the **Pavise** (Hob's wall after the fords, 600: carried, it halves damage from 2+ tiles away, for wading the drained moat under the archers). The AI values a pull against a paymaster, a paid soldier or a holder.
 - **The promotion showcase:** the first battle after one of the six is promoted, they say what has changed in their own words (progress.js `ART_CUES`, once each), so the player walks on thinking about it. With promotion at level 4 that is usually band b6 or Greywater.
 - **Sanctuary:** Ansel's AI now heads for the wounded, not the company at large.
-- **Promoted sprites:** sprites.js uses `<name>+` for a promoted form where one is drawn. **One so far, for the user's review: Garran as paladin** (art/units.js `garranPaladin`): the v2 sprite with only additions, a gold plume, a gold pennon on the lance, a Mist caparison trimmed gold. The other five wait on whether the direction is right.
+- **Promoted sprites:** sprites.js uses `<name>+` for a promoted form where one is drawn. Garran as paladin (art/units.js `garranPaladin`): the v2 sprite with only additions, a gold plume, a gold pennon on the lance, a Mist caparison trimmed gold; the user kept it. **The other five (2026-12-07, art/promoted.js,** loaded after company.js): each its v2 sprite changed by hand in the same language, gold for rank and Mist for belonging, with one change big enough to read at map scale. A first pass of a few gold pixels each was too subtle to see and was redone: Wren's borrowed Sage cloak becomes the company's Mist, hemmed gold (Rally: the heir grown into the commander); Maud gets a true longbow tipped gold, a gold feather and gold fletching (Overwatch); Ansel's staff ring is lit into a small sun and his stole turns gold (Sanctuary); Corlis gets a Mist plume and a Mist sash across the chest, the company's colours on a man who wore the grey rag (Breach); Tamsin a gold stole and her hip lamp lit (Insight). The breath frame is derived from each original's own, so they breathe as before.
 - **Harness:** buys a pavise at Hob's when it can, hands new finds to a sensible bearer (`kitUp`), counts pulls, logs `kit` and `buy`.
 
 **Measured (9 campaigns, after the retune):** no errors, no forced wins; 7 of 9 finished (the same two aggressive runs lose the smoke, as on the committed code). **Greywater won first time in 5 of 7** (4 of 7 before Vantry's ring), and nobody fails it; the cautious doctrine still needs several tries (it times out, as it did before). Pulls happen (2 in one campaign) but the bot seldom picks the hook over Garran's lance: that is a measure of the bot, not of the item.
@@ -715,6 +715,56 @@ A run that completes every battle, reads every page and throws no errors can sti
 There are no playtesters, so these are answered by judgment, with two measures the harness can take as proxies:
 - **Forward momentum:** at every point between battles, the count of open hooks the player can see (a companion within two levels of promotion, an unexplored marked place, an unused item, a visible locked thing, a known enemy not yet beaten). Target: never below three.
 - **Discoveries that change play:** of everything found, the share that changes a verb, a road or a battle (not only lore). Target: most of it.
+
+## Eleventh pass: a world to inhabit, not complete (2026-12-07, the director; adds to the tenth pass)
+
+**The finding** (from a review of Dark Souls II as a comfort game): a game can be a comfort not because its world is comforting, but because it lets the player become comfortable inside an uncomfortable one. **The goal: a world players miss after the campaign ends, because they lived somewhere.**
+
+**Comfort through contrast.** Home means something because the road is dangerous; the quiet song means something because the battles don't stop. A game that always demands attention exhausts; one that never does is forgotten. The alternation is what makes attachment.
+
+**The campaign's emotional cycle.** Every stretch of Hollowmarch runs:
+
+| Beat | What the player does | Whose pillar |
+|---|---|---|
+| Depart | leave a familiar settlement with companions | Final Fantasy |
+| Discover | forgotten roads, ruins, strangers, chances | Zelda |
+| Struggle | battles that test the growing roster | Fire Emblem |
+| Return | bring back recruits, artefacts, wounds and stories | Dark Souls II |
+| Transform | promote soldiers, deepen bonds, watch the settlement change | all four |
+
+Dark Souls II joins the three pillars as **atmosphere, melancholy, sanctuary and personal freedom**.
+
+**Inhabit, not complete:** curiosity over objectives, landmarks over markers, acquaintances over quest-givers, a home over a menu, expression over optimisation, environment over exposition, memories over milestones. People in the world struggle to live in it too; they aren't only there for the company.
+
+**Darkness needs tenderness.** A merchant who remembers you, a soldier who finally earns rank, a song at camp, a ruined village filling up again: these weigh more than another revelation about a fallen god.
+
+**The eight principles, and where Hollowmarch stands:**
+
+| Principle | Today |
+|---|---|
+| Painterly art | yes: the hand-placed palette and lighting |
+| Dreamlike geography | partly: the unmapped march, the city with no name |
+| Permanent home | **gap:** Hollowmarch changes, but as lines read on arrival, not people standing there |
+| Distinctive sound | **gap:** sound effects, but no music at all (stage/audio.js) |
+| Eccentric recurring characters | yes: Hob, the lamplighter, Ide Carrow, the goat |
+| Reversible decisions | partly: the secret ways; promotion and kit are permanent |
+| Player-controlled difficulty | **gap:** casual or classic, chosen once |
+| Intimate storytelling | yes: the hearing, the eggs, Wren's snare |
+
+**What this changes in the plan** (judgment, 2026-12-07):
+- **The Final Fantasy slice becomes the Return.** Hollowmarch as a home you walk through: the people the march gathered stand where the lines say they are (Jory's foragers at the turnips, Tolley's guard on the green), Hob remembers what you bought, a quiet place to sit, no urgency inside the gate.
+- **Music, starting with Hollowmarch's own theme,** heard every time the company comes home. The one sensory gap that matters most.
+- **Earned help as the difficulty you choose:** bands fed, spared or won over can be called into a hard battle (b7's hired deserters at Crownfall already work this way). Kindness becomes help you can take or leave, not a moral score.
+- **The order stays:** the Zelda slice (the city with no name) next, then the Return slice, then join them.
+
+**Measures beyond combat**, and what a bot can honestly report:
+
+| Question | Simulation | |
+|---|---|---|
+| Do players keep favourite units? | who fights across battles (harness `topSixShare`, who-goes counts) | measurable |
+| Can distinct play styles win without punishment? | odd musters (recruits-only, no healer) through Greywater | measurable |
+| Do they pursue optional discoveries? | secrets found (`found`) | measurable for the route, not for desire |
+| Do they return home voluntarily? | the bot walks a fixed route | **not measurable**: judgment only |
 
 ## Things to protect
 
