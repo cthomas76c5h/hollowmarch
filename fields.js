@@ -53,7 +53,8 @@ export const FIELDS = {
     ambience: { weather: ['rain'], wind: 0.6 }, // Greywater: the grey water, and the rain on it
     hold: ['red'], // the garrison keeps to its posts until the company comes close
     deploy: {
-      blue: [[2, 9], [1, 9], [3, 9], [2, 8], [1, 8], [3, 8], [0, 9], [1, 10], [2, 10], [3, 10], [0, 8]],
+      // a loose checkerboard, so nobody starts hidden behind the figure in front (24px figures on 16px tiles)
+      blue: [[2, 9], [1, 8], [3, 8], [1, 10], [3, 10], [0, 9], [4, 9], [2, 7], [0, 7], [5, 8], [4, 7]],
       // Vantry on his keep, the household in the courtyard, a warden on the gate, a duelist at the bridge foot,
       // an arcanist in the south wood and an archer on the hill by the moat
       red: [[15, 3], [14, 3], [16, 3], [13, 2], [17, 2], [13, 4], [17, 4], [15, 5], [14, 7], [15, 2], [12, 8], [10, 0]],
@@ -75,7 +76,7 @@ export const FIELDS = {
     ambience: { weather: ['pollen'], wind: 0.7 },
     deploy: {
       blue: [[3, 5], [2, 4], [3, 4], [4, 4], [2, 5], [4, 5], [2, 6], [3, 6], [5, 5]], // inside the castle, and one in the gate
-      red: [[17, 5], [16, 4], [18, 4], [16, 5], [18, 6], [15, 6], [17, 6], [18, 5], [16, 6], [17, 4]], // round the princess's pavilion
+      red: [[17, 5], [16, 4], [18, 4], [16, 5], [18, 6], [15, 6], [17, 6], [18, 5], [16, 6], [17, 4]], // round the princess's pavilion (kept packed: spread out, Veyr reaches the castle faster and the company's wins halve)
     },
     keep: { blue: [3, 5], red: [17, 5] },
     reinforceAt: CROWN_ENTRIES, // the chapter's columns, in order, come in here

@@ -22,7 +22,7 @@ export const rows = [
 /** the three wicks, north, south and the great one at the east end, behind the warden */
 export const WICKS = [[7, 1], [7, 7], [13, 4]];
 export const DEPLOY = {
-  blue: [[1, 4], [1, 3], [1, 5], [2, 4], [2, 3], [2, 5], [1, 2], [1, 6]],
+  blue: [[1, 4], [2, 3], [2, 5], [3, 4], [1, 2], [1, 6], [3, 2], [3, 6]], // a checkerboard: nobody hidden behind anybody
   red: [[12, 4], [7, 2], [7, 6], [10, 4]], // the warden before the great wick; a keeper at each alcove, and one in the hall
 };
 export const KEEP = { blue: [1, 4], red: [12, 4] };
@@ -46,7 +46,7 @@ export const LEVELS = {
     '#ooo~ooooo~ooo#',
     '###############',
   ], wicks: [], niches: [[6, 2], [8, 2], [6, 6], [8, 6]], marks: [[7, 0]], valve: [7, 7], drain: [[10, 1], [10, 2], [10, 4], [10, 5], [10, 6], [10, 7]],
-    deploy: { blue: [[1, 4], [1, 3], [1, 5], [2, 4], [2, 3], [2, 5], [1, 2], [1, 6]], red: [[12, 4], [12, 2], [12, 6], [7, 3], [13, 2]] },
+    deploy: { blue: [[1, 4], [2, 3], [2, 5], [3, 4], [1, 2], [1, 6], [3, 2], [3, 6]], red: [[12, 4], [12, 2], [12, 6], [7, 3], [13, 2]] },
     keep: { blue: [1, 4], red: [13, 4] }, down: [13, 4] }, // the keep is the stair down
   // the well-foot: the bottom of the well under the plaza, a round room, daylight a very long way up. On a ledge at the
   // east end, a clay lamp older than the city.
@@ -61,7 +61,7 @@ export const LEVELS = {
     '####ooooooo####',
     '###############',
   ], wicks: [], niches: [[5, 3], [9, 3], [5, 5], [9, 5]], marks: [[7, 2], [7, 6]], lamp: [13, 4], shaft: [7, 4],
-    deploy: { blue: [[1, 4], [1, 3], [1, 5], [2, 4], [2, 3], [2, 5], [3, 4], [3, 2]], red: [[12, 4], [10, 2], [10, 6], [7, 3], [7, 5]] },
+    deploy: { blue: [[1, 4], [2, 3], [2, 5], [3, 4], [3, 2], [3, 6], [4, 3], [4, 5]], red: [[12, 4], [10, 2], [10, 6], [7, 3], [7, 5]] },
     keep: { blue: [1, 4], red: [12, 4] } },
 };
 const atOf = (R) => (x, y) => (x < 0 || y < 0 || x >= 15 || y >= 9 ? '#' : R[y][x]);
@@ -72,9 +72,19 @@ const h2 = (x, y) => (((x * 73856093) ^ (y * 19349663)) >>> 0) % 997;
 function paint(L = LEVELS.wick) {
   const p = new Pix(320, 180), at = atOf(L.rows);
   // the mountain: raw rock round the room, darker the further from it
+  // as broken stones (irregular cells, each lit along its top and shadowed along its foot), not per-pixel noise,
+  // which reads as static; darker the further from the room, until the lamplight gives out
+  const CW = 22, CH = 15, seed = (i, j) => { const h = h2(i * 7 + 3, j * 13 + 5); return [i * CW + (h % CW), j * CH + ((h >> 4) % CH)]; };
   for (let y = 0; y < 180; y++) for (let x = 0; x < 320; x++) {
-    const h = h2(x >> 1, y >> 1), d = Math.max(0, Math.hypot((x - 160) / 1.6, y - 90) - 70);
-    p.set(x, y, d > 50 ? 'K' : h % 11 === 0 ? 'I' : h % 3 ? 'k' : 'K');
+    const ci = Math.floor(x / CW), cj = Math.floor(y / CH);
+    let d1 = 1e9, d2 = 1e9, sy = 0;
+    for (let j = cj - 1; j <= cj + 1; j++) for (let i = ci - 1; i <= ci + 1; i++) {
+      const [sx, s2] = seed(i, j), d = Math.hypot(x - sx, (y - s2) * 1.3);
+      if (d < d1) { d2 = d1; d1 = d; sy = s2; } else if (d < d2) d2 = d;
+    }
+    const dark = Math.max(0, Math.hypot((x - 160) / 1.6, y - 90) - 70);
+    const edge = d2 - d1 < 1.6, top = y < sy - 3 && d2 - d1 < 4;
+    p.set(x, y, dark > 46 ? (edge ? 'K' : (x + y) % 2 && dark < 54 ? 'k' : 'K') : edge ? 'K' : top ? 'I' : d2 - d1 < 3 && y > sy ? 'K' : 'k');
   }
   for (let y = 0; y < 9; y++) for (let x = 0; x < 15; x++) {
     const X = px(x), Y = py(y), c = at(x, y);
@@ -88,7 +98,7 @@ function paint(L = LEVELS.wick) {
       continue;
     }
     if (c === '~' || c === '=') { // the city's water, black and still, the stone lip round it; a bronze walkway over it
-      for (let j = 0; j < T; j++) for (let i = 0; i < T; i++) { const gx = X + i, gy = Y + j, h = h2(gx, gy); p.set(gx, gy, h % 41 === 0 ? 'i' : (gx + gy * 3) % 23 === 0 ? 'k' : 'K'); }
+      for (let j = 0; j < T; j++) for (let i = 0; i < T; i++) { const gx = X + i, gy = Y + j, ripple = (gy + Math.round(Math.sin(gx / 5) * 1.5)) % 7 === 0 && Math.sin(gx / 3 + gy) > 0.2; p.set(gx, gy, ripple ? 'k' : 'K'); } // still black water, the faintest ripple lines
       if (at(x - 1, y) !== '~' && at(x - 1, y) !== '=') p.vline(X, Y, Y + T - 1, 'i');
       if (at(x + 1, y) !== '~' && at(x + 1, y) !== '=') p.vline(X + T - 1, Y, Y + T - 1, 'i');
       if (c === '=') { p.rect(X - 1, Y + 3, T + 2, 10, 'n'); p.hline(X - 1, X + T, Y + 3, 'N'); p.hline(X - 1, X + T, Y + 12, 'K'); for (let i = 1; i < T; i += 5) p.vline(X + i, Y + 4, Y + 11, 'K'); }
