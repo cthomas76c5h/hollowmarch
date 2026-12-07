@@ -86,7 +86,8 @@ const PLACES = {
   // remembers why. (The Well-Cities, Act III.)
   'shrine-north': ({ w }) => [
     [null, 'The cliff shrine. A star is cut over the door. In the floor there is a round stone lid with an iron ring, worn bright by hands.'],
-    [null, 'Beside the lid stands one stone seat, with its back to the shaft, facing the door: whoever sat in it spoke for the shaft to everyone else. Either side of the door are bronze sockets for poles, green with age, with a rag of faded red still knotted in one.'],
+    [null, 'Beside the lid stands one rough stone seat, with its back to the shaft, facing the door: whoever sat in it spoke for the shaft to everyone else. The floor under it is finer work, with gold in its joints, and it has cracked where the seat was forced into it. Either side of the door are sockets for poles, black copper, with a rag of red knotted in one.'],
+    ['maud', "We tie a new rag on at midsummer. Red. For luck, Mother says. Whose luck, she doesn't say."],
     ['ansel', 'On the Star\'s night the march folk lift the lid and say their question down into the dark. Then they put it back.'],
     ['wren', "What's down there?"],
     ['ansel', "Nothing answers, if that's what you mean. They do it anyway. So did their grandparents."],
@@ -94,7 +95,7 @@ const PLACES = {
   ],
   'shrine-hill': () => [
     [null, "A hill shrine. Offerings on the step: a twist of wool, a copper, a child's wooden sword."],
-    ['maud', "You leave something you'd miss. My mother left her wedding ring here, the winter the king died."],
+    ['maud', "You leave something you'd miss. My mother left her wedding ring here, the spring the king died."],
     ['wren', 'What did she ask for?'],
     ['maud', "She never said. That's the rule. You ask out loud, and you never tell anyone after."],
     [null, 'Tucked under the copper is a strip of bark with a tally scratched on it: a debt, paid off notch by notch. The last notch is fresh.'],
@@ -105,10 +106,10 @@ const PLACES = {
   mill: ({ s, w, found }) => found.millTurning ? [
     [null, 'The mill at the fords. The wheel is back on its axle, and the stones are turning. Somebody has hung a sack of grain on the door, where the tallies were.'],
     [null, "Nobody is in. The sack has a note pinned to it in a child's hand: FOR WHOEVER IS HUNGRY. THE MILLER IS AT HIS SISTERS."],
-    [null, 'The race the wheel turns in again is a chamber of squared stone far too wide and deep for one wheel, with iron slots in either wall where gates once hung and a number cut over each, in letters nobody uses. Chest-high above the water, a bronze ring is set in the stone, the kind you tie a boat to.'],
+    [null, 'The race the wheel turns in again is a chamber of squared stone far too wide and deep for one wheel, with iron slots in either wall where gates once hung and a number cut over each in strokes and crosses. Chest-high above the water, an iron ring is set in the stone, the kind you tie a boat to.'],
   ] : [
     [null, 'The burnt mill. The wheel still turns in the race, carrying nothing.'],
-    [null, 'The race the wheel turns in is a chamber of squared stone far too wide and deep for one wheel, with iron slots in either wall where gates once hung and a number cut over each, in letters nobody uses. Chest-high above the water, a bronze ring is set in the stone, the kind you tie a boat to.'],
+    [null, 'The race the wheel turns in is a chamber of squared stone far too wide and deep for one wheel, with iron slots in either wall where gates once hung and a number cut over each in strokes and crosses. Chest-high above the water, an iron ring is set in the stone, the kind you tie a boat to.'],
     [null, "Three tally-sticks are nailed to the door: one notched for the old royal tithe, one for Lord Vantry's levy, one for the Pennants' crown tax."],
     ['maud', 'The miller paid all three. Then the third lot burned him out for being late.'],
     s < 2 ? ['wren', "Who's he paying now?"] : null,
@@ -127,7 +128,7 @@ const PLACES = {
   // A village that did well without royal protection, and remembers who made the road safe.
   'hamlet-east': ({ s, beaten, fate }) => [
     [null, 'Wennick. Good roofs, a full granary, a watch-bell on a post, and no lord\'s banner anywhere.'],
-    [null, 'The bell-post is a squared stone stood on its end. There is an eagle on it, upside down, and a number under the bell-rope that nobody in Wennick can read.'],
+    [null, 'The bell-post is a squared stone stood on its end. There is an eagle on it, upside down, and a number under the bell-rope, in strokes and crosses, that nobody in Wennick can read.'],
     ['wren', 'Who keeps you?'],
     [null, 'The reeve shrugs. "We do. The second winter without a king, we stopped waiting for one."'],
     beaten >= 2 ? [null, '"We heard about the Pennant camps you broke on the road. The road\'s cheaper this year. Wennick remembers who made it so."'] : null,

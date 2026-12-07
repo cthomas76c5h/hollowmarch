@@ -583,7 +583,7 @@ const COURT = {
       [null, 'Long tables of root-wood. The bread is warm, the honey comes in thimbles, and a green jug refills itself whenever nobody is looking at it.'],
       ['maud', "I'm taking the jug."],
       [null, 'The jug declines to be taken.'],
-      [null, 'The far table is not root-wood. It is a single pole of black oak, longer than the hall is wide, laid on trestles, with green bronze rings along it where something was once tied on. The Hollow Folk put the honey on it.'],
+      [null, 'The far table is not root-wood. It is a single pole of black oak, longer than the hall is wide, laid on trestles, with rings of black copper along it where something was once tied on. The Hollow Folk put the honey on it.'],
       ['ansel', 'It was made to be carried in front of somebody. Now it is carried by nobody, and holds the honey. I prefer it this way.'],
     ] },
     { id: 'notyet', name: 'a round green door', at: [[21, 8]], lines: () => [
@@ -1001,7 +1001,7 @@ const HOLLOW = {
       [null, 'The roof is in good repair. There are new slates in it.'],
       ['wren', 'Who mends it?'],
       ['maud', 'Everybody. In case.'],
-      [null, 'The hall stands on a course of squared stone much finer than its walls, and a hand wider all round. The corner stone has a number cut in it, in letters nobody uses. The wall on top of it is a little crooked, as if whoever built it had not quite trusted what they were building on.'],
+      [null, 'The hall stands on a course of squared stone much finer than its walls, and a hand wider all round. The corner stone has a number cut in it, in strokes and crosses. The wall on top of it is a little crooked, as if whoever built it had not quite trusted what they were building on.'],
       lastNight(c) ? [null, "Tonight the doors stand open, and the seal lies in two pieces on the step. Inside, the hall smells of eleven years and fresh bread."] : null,
       c.w.has('tamsin') ? ['tamsin', "In the capital they'd call this march in rebellion. I've never met rebels who mend their lord's roof."] : null,
     ] },
@@ -1016,7 +1016,7 @@ const HOLLOW = {
       c.found.cityIn ? [null, 'In the city with no name the same ring goes round the well, whole, and the benches inside it all face in.'] : null,
     ] },
     { id: 'whetstone', name: "Hob's whetstone", at: [[7, 11]], lines: (c) => [
-      [null, "The stone Hob Pellam sharpens on: a squared block lying on its side by his door, dished in the middle by fifty years of knives. Under the dish, too deep to grind away, someone cut a bird with its wings spread, and a number in letters nobody uses."],
+      [null, "The stone Hob Pellam sharpens on: a squared block lying on its side by his door, dished in the middle by fifty years of knives. Under the dish, too deep to grind away, someone cut a bird with its wings spread, and a number in strokes and crosses."],
       ['Hob Pellam', "Came out of the lane when they dug the drain. Best edge in the march. I don't ask a stone where it's been."],
       c.save.record && c.save.record.stone ? [null, "It is the same bird as the one under the lion and the star, on the old stone in Crownfall vale."] : null,
     ] },

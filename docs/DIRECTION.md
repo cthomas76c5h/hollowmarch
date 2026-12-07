@@ -1004,11 +1004,44 @@ None of these is built yet.
 
 **Checked:** engine tests pass (86); the village and the three battlefields load and paint with no errors (scratchpad `fields_check.py`).
 
-**Still open:** the Age of Banners has one trace in Act I, and the reviewer's thin places are unbuilt.
+### The Banners and the thin places (built 2026-12-07)
+
+**The Banners' signature:** black copper (not the Well-Cities' green bronze), carrying-poles, red cloth, one seat facing the people instead of a ring facing in, and round mounds. The march still ties red on their things without knowing why: behaviour as history, like the hearing ring.
+
+| Where | Evidence | Layer |
+|---|---|---|
+| the cliff shrine | One rough seat with its back to the shaft, facing the door ("whoever sat in it spoke for the shaft to everyone else"), forced into a gold-jointed floor that cracked to take it. Black copper pole-sockets by the door. Maud: "We tie a new rag on at midsummer. Red. For luck. Whose luck, she doesn't say." | Banners on top of Well-City |
+| the Hill of Lost Hats | The hill is a mound: a black copper cap with a pole-crest at its top, a fresh red ribbon on it. The old squared-stone road bends all the way round the hill rather than cut into it. | Banners, then Empire |
+| the hollow oak | Black copper nail-heads; a new thread of red wool tucked under one. | Banners, then the Hollow Folk |
+| the court's far table | A black oak pole on trestles, with black copper rings where something was tied: "made to be carried in front of somebody. Now it is carried by nobody, and holds the honey." (Ansel) | Banners, reused |
+| the fords (after the battle) | Odo's fort is lashed to the stumps of an imperial bridgehead; its step is an eagle block laid face down. | Empire, reused |
+| Crownfall (after the battle) | The watchtower: an eagle over the door, a soldier's tally on the stair, arrow-slits on both banks alike. "Built before there were two kingdoms to watch each other." | Empire |
+| Wennick | The bell-post is an imperial stone stood on end, its eagle upside down. | spolia |
+| Ashby | The alehouse hearth is laid on three blue stones that came out of the pond. | Well-City, reused |
+| the Spine checkpoint | The chain runs through an iron eye in squared stone, its groove much deeper than twelve years could wear. | Empire, then every toll since |
+
+### The second archaeological review (2026-12-07)
+
+A fresh agent did the same blind read of the new text (862 lines).
+- **Five ages, three of them told apart by material.** It gave a rule of thumb for a new ruin: gold seams, blue stone or a hand-worn well mean the oldest people; eagle, squared stone and numbers mean the Empire; a lion or star cut over something older means the kingdoms. It listed fourteen cases of reuse, every one intended.
+- **The Banners were seen as their own people** ("the red standard-bearers"), but with low confidence. They had no date, and their green bronze blurred them into the Well-Cities.
+
+**Fixed (the user: "fix whatever the second review finds"):**
+- **The Banners' metal** is now black copper everywhere. They are also placed in time: the shrine's seat is forced into the Well-City floor, and the imperial road bends round the barrow.
+- **Red cloth outdoors for centuries** couldn't survive. Every rag is now new, and Maud says the march ties them.
+- **Two scripts in one phrase.** Imperial numbers are now "in strokes and crosses"; "letters nobody uses" is kept for the Well-City script (the plate, the head).
+- **The mill's mooring ring** is iron, not bronze; bronze is the Well-Cities'.
+- **The hill shrine's "winter the king died"** is now spring, matching the proclamations.
+- **The watchtower's "not at Veyr"** contradicted Veyr coming over that pass. Now it has slits on both banks.
+- **The tally's 41** echoed the border's 41 crossings by accident; it stops at 206.
+- **The review's extraction** missed camp dialogue (Tamsin's line on the sluice). `extract.py` now includes company.js and campfire.js.
+
+**Left alone, as deliberate mysteries for Act III:** who erased the city's names; how the Empire fell; whether the Hollow Folk descend from the well-builders; the two bells; the lamp and star motifs running across ages.
+
+Engine tests pass (86). The village loads with no errors. The new lines have not been read in play by a human.
 
 **Not built (proposed).**
-- Crownfall: two old watch-towers on opposite banks, built by enemies, both facing the same way (east, toward the pass): the vale was once one side's.
-- The hollow oak's court: one of the Hollow Folk's tables is a banner-pole.
+- (The court's banner-pole table and Crownfall's watchtower were built later the same day; see below.)
 - Saltmere's stone hand (prologue): same gold seams as the Sunken Hand.
 
 ## Things to protect

@@ -140,11 +140,11 @@ const HIDDEN = {
   ] : fate('b5') === 'beaten' ? [
     [null, 'A hollow oak, so old its heart has gone. Tonight there is a door in it, painted green, exactly the size of a person. It was not there yesterday.'],
     [null, 'Behind it, stairs go down among roots, and the roots are full of small lights.'],
-    [null, 'Round the trunk at the height of a tall man runs a ring of bronze nail-heads, green with age, most of them grown over. Whatever they once held up has rotted away, but a thread of faded red is caught under one of them. The bark has swallowed them as if it had decided to keep them.'],
+    [null, 'Round the trunk at the height of a tall man runs a ring of black copper nail-heads, most of them grown over. Whatever they once held up has rotted away. Under one of them somebody has tucked a thread of red wool, quite new: the Hollow Folk, or whoever passes. The bark has swallowed them as if it had decided to keep them.'],
   ] : [
     [null, 'A hollow oak, so old its heart has gone. On the bark, about the height of a knee, someone has carved a very small door.'],
     [null, 'Beside it, smaller still: CLOSED. And under that, smaller: TO STRANGERS.'],
-    [null, 'Round the trunk at the height of a tall man runs a ring of bronze nail-heads, green with age, most of them grown over. Whatever they once held up has rotted away, but a thread of faded red is caught under one of them. The bark has swallowed them as if it had decided to keep them.'],
+    [null, 'Round the trunk at the height of a tall man runs a ring of black copper nail-heads, most of them grown over. Whatever they once held up has rotted away. Under one of them somebody has tucked a thread of red wool, quite new: the Hollow Folk, or whoever passes. The bark has swallowed them as if it had decided to keep them.'],
     ['maud', "Hollow Folk. They open to people they owe, and nobody else. Don't knock. They'll know."],
   ]),
   // a fairy ring in the north woods, and a night Wren went missing (proposed)
@@ -159,10 +159,10 @@ const HIDDEN = {
   ]),
   // whimsy, and the ordinary kindness of the march
   hats: ({ w, found }) => (found.hats ? [
-    [null, "The Hill of Lost Hats. Wren's hood has gone already. Somebody else needed it. Nobody has taken the bronze cap at the top. Nobody ever has."],
+    [null, "The Hill of Lost Hats. Wren's hood has gone already. Somebody else needed it. Nobody has taken the black cap at the top. Somebody has changed its ribbon."],
   ] : [
     [null, "A bare hill where the wind turns round twice before it goes anywhere. Caught in the heather all over it are hats: straw hats, felt hats, a bishop's mitre, a helmet with a plume, a baby's bonnet."],
-    [null, "One hat isn't lost. At the very top, sunk in the turf, the hill has grown round a cap of green bronze with a crest like a pole, a scrap of faded red still wound round the crest. The hill is too round to be a hill."],
+    [null, "One hat isn't lost. At the very top, sunk in the turf, the hill has grown round a cap of copper gone black, with a crest like a pole. Somebody has tied a red ribbon round the crest, not long ago. The hill is too round to be a hill. At its foot the old paved road, squared stone, bends all the way round it rather than cut into it."],
     ['maud', "Every hat the wind ever took in the march ends up here. My father's is up there somewhere. Brown, with a hole in it."],
     ['ansel', 'There is a rule. You may take one, if you leave one.'],
     [null, 'Garran thinks about it, and leaves nothing and takes nothing. Wren leaves her hood and takes a straw hat with a blue ribbon. It fits as if it had been waiting for her.'],
