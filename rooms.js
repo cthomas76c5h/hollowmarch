@@ -583,6 +583,8 @@ const COURT = {
       [null, 'Long tables of root-wood. The bread is warm, the honey comes in thimbles, and a green jug refills itself whenever nobody is looking at it.'],
       ['maud', "I'm taking the jug."],
       [null, 'The jug declines to be taken.'],
+      [null, 'The far table is not root-wood. It is a single pole of black oak, longer than the hall is wide, laid on trestles, with green bronze rings along it where something was once tied on. The Hollow Folk put the honey on it.'],
+      ['ansel', 'It was made to be carried in front of somebody. Now it is carried by nobody, and holds the honey. I prefer it this way.'],
     ] },
     { id: 'notyet', name: 'a round green door', at: [[21, 8]], lines: () => [
       [null, 'A round green door at the deep end of the hall. On it, in letters that get smaller as they go: NOT YET. NOT YET. NOT YET. not yet.'],

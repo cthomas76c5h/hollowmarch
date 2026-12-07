@@ -86,6 +86,7 @@ const PLACES = {
   // remembers why. (The Well-Cities, Act III.)
   'shrine-north': ({ w }) => [
     [null, 'The cliff shrine. A star is cut over the door. In the floor there is a round stone lid with an iron ring, worn bright by hands.'],
+    [null, 'Beside the lid stands one stone seat, with its back to the shaft, facing the door: whoever sat in it spoke for the shaft to everyone else. Either side of the door are bronze sockets for poles, green with age, with a rag of faded red still knotted in one.'],
     ['ansel', 'On the Star\'s night the march folk lift the lid and say their question down into the dark. Then they put it back.'],
     ['wren', "What's down there?"],
     ['ansel', "Nothing answers, if that's what you mean. They do it anyway. So did their grandparents."],
@@ -126,6 +127,7 @@ const PLACES = {
   // A village that did well without royal protection, and remembers who made the road safe.
   'hamlet-east': ({ s, beaten, fate }) => [
     [null, 'Wennick. Good roofs, a full granary, a watch-bell on a post, and no lord\'s banner anywhere.'],
+    [null, 'The bell-post is a squared stone stood on its end. There is an eagle on it, upside down, and a number under the bell-rope that nobody in Wennick can read.'],
     ['wren', 'Who keeps you?'],
     [null, 'The reeve shrugs. "We do. The second winter without a king, we stopped waiting for one."'],
     beaten >= 2 ? [null, '"We heard about the Pennant camps you broke on the road. The road\'s cheaper this year. Wennick remembers who made it so."'] : null,
@@ -166,6 +168,7 @@ const PLACES = {
   // toll. Institutional memory (docs/DIRECTION.md, second pass): what the realm forgot it had. Proposed; for review.
   checkpoint: ({ s, w }) => [
     [null, "The Spine checkpoint. A toll-house, a chain across the road, and nobody to lift it. Vantry's men left the day Greywater fell, and took the brazier with them."],
+    [null, 'The chain runs through an iron eye set in a block of squared stone. The groove the chain has worn in it is much deeper than one chain could wear in twelve years. Somebody has been stopping people here for a very long time.'],
     [null, 'A board by the door gives the toll in fresh paint: a copper a head, two for a cart, four for a coffin. Soldiers: nothing.'],
     ['maud', 'Four for a coffin. He charged the dead to go home.'],
     w.has('tamsin') ? ['tamsin', "There's an older board under the paint. 'By leave of the Crown, free passage to all who walk.' Somebody painted over a right and called it a toll."] : null,
@@ -203,6 +206,7 @@ const PLACES = {
     s >= 3 ? [null, 'Since the Veyrians came over the pass, they have found something new to disagree about: Crownfall.'] : null,
     s >= 3 && found.valeFarms != null && found.valeFarms < 4 ? [null, "The families from the burned farms are sleeping in the alehouse. The two old soldiers have given up their bench to them, and argue standing."] : null,
     s >= 3 && found.valeFarms === 4 ? [null, "Every farm in the vale is standing. Somebody has hung a Mist pennant over the alehouse door, and the old soldiers are arguing about whose idea it was."] : null,
+    [null, "Through the alehouse door you can see the hearth. It is laid on three blue stones, worn hollow in the middle. They came out of the ground when Ashby dug its pond, and nobody would use them for anything less than the fire."],
     [null, "Across the lane a widow is hanging her husband's good coat on the door, the vale way. It stays there until the cherry blossom, and then it goes to whoever needs it."],
     s >= 2 ? ['ansel', 'Ashby holds a cheese fair at midsummer. The prize is a goat. It has been the same goat for six years, and nobody will say how.'] : null,
   ],

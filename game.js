@@ -180,8 +180,10 @@ const MILL = {
 };
 // what a battle place says once its battle is won (everything else speaks from march.js)
 const LINES = {
-  fords: () => [[null, "The Twin Fords. Odo Brask's grey rag is gone from the fort. The road south is open."]],
-  crownfall: () => [[null, 'Crownfall Vale. The great stone head lies where it fell, and someone has hung a Mist pennant from its crown.']],
+  fords: () => [[null, "The Twin Fords. Odo Brask's grey rag is gone from the fort. The road south is open."],
+    [null, "Without the Pennants in it, the fort shows what it was lashed to: the stumps of a bridgehead tower in squared stone, at the far end of the old bridge. The step up into the stockade is a block cut with an eagle, laid face down in the mud."]],
+  crownfall: () => [[null, 'Crownfall Vale. The great stone head lies where it fell, and someone has hung a Mist pennant from its crown.'],
+    [null, "The old watchtower over the bridge has an eagle over its door, and on the stair a soldier's tally of days, in numbers nobody uses, that stops at forty-one. Its arrow-slits all face north, up the pass, at the mountains. Not at Veyr, and not at Avarre. It was built before there were two kingdoms to watch each other."]],
   greywater: () => [[null, 'Greywater. The grey banner is down from the keep, and the tenants are taking the old coin back out of the furnace.'],
     (save.found || {}).ledgers === 'saved' ? [null, "Pim Asher has nailed the rolls to the counting-house door, a page a day. There is always a crowd."]
       : (save.found || {}).ledgers === 'burned' ? [null, 'The counting-house is still a shell. The tenants have started a roll of their own, from memory, and it disagrees with itself.'] : null].filter(Boolean),
