@@ -8,6 +8,7 @@ import { Tactics } from './tactics.js';
 import { Dialogue, setAbsent } from './dialogue.js';
 import { Overworld } from './overworld.js';
 import { sfx } from './stage/audio.js';
+import { music } from './stage/music.js';
 import { placeLines, stageOf } from './march.js';
 import { PEOPLE, GONE, PEACE, bandArmy } from './bands.js';
 import { freshChronicle, battleLog, observe, commit } from './chronicle.js';
@@ -658,6 +659,7 @@ addEventListener('keydown', (e) => {
   else if (e.key === 'f' || e.key === 'F') { screen.cycleSpeed && screen.cycleSpeed(); }      // battle animation: normal, fast, instant
   else if (e.key === 'r' || e.key === 'R') { screen.replay && screen.replay(); }              // watch the last action again
   else if (e.key === 'm' || e.key === 'M') { sfx.unlock(); sfx.toggle(); }                    // sound on and off
+  else if (e.key === 'n' || e.key === 'N') { sfx.unlock(); music.toggle(); }                  // music on and off
 });
 addEventListener('keyup', (e) => {
   if (KEYS[e.key] && screen.release) screen.release(...KEYS[e.key]);
@@ -677,11 +679,31 @@ cv.addEventListener('mousedown', (e) => {
 cv.addEventListener('mouseup', () => { screen.hold && screen.hold(false); });
 cv.addEventListener('contextmenu', (e) => e.preventDefault());
 
+// ---------------------------------------------------------------- the music (stage/music.js)
+// What plays is decided by what is on screen: home in Hollowmarch, the road on the map, the fire at camp, the battle in a
+// battle (its brass on the company's turn, its drone on the enemy's), bells under the ground. Each milestone of Act I
+// adds a voice to home and the road. Screens that are a pause (the muster, the shop, the company, a black interlude)
+// keep whatever was playing.
+let stung = null;
+function scoreFor(s) {
+  const st = stageOf(save.flags || {}), grown = { v1: st >= 1, v2: st >= 2, v3: st >= 3 };
+  if (s === title || s.modes) return ['camp', {}];
+  if (s.B) {
+    if (s.B.over) { if (stung !== s.B) { stung = s.B; music.sting(s.B.over === 'blue' ? 'victory' : 'defeat'); } return null; }
+    return ['battle', { player: s.B.side === 'blue', enemy: s.B.side !== 'blue' }];
+  }
+  if (s.room) return s.room.id === 'hollowmarch' ? [st >= 3 ? 'night' : 'home', grown] : ['city', {}];
+  if (s.seat) return ['camp', {}];
+  if (s.fog) return ['road', grown];
+  return null;
+}
+
 // ---------------------------------------------------------------- the clock
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(100, now - last); last = now;
   screen.update(dt);
+  const sc = scoreFor(screen); if (sc) music.want(...sc);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   screen.draw(ctx, now);
   requestAnimationFrame(frame);

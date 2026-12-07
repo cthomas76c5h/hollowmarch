@@ -859,7 +859,7 @@ Two discoveries of the lantern's kind: each changes how a battle can be fought, 
 
 rooms.js `HOLLOW`. From the fords on, the company stands in the village where they live: Garran on his step (his plume beside him once promoted), Ansel on the hall steps, Maud at the well; from Greywater, Tamsin copying the tally post and Corlis mending Old Nan's fence; Kit, Odile and Dunmore once they have joined (Dunmore teaching Pell Fenwick the gate watch, ahead of the last night's hearing). Promoted members are drawn in their promoted sprites. **The honours**: the first visit home after each promotion, one line of how the march marks it (Garran's lance gets a sprig of wisteria; the children make Maud a gold feather). **The cairn**: in classic, a stone at the edge of the wisteria's shade for each of the company lost, named when you look; Old Nan and Tobin no longer stand on the green after they've fallen.
 
-**Not done:** music (still the biggest sensory gap); the campaign-state comparison view.
+**Not done:** the campaign-state comparison view. (Music: see below.)
 
 ### Hollowmarch after Greywater, and the last night (implemented 2026-12-07)
 
@@ -872,6 +872,21 @@ The village marks each milestone by who has come up the road, not by speeches.
 - **The leaving is chosen at the gate** (interior.js `room.farewell`): "take the road to the capital" or "not yet", which steps Wren back onto the green. The farewell names everyone who came, in order of the road. Garran's "You could stay... I carried you out so you could choose" moved here from the arrival. If Garran fell (classic), nobody says it for him; Wren says it to herself. "Hessa Mott locks the gate behind them. Then, when the company is out of sight, she goes back and leaves it on the latch." End of Act I. Sets `found.departed`.
 - A kind road fills the green; a hard road leaves the households and Greywater's tenants. That contrast is the point: the same night, built by what the company did.
 - Checked in the browser for both stages and both kinds of road (scratchpad `gathering_check.py`); the harness takes the road at the gate if it gets there. Campaigns (9) are unchanged: 8 of 9 finished, no forced wins. But a campaign run ends at Crownfall without walking home, so the bot never sees the last night. **All of the new dialogue needs the user's read.**
+
+### Music (implemented 2026-12-07)
+
+`stage/music.js`, synthesised like the sound effects, so there are no files. A lookahead sequencer plays scores written as notes through eight small instruments (flute, harp, bass, drone, strings, brass, bell, frame drum) and a short hall reverb. game.js `scoreFor` picks the music from whatever is on screen; screens that are a pause keep what was playing.
+
+- **One tune holds it together.** Hollowmarch's theme is sixteen bars of 6/8 in D with the march's flattened seventh, and it is heard whole only at home.
+  - The road walks its first phrase in 4/4, with long rests for the wind.
+  - Battle turns it into D minor on brass over a driving bass and drum.
+  - The campfire and the title play it on a lone harp. The title deliberately doesn't give you the whole tune before you've been home.
+  - The city with no name and the hollow oak get bells in E lydian.
+- **It grows as the company does.** Each milestone adds a voice to home and the road: a second flute in thirds after the fords, a frame drum after Greywater, strings on the last night. The last night plays the theme slower, with everyone. Coming home sounds different each time.
+- **Battle follows the phase.** The brass carries the theme on the company's turn. On the enemy's turn it drops out, and a drone and an off-beat drum come in. A won battle ends on a brass sting, a lost one on a falling string phrase.
+- **Controls.** N turns the music off (remembered); M still silences everything.
+- **Measured.** Every track was rendered offline in the browser and measured (scratchpad `music_check.py`): about −29 dBFS RMS, peaks under 0.3, nothing clipped, so it sits under the sound effects. The early road is sparse by design (−35 dB). The tests check that every voice loops in step with its track and every note is in range. One campaign completed unchanged with the music running.
+- **Not judged.** Nobody has listened to it. Whether the tune is any good, and whether the instruments sound like instruments, needs a human ear. The WAVs are in the scratchpad `music/` folder.
 
 ## Things to protect
 

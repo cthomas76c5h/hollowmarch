@@ -11,6 +11,8 @@ npm test                          # the rules engine's tests (node --test test/)
 
 Any static server works. ES modules need http, not `file://`.
 
+Keys: arrows (or WASD) move, z confirms, x goes back. M turns all sound off and on; N turns just the music off and on. Both choices are remembered. Sound and music start at your first key press or click.
+
 ## Layout
 
 | Path | What it is |
