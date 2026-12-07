@@ -135,13 +135,16 @@ function strike(S, e) {
   const dist = Math.abs(to[0] - from[0]) + Math.abs(to[1] - from[1]);
   const len = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1, v = [(to[0] - from[0]) / len, (to[1] - from[1]) / len];
   const turn = () => { if (v[0]) { a.face = Math.sign(v[0]); d.face = -Math.sign(v[0]); } };
-  if (e.magic || e.kind === 'tome') return spell(S, e, a, d, v, r, turn);
-  if (e.kind === 'bow' || dist > 1) return volley(S, e, a, d, v, r, turn, dist);
-  return melee(S, e, a, d, v, r, turn);
+  const steps = e.magic || e.kind === 'tome' ? spell(S, e, a, d, v, r, turn) : e.kind === 'bow' || dist > 1 ? volley(S, e, a, d, v, r, turn, dist) : melee(S, e, a, d, v, r, turn);
+  // the exchange in the light: the field dims round the two of them from the wind-up, and comes back after
+  const first = steps[0], s0 = first.start;
+  first.start = () => { S.spotlight([a.id, d.id]); if (s0) s0(); };
+  // a crit's punch-in eases back out before the counter; a killing blow's holds through the fall (Stage.play ends it)
+  return [...steps, { dur: 0, start: () => { if (!(e.hit && e.hp <= 0)) S.punch(0, 0, 1); } }];
 }
 
 function melee(S, e, a, d, v, r, turn) {
-  const heavy = e.kind === 'axe', reach = e.kind === 'lance' ? 8 : 6;
+  const heavy = e.kind === 'axe', reach = e.kind === 'lance' ? 10 : 8; // the lunge carries the body most of the way in
   return [
     // anticipation: the weight goes back
     { dur: heavy ? 280 : 200, start: () => { turn(); S.cam.focus(...S.chest(d)); if (heavy) S.sfx.play('draw', { pan: S.pan(a) }); },
@@ -202,9 +205,13 @@ function impact(S, e, a, d, v, r, family, el = null) {
   return { dur: e.hit ? (e.crit ? 260 : 170) : 150, start: () => {
     const [x, y] = S.chest(d), pan = S.pan(d);
     if (e.hit) {
-      d.hp = Math.max(0, e.hp); d.flash = e.crit ? 150 : 90;
-      S.dir.hitstop(e.crit ? 130 : e.dmg >= 8 ? 80 : 55);
-      S.cam.shake(Math.min(0.85, (e.crit ? 0.55 : 0.18) + e.dmg * 0.025), v);
+      const was = d.hp, lethal = e.hp <= 0;
+      d.hp = Math.max(0, e.hp); d.flash = e.crit || lethal ? 170 : 100;
+      S.drain(d, was, d.hp);
+      // the freeze on contact: longer the harder it lands, longest for a crit or the last blow
+      S.dir.hitstop(e.crit ? 190 : lethal ? 160 : e.dmg >= 8 ? 110 : 75);
+      S.cam.shake(Math.min(0.9, (e.crit ? 0.6 : lethal ? 0.4 : 0.22) + e.dmg * 0.03), v);
+      if (e.crit || lethal) S.punch((S.chest(a)[0] + x) / 2, (S.chest(a)[1] + y) / 2, 2); // the camera punches in
       if (el || e.crit) S.lights.flash(x, y, e.crit ? 20 : 14, el ? el.light : 'F', e.crit ? 220 : 150); // light only where something gives it off
       const spray = [v[0] * 0.8, v[1] * 0.8 - 0.4];
       if (family === 'blade') { S.fx.burst(x, y, 'spark', r, { dir: spray, spread: 1.6, n: e.crit ? 14 : 7 }); }
@@ -213,7 +220,7 @@ function impact(S, e, a, d, v, r, family, el = null) {
       else if (el) { S.fx.burst(x, y, el.burst, r, { n: e.crit ? 24 : 14, power: 1.2 }); S.fx.ring(x, y, { r0: 2, r1: e.crit ? 16 : 11, c: [el.light, 'w'] }); }
       if (e.crit) S.fx.ring(x, y, { r0: 3, r1: 18, dur: 300, c: ['W', 'F', 'Y'] });
       S.sfx.play(el ? el.sound : 'hit-' + family, { pan, big: e.crit, pitch: 0.9 + r() * 0.2 });
-      S.popup(d, e.crit ? `${e.dmg}!` : `${e.dmg}`, e.crit ? 'F' : 'w', e.crit ? 1000 : 800, e.crit);
+      S.popup(d, e.crit ? `${e.dmg}!` : `${e.dmg}`, e.crit ? 'F' : 'w', e.crit ? 1100 : 900, e.crit, 2); // the number, big
       // recoil, beside the sequence: pushed back along the blow, then home
       const kick = e.crit ? 5 : 3;
       S.dir.tween(e.crit ? 380 : 280, (k) => { const q = 1 - ease.outCubic(k); d.ox = v[0] * kick * q * (k < 0.15 ? k / 0.15 : 1); d.oy = v[1] * kick * q * (k < 0.15 ? k / 0.15 : 1); d.sx = 1 - 0.08 * q; d.sy = 1 + 0.04 * q; }, () => { d.ox = d.oy = 0; d.sx = d.sy = 1; });

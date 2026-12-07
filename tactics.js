@@ -276,6 +276,7 @@ export class Tactics {
     ctx.fillStyle = HM.P.K; ctx.fillRect(0, 0, 320, 180); // behind the field, where a shake shows the edge
     ctx.save();
     ctx.translate(S.cam.x, S.cam.y);
+    { const [, , z] = S.zoomed(0, 0), Z = S.zoom; if (z > 1) { ctx.translate(Z.x, Z.y); ctx.scale(z, z); ctx.translate(-Z.x, -Z.y); } } // a punch-in on a crit or a killing blow
     this.field.draw(ctx, now, B);
     // reach: Mist where the unit can go, Clay where it can strike; the grid shows only here
     const zone = this.mode === 'move' ? this.zone : this.mode === 'idle' && this.inspect ? this.inspectZone : null;

@@ -51,6 +51,9 @@ export class Stage {
     this.actors = new Map();
     for (const u of B.units) this.actors.set(u.id, new Actor(u));
     this.popups = []; this.log = []; this.n = 0;
+    // emphasis for a blow (choreo.js): the field dims round the two in the exchange, the camera may punch in, and the
+    // defender's HP shows over their head as it drains. Off at instant speed.
+    this.spot = { ids: null, k: 0, to: 0 }; this.zoom = { x: 160, y: 90, z: 1, k: 0, to: 0 }; this.bars = new Map();
     const s = loadSettings(); this.dir.speed = s.speed; this.cam.calm = s.calm;
     sfx.ambience(this.amb.sounds());
   }
@@ -82,7 +85,7 @@ export class Stage {
     const snap = new Map([...this.actors].map(([id, a]) => [id, a.snap()]));
     if (!opts.replay) this.log.push({ evs, snap, n: this.n });
     for (const e of evs) { this.n++; this.dir.push(...choreograph(this, e, opts)); }
-    this.dir.push({ dur: 0, start: () => { this.cam.rest(); done && done(); } });
+    this.dir.push({ dur: 0, start: () => { this.cam.rest(); this.spotlight(null); this.punch(0, 0, 1); done && done(); } }); // the exchange is over: the light and the camera come back
   }
   /** Show the last action again, from where it began. Nothing in the battle changes. */
   replay() {
@@ -95,10 +98,18 @@ export class Stage {
     return true;
   }
   /** a number or word rising from a unit */
-  popup(a, text, col, dur = 800, big = false) {
+  popup(a, text, col, dur = 800, big = false, size = 1) {
     const [x, y] = this.feet(a);
-    this.popups.push({ x, y: y - this.heightOf(a) - 2, text, col, t: 0, dur, big });
+    this.popups.push({ x, y: y - this.heightOf(a) - 2, text, col, t: 0, dur, big, size });
   }
+  /** dim everything but these actors (ids), or nothing (null) */
+  spotlight(ids) { if (this.dir.instant) return; if (ids) this.spot.ids = ids; this.spot.to = ids ? 1 : 0; }
+  /** punch the camera in on a point, z times, or back out (z = 1) */
+  punch(x, y, z = 2) { if (this.dir.instant || this.cam.calm) return; if (z > 1) Object.assign(this.zoom, { x, y, z }); this.zoom.to = z > 1 ? 1 : 0; }
+  /** the zoom as it stands: a point on the field -> where it is on the screen */
+  zoomed(x, y) { const Z = this.zoom, z = 1 + (Z.z - 1) * ease.inOutSine(Z.k); return [Z.x + (x - Z.x) * z, Z.y + (y - Z.y) * z, z]; }
+  /** show a's HP over its head, draining from `from` to `to` */
+  drain(a, from, to) { this.bars.set(a.id, { a, from, to, t: 0, dur: 1100 }); }
   setSpeed(speed) { this.dir.speed = speed; this.fx.off = speed === 'instant'; saveSettings({ ...loadSettings(), speed }); }
   setCalm(calm) { this.cam.calm = calm; saveSettings({ ...loadSettings(), calm }); }
   boost(on) { this.dir.boost = on ? 3 : 1; }
@@ -110,6 +121,11 @@ export class Stage {
     this.fx.update(scaled); this.lights.update(scaled); this.amb.update(dt); this.cam.update(dt);
     for (const a of this.actors.values()) if (a.flash > 0) a.flash = Math.max(0, a.flash - scaled);
     this.popups = this.popups.filter((p) => (p.t += scaled) < p.dur);
+    const step = (o, ms) => { o.k = o.to > o.k ? Math.min(o.to, o.k + dt / ms) : Math.max(o.to, o.k - dt / (ms * 2.2)); };
+    step(this.spot, 120); step(this.zoom, 110);
+    if (this.dir.instant) { this.spot.k = this.zoom.k = 0; }
+    if (!this.spot.k) this.spot.ids = null;
+    for (const [id, b] of this.bars) if ((b.t += scaled) >= b.dur) this.bars.delete(id);
   }
 
   // ------------------------------------------------------------------ drawing
@@ -125,10 +141,28 @@ export class Stage {
     }
     list.sort((p, q) => p.y - q.y || p.x - q.x);
     this.amb.drawGround(ctx);
-    for (const a of list) this.drawActor(ctx, a, now, mapFor, decorate);
+    const spot = this.spot.k > 0 && this.spot.ids ? this.spot.ids : null;
+    for (const a of list) if (!spot || !spot.includes(a.id)) this.drawActor(ctx, a, now, mapFor, decorate);
+    if (spot) { // the rest of the field steps back into the dark; the two in the exchange stay in the light
+      ctx.fillStyle = HM.P.K; ctx.globalAlpha = 0.42 * ease.outCubic(this.spot.k); ctx.fillRect(-40, -40, 400, 260); ctx.globalAlpha = 1;
+      for (const a of list) if (spot.includes(a.id)) this.drawActor(ctx, a, now, mapFor, decorate);
+    }
+    for (const b of this.bars.values()) this.drawBar(ctx, b);
+  }
+  /** a small HP bar over a unit's head while a blow drains it: the old HP in pale ember, the new in its colour */
+  drawBar(ctx, b) {
+    const a = b.a, u = a.u, max = u.maxhp || 1, k = Math.min(1, Math.max(0, (b.t - 120) / 420)), now = b.from + (b.to - b.from) * ease.outCubic(k);
+    if (b.t > b.dur - 200 && Math.floor(b.t / 50) % 2) return; // blink out
+    const [fx, fy] = this.feet(a), W = 18, X = Math.round(fx - W / 2), Y = Math.round(fy - this.heightOf(a) - 5);
+    ctx.fillStyle = HM.P.K; ctx.fillRect(X - 1, Y - 1, W + 2, 4);
+    ctx.fillStyle = HM.P.k; ctx.fillRect(X, Y, W, 2);
+    ctx.fillStyle = HM.P.S; ctx.fillRect(X, Y, Math.round((W * b.from) / max), 2);
+    const c = now * 3 <= max ? HM.P.R : HM.P.T;
+    ctx.fillStyle = c; ctx.fillRect(X, Y, Math.round((W * Math.max(0, now)) / max), 2);
   }
   drawActor(ctx, a, now, mapFor, decorate) {
     const u = a.u, { frames } = this.spriteOf(u); if (!frames) return;
+    if (this.spot.ids && this.spot.ids.includes(a.id)) mapFor = () => null; // in the exchange, in full colour: nobody greys out mid-blow
     const moving = a.walk > 0;
     const frame = frames[(Math.floor(now / 420) + u.id) % frames.length];
     const w = frame[0].length, h = frame.length;
@@ -183,10 +217,22 @@ export class Stage {
       const k = q.t / q.dur, rise = q.big ? ease.outBack(Math.min(1, k * 3)) * 10 : ease.outCubic(k) * 8;
       const jit = q.big && k < 0.25 ? (Math.floor(q.t / 30) % 2 ? 1 : -1) : 0;
       if (k > 0.8 && Math.floor(q.t / 40) % 2) continue; // blink out
+      const [zx, zy] = this.zoomed(q.x, q.y), x = zx + this.cam.x, y = zy + this.cam.y; // the numbers sit where the zoomed field puts the unit
+      if (q.size === 2) { bigText(p, q.text, Math.round(x) + jit, Math.round(y - rise * 1.4), q.col); continue; }
       const w = HM.textWidth(q.text);
-      HM.text(p, q.text, Math.round(q.x - w / 2) + jit, Math.round(q.y - rise), q.col, 'K');
+      HM.text(p, q.text, Math.round(x - w / 2) + jit, Math.round(y - rise), q.col, 'K');
     }
   }
+}
+
+/** text at twice the size, centred on x, ringed all round in ink so it reads over anything (damage numbers) */
+function bigText(p, text, x, y, col) {
+  const w = HM.textWidth(text), t = new HM.Pix(w + 2, 11);
+  HM.text(t, text, 1, 1, col);
+  const o = new HM.Pix(w + 2, 11);
+  for (let j = 0; j < 11; j++) for (let i = 0; i < w + 2; i++) if (t.get(i, j)) o.set(i, j, t.get(i, j)); else if ([[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1]].some(([dx, dy]) => t.get(i + dx, j + dy))) o.set(i, j, 'K');
+  const X = Math.round(x - w - 1), Y = Math.round(y - 18);
+  for (let j = 0; j < 11; j++) for (let i = 0; i < w + 2; i++) { const c = o.get(i, j); if (c) p.rect(X + i * 2, Y + j * 2, 2, 2, c); }
 }
 
 /** the sides' colours: the company in lapis, its enemies in ember red, the spent in grey (art/pal.js) */
