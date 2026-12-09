@@ -303,7 +303,7 @@ const CITY = {
     [null, 'Through the gate, the city is very quiet. Grass grows in the joints of the flagstones, and the joints are gold.'],
     ['garran', "Somebody's lit every lamp."],
     ['wren', "Somebody's still lighting them."],
-    [null, 'Down the west street the stones dip into a long pool of still water, and the doors along it stand in it up to their sills.'],
+    [null, 'Down the west street the doors stand in a long pool of still water, up to their sills.'],
   ]),
   npcs: [
     { id: 'lamplighter', name: 'the lamplighter', npc: true, at: RING[0], route: RING, pace: 650, draw: drawLamplighter,
@@ -313,16 +313,13 @@ const CITY = {
         if (f.wick === 'broken') return [[null, 'The lamplighter is on its round. It does not lift its pole to Wren any more. It does not stop, either.']];
         if (f.lit) return [[null, 'The lamplighter is on its round. As it passes, it lifts its pole to Wren, the way a man lifts his hat.']];
         if (f.glass) return [
-          [null, 'Wren holds out the lamp-glass. The lamplighter looks at it for a long moment, and does not take it.'],
-          [null, 'It points its pole at the dark lamp again, and then, very slightly, at Wren.'],
+          [null, 'Wren holds out the lamp-glass. The lamplighter does not take it. It points at the dark lamp, and then, very slightly, at Wren.'],
           ['wren', "...I'm to do it myself."],
         ];
         if (f.lampq) return [[null, 'The lamplighter points its pole at the dark lamp again, with enormous patience.']];
         return [
-          [null, 'The lamplighter stops. Its face is a smooth bronze oval with two small lights in it. It regards Wren for a long moment.'],
-          [null, 'Then it lifts its pole and points, down the east street, at the one dark lamp in the city.'],
-          ['wren', '...You want it lit?'],
-          [null, 'It goes back to its round. It seems to feel that settles it.'],
+          [null, 'The lamplighter stops: a bronze oval of a face, two small lights in it. It points its pole at the one dark lamp in the city.'],
+          [null, 'Then it goes back to its round. It seems to feel that settles it.'],
           c.w.has('corlis') ? ['corlis', "It's given us a job. I've never been given a job by a lamp-post before."] : ['garran', "I've had worse orders from better-looking officers."],
         ];
       },
@@ -332,127 +329,110 @@ const CITY = {
     { id: 'well', name: 'the well', at: [[13, 9], [14, 9], [13, 10], [14, 10]], lines: (c) => (c.found.echo ? [
       [null, "The well. Wren doesn't say anything down it this time. Some things you only say once."],
     ] : [
-      [null, 'The well is wide enough to drive a cart round, and so deep the dark at the bottom looks solid.'],
-      [null, 'Round its lip, worn into the stone, are hollows where hands have rested: hundreds of them, side by side, all the way round.'],
-      ['wren', '(down the well) Wren.'],
-      [null, 'It comes back from very far down in a hundred voices, all of them quite sure of it.'],
-      c.w.has('tamsin') ? ['tamsin', "That isn't an echo. An echo comes back once, and it isn't sure of anything."] : ['maud', '...Say something else.'],
-      c.w.has('tamsin') ? null : ['wren', 'No. I think it heard me.'],
+      [null, 'The well is wide enough to drive a cart round, and its lip is worn into hand-hollows: hundreds of them, all the way round.'],
+      [null, 'Wren says her name down it. It comes back from very far down in a hundred voices, all of them quite sure of it.'],
+      c.w.has('tamsin') ? ['tamsin', "That isn't an echo. An echo comes back once, and it isn't sure of anything."] : ['wren', '...I think it heard me.'],
     ]), after: (c) => { c.found.echo = 1; } },
     { id: 'wheel', name: 'the iron wheel', at: [[16, 9]], lines: (c) => {
       const first = !c.found.wheeled, out = c.found.flow ? [
-        [null, 'Wren leans on the wheel and it turns back the way it came, easier this time.'],
-        [null, 'The east channel gurgles and runs dry. Behind the company, the water comes back up the street of doors, quietly, to the sills.'],
+        [null, 'The wheel turns back, easier this time. The east channel runs dry, and the water comes back up the street of doors to the sills.'],
       ] : [
-        [null, first ? (c.s >= 2 ? "An iron wheel, black and without a fleck of rust, its spokes cast in one piece with the hub: twin to the sluice-wheel on Greywater's sea wall." : 'An iron wheel, black and without a fleck of rust, its spokes cast in one piece with the hub. It is cold, and it has not moved in a very long time.') : 'The iron wheel. Wren puts her shoulder to it.'],
-        first ? ['wren', 'Garran. Help me turn it.'] : null,
-        [null, 'Under the plaza something heavy shifts. The pool in the west street begins to sink, gurgling away under the stones, and the street of doors comes up out of it, wet and shining.'],
-        [null, 'On the east side of the plaza, an empty stone channel fills from end to end. The water has to go somewhere.'],
+        [null, first ? (c.s >= 2 ? "An iron wheel, black, without a fleck of rust: twin to the sluice-wheel on Greywater's sea wall. Wren and Garran lean on it." : 'An iron wheel, black, without a fleck of rust, unmoved in a very long time. Wren and Garran lean on it.') : 'The iron wheel. Wren puts her shoulder to it.'],
+        [null, 'Under the plaza something shifts. The west street drains away under the stones, and on the east side a dry stone channel fills.'],
       ];
       if (first && !c.found.weir) out.push(
-        [null, 'Far below, something else grinds in the river. From the edge of the valley the company watches a stone weir rise out of the Hollow, straight across into Crownfall vale.'],
-        ['garran', "A road into the vale that doesn't go past the Spine. Nobody has walked it in a thousand years."],
-        ['maud', "Then nobody's kept the far end of it either. Whatever lives over there will be glad of the company."]);
+        [null, 'Far below, something grinds in the river: a stone weir rises out of the Hollow, straight across into Crownfall vale.'],
+        ['garran', "A road into the vale that doesn't go past the Spine. Nobody has walked it in a thousand years."]);
       return out;
     }, after: (c, I) => { c.found.flow = c.found.flow ? 0 : 1; c.found.wheeled = 1; c.found.weir = 1; flow(I, c.found.flow); I.repaint(); } },
     { id: 'benches', name: 'a stone bench', at: [[10, 8], [17, 8], [10, 11], [17, 11]], lines: () => [
-      [null, 'Stone benches all round the well, and every one of them faces inward, towards it. Nobody built a bench here to look at the view.'],
-      ['ansel', 'People sat here to listen to each other. Or to the well. I am not sure they would have seen a difference.'],
+      [null, 'Stone benches round the well, every one facing inward. Nobody built a bench here to look at the view.'],
+      ['ansel', 'People sat here to listen to each other, or to the well. I am not sure they saw a difference.'],
     ] },
     { id: 'lamps', name: 'a lamp', at: LAMPS, lines: () => [
-      [null, 'A lamp on a bronze post, burning in broad daylight. The glass is clean. Someone cleans it.'],
-      [null, 'A moth is asleep on the glass. From the dust on it, it has been asleep there for some years, and is in no hurry.'],
+      [null, 'A lamp on a bronze post, burning in daylight, its glass clean. A moth has been asleep on it for some years, and is in no hurry.'],
     ] },
     { id: 'dark', name: 'the dark lamp', at: [[23, 8]], lines: (c) => (c.found.lit ? [
       [null, 'The lamp by the stone door burns like all the others now. It is impossible to tell which one was dark.'],
     ] : c.found.glass ? [
-      [null, 'Wren reaches up and fits the lamp-glass into the empty frame. It goes in with a small, satisfied click, as if it had been waiting for its own sound.'],
-      [null, 'Out on its round, the lamplighter stops. It crosses the plaza, lifts its pole to the lamp, and the wick catches.'],
-      [null, 'The stone door beside it slides open, with a sound like a breath let out.'],
+      [null, 'Wren fits the lamp-glass into the empty frame. It goes in with a small, satisfied click.'],
+      [null, 'The lamplighter crosses the plaza and lifts its pole. The wick catches, and the stone door beside it slides open.'],
       ['garran', 'Twelve years in a march full of secrets, and the one door that opens only wanted its lamp mended.'],
     ] : [
-      [null, 'The only dark lamp in the city. Its glass is gone. What is left of it has been swept into a tidy heap at the foot of the post.'],
+      [null, 'The only dark lamp in the city. Its glass is gone, and what is left has been swept into a tidy heap at the foot of the post.'],
       c.found.lampq ? ['wren', 'Somebody broke it. Somebody else swept it up. A whole glass has to be somewhere.'] : null,
     ]), after: (c, I) => { if (c.found.glass && !c.found.lit) { c.found.lit = 1; I.grid[9][24] = 'd'; I.repaint(); } } },
     { id: 'door', name: 'a stone door', at: [[24, 9]], when: (c) => !c.found.lit, lines: () => [
-      [null, 'A door of solid stone banded with bronze, with a lamp carved over it. It has no handle, no keyhole and no name.'],
+      [null, 'A stone door banded with bronze, a lamp carved over it. No handle, no keyhole, no name.'],
       ['maud', "Doors like that open for whoever they're for. Knocking won't help."],
     ] },
     { id: 'lintel', name: 'the hall door', at: [[12, 5], [14, 5]], lines: (c) => [
-      [null, 'Over the hall door a name has been cut away: not smashed, but chiselled out letter by letter, smooth as a healed scar.'],
-      c.w.has('tamsin') ? ['tamsin', "Every lintel in the city, the same. People who knew how to cut stone, taking their time. They wanted it forgotten, and they couldn't bring themselves to knock it down."] : ['ansel', 'Every lintel in the city is the same. Whoever did it took great care. Whoever did it was sorry.'],
+      [null, 'Over the hall door a name has been chiselled out letter by letter, smooth as a healed scar.'],
+      c.w.has('tamsin') ? ['tamsin', "Every lintel in the city, the same: cut out with care. They wanted it forgotten, and couldn't bring themselves to knock it down."] : ['ansel', 'Every lintel in the city is the same. Whoever did it took great care. Whoever did it was sorry.'],
     ] },
     { id: 'feast', name: 'a long table', at: [[12, 3], [13, 3], [14, 3], [15, 3]], lines: () => [
-      [null, 'A long table in the roofless hall, set for a meal: bowls, cups, a loaf, a jug. All of it stone. Somebody carved every last crumb.'],
-      [null, 'Under the bench there is a cat, asleep, also stone. Whoever carved it had loved that cat very much.'],
+      [null, 'A long table in the roofless hall, set for a meal: bowls, cups, a loaf, a jug, all stone. Somebody carved every last crumb.'],
+      [null, 'Under the bench sleeps a cat, also stone. Whoever carved it had loved that cat very much.'],
     ] },
     { id: 'loom', name: 'a loom', at: [[4, 4]], lines: () => [
-      [null, "A loom of old wood, with a cloth half woven on it: deep blue, scattered with small stars. Whoever was weaving it stopped in the middle of a row."],
-      ['maud', "That's the sky over the march in winter. There's the Plough. There's the Kettle. ...What's that one?"],
-      [null, "There is a bright star on the cloth that is not in any sky Maud knows, low over a crowd of tiny figures. The thread for it is gold."],
+      [null, 'A loom with a cloth half woven: deep blue, scattered with small stars. The weaver stopped in the middle of a row.'],
+      ['maud', "That's our winter sky. There's the Plough. There's the Kettle. ...What's that one?"],
+      [null, 'A bright star in gold thread, low over a crowd of tiny figures. It is in no sky Maud knows.'],
     ] },
     { id: 'jars', name: 'a shelf of jars', at: [[22, 3], [23, 3]], lines: () => [
-      [null, 'A kitchen shelf, every jar on it labelled, and every label scraped off. One jar still has something in it.'],
-      ['maud', '(sniffing) Honey. A thousand years old and still honey. Bees know what they are about.'],
+      [null, 'Shelves of jars, every label scraped off. One still holds honey: a thousand years old, and still honey.'],
+      ['maud', 'Bees know what they are about.'],
     ] },
     { id: 'harp', name: 'a harp', at: [[23, 14]], lines: () => [
-      [null, 'A harp cut from a single block of stone, with no strings. When the wind comes over the mountain it plays anyway: one low note, then another.'],
+      [null, 'A stone harp with no strings. When the wind comes over the mountain it plays anyway: one low note, then another.'],
       ['ansel', 'It is a tune. Give it a hundred years and we would hear the end of it.'],
     ] },
     { id: 'chalk', name: 'chalk on the wall', at: [[2, 14], [2, 13]], lines: () => [
-      [null, "Chalk drawings on the wall at a child's height: a house, a dog, a lamplighter with a smile drawn on its face, and a crowd round a well with every mouth open."],
+      [null, "Chalk at a child's height: a house, a dog, a lamplighter with a smile drawn on, and a crowd round a well with every mouth open."],
       ['wren', 'Somebody liked the lamplighter.'],
     ] },
     { id: 'bed', name: 'a little bed', at: [[5, 15]], lines: (c) => (c.found.glass ? [
       [null, 'The little bed-shelf. The blanket lies folded over nothing now.'],
     ] : [
-      [null, 'A stone bed-shelf, too small for anyone grown. On it, wrapped in a blanket that has worn to lace, is a lamp-glass, whole.'],
-      ['wren', 'Somebody was keeping this safe.'],
-      [null, c.found.lampq ? 'It is exactly the size of the empty frame on the dark lamp. Wren takes it, and folds the blanket back the way it was.' : 'Wren takes it, and folds the blanket back the way it was.'],
+      [null, 'A stone bed-shelf, too small for anyone grown. On it, wrapped in a blanket worn to lace, is a lamp-glass, whole.'],
+      [null, c.found.lampq ? "Somebody kept it safe. It is just the size of the dark lamp's empty frame. Wren takes it, and folds the blanket back." : 'Somebody kept it safe. Wren takes it, and folds the blanket back the way it was.'],
       [null, '(Wren carries the lamp-glass.)'],
     ]), after: (c) => { c.found.glass = 1; } },
     { id: 'plate', name: 'a bronze plate', at: [[25, 7]], when: (c) => !!c.found.lit, lines: (c) => (c.w.has('tamsin') && (c.save.record || {}).head ? [
       [null, 'A bronze plate on the lamp-house wall, with one word on it in the old letters.'],
-      ['tamsin', "...That word again. The one round the crown at Crownfall. 'The one who is answered'."],
-      ['tamsin', "On a giant's head in the vale, and here on a lamp-house door. Wherever this word was cut, somebody expected to be asked something."],
+      ['tamsin', "...That word again, from the crown at Crownfall: 'the one who is answered'. Wherever it's cut, somebody expected to be asked."],
     ] : c.w.has('tamsin') ? [
       [null, 'A bronze plate on the lamp-house wall, with one word on it in letters nobody uses any more.'],
-      ['tamsin', "That's the old tongue, the one only the coronation rite still uses. I know this word. The rite uses it for 'king'."],
-      ['tamsin', "But it's built wrong for king. It's passive. It means something like 'the one who is answered'."],
-      ['wren', 'Answered by who?'],
-      ['tamsin', "The plate doesn't say. Plates never do."],
+      ['tamsin', "Old tongue. Only the coronation rite still uses it, and the rite uses this word for 'king'. But it's built wrong for king."],
+      ['tamsin', "It's passive: 'the one who is answered'. Answered by who, the plate doesn't say. Plates never do."],
     ] : [
       [null, 'A bronze plate on the lamp-house wall, with one word on it in letters nobody uses any more.'],
       ['maud', "Nobody can read it. It looks like a word somebody was proud of, though."],
     ]), after: (c) => { if (c.w.has('tamsin')) note(c.save, 'plate'); } },
     { id: 'lantern', name: 'a bronze lantern', at: [[26, 9]], when: (c) => !!c.found.lit && !c.found.lamp, lines: () => [
-      [null, "On a hook in the lamp-house hangs a small lantern of green bronze: the lamplighter's spare, with a flame in it that needs no feeding."],
-      ['wren', 'Is this for us?'],
-      [null, 'Out in the street, the lamplighter lifts its pole once. It might be a yes.'],
-      [null, "(Whoever carries the Lamplighter's Lantern sees what is hidden. On the march, the company sees further, and finds roads nobody else can see. In battle, the bearer finds what is hidden within 3 tiles.)"],
+      [null, "On a hook hangs a small green-bronze lantern, the lamplighter's spare. Out in the street, the lamplighter lifts its pole once."],
+      [null, '(Its bearer sees what is hidden: on the march, further, and roads nobody else can see; in battle, hidden things within 3 tiles.)'],
     ], after: (c, I) => { c.found.lamp = 1; if (c.save) { c.save.got = c.save.got || {}; if (!c.save.got.lantern) { c.save.got.lantern = 1; I.say([stow(c.save, 'lantern')]); } } I.repaint(); } },
     // under the lamp-house: the wick-room, and its keepers (an optional battle, game.js wickRoom)
     { id: 'stair', name: 'a stair going down', at: [[25, 10]], when: (c) => !!c.found.lit, lines: (c) => (c.found.deep >= 3 ? DEEP.finished : c.found.wick && c.descent ? [
-      ...(c.found.wick === 'lit' ? [[null, 'The wick-room. Every lamp in it burns now. The bronze keepers stand in their alcoves, and as Wren passes on the stair, each of them bows.']]
-        : [[null, 'The wick-room. Its lamps burn, and its keepers lie where they fell. The dust has not been swept. Nothing here has been swept in a very long time.']]),
+      ...(c.found.wick === 'lit' ? [[null, 'The wick-room. Every lamp in it burns now, and as Wren passes on the stair, each keeper in its alcove bows.']]
+        : [[null, 'The wick-room. Its lamps burn, and its keepers lie where they fell. Nothing here has been swept in a very long time.']]),
       ...DEEP.stair[1],
     ] : c.found.wick === 'lit' ? [
-      [null, 'The wick-room. Every lamp in it burns now. The bronze keepers stand in their alcoves, and as Wren passes on the stair, each of them bows.'],
+      [null, 'The wick-room. Every lamp in it burns now, and as Wren passes on the stair, each keeper in its alcove bows.'],
     ] : c.found.wick === 'broken' ? [
-      [null, 'The wick-room. Its lamps burn, and its keepers lie where they fell. The dust has not been swept. Nothing here has been swept in a very long time.'],
+      [null, 'The wick-room. Its lamps burn, and its keepers lie where they fell. Nothing here has been swept in a very long time.'],
     ] : [
-      [null, 'Behind the lantern hook a stair goes down into the rock, and the dark at the bottom of it is the first real dark in the city.'],
-      [null, 'Down there something of bronze is standing very still among cold lamps. More than one something.'],
-      ['garran', "Keepers. Like the lamplighter, but they've not been given a job in a long while. They'll not thank us for waking them."],
-      c.w.has('tamsin') ? ['tamsin', 'Those lamps are wicks for the whole city. Light them and I think the keepers would stand aside. Break the keepers and the lamps will light anyway, eventually.'] : ['ansel', 'There are lamps down there, unlit. I think that is what they are keeping.'],
+      [null, 'Behind the lantern hook a stair goes down into the first real dark in the city. Bronze things stand down there among cold lamps.'],
+      ['garran', "Keepers. Like the lamplighter, but not given a job in a long while. They'll not thank us for waking them."],
+      c.w.has('tamsin') ? ['tamsin', 'Those are the city\'s wicks. Light them and I think the keepers stand aside. Break the keepers and the lamps light anyway, in time.'] : ['ansel', 'There are lamps down there, unlit. I think that is what they are keeping.'],
     ]), after: (c, I) => { const items = c.descent ? c.descent() : !c.found.wick && c.guardian ? [['go down to the wick-room', () => c.guardian()], ['not yet', () => {}]] : null; if (items) I.menu = { i: 1, items }; } },
     { id: 'overlook', name: 'the overlook', at: [[1, 9], [1, 10]], lines: (c) => (c.found.overlook ? [
       [null, 'The overlook. The march lies open below, as far as the sea.'],
     ] : [
-      [null, 'At the end of the west street the city stops at a stone rail, and beyond it the mountain falls away.'],
-      [null, 'From here the whole north of the march lies open: Hollowmarch in its woods, the shine of the Hollow, the fords, the hills where the shrines are, and the vale beyond the river.'],
-      ['wren', 'It looks smaller from up here.'],
-      ['garran', "Everything does. That's why kings like high places."],
+      [null, 'At the end of the west street the city stops at a stone rail, and the mountain falls away.'],
+      [null, 'Below lies the whole north of the march: Hollowmarch in its woods, the shine of the Hollow, the fords, the shrine hills, the vale.'],
+      ['garran', "Everything looks smaller from up here. That's why kings like high places."],
       [null, "(The company's map fills in.)"],
     ]), after: (c) => { if (!c.found.overlook) { c.found.overlook = 1; reveal(c.save, 0, 0, 55, 24); } } },
   ],
@@ -537,71 +517,61 @@ const COURT = {
   setup(I, c) { c.found.court = 1; },
   onEnter: (c) => { c.found.courtIn = 1; },
   intro: (c) => (c.found.courtIn ? [] : [
-    [null, 'At the foot of the stair is a hall of living wood, lamp-lit and crowded: the court of the Hollow Folk. The court does not look surprised to see the company. Several people look as if they had been expecting it a little sooner.'],
-    ...(c.found.cartLost ? [[null, 'At the end of the long table five places are laid, with bread at each of them, and nobody sits there. Nobody explains. The door opened for the company anyway: it fought for them.']] : []),
+    [null, 'The stair ends in a lamp-lit hall of living wood, crowded: the court of the Hollow Folk. Nobody looks surprised to see the company.'],
+    ...(c.found.cartLost ? [[null, 'Five places at the long table are laid with bread, and nobody sits there. The door opened anyway: the company fought for them.']] : []),
   ]),
-  exitLines: (c) => { if (c.found.courtOut) return null; c.found.courtOut = 1; return [[null, 'When the company climbs back out of the oak, the moon is further along than it should be. The green door has gone back to being bark.'], ['garran', 'How long were we down there?'], ['wren', 'One song. Ansel says one song.']]; },
+  exitLines: (c) => { if (c.found.courtOut) return null; c.found.courtOut = 1; return [[null, 'Climbing out of the oak, the company finds the moon further along than it should be. The green door has gone back to being bark.'], ['garran', 'How long were we down there?'], ['wren', 'One song. Ansel says one song.']]; },
   npcs: [
     { id: 'reed', name: 'the reed-cutter', npc: true, at: [12, 2], flip: true, draw: folk('mender', REED), lines: (c) => (c.found.bread ? [
       [null, '"Eat," says the reed-cutter. "You always look as if you are about to walk somewhere."'],
     ] : [
-      [null, 'The reed-cutter from the Sunken Hand rises from the throne steps. "You brought our children home up the forest road. We pay our debts."'],
+      [null, '"You brought our children home up the forest road," says the reed-cutter, rising from the throne steps. "We pay our debts."'],
       ['wren', "We didn't do it to be paid."],
       [null, '"That is why it is a debt and not a bargain." She fills the company\'s packs with bread that is still warm, and stays warm.'],
       [null, '(The company\'s packs are full.)'],
     ]), after: (c) => { if (!c.found.bread) { c.found.bread = 1; c.save.stores = 8; } } },
     { id: 'child', name: 'a Hollow Folk child', npc: true, at: [6, 9], draw: (c, X, Y, now, n) => { c.fillStyle = 'rgba(31,28,42,0.4)'; c.fillRect(X + 4, Y + 13, 8, 2); HM.blit(c, CHILD, X + 2, Y + 2 - (((now / 380) | 0) % 2), { flip: n.flip }); },
       lines: (c) => (c.found.reed2 ? [[null, 'The child waves from under a table, and goes back to eating somebody else\'s honey.']] : [
-        [null, "One of the children from the Ferrier's cart. She has grown a whole inch since, or the court has made her feel she has."],
-        [null, "She puts a twist of reed in Wren's hand and runs off before Wren can say anything at all."],
+        [null, "One of the children from the Ferrier's cart, an inch taller. She puts a twist of reed in Wren's hand and runs off before Wren can speak."],
       ]), after: (c) => { c.found.reed2 = 1; } },
     { id: 'folk', name: 'one of the Hollow Folk', npc: true, at: [7, 8], draw: folk('archer'), lines: () => [
-      [null, '"You are the ones from the oak with the very small door," says a Hollow Folk man. "We made it small so that people would have to mean it."'],
+      [null, '"You are the ones from the oak with the very small door," says a Hollow Folk man. "We made it small so people would have to mean it."'],
     ] },
     { id: 'folk2', name: 'one of the Hollow Folk', npc: true, at: [14, 8], flip: true, draw: folk('archer'), lines: () => [
-      [null, 'A Hollow Folk woman is counting the bread rolls on the table, losing count, and starting again, with every sign of enjoying it.'],
-      [null, '"Counting is the best thing there is," she says. "You find out what you have."'],
+      [null, '"Counting is the best thing there is," says a Hollow Folk woman, losing count of the rolls again. "You find out what you have."'],
     ] },
     { id: 'fiddler', name: 'the fiddler', npc: true, at: [15, 11], flip: true, draw: folk('duelist', FIDDLE), lines: () => [
-      [null, "A Hollow Folk fiddler is playing a tune that goes round and round. It is the tune Maud's mother hums over the washing."],
+      [null, "A Hollow Folk fiddler is playing a tune that goes round and round: the tune Maud's mother hums over the washing."],
       ['maud', "...She never said where she got it."],
       ['ansel', 'I have been dancing to it for one song. I am told it has been most of an hour.'],
     ] },
   ],
   things: [
     { id: 'throne', name: 'the throne', at: [[10, 2], [11, 2]], lines: (c) => [
-      [null, 'A throne of living roots, grown rather than made. On the seat is a basket of bread, still warm.'],
-      [null, 'Hollow Folk come and go, take a roll, and sit on the steps to eat it. Nobody bows. Somebody passes the butter.'],
-      ['garran', 'Who sits on it?'],
-      [null, '"Whoever is hungry," says the reed-cutter. "That is what it is for."'],
+      [null, 'A throne of living roots, with a basket of warm bread on the seat. Hollow Folk take a roll and sit on the steps to eat it. Nobody bows.'],
+      [null, 'Garran asks who sits on it. "Whoever is hungry," says the reed-cutter. "That is what it is for."'],
       c.w.has('tamsin') ? ['tamsin', "I would give a great deal to know if they have ever argued about that."] : null,
     ] },
     { id: 'cords', name: 'the counting wall', at: [[3, 3], [4, 3], [5, 3]], lines: () => [
-      [null, 'A wall of hanging cords, thousands of them, every one knotted. Each knot is a person: everyone ever born in the march, and a few who came to it.'],
-      [null, 'Low on one cord there is a knot of silver thread, tied later than the knots round it.'],
-      ['wren', "That's me."],
-      [null, 'Beside it is a plain knot in grey wool, tied the same night. Garran looks at it for a long time and says nothing at all.'],
+      [null, 'A wall of hanging cords, every one knotted. Each knot is a person: everyone ever born in the march, and a few who came to it.'],
+      [null, 'Low on one cord is a knot of silver thread, tied later than the knots round it. Wren knows it at once: it is her.'],
+      [null, 'Beside it, tied the same night, a plain knot in grey wool. Garran looks at it for a long time and says nothing at all.'],
       [null, '"We told you," says the reed-cutter. "The forest still counts you."'],
     ] },
     { id: 'pool', name: 'the pool', at: [[16, 3], [17, 3], [16, 4], [17, 4]], lines: () => [
-      [null, "A still pool in the floor of the hall. The night sky is in it, upside down, and the King's Star is in it too, much nearer than it is outside."],
-      ['wren', "It's nearer in there."],
+      [null, "A still pool in the floor. The night sky is in it, upside down, and the King's Star much nearer than it is outside."],
       [null, '"Everything is nearer in there," says a Hollow Folk child. "That is why we don\'t swim in it."'],
     ] },
     { id: 'tables', name: 'a long table', at: [[8, 7], [8, 8], [8, 9], [13, 7], [13, 8], [13, 9]], lines: () => [
-      [null, 'Long tables of root-wood. The bread is warm, the honey comes in thimbles, and a green jug refills itself whenever nobody is looking at it.'],
-      ['maud', "I'm taking the jug."],
-      [null, 'The jug declines to be taken.'],
-      [null, 'The far table is not root-wood. It is a single pole of black oak, longer than the hall is wide, laid on trestles, with rings of black copper along it where something was once tied on. The Hollow Folk put the honey on it.'],
-      ['ansel', 'It was made to be carried in front of somebody. Now it is carried by nobody, and holds the honey. I prefer it this way.'],
+      [null, 'Root-wood tables. The honey comes in thimbles, and a green jug refills itself when nobody looks. It declines to be taken by Maud.'],
+      [null, 'The far table is one pole of black oak, longer than the hall is wide, ringed with black copper where something was once tied on.'],
+      ['ansel', 'It was made to be carried in front of somebody. Now it carries the honey. I prefer it this way.'],
     ] },
     { id: 'notyet', name: 'a round green door', at: [[21, 8]], replay: true, lines: (c) => (c.found.departed ? [
       [null, 'The round green door. Under the NOT YETs, in fresh paint, one word, large: NOW.'],
-      ['wren', 'Where does it go?'],
       [null, '"Home," says the reed-cutter. "Ours. The village the census forgot. There are men with torches in its wood tonight."'],
     ] : [
       [null, 'A round green door at the deep end of the hall. On it, in letters that get smaller as they go: NOT YET. NOT YET. NOT YET. not yet.'],
-      ['wren', 'When?'],
       [null, '"When the Star is up," says the reed-cutter, "and you have the right question." She will not say which question.'],
     ]), after: (c) => { if (c.found.departed && c.go) { c.found.hwVia = c.found.hwVia || 'door'; c.go('hollowwood'); } } },
   ],

@@ -24,12 +24,12 @@ export const WARES = [
   { id: 'gale', price: 500, at: 1, says: 'The College sends me these to sell. I do not ask how they get here.' },
   { id: 'thunder', price: 650, at: 1, says: 'Loud. Hits hard. Misses often. Like my brother.' },
   { id: 'elixir', price: 450, at: 1, says: 'One flask, all your blood back. Do not ask what is in it.' },
-  { id: 'wardlance', price: 1300, at: 2, says: "Out of Vantry's armoury. Your tenants carted it up here to sell me, which I'm told is called restitution. A marshal's lance. The marshal won't want it back." },
+  { id: 'wardlance', price: 1300, at: 2, says: "Out of Vantry's armoury; your tenants sold it me, which I'm told is restitution. A marshal's lance. The marshal won't want it back." },
   { id: 'insignia', price: 2500, at: 2, one: true, says: "My own. I kept it twelve years for the day somebody deserved it. Pay me what it's worth and decide that for yourself." },
 ];
 const UNIQUE = new Set(['oathblade', 'gilded', 'lamplight', 'mercy', 'refusal', 'sovereign', 'insignia']); // never bought back
 /** after the fords, before Greywater: Hob tells the company the one thing worth knowing about Vantry (the tenth pass) */
-const HOB_ON_VANTRY = [['Hob Pellam', "Greywater, is it. Vantry pays his garrison by the hour, in that new coin of his. Men fight hard standing next to the man who pays them."],
+const HOB_ON_VANTRY = [['Hob Pellam', "Greywater, is it. Vantry pays his garrison by the hour, in his new coin. Men fight hard beside the man who pays them."],
   ['Hob Pellam', "Draw them off him and they're just tired men in the rain. That's not advice. Advice costs extra."]];
 export const priceOf = (id) => (WARES.find((w) => w.id === id) || {}).price || 300;
 export const sellPrice = (id) => Math.floor(priceOf(id) / 2);
@@ -44,7 +44,7 @@ export class Shop {
   }
   greeting() {
     const fresh = WARES.filter((w) => w.at === this.stage && w.at > 0);
-    return fresh.length ? `New on the wall since you were last in: ${fresh.map((w) => nameOf(w.id)).join(', ')}. Look, don't touch. Unless you're buying.` : "Coin on the counter, and point. I don't haggle; I was a quartermaster.";
+    return fresh.length ? `New on the wall since you were last in: ${fresh.map((w) => nameOf(w.id)).join(', ')}. Look, don't touch.` : "Coin on the counter, and point. I don't haggle; I was a quartermaster.";
   }
   wares() { return WARES.filter((w) => w.at <= this.stage && !(w.one && this.save.bought[w.id])); }
   sellable() { return this.save.packs.map((it, k) => [it, k]).filter(([it]) => canSell(it)); }

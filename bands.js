@@ -46,7 +46,7 @@ export const PEOPLE = {
     // the road home from the fords, at dusk: the first fight the company can end without winning it
     ambush: {
       intro: [
-        [null, "On the road home, in the dusk, three of Odo Brask's foragers step out of the hedge with their spears levelled. They were at the fords. They ran."],
+        [null, "On the road home at dusk, three of Odo Brask's foragers step out of the hedge, spears levelled. They were at the fords. They ran."],
         ['maud', "That's Jory Pask. Weaver's son from the ford hamlet. He used to sell me thread."],
         ['Jory Pask', "Your packs. Put them down. Don't make me, Maud. Please don't make me."],
         ['garran', "He's frightened, not cruel. A frightened man needs a reason to stop. Hurt him enough to hear you, Wren, and then give him one."],
@@ -61,7 +61,7 @@ export const PEOPLE = {
     peaceful: true, // nobody draws on Ide Carrow: she is a question, not a fight
     meet: () => [
       [null, "A band on the road to Greywater Point, under a grey rag. They don't chase. They wait."],
-      [null, '"We keep this road," says their captain, a broad woman named Ide Carrow. "The Point pays us in fish. Nobody else ever kept it for them."'],
+      [null, '"We keep this road," says their captain, Ide Carrow. "The Point pays us in fish. Nobody else ever kept it for them."'],
       ['maud', "She's telling the truth. My cousin married into the Point. They sleep easier with her on the road."],
       ['garran', 'By whose leave do you keep it?'],
       [null, '"The Point\'s," says Ide Carrow. "Whose leave do you march by?"'],
@@ -84,8 +84,7 @@ export const PEOPLE = {
       [null, '"And then there was no king to hold it for, Garran Vale. A man has to eat."'],
     ],
     options: [{ label: 'Garran speaks to them', cost: 0, fate: 'joined', lines: () => [
-      ['garran', "There's a march that needs its road held, Bram. It can't pay you much. It'll feed you."],
-      ['garran', "And it won't ask you to do anything you'd be ashamed to tell the old king about."],
+      ['garran', "The march needs its road held, Bram. It can't pay much. It'll feed you, and never ask what you'd be ashamed to tell the old king."],
       [null, 'Bram Tolley looks at Wren for a long moment. Then he takes the rag off his shield.'],
       [null, '"We\'ll hold your road, Sir Garran. And we\'ll see about the rest."'],
     ] }],
@@ -98,8 +97,7 @@ export const PEOPLE = {
     meet: () => [
       [null, 'Grey rags in the old forest, and a cage-cart under the trees. There are children in it. Hollow Folk children.'],
       [null, 'The man they call the Ferrier carries people to the coast and sells them to whoever is buying.'],
-      ['the Ferrier', "Hollowmarch. I've heard of you. You feed deserters and you talk to bandits."],
-      ['the Ferrier', "Everybody sells somebody, girl. Your Crown sold the march for a tithe. Vantry sells the roads. I sell what nobody bothered to count."],
+      ['the Ferrier', "Everybody sells somebody, girl. The Crown sold the march for a tithe; Vantry sells roads. I sell what nobody bothered to count."],
       ['wren', 'Open the cart.'],
       ['the Ferrier', 'Make me an offer.'],
       ['wren', 'No.'],
@@ -108,10 +106,10 @@ export const PEOPLE = {
     // the fight is about the cart: it stands behind his line, and anyone who reaches it can open it
     cart: {
       at: [18, 8], title: 'The cage-cart',
-      text: "Five Hollow Folk children, very quiet, the way children are when being quiet is all they have left. The lock is a cheap one. Nailed inside the cart is a tally-stick with an ash-grey handprint burned into it.",
+      text: "Five Hollow Folk children, quiet as children are when quiet is all they have left. Nailed inside: a tally-stick, an ash-grey handprint.",
       intro: [['garran', "The cart, Wren. If it goes, it goes to the coast, and nobody finds it again."], ['wren', 'Then somebody gets to the cart. Everyone else, keep him busy.']],
       goal: 'Fell the Ferrier, or rout the band. The cage-cart is behind his line: anyone who reaches it can open it. Wren commands: if Wren falls, the company falls back.',
-      opened: [[null, 'By the time the Ferrier falls, the children are out of the cart and up a tree. They will not come down for anyone except Ansel, and then all at once.']],
+      opened: [[null, 'By the time the Ferrier falls, the children are out of the cart and up a tree. They come down for nobody but Ansel, then all at once.']],
       // not reached: the battle is still won, and the children are still gone. The march remembers (found.cartLost):
       // the reed-cutter's bank (march.js hand), the camp after (company.js ferrier), the court under the leaves (rooms.js)
       shut: [
@@ -130,7 +128,7 @@ export const PEOPLE = {
     leader: { name: 'Marta Quell', cls: 'rider' }, troops: ['duelist', 'archer', 'warden', 'duelist'],
     meet: () => [
       [null, 'A line of carts with spears on top. Pennants, with their families inside: grandmothers, babies, a crate of geese.'],
-      [null, '"Our lord died in the eighth year," says Marta Quell, "and his heir sold the land out from under us. We take what we need to get through. We\'re sorry about it."'],
+      [null, '"Our lord died in the eighth year," says Marta Quell, "and his heir sold the land from under us. We take what we need. We\'re sorry."'],
       ['ansel', "She means it. That doesn't make the farms they take from less hungry."],
     ],
     options: [{ label: 'give them food, send them to Wennick', cost: 3, fate: 'sent', lines: () => [
@@ -150,9 +148,8 @@ export const PEOPLE = {
     leader: { name: 'Petra Voss', cls: 'duelist', items: ['sword', 'vulnerary'] }, troops: ['archer', 'warden', 'rider'],
     meet: () => [
       [null, 'In a sheepfold below the road: four Veyrian soldiers, with the violet cut off their sleeves.'],
-      ['Petra Voss', "Deserters. The princess hangs looters, and we looted. We know every sheep-track in this vale. Feed us and we go over the hills. Pay us, and we'll fight her beside you when she comes."],
-      ['maud', 'Their own side?'],
-      ['Petra Voss', 'Our side hangs us. That makes you our side, at the right price.'],
+      ['Petra Voss', "Deserters. The princess hangs looters, and we looted. Feed us and we go over the hills by the sheep-tracks."],
+      ['Petra Voss', "Pay us, and we'll fight her beside you. Our side hangs us. That makes you our side, at the right price."],
     ],
     options: [
       { label: 'give them food, let them go over the hills', cost: 2, fate: 'fed', lines: () => [

@@ -39,7 +39,7 @@ export const PEDLAR = {
   lines: (c) => (leads(c).lock ? [
     [null, '"Still here," says the pedlar. "Today I found a spoon and two left boots. They\'re a pair, if you\'re not fussy."'],
   ] : [
-    [null, 'A pedlar in a coat of many patches sits on a barrel by the gate. "Everything here I found this morning. Yesterday is somebody else\'s problem."'],
+    [null, 'A pedlar in a patched coat sits on a barrel by the gate. "All this I found this morning. Yesterday is somebody else\'s problem."'],
     [null, '"The map? Out of a gull\'s nest on the strand cliffs. Somebody inked a door on it where there is no door. ' + MAP_PRICE + ' coin."'],
     coin(c) >= MAP_PRICE ? null : [null, `(The company has ${coin(c)} coin.)`],
   ]),
@@ -118,10 +118,10 @@ export const ROOM = {
       ...(c.w.has('tamsin') ? [
         ['tamsin', 'Forty-one marks. The same as the wheel. It\'s a tide-gauge... no. It\'s counting something that comes back. Days? Years?'],
         ['tamsin', 'The needle\'s on thirty-nine. Somebody wound this. Recently.'],
-        ...(carries(c, 'cog') ? [['tamsin', 'And there\'s a gap in the train behind the dial, the exact size of Dav\'s boy\'s wheel. This clock is missing its heart, and it\'s still keeping time.']] : []),
+        ...(carries(c, 'cog') ? [['tamsin', 'And there\'s a gap behind the dial the exact size of Dav\'s boy\'s wheel. This clock is missing its heart, and still keeping time.']] : []),
       ] : [[null, 'The needle twitches as you watch, as if it were thinking about moving.']]),
     ] },
-    { id: 'post', name: 'a mooring-post', at: [[16, 3]], lines: () => [[null, 'A brass mooring-post, polished bright where ropes have run round it. Fresh hemp fibres in the grooves. Boats come in here, under the cliff.']] },
+    { id: 'post', name: 'a mooring-post', at: [[16, 3]], lines: () => [[null, 'A brass mooring-post, polished where ropes have run. Fresh hemp in the grooves. Boats come in here, under the cliff.']] },
     { id: 'prints', name: 'boot-prints in the silt', at: [[10, 6], [11, 6]], floor: true, step: true, when: (c) => !c.found.lockPrints, lines: (c) => [
       ...(c.w.has('maud') ? [
         ['maud', 'Five sets. Four men and a woman, wet to the knee, carrying cases. In by water, out by the far door.'],
@@ -133,12 +133,12 @@ export const ROOM = {
       [null, 'In the lantern\'s light the wall has a seam. Behind it, on a shelf: a key of green bronze, its bit cut like a wave.'],
       [null, '(The tide-key goes into the packs. What it opens, nobody here knows.)'],
     ] : [
-      [null, 'A wall of the same blue stone. The bright lines in its joints are brighter here than anywhere else in the hall, as if the light were trying to get out.'],
+      [null, 'A wall of the same blue stone. The bright lines in its joints are brightest here, as if the light were trying to get out.'],
     ]), after: (c) => { if (c.found.lamp && !c.found.tidekey) { c.found.tidekey = 1; c.save.packs = c.save.packs || []; c.save.packs.push({ id: 'tidekey', uses: 1 }); } } },
     { id: 'far', name: 'the far door', at: [[17, 2]], lines: (c) => (c.found.lockMet ? [
       [null, 'The far door, out onto the water-stair. The smugglers\' boats are gone.'],
     ] : [
-      [null, 'The far door stands open on a stair cut down to the sea, and a cave-mouth full of daylight. There are voices on the stair, and the knock of a boat against stone.'],
+      [null, 'The far door opens on a stair down to the sea and a cave-mouth full of daylight. Voices on the stair; a boat knocks on stone.'],
     ]), after: (c, I) => { if (!c.found.lockMet || c.found.lockMet === 'paid') { c.found.lockFar = 1; I.leave(); } } },
   ],
 };
@@ -214,7 +214,7 @@ export const LOCKKEEPERS = {
   meet: () => [], options: [],
   talk: { by: 'Maud Fenner', wounded: true, fate: 'joined', lines: [['maud', 'Tansy! Stop it. You\'re going to lose to a girl with a stick and a knight with a bad knee.'], ['Tansy Marrow', '...Fine. FINE. Boys, boats. I\'m going with these idiots.']] },
   win: 'The smugglers break for their boats.',
-  joinedLine: 'The smugglers put up their blades and start loading the wine back into the boats, complaining. Tansy Marrow wades out of the shallows towards the company.',
+  joinedLine: 'The smugglers put up their blades and load the wine back into the boats, complaining. Tansy Marrow wades out towards the company.',
   coin: 120,
 };
 /** her crew, if they were won over before Greywater: up through Vantry's own sluice, on the second turn */

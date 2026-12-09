@@ -21,19 +21,19 @@ export const CARRY = 5; // what one person can carry into a battle (the engine's
 /** things that never go into a battle: they are used between them */
 export const KIT = {
   insignia: { name: 'Old Guard insignia', note: `Promotes a companion of level ${PROMOTE_LEVEL} or more. Used at camp.`,
-    lore: "A tin badge of the old King's Guard, a lance and a lamp: every rank wore it, from the road posts to the king's door. There has been no king to grant rank for twelve years. Whoever pins one on now is deciding that for themselves." },
+    lore: "A tin badge of the old King's Guard, a lance and a lamp, worn by every rank. No king has granted rank in twelve years: whoever pins one on now decides that for themselves." },
 };
 
 /** the company's record: things found that are evidence of something, kept for later (Act II reads them) */
 export const RECORD = {
-  proclamations: { name: 'two proclamations', lore: "Two copies of the proclamation of King Aldren's death, from the Lamp safehouse. One says the ninth night of spring. The other says the twelfth, and is countersigned by the chamberlain, Oswin Thale. Garran says it was the ninth." },
-  tally: { name: 'an ash-grey tally', lore: "Nailed inside the Ferrier's cage-cart: a buyer's tally for five Hollow Folk children, paid in good silver, and burned with a grey handprint. The reed-cutter would not touch it." },
+  proclamations: { name: 'two proclamations', lore: "Two proclamations of King Aldren's death, from the Lamp safehouse: one says the ninth night of spring; the other the twelfth, countersigned by the chamberlain, Oswin Thale. Garran says the ninth." },
+  tally: { name: 'an ash-grey tally', lore: "From the Ferrier's cage-cart: a buyer's tally for five Hollow Folk children, paid in good silver, burned with a grey handprint. The reed-cutter would not touch it." },
   rubbing: { name: 'a rubbing of the toll board', lore: "From the Spine checkpoint. Under Vantry's paint: 'By leave of the Crown, free passage to all who walk.' Over it: a copper a head, four for a coffin." },
-  cloak: { name: 'a thread of royal weave', lore: "From the cloak on the alehouse wall at Ashby. Eleven winters ago an old man in court shoes took a coat from a widow's door in the snow and left this in its place. One veteran says he was a priest, one says a pedlar, one says a ghost. Tamsin says the weave was made for a queen." },
+  cloak: { name: 'a thread of royal weave', lore: "From the cloak on the Ashby alehouse wall, left eleven winters ago by an old man in court shoes who took a widow's coat in the snow. Priest, pedlar or ghost? Tamsin says the weave was made for a queen." },
   plate: { name: 'the word on the bronze plate', lore: "From the lamp-house in the city with no name. In the old tongue the coronation rite still uses, it is the word for king, built backwards: 'the one who is answered'." },
   head: { name: "the word on Crownfall's crown", lore: "Cut round the band of the fallen stone head at Crownfall, in the old tongue: 'the one who is answered'. Not a king's name. A king's title, from before there were kings." },
-  stone: { name: 'the boundary stone', lore: "In the long grass of Crownfall vale: an imperial mile-stone, Avarre's lion cut into one face and Veyr's star into the other, both over the eagle. The border Avarran lords have crossed forty-one times in twelve years is a dead empire's line for collecting taxes." },
-  survey: { name: 'the imperial survey', lore: "A bronze tube from the palm of the Sunken Hand: the empire's survey of the march, on vellum that hasn't rotted. Its roads are the old ones, along the sea under Greywater's cliff and up to Crownfall's watchtower, and nobody has kept or guarded them for four hundred years. Where a battle has one, the company can march in by it." },
+  stone: { name: 'the boundary stone', lore: "In Crownfall vale: an imperial mile-stone, Avarre's lion on one face, Veyr's star on the other, both over the eagle. The border crossed forty-one times in twelve years is a dead empire's tax line." },
+  survey: { name: 'the imperial survey', lore: "From the palm of the Sunken Hand: the empire's map of the march. Its old roads, under Greywater's cliff and to Crownfall's watchtower, go unwatched. Where a battle has one, the company can march in by it." },
   reed: { name: 'a twist of reed', lore: 'From the child the company carried home from the Ferrier\'s cart. It does not do anything. Wren keeps it in her sleeve.' },
 };
 
@@ -177,30 +177,29 @@ export function artCues(save, specs) {
 // place: the place id; when(c): c = { s, w, fate, found, flags, revisit }; then items into the packs, a record, lines.
 export const GIFTS = [
   { id: 'honey', place: 'ring', when: (c) => c.revisit, item: 'elixir', lines: [
-    [null, 'In the middle of the ring, a thimble of honey with a lid on it. It has been left for somebody, and the ring seems to think it was Wren.'],
+    [null, 'In the middle of the ring, a thimble of honey with a lid on it. The ring seems to think it was left for Wren.'],
     ['maud', "Hollow honey. My gran swore it would mend a broken leg, if you could stop eating it first."]] },
   { id: 'wennick-badge', place: 'hamlet-east', when: (c) => c.fate('b6') === 'sent', item: 'insignia', lines: [
-    [null, 'The reeve presses something into Wren\'s hand: a tin badge, a lance and a lamp. "My grandfather\'s. He kept the Wennick road for the old king."'],
+    [null, 'The reeve presses a tin badge into Wren\'s hand. "My grandfather\'s. He kept the Wennick road for the old king."'],
     [null, '"You sent us Marta\'s people instead of a fight. Give it to someone who\'d do the same."']] },
   { id: 'lamplight', place: 'lamp', when: (c) => c.w.has('tamsin'), item: 'lamplight', record: 'proclamations', lines: [
     ['tamsin', "This is one of ours. A Lamp's own tome. The warden who kept this house would want it carried, not left."],
-    ['garran', '(looking at the second proclamation) That countersign. Oswin Thale. The chamberlain.'],
-    ['tamsin', 'You knew him?'],
-    ['garran', 'He was in the room at Saltmere when Aldren died. He knew it was the ninth as well as I do. ...Twelve years, and I never asked him why he signed the twelfth.']] },
+    ['garran', 'That countersign on the second one. Oswin Thale, the chamberlain.'],
+    ['garran', 'He was in the room when Aldren died. He knew it was the ninth. Twelve years, and I never asked why he signed the twelfth.']] },
   { id: 'toll-rubbing', place: 'checkpoint', when: (c) => c.w.has('tamsin'), record: 'rubbing', lines: [
-    [null, 'Tamsin takes a rubbing of both boards, one over the other, on the same sheet.']] },
+    [null, 'Tamsin takes a rubbing of both boards on one sheet.']] },
   { id: 'cloak', place: 'hamlet-vale', when: (c) => c.s >= 2 && c.w.has('tamsin'), record: 'cloak', lines: [
-    [null, 'On the alehouse wall hangs a cloak nobody wears: dark blue, very fine, worn through at one shoulder as if something heavy had been carried in it.'],
+    [null, 'On the alehouse wall hangs a fine dark-blue cloak, worn through at one shoulder as if something heavy had been carried in it.'],
     [null, '"Eleven winters back," says the widow, "an old man in court shoes took my Tam\'s coat off the door in the snow, and left that."'],
     ['tamsin', "That's royal weave. Made for a queen, and carried a long way by someone who wasn't one."]] },
   { id: 'sovereign', place: 'hamlet-coast', when: (c) => c.s >= 2 && c.w.has('tamsin'), item: 'sovereign', lines: [
-    ['tamsin', "The name on that blue boat. It isn't a name nobody can read. It's Mornish: a moneychanger's script. 'The Honest Weight'."],
-    [null, 'Under the stern thwart, wedged where a hand would find it, is a gold coin. The king on it is not in any genealogy Tamsin knows.'],
-    ['tamsin', "An Uncrowned Sovereign. More of these were minted than of any real king, and Morna still takes them at full weight. Somebody in Morna was paying somebody on this coast."],
+    ['tamsin', "The name on that blue boat isn't unreadable. It's Mornish, a moneychanger's script: 'The Honest Weight'."],
+    [null, 'Under the stern thwart, where a hand would find it, a gold coin. The king on it is in no genealogy Tamsin knows.'],
+    ['tamsin', "An Uncrowned Sovereign. Morna still takes them at full weight. Somebody in Morna was paying somebody on this coast."],
     ['maud', "Eleven years it's lain there. The Point repaints that boat every spring."]] },
   { id: 'mercy', place: 'gibbet', when: (c) => c.s >= 2, item: 'mercy', lines: [
-    [null, "At the foot of the post, as Veyrian law requires, the hanged man's sword is driven into the ground, so nobody may say Veyr kept it."],
-    ['garran', "Blunt at the point. A Veyrian mercy: it wounds, it never kills. And they hang their looters over it. Laws change. Smiths don't."],
+    [null, "At the foot of the post, by Veyrian law, his sword is driven into the ground."],
+    ['garran', "Blunt at the point: a Veyrian mercy. It wounds, it never kills. Laws change. Smiths don't."],
     [null, '(A blade that never strikes the killing blow: a foe it would kill is left at 1 HP instead.)']] },
   // the Lamplighter's Lantern's treasure (explore.js): a staff that heals from three tiles away
   { id: 'longlight', place: 'lampcave', when: () => true, item: 'longlight', lines: [] },
@@ -213,8 +212,8 @@ export const GIFTS = [
   // the twelfth pass: discoveries that change the battle. The Imperial Survey changes where the company can begin one
   // (game.js SURVEY); the Old Marching Horn calls whoever the company was kind to on the road (game.js FRIENDS)
   { id: 'survey', place: 'hand', when: (c) => c.s >= 1, record: 'survey', lines: [
-    [null, "In the palm of the stone hand, under the leaves, a sealed bronze tube. Inside, a map on vellum of the whole march, none of it in any shape the march has now."],
-    ['garran', "An imperial survey. A road along the sea under Greywater's cliff; one up to the watchtower over Crownfall. Nobody remembers them, which is the next best thing to a road of your own."],
+    [null, "In the stone palm, under the leaves: a sealed bronze tube, and in it a map of the march older than the march."],
+    ['garran', "An imperial survey. A road along the sea under Greywater's cliff; one up to the watchtower over Crownfall. Nobody remembers them."],
     [null, '(Where a battle has a surveyed road, the company can march in by it: some of them start somewhere the enemy is not watching.)'],
   ] },
   { id: 'horn', place: 'hollowmarch', item: 'horn', when: (c) => c.s >= 1 && (c.fate('b1') === 'fed' || c.fate('b3') === 'spared' || (c.fate('b5') === 'beaten' && !c.found.cartLost) || c.fate('b6') === 'sent'), lines: [

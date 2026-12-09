@@ -122,12 +122,12 @@ const HIDDEN = {
   'please-stones': ({ s, found }) => (found.stones ? [
     [null, 'The Please Stones stand dry above the river. Someone has carved a second word on the post: THANK YOU.'],
   ] : [
-    [null, 'Where an old road meets the river there is no bridge, only a row of flat stones under the water, and a post with one word cut into it: PLEASE.'],
+    [null, 'Where an old road meets the river there is no bridge: only flat stones under the water, and a post cut with one word: PLEASE.'],
     ['maud', 'Hollow Folk crossing. My gran swore the stones come up if you ask them nicely.'],
     ['garran', 'And if you ask rudely?'],
     ['maud', 'Then you swim, and you deserve it.'],
     ['wren', '...Please.'],
-    [null, 'For a long moment nothing happens. Then, one by one, the stones rise out of the Hollow, wet and patient, all the way to the south bank.'],
+    [null, 'For a long moment nothing happens. Then, one by one, the stones rise out of the Hollow, wet and patient, to the south bank.'],
     s === 0 ? ['garran', "That's the whole of Odo Brask's fort walked round."] : ['garran', 'That would have saved us a morning at the fords.'],
     s === 0 ? ['maud', "And the whole of the south road in front of us. The bands down there don't know us, and they won't care that we're early."] : null,
   ]),
@@ -135,7 +135,7 @@ const HIDDEN = {
   wellcity: ({ found }) => (found.wellcity ? [
     [null, 'The city with no name. Its lamps are lit, as always.'],
   ] : [
-    [null, 'Behind the mountain, a hidden valley, and in it a city: small, roofless, perfectly whole. Streets of pale stone, laid without mortar, climb in rings round a well.'],
+    [null, 'Behind the mountain, a hidden valley, and in it a small roofless city, perfectly whole. Pale dry-stone streets climb in rings round a well.'],
     [null, 'Lamps on bronze posts line every street, and every one of them is lit, though it is broad day.'],
     ['garran', '...Is that a man?'],
     [null, 'Down the far street a figure of green bronze lifts a long pole to a lamp, and moves on to the next one.'],
@@ -145,20 +145,20 @@ const HIDDEN = {
   court: ({ fate, found }) => (found.court ? [
     [null, 'The hollow oak. Tonight the green door is there again, as if it had never been anything else.'],
   ] : fate('b5') === 'beaten' ? [
-    [null, 'A hollow oak, so old its heart has gone. Tonight there is a door in it, painted green, exactly the size of a person. It was not there yesterday.'],
+    [null, 'A hollow oak, so old its heart has gone. Tonight there is a green door in it, the size of a person. It was not there yesterday.'],
     [null, 'Behind it, stairs go down among roots, and the roots are full of small lights.'],
-    [null, 'Round the trunk runs a ring of black copper nail-heads, most of them grown over. Under one, somebody has tucked a thread of red wool, quite new.'],
+    [null, 'Round the trunk runs a ring of black copper nail-heads, mostly grown over. Under one, a thread of red wool, quite new.'],
   ] : [
     [null, 'A hollow oak, so old its heart has gone. On the bark, about the height of a knee, someone has carved a very small door.'],
     [null, 'Beside it, smaller still: CLOSED. And under that, smaller: TO STRANGERS.'],
-    [null, 'Round the trunk runs a ring of black copper nail-heads, most of them grown over. Under one, somebody has tucked a thread of red wool, quite new.'],
+    [null, 'Round the trunk runs a ring of black copper nail-heads, mostly grown over. Under one, a thread of red wool, quite new.'],
     ['ansel', "Hollow Folk. They open to people they owe, and to no one else. I would not knock. They will know."],
   ]),
   // a fairy ring in the north woods, and a night Wren went missing (proposed)
   ring: ({ found }) => (found.ring ? [
     [null, 'The mushroom ring. Somebody has left a thimble of honey in the middle, with a lid on it.'],
   ] : [
-    [null, 'Deep in the old wood north of Hollowmarch, a ring of pale mushrooms, perfectly round. The grass inside it is a different green, and very quiet, as if it were listening.'],
+    [null, 'Deep in the old wood north of Hollowmarch, a perfect ring of pale mushrooms. The grass inside is a different green, and listening.'],
     ['wren', 'When I was small I fell asleep in this one. Garran found me in the morning.'],
     ['garran', "Three mornings. You were gone three days. You said you'd been gone an hour."],
     ['wren', "I had. They gave me honey and asked my name, and I didn't know what to tell them."],
@@ -166,13 +166,11 @@ const HIDDEN = {
   ]),
   // whimsy, and the ordinary kindness of the march
   hats: ({ w, found }) => (found.hats ? [
-    [null, "The Hill of Lost Hats. Wren's hood has gone already. Somebody else needed it. The black cap at the top is still there. Its ribbon has been changed."],
+    [null, "The Hill of Lost Hats. Wren's hood has gone already; somebody needed it. The black cap at the top has a new ribbon."],
   ] : [
-    [null, "A bare hill where the wind turns round twice before it goes anywhere. Caught in the heather all over it are hats: straw hats, felt hats, a bishop's mitre, a helmet with a plume, a baby's bonnet."],
-    [null, "At the very top the hill has grown round a cap of black copper with a crest like a pole. The hill is too round to be a hill; the old road bends all the way round it."],
-    ['maud', "Every hat the wind ever took in the march ends up here. My father's is up there somewhere. Brown, with a hole in it."],
-    [null, 'The rule is, you take one if you leave one. Wren leaves her hood and takes a straw hat with a blue ribbon. It fits as if it had been waiting for her.'],
-    w.has('corlis') ? ['corlis', "I know a man in Greywater who'd sell this whole hill back to the march, one hat at a time."] : null,
+    [null, "A bare hill where the wind turns twice, its heather full of hats: a mitre, a plumed helmet, a bonnet. At the top, a black copper cap."],
+    ['maud', "Every hat the wind ever took in the march ends up here. My father's too: brown, with a hole in it."],
+    [null, 'You take one if you leave one. Wren leaves her hood for a straw hat with a blue ribbon. It fits.'],
   ]),
   // the lantern's treasure: a lamp-crowned staff in a cave nobody without the lantern could find. (The staff itself is
   // a gift, progress.js GIFTS: it goes into the packs as this is said.)
@@ -180,7 +178,7 @@ const HIDDEN = {
     [null, 'The cave in the Spine. The lamp-niche where the staff hung is empty, and the lantern-light finds nothing else.'],
   ] : [
     [null, "In the lantern's light the rock above the strand is not rock at all: there are steps cut in it, worn by feet, going up into the Spine."],
-    [null, 'At the top, a cave, dry and swept. Lamp-niches in the walls, all of them dark but one, and in that one, on two bronze pegs, a staff crowned with a lamp-glass instead of a ring.'],
+    [null, 'At the top, a dry swept cave. Lamp-niches, all dark but one, and in it, on bronze pegs, a staff crowned with a lamp-glass, not a ring.'],
     ['ansel', 'A mender made this. You can tell by the grip. It is worn on the side you hold out to someone.'],
     ['wren', 'Somebody left it for whoever could find it.'],
     ['garran', 'Then it was left for us. Nobody else in the march has a lamplighter owing them a favour.'],
@@ -192,8 +190,7 @@ const HIDDEN = {
     [null, 'At low tide the strand runs a long way out. In the shallows stands a bronze bell as tall as a door, half sunk and green as a bottle.'],
     [null, 'When the waves move it, it rings. Fish gather to it by the dozen, in a ring, all facing the bell, as if they were in church.'],
     ['ansel', 'There is no chapel on this coast. There never was, not in any record.'],
-    ['wren', 'Then what is it ringing for?'],
-    [null, 'Nobody knows. Nobody in the march has ever known. On the whole they think that is all right.'],
+    [null, 'What it rings for, nobody in the march has ever known. On the whole they think that is all right.'],
   ]),
 };
 /** what the march has to say when the company gets somewhere ahead of the story */

@@ -55,30 +55,29 @@ export function join(save, name) {
 /** the scenes the march's GIFTS play (progress.js): c = { s, w, fate, found, flags, revisit } */
 export const MEETINGS = {
   kit: (c) => [
-    [null, 'Somebody is sitting in the middle of the hill wearing four hats at once, going through the band of a fifth with a knife.'],
-    ['Kit Sallow', "Don't mind me. Salvage. People tuck a coin in the hatband for luck, then the wind takes the hat, and then I take the luck. It's a whole economy."],
+    [null, 'In the middle of the hill sits somebody in four hats, slitting the band of a fifth.'],
+    ['Kit Sallow', "Salvage. People tuck a coin in the hatband for luck. The wind takes the hat, and I take the luck."],
     c.w.has('maud') ? ['maud', "The third one down. Brown, with a hole in it. That's my father's."] : ['wren', "Those aren't yours."],
-    c.w.has('maud') ? ['Kit Sallow', "...Is it? (He takes it off and holds it out to her, brim first, very properly.) Then the hole's from a heron. I'd put money on a heron."] : ['Kit Sallow', "Nothing on this hill is anybody's. That's the beauty of it."],
+    c.w.has('maud') ? ['Kit Sallow', "...Is it? (He hands it over, brim first.) Then the hole's from a heron."] : ['Kit Sallow', "Nothing on this hill is anybody's. That's the beauty of it."],
     ['Kit Sallow', "Kit Sallow. I find things: locks, mostly. I'd like to see what's past Greywater, and not on my own."],
-    [null, 'Kit Sallow comes down the hill with the company. He keeps three of the hats.'],
+    [null, 'He comes down the hill with the company, in three of the hats.'],
   ],
   odile: (c) => [
-    [null, "Behind the reeve's house a woman in a hat stuck all over with dried flowers is lying on her front in the road, looking at a wall through a lens."],
-    ['Odile Pennywort', "Don't step there. No. There. That's crottle. It's been growing on that stone since before your grandmother's grandmother, a finger's width every fifty years. It's the only honest calendar in the march."],
-    ['Odile Pennywort', "Herbs are what I do for money. Lichen is what I do for love. Hold this jar."],
+    [null, "Behind the reeve's house, a woman in a flower-stuck hat lies on her front in the road, studying a wall through a lens."],
+    ['Odile Pennywort', "Don't step there. That's crottle: a finger's width every fifty years. Herbs pay me. Lichen I do for love."],
     ['wren', "We're going to Greywater. There'll be fighting."],
-    ['Odile Pennywort', "There's a lichen on the Greywater wall that grows in rings round the arrow-slits, from three hundred years of archers' breath. Get me to that wall and I'll keep your people breathing."],
+    ['Odile Pennywort', "There's a lichen on the Greywater wall that rings the arrow-slits. Get me to that wall and I'll keep your people breathing."],
     c.w.has('garran') ? ['garran', 'And if the wall comes down?'] : ['wren', 'And if the wall comes down?'],
     ['Odile Pennywort', 'Then I shall draw very quickly.'],
   ],
   /** if the company never went to Wennick while she was there: what Wennick says after */
   odileGone: () => [
-    [null, 'The reeve says the lichen woman went south with a carter the week Greywater fell. "To see a wall," he says. "She said you\'d know which."'],
+    [null, 'The reeve says the lichen woman went south the week Greywater fell. "To see a wall. She said you\'d know which."'],
   ],
   dunmore: () => [
     [null, "In Greywater's yard, Captain Dunmore folds Vantry's colours in three and leaves them on the mounting block."],
     ['tamsin', "You lowered the bridge before I'd finished the argument."],
-    ['Captain Edda Dunmore', "You'd made it well enough. I'd been making it to myself since spring. I'm a soldier, Hale. I want somebody to soldier for who isn't lying to me about why."],
+    ['Captain Edda Dunmore', "I'd been making it to myself since spring. I'm a soldier, Hale. I want somebody to soldier for who isn't lying to me about why."],
     ['garran', 'We may lie to you yet. Not about why.'],
     ['Captain Edda Dunmore', "That's better terms than I had."],
   ],
@@ -116,7 +115,7 @@ export const ROLES = { 'Kit Sallow': 'his sword', 'Odile Pennywort': 'her staff'
 /** carried off the field, but alive */
 export const FELL = {
   'Kit Sallow': () => [
-    [null, 'After the fight. Kit Sallow is sitting up, which is more than anyone expected, telling the story of his wound to anyone who passes. It gets bigger every time.'],
+    [null, 'After the fight. Kit Sallow is sitting up, telling the story of his wound to anyone who passes. It gets bigger every time.'],
     ['Kit Sallow', 'Seven of them. Big ones.'],
     ['maud', 'It was one. With a pitchfork.'],
     ['Kit Sallow', 'A big pitchfork.'],
@@ -198,17 +197,18 @@ export const CAMP = [
     ['tamsin', "You're telling me you can date a stone by what grows on it."],
     ['Odile Pennywort', "To twenty years. Crottle is slow and it never lies. It doesn't know who's king."],
     ['tamsin', 'Then tell me this. A carved stone: bare on the carved face, thick with it on the back.'],
-    ['Odile Pennywort', 'Somebody turned it round and cut it fresh. It happens more than you would think. People do love an old stone with new words on it.'],
+    ['Odile Pennywort', 'Somebody turned it round and cut it fresh. People do love an old stone with new words on it.'],
     ['tamsin', "...That's my whole profession, in one sentence."],
     ['Odile Pennywort', 'Then we should go into business. Your way convinces people. Mine only convinces lichen.'],
   ] },
   { id: 'tansy-garran', pri: 7, when: (c) => c.has('Tansy Marrow') && c.w.has('garran'), lines: () => [
-    [null, 'Camp. Tansy Marrow has produced three dice from somewhere, and is losing to Garran at a game nobody else knows the rules of. She is losing very steadily.'],
+    [null, 'Camp. Tansy Marrow has produced three dice from somewhere, and is losing to Garran, very steadily, at a game nobody else knows.'],
     ['garran', '...You\'re losing on purpose.'],
     ['Tansy Marrow', 'Took you nine throws. My grandmother said the old Guard could count, but slowly.'],
     ['garran', 'Your grandmother knew the Guard?'],
-    ['Tansy Marrow', 'She kept the water-stair. Twelve years back, the night the sky went red over Saltmere, a ship with no lights lay off the cliff till the tide turned, and put a boat in. A big man, and something small asleep under his cloak.'],
-    ['Tansy Marrow', 'She took them up the cliff stair in the dark and pointed them inland, and never told a soul. Told me, when she was dying. Said the big man said thank you like it hurt him.'],
+    ['Tansy Marrow', 'She kept the water-stair. The night the sky went red over Saltmere, a ship with no lights put a boat in under the cliff.'],
+    ['Tansy Marrow', 'A big man, and something small asleep under his cloak. She took them up the stair in the dark and pointed them inland.'],
+    ['Tansy Marrow', 'Told nobody but me, dying. Said the big man said thank you like it hurt him.'],
     [null, 'Garran puts the dice down.'],
     ['garran', '...It was raining.'],
     ['Tansy Marrow', 'It was.'],
