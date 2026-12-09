@@ -88,7 +88,10 @@ export function keep(save, B, specs) {
  *  the levels its targets need, and a peaceful company reached its first promotion only after Crownfall.) */
 // bench: a chapter won, for everyone who stayed back (half the field's share), so nobody falls hopelessly behind the
 // team that always goes: Fire Emblem's trap of the never-deployed (docs/DIRECTION.md, seventh pass)
-export const SHARE = { chapter: 50, band: 30, bench: 25 };
+// band: a band settled counts as much as a chapter's share (the director, 2026-12-09: "make peaceful settlements give more
+// experience"; was 30). With the band fights optional, a company that answers every band with words reached Greywater
+// a third of a level behind one that fought some of them (docs/ACT_I_REVIEW_5.md, addendum 2)
+export const SHARE = { chapter: 50, band: 50, bench: 25 };
 /** give each named person n experience, rolling their class's growth for each level, as a battle would;
  *  people: [{ name, cls, level, stats? }] (stats: as they stand now, for the level-up panel). Returns a line for the
  *  share and a level-up panel (levelpanel.js) for every level gained. */

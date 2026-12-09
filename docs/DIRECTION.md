@@ -1350,3 +1350,8 @@ From [ACT_I_REVIEW_5.md](ACT_I_REVIEW_5.md); the measurements are in its addendu
 - Jory's ambush offers food or a fight.
 - Act I can be finished with no band fights at all: the new peaceful doctrine did so in 10 of 10 runs.
 - **Not** shorter: the time saved is lost again in Greywater retries (7 losses and 3 draws in 20 attempts). Open: whether Greywater, or the reward for a peaceful settlement, should change for a company that skipped the bands. See ACT_I_REVIEW_5.md, addendum 2.
+
+**Settlement experience 30 → 50 (2026-12-09, the director: "make peaceful settlements give more experience"):**
+- A settled band now counts as much as a chapter's share.
+- A peaceful company reaches Greywater at mixed play's level. It won 10 of its 11 Greywater attempts (before: 10 of 20) and finished Act I in about 1 h 53.
+- See ACT_I_REVIEW_5.md, addendum 3.

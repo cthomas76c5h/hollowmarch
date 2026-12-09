@@ -328,3 +328,28 @@ Each run writes `<style>-<seed>.json` (metrics, with `fun.pagesByWhere` and `fun
 - **Optional in fact, not only on paper:** peaceful finished all 10 runs without a band battle. Its levels end near mixed's (average 4.8–6.3, against 4–6.5).
 - **But skipping the bands doesn't shorten the act.** It saves about 26 minutes of battles and gives them back at Greywater. Without the bands' experience and kit, Greywater was lost 7 times and drawn 3 times in 20 attempts. Mixed play lost none.
 - **The time target is still open.** The next lever is Greywater itself, for a company that comes to it lighter. One option is to let a peaceful settlement count for more: settling without a blow currently gives +30 experience to those present, against about +50 to +100 for a won fight. That's a balance decision, so I've left it.
+
+## Addendum 3: peaceful settlements give more experience (2026-12-09, the director: "make peaceful settlements give more experience")
+
+**Change.** A band settled without a blow now gives the whole company **50** experience, up from 30. That's the same as a chapter's share (progress.js `SHARE.band`).
+
+**Why 50.** At the first Greywater attempt, the peaceful company's core six averaged level 4.08, against mixed play's 4.42. A peaceful company settles four bands before Greywater and mixed play settles two. So +20 a settlement closes about that gap without making peace the stronger road.
+
+**Measured** (10 casual seeds per style, no forced wins; before → after):
+
+| Style | Finished | Level at first Greywater | Greywater won / lost / drawn | Crownfall lost | Estimated total |
+|---|---|---|---|---|---|
+| Aggressive | 7 → 7 | 4.00 → 4.08 | 7/15/0 → 7/9/0 | 2 → 1 | 2 h 29 → 2 h 24 |
+| Restrained | 9 → 9 | 4.17 → 5.17 | 9/0/1 → 9/1/0 | 0 → 0 | 3 h 06 → 3 h 15 |
+| Mixed | 9 → 10 | 4.42 → 4.83 | 10/0/0 → 10/2/1 | 10 → 4 | 2 h 30 → 2 h 35 |
+| **Peaceful** | 10 → 10 | 4.08 → **4.92** | 10/7/3 → **10/1/0** | 2 → 4 | 2 h 36 → **1 h 53** |
+
+**Findings:**
+- **Skipping the bands now shortens the act.** A peaceful run fights only the four chapter battles (the prologue, the fords, Greywater and Crownfall). Battles take about 58 minutes, and the whole act about 1 h 53, the first style under two hours.
+- **The fights are a real choice now.** Fighting the bands buys equipment, the court under the oak and its people. Settling them buys time and about the same levels.
+- **No style became easy.**
+  - The fords are unchanged: they come before any settlement.
+  - Every style still loses some chapter attempts.
+  - Mixed play lost Greywater 3 times where it lost none before. That's within seed noise at 10 runs, but worth watching.
+- Promotions follow levels: Maud was promoted in 9 of 10 restrained runs (5 before). The same few people are still promoted (weakness 2, unchanged).
+- **Against the 60–90 minute target:** the fastest route is now about 1 h 53 at the review's seconds per action, and about 1 h 20 to 1 h 30 for a fast player at half those seconds. Whether that meets the target is the director's call.
