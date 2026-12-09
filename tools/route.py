@@ -16,3 +16,20 @@ ROUTE = [
   ('hollowwood', [('camp',), ('promote',), ('walk', 6, 25), ('walk', 6, 26), ('walk', 4, 21)]),
 ]
 
+
+# Lock-Keeper's Key (lockhouse.js, docs/ADVENTURE_REVIEW.md), taken by a player who follows the rumours: buy the pedlar's
+# map in Hollowmarch, go down the cliff stair at the strand (16,35), meet Tansy on the water-stair (the wheel, else Maud),
+# then out along the water-road to the second lock (27,38). Played before Greywater, so her crew come to the sluice.
+# Opt in with --adventure (playthrough.py, campaign.py); the plain ROUTE stays the baseline.
+ADVENTURE_PREF = ['buy the map', 'go down the cliff stair', 'show her the bronze wheel', 'Maud talks to her']
+ADVENTURE_STEPS = [('walk', 16, 35), ('walk', 28, 37), ('walk', 27, 38), ('shot', 'adventure-map')]
+
+def with_adventure(route):
+    """the same road, with the detour taken once the company has been back to Hollowmarch and to the lamp-house"""
+    out = []
+    for seg, steps in route:
+        if seg == 'stage1':
+            k = steps.index(('walk', 15, 33)) + 1  # on the strand road, after the city (the lantern) and Hollowmarch (the map)
+            steps = steps[:k] + ADVENTURE_STEPS + steps[k:]
+        out.append((seg, steps))
+    return out

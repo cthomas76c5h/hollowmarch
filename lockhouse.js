@@ -114,7 +114,7 @@ export const ROOM = {
     }
   },
   onEnter: (c) => { c.found.lockIn = (c.found.lockIn || 0) + 1; c.found.lockdoor = 1; },
-  intro: (c) => (c.found.lockIn > 1 ? [] : [
+  intro: (c) => (c.found.lockIn ? [] : [ // read before onEnter counts this visit
     [null, 'Behind a curtain of ivy, where the pedlar\'s map said, a door: square, cut in the living rock, and standing a hand\'s width open.'],
     [null, 'A stair goes down. And down. The company counts steps and stops counting. The cliff above is perhaps sixty feet tall. The stair has gone further than that, and is still going.'],
     [null, 'At the bottom, a hall of blue stone, fitted without mortar, a bright line in every joint. Water runs along the walls in two stone channels. One of them is running uphill.'],
@@ -200,15 +200,12 @@ export const ENCOUNTER = {
   ],
   /** what each answer says; game.js does what it does */
   wheel: () => [
-    ['wren', 'This came out of the river, by the Please Stones.'],
-    [null, 'Tansy Marrow takes the bronze wheel in both hands, and sits down in the boat.'],
-    ['Tansy Marrow', 'Forty-one teeth. Grandmother said the old clock lost its heart in the flood the year she was born, and the river kept it. The gate at Greywater hasn\'t turned right since. We\'ve been rowing round it for sixty years.'],
-    ['Tansy Marrow', 'I\'ll put it back. And then I\'m coming with you, because anyone who finds that in a river is going somewhere I want to see.'],
+    [null, 'Tansy Marrow takes the bronze wheel in both hands, counts its teeth, and sits down in the boat.'],
+    ['Tansy Marrow', 'Forty-one. The Greywater sluice lost this in a flood sixty years ago. I\'ll put it back. Then I\'m coming with you.'],
   ],
   maud: () => [
-    ['maud', 'Tansy. Vantry\'s going to lose Greywater. When he does, the coast road won\'t be taxed and your water-road won\'t be worth a penny. Come and be useful instead.'],
-    ['Tansy Marrow', '...That\'s the worst recruiting speech I\'ve ever heard.'],
-    ['Tansy Marrow', 'All right. The boys can row the wine home. I\'ll come and see what a war looks like from the dry side.'],
+    ['maud', 'Tansy. Vantry\'s going to lose Greywater, and your water-road with it. Come and be useful.'],
+    ['Tansy Marrow', '...Worst recruiting speech I\'ve ever heard. All right. The boys can row the wine home.'],
   ],
   paid: () => [
     ['Tansy Marrow', 'Passage is passage. Through the cave and out on the strand. Don\'t tell anyone about the stair.'],
@@ -219,8 +216,9 @@ export const ENCOUNTER = {
     [null, 'The smugglers scatter into the sea-caves with what they can carry, and the boats go out on the turn of the tide.'],
     [null, 'On the stair she has left a chalk mark: a wheel, crossed out.'],
   ],
-  joins: [
-    [null, '(Tansy Marrow fights with the Boathook: whoever she hooks, she drags off their ground. And outside battle she opens water-gates: the water-road along the strand is the company\'s now.)'],
+  /** one page: what she does, and (if she was won before Greywater) where her crew will be */
+  joins: (crew) => [
+    [null, '(Her Boathook drags foes off their ground. The water-road along the strand is open' + (crew ? '; her crew will be at Greywater\'s sluice.)' : '.)')],
   ],
 };
 /** the band, if it comes to a fight (bands.js shape; game.js registers it as b10) */

@@ -641,7 +641,7 @@ function lockEncounter() {
   const joins = (how, lines) => {
     f.lockMet = how; f.waterroad = 1; if (how === 'wheel' && !save.flags.greywater) f.lockCrew = 1;
     save.bands.b10 = save.bands.b10 || { x: def.at[0], y: def.at[1] }; settle('b10', 'joined');
-    back([...lines, ...join(save, TANSY), ...ENCOUNTER.joins, ...(f.lockCrew ? [[null, '(Her crew will remember the company at Greywater: they know a way in under Vantry\'s sluice.)']] : []), ...bandShare()]);
+    back([...lines, ...join(save, TANSY), ...ENCOUNTER.joins(f.lockCrew), ...bandShare()]);
   };
   const paid = f.lockMet === 'paid';
   // the backdrop is the water-stair itself, not a camp (lockhouse.js STAIR_FIELD)

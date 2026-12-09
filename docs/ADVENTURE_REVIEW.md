@@ -200,5 +200,33 @@ Its hub was already built the DM's way (the moneychanger, the unpaid watch and P
 2. **The forty-one teeth** echo the Hollow Folk keeping the ring for forty-one years. It's left as evidence, never explained. **Is that a thread to keep, or a coincidence to remove?**
 3. **The second lock opens only with the lantern's key.** A player who never finds the lantern sees the Tide-Pike through a slot and can't reach it. That's intended as a reason to come back, but it is a door some players will never open.
 4. **Still to do:**
-   - an automated playthrough route that takes the adventure, so the campaign metrics cover it;
+   - ~~an automated playthrough route that takes the adventure~~ done: see "The adventure in a full campaign" below;
    - a playtest by a person. **Only a person can say whether it is fun.**
+
+### The adventure in a full campaign (2026-12-09)
+
+**The route.** `tools/route.py` gains `with_adventure`. After Hollowmarch (the map) and the city (the lantern), it adds a detour on the strand road: the cliff door at 16,35, then the water-road to the second lock at 27,38. Both `tools/playthrough.py` and `tools/campaign.py` take an `--adventure` flag; without it, the baseline route is unchanged. The harness now answers a menu a room opens (the pedlar's map), but only if the doctrine names an answer. The baseline `mixed` run, seed 1, gives the same 691 steps and the same results as before.
+
+**Mixed player, seed 1, with and without the adventure:**
+
+| | Baseline | With the adventure |
+|---|---|---|
+| Completed, forced | yes, 0 | yes, 0 |
+| Steps | 691 | 701 |
+| Choices outside battle | 22 | 26 |
+| Pages read | 993 | 1,060 (+67) |
+| Longest walk between choices | 123 steps | 103 steps |
+| People fielded | 13 | 14 (Tansy, in 2 battles) |
+| Greywater | 12 turns, 4 down | 15 turns, 4 down |
+| Average level at the end | 8.33 | 9.17 |
+
+Every beat fired: the map was bought (60 coin), the cog was shown, Tansy joined, the tide-key came from behind the sealed wall, the Tide-Pike from the second lock, and her crew arrived at Greywater.
+
+**What the run shows:**
+- **The adventure costs about 65 pages for 4 choices.** The join alone is 13–14 pages: the wheel scene, the join, her crew's promise. That is the scene most worth cutting.
+  - **Cut (2026-12-09):** the join is now 5 pages before the level-ups: the wheel in 2 (or Maud in 2), the card and muster note in 2, and one combined note for the Boathook, the water-road and the crew. Before, it was about 11. The meeting before the choice is still 8 pages.
+- **The crew don't make Greywater faster.** The battle ran 15 turns against 12. They're company, not a shortcut. Whether that feels like a reward is a question for a person.
+- **Tansy is fielded only twice.** The muster keeps choosing the same six people.
+- **Fixed:** going back into the lock-house repeated its 7-page intro, because the intro was read before the visit was counted.
+- **Not fixed:** every crossing of the strand at 16,35 asks "go down the cliff stair / not now" again, as Hollowmarch's gate does. The simulated player answered yes and went back in once.
+

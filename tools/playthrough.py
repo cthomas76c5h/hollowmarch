@@ -1,5 +1,5 @@
 # Play Act I end to end in the real build, as a curious player, and dump everything read and fought.
-# Run: python -I tools/playthrough.py <out_dir>   (needs the dev server: python -m http.server 8091 from this folder)
+# Run: python -I tools/playthrough.py <out_dir> [--adventure]   (needs the dev server: python -m http.server 8091 from this folder)
 # The engine's AI plays the company's side of each battle, rotating tactician / aggressive / cautious on retries;
 # after three losses the harness forces the win (logged as reason 'forced-by-harness') so the march can go on.
 # Writes log.json (every page read, every menu, every battle) and save.json. See docs/ACT_I_REVIEW.md.
@@ -8,11 +8,13 @@ from playwright.sync_api import sync_playwright
 
 HERE = pathlib.Path(__file__).parent
 OUT = pathlib.Path(sys.argv[1])
+ADVENTURE = '--adventure' in sys.argv  # take Lock-Keeper's Key on the way (route.py with_adventure)
 OUT.mkdir(parents=True, exist_ok=True)
 URL = 'http://127.0.0.1:8091/index.html'
 
 sys.path.insert(0, str(HERE))  # -I leaves the script's folder off the path
-from route import PREF, ROUTE
+from route import PREF, ROUTE, ADVENTURE_PREF, with_adventure
+if ADVENTURE: PREF, ROUTE = ADVENTURE_PREF + PREF, with_adventure(ROUTE)
 
 with sync_playwright() as p:
     b = p.chromium.launch()

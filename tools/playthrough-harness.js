@@ -142,6 +142,10 @@ window.H = (() => {
         if (doInterior.seen.has(key)) continue; doInterior.seen.add(key);
         s.say(lines, () => { if (it.after) it.after(s.ctx, s); });
         drainTalk(s, 'interior:' + it.id);
+        // a menu the thing opens (the pedlar's map, the moneychanger): answered only if the doctrine names an answer,
+        // so a run that does not ask for it leaves the room as it always did
+        if (G.screen === s && s.menu && !s.talk) { const labels = s.menu.items.map((x) => x[0]), want = PREF.find((re) => labels.some((l) => re.test(l)));
+          if (want) { choose(s.menu); s.confirm(); drainTalk(s, 'interior:' + it.id); } }
       }
     }
     if (G.screen === s) s.leave();
@@ -298,6 +302,8 @@ window.H = (() => {
       mode: sv.mode, lost: sv.lost || [],
       greywaterHow: (sv.flags || {}).greywaterHow || null, riders: !!(sv.flags || {}).riders, // Corlis warned Garran after Greywater (vale.js RIDERS)
       crownfallHow: (sv.flags || {}).crownfallHow || null,
+      adventure: { leads: Object.keys((sv.found || {}).leads || {}), lockdoor: !!(sv.found || {}).lockdoor, met: (sv.found || {}).lockMet || null, // Lock-Keeper's Key (lockhouse.js)
+        tidekey: !!(sv.found || {}).tidekey, lock2: !!(sv.found || {}).lock2, tidepike: !!(sv.found || {}).lock2Open, crew: !!(sv.found || {}).lockCrew, tansy: !!(sv.roster || {})['Tansy Marrow'] || G.company().some((x) => x.name === 'Tansy Marrow') },
       fun: fun(),
     };
   }

@@ -1,5 +1,6 @@
 # Campaign simulations: play the whole of Act I as one kind of player, on several seeds, with NO forced victories.
 # Run: python -I tools/campaign.py <out_dir> <doctrine> <seed> [<seed> ...] [--classic]   (needs the dev server on :8091)
+# --adventure takes Lock-Keeper's Key on the way (route.py with_adventure; files are named <doctrine>-adv-<seed>).
 # --classic plays the march in classic mode (classic.js: the fallen of a won battle are lost); the default is casual.
 # --shots also saves the highlights as a player would see them (playthrough-harness.js snap): each battle's field and
 # result, level-ups and promotions with their panels, falls, bosses, talks, recruits, rewards, who goes, camp scenes.
@@ -16,7 +17,7 @@ from playwright.sync_api import sync_playwright
 
 HERE = pathlib.Path(__file__).parent
 sys.path.insert(0, str(HERE))
-from route import ROUTE
+from route import ROUTE, ADVENTURE_PREF, with_adventure
 
 URL = 'http://127.0.0.1:8091/index.html'
 COMMON = ['walk into the city', 'go down the stair', 'walk into hollowmarch', 'walk into the hollowwood', 'march on the fords', 'lay siege', 'hold the vale']
@@ -38,6 +39,8 @@ out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
 args = [a for a in sys.argv[3:] if not a.startswith('--')]; MODE = 'classic' if '--classic' in sys.argv else 'casual'
 name, seeds = sys.argv[2], [int(s) for s in args]
 SHOTS = '--shots' in sys.argv
+ADVENTURE = '--adventure' in sys.argv
+if ADVENTURE: ROUTE = with_adventure(ROUTE)
 SNAP = next((a.split('=', 1)[1] for a in sys.argv if a.startswith('--snapshot=')), None)  # --snapshot=crownfall: save the game as that battle begins
 
 def save_shots(shots, folder):
@@ -74,7 +77,7 @@ with sync_playwright() as p:
         pg.goto(URL); pg.wait_for_function('window.ready === true', timeout=10000)
         pg.evaluate('localStorage.clear()'); pg.reload(); pg.wait_for_function('window.ready === true', timeout=10000)
         pg.add_script_tag(path=str(HERE / 'playthrough-harness.js')); pg.evaluate('H.init()')
-        pg.evaluate('(d) => H.setDoctrine(d)', {**DOCTRINES[name], 'name': name, 'seed': seed, 'tries': 5, 'bandTries': 3, 'force': False, 'mode': MODE, 'shots': SHOTS, 'snapshot': SNAP})
+        pg.evaluate('(d) => H.setDoctrine(d)', {**DOCTRINES[name], **({'pref': ADVENTURE_PREF + DOCTRINES[name]['pref']} if ADVENTURE else {}), 'name': name, 'seed': seed, 'tries': 5, 'bandTries': 3, 'force': False, 'mode': MODE, 'shots': SHOTS, 'snapshot': SNAP})
         pg.evaluate('H.start()')
         NEEDS = {'stage1': 'flags.greywater', 'stage2': 'flags.crownfall', 'stage3': 'found?.departed', 'hollowwood': 'flags.hollowway'}  # what each segment must reach (a band met on the way can turn it back)  # the chapter each segment ends by marching on
         for seg, steps in ROUTE:
@@ -94,14 +97,14 @@ with sync_playwright() as p:
         m = pg.evaluate('H.metrics()')
         m['errors'] = errs[:10]
         log = [e for e in pg.evaluate('H.log') if e['type'] in ('battle', 'promote', 'promotable', 'campaign-failed', 'band-avoided', 'camp', 'kit', 'buy')]
-        (out / f'{name}{"-classic" if MODE == "classic" else ""}-{seed}.json').write_text(json.dumps({'metrics': m, 'log': log}, indent=1), encoding='utf-8')
+        (out / f'{name}{"-classic" if MODE == "classic" else ""}{"-adv" if ADVENTURE else ""}-{seed}.json').write_text(json.dumps({'metrics': m, 'log': log}, indent=1), encoding='utf-8')
         # everything read, scene by scene: what a page budget is spent on (docs/ACT_I_REVIEW_5.md)
         talk = [e for e in pg.evaluate('H.log') if e['type'] == 'talk']
-        (out / f'{name}{"-classic" if MODE == "classic" else ""}-{seed}.talk.json').write_text(json.dumps(talk, indent=1), encoding='utf-8')
+        (out / f'{name}{"-classic" if MODE == "classic" else ""}{"-adv" if ADVENTURE else ""}-{seed}.talk.json').write_text(json.dumps(talk, indent=1), encoding='utf-8')
         if SNAP:
             sv = pg.evaluate('H.snapshot()')
             if sv: (out / f'{name}-{seed}-{SNAP}.save.json').write_text(json.dumps(sv), encoding='utf-8')
-        if SHOTS: print('shots:', save_shots(pg.evaluate('H.shots()'), out / f'{name}{"-classic" if MODE == "classic" else ""}-{seed}-shots'))
-        print(name, seed, json.dumps({k: m[k] for k in ('completed', 'act2', 'failed', 'won', 'lost', 'forced', 'killed', 'talkedDown', 'casualties', 'avgLevel', 'promoted', 'crownfallHow', 'mode', 'lost', 'arts')}), m['errors'][:2])
+        if SHOTS: print('shots:', save_shots(pg.evaluate('H.shots()'), out / f'{name}{"-classic" if MODE == "classic" else ""}{"-adv" if ADVENTURE else ""}-{seed}-shots'))
+        print(name, seed, json.dumps({k: m[k] for k in ('completed', 'act2', 'failed', 'won', 'lost', 'forced', 'killed', 'talkedDown', 'casualties', 'avgLevel', 'promoted', 'crownfallHow', 'mode', 'lost', 'arts', 'adventure')}), m['errors'][:2])
         pg.close()
     b.close()
