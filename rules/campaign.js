@@ -132,9 +132,9 @@ export const CHAPTERS = [
       ['garran', 'Ride for the pier. Ysolde, hold the street behind me. Whatever happens tonight, the ship sails with her on it.'],
     ],
     win: [
-      [null, 'The ship slipped out beneath the burning chain. Sir Garran Vale never wore his colours again.'],
+      [null, 'The ship slipped out beneath the burning chain. Sir Garran Vale never served another king.'],
       ['garran', 'North, then. To a march at the edge of the maps, where nobody asks a child\'s name. Hollowmarch.'],
-      [null, 'Twelve years pass. With no king, lords forge crowns from melted coin and call themselves kings. And over Avarre, a new star begins to brighten. The old songs call it the King\'s Star.'],
+      [null, 'Twelve years pass. With no king, lords forge crowns from melted coin and call themselves kings. And over Avarre the King\'s Star is coming back, as the old songs say it does, once in a hundred and nine years. The College has been counting the nights.'],
     ],
     lose: [[null, 'The pier burns. The last of Aldren\'s line is lost in Saltmere, and Avarre never learns her name. (Try again: Garran must reach the ship.)']],
   },
@@ -213,7 +213,7 @@ export const CHAPTERS = [
     ],
     red: [
       // pays: 2 (engine.js isPaid): his soldiers within 2 tiles of him fight harder, for his melted coin
-      { ...who('vantry'), items: ['gilded', 'vulnerary'], boost: { hp: 6, def: 2, skl: 3 }, boss: true, pays: 2, quote: 'Feel the weight of it! A crown makes a king. Nothing else ever has.' },
+      { ...who('vantry'), items: ['gilded', 'vulnerary'], boost: { hp: 6, def: 2, skl: 3 }, boss: true, pays: 2, quote: 'Feel the weight of it! Twelve years of walls held and roads kept. That is what a crown weighs.' },
       { cls: 'warden', look: 'vantry' },
       { cls: 'archer', look: 'vantry' },
       { cls: 'archer', look: 'vantry' },
@@ -237,7 +237,12 @@ export const CHAPTERS = [
       ['tamsin', '...Then you\'ll like it even less.'],
       ['corlis', 'I rode with Brask\'s Pennants till the mill. I\'m done burning villages. My axe is yours, if you\'ll have a turncoat.'],
       ['wren', 'Fight beside us today, and you\'re not a turncoat. You\'re from Hollowmarch.'],
-      ['vantry', 'Who knocks at the gate of the King of Avarre? Peasants! Archers, the crown is generous to the loyal.'],
+      ['vantry', 'Who knocks at the gate of the King of Avarre? Hollowmarch, by the rags. You notch my levy on a post, I hear. Do you know what it bought?'],
+      ['vantry', 'Twelve years without a Pennant inside these walls. Not one of my farms has burned. Not one of my tenants has been sold on the coast.'],
+      ['wren', 'The fords burned. Odo Brask said the tax went to you.'],
+      ['vantry', 'I paid men to collect what is owed. What they do on the road is the reason the road wants a king. Give me the march and the fords would never burn again. That is all a crown is, girl: somebody who can be held to a promise.'],
+      ['tamsin', '(quietly) He believes it. That is the trouble with the good forgeries.'],
+      ['vantry', 'Archers. The crown is generous to the loyal.'],
       ['wren', 'How do you know a king when he isn\'t wearing a crown?'],
       ['tamsin', 'That\'s the question the College has been asking for twelve years. Today, let\'s settle the easier one: how to tell when a crown has no king.'],
     ],
@@ -585,7 +590,7 @@ export const CHAPTERS = [
       ['wren', 'How do you know a king when he isn\'t wearing a crown? You wait to see who tries to take it off you.'],
     ],
     win: [
-      ['thale', 'You don\'t understand what you\'re holding. Aldren did. He came down here twelve years ago to sit in it himself, a century early. He thought the Star could be hurried. I stopped him.'],
+      ['thale', 'You don\'t understand what you\'re holding. Aldren did. He came down here twelve years ago to sit in it himself, years before the Star. He thought the Star could be hurried. I stopped him.'],
       ['garran', 'You killed him.'],
       ['thale', 'I stopped him. The Throne killed him. Then I took the regalia apart so that no one could ever try again. Ask your archivist what happened to Avel the last time someone sat down too soon.'],
       ['tamsin', '...Avel burned twenty years ago. The Star wasn\'t up twenty years ago.'],

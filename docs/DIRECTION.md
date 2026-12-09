@@ -1158,6 +1158,61 @@ All modules pass a syntax check; engine tests pass (86); the village and the thr
 
 **Not taken:** a bigger overworld; the note's illustrative region names (it says itself they aren't lore); its claims about a 2026 Dragon's Dogma II expansion, which have no bearing on this game.
 
+## Parked: the answerer (2026-12-09, the user: "park it in DIRECTION.md")
+
+Not for building while main-story expansion is suspended (tenth pass). It's written down so it isn't lost.
+
+**The idea.** It comes from a note on a "benevolent takeover", using the Benben stone as a model. Nobody conquers anyone. People hand authority over step by step to something that seems wiser: **oracle, then adviser, then guardian, then sovereign, then god**. Each generation is born into an order it no longer knows how to question. The hard question isn't whether the god is good. It's whether anyone can still check that it is: a power able to steer people can also steer how they judge it.
+
+**Hooks already in the game:**
+- The lamp-house plate: the old word for king, which Tamsin reads as "the one who is answered".
+- The STORY.md line: "A sovereign must consider whether the people are free enough to answer."
+- The Age of Crowns: "Old civic rights become concessions granted by sovereigns." That is the same slow handover.
+- Gold-jointed machines a thousand years old that nobody on top knows are there (Greywater's sluice, the Well-City's wheel and weir).
+- Act III's strata: *The Kings Who Were Asked*, and *Before the Crown*, which shows how collective authority became concentrated in individuals.
+
+**Conflicts with what is settled:**
+- **The intended history says the Well-Cities were people deciding things together, out loud.** If a real intelligence answered from the well, the game's founding ideal turns into a cover story. Don't do that.
+- **The King's Star is not conscious and not a god** (STORY.md, rule 4). The answerer can't be the Star.
+- **Fun loop over moral choices.** No "obey the god?" choice. Anything here gets *found*, the way the thirteenth pass's remains are found, and never chosen.
+
+**Recommended form if it's ever used: a reading, not a fact.** The oracle-to-god ladder is an interpretation that some in-world faction holds. Morvane or one of the churches would fit. They believe the well *answered*: that something below spoke, and that kings were the ones it chose. The remains say otherwise. The benches face inward, the floor of the well-foot is worn by people sitting together, and the asking was done out loud to each other. A player who has been down the descent can tell the faction misread the stone. That matches the STORY.md rule that every antagonist has their own answer to "what makes a sovereign", and it keeps the King's Star rule and the Well-City ideal intact.
+
+**Open, for when story work resumes:** whose reading this is; whether any layer of the descent (the Empire's processional way is the likeliest) shows the Empire itself *building* a machine to answer for the asking, a step from the oracle stage towards the god stage that was tried and failed; and whether the Night of the Answer is when the city refused it.
+
+## Story review fixes (2026-12-09, the user: "fix the lore holes and the missing end beats")
+
+From [STORY_REVIEW.md](STORY_REVIEW.md), sections 4 and 8. The rest of the review (the one-sided argument, Wren's private scene, Vantry, the tics, the charm-to-grief ratio) is not yet acted on.
+
+- **Edric's asking (STORY.md canon 7).** The coronation rite is the Throne's question. Edric understood it at his crowning and would not sit. That needs no Star: the Star is only needed for the realm to answer. So the 109-year cycle stands.
+- **The King's Star returns**; it isn't new. Changed in the prologue's closing text.
+- **Morvane** is sincere. "If everyone is asked, nobody gets to be the one asking" stays as Seraphine's accusation, not the truth.
+- **Mirren Fane** is settled.
+- **Small fixes:**
+  - Garran "never served another king" (he still wears the old Guard tabard).
+  - "The last time I counted heads after a fight was Saltmere."
+  - Thale's "a century early" is now "years before the Star".
+  - Ansel names the two churches and his pilgrimage at the cliff shrine (canon 8).
+- **The gate at the end of Act I** (rooms.js `FAREWELL`):
+  - the reed-cutter's question, if the court was found;
+  - a line for Seraphine for each Crownfall ending;
+  - Garran naming the king's last command, and Wren's reason for the capital: everything ends up under it;
+  - the word *father*, nearly said and held back for the epilogue.
+
+  "I carried you out so you could choose." is unchanged.
+
+**The rest of the review (2026-12-09, the user: "now fix the rest of the review").** Sections 1–3 and 5–7 are written in, and the transcript is regenerated; details are under each section of STORY_REVIEW.md.
+- **The balance now:**
+  - Vantry and Odo argue the case for protection, sincerely.
+  - The ring makes strangers wait two winters.
+  - Greywater's first hearing goes wrong.
+  - Hob speaks for kings.
+- **Wren:**
+  - a private scene, `heir`;
+  - one fixed wrong call, the north lane and the Pasks' barn.
+- **Grief:** Old Nan dies before the last night. Her death is fixed in the story, not a classic-mode loss.
+- **New camp scenes:** `heir` and `pilgrimage`.
+
 ## Things to protect
 
 - Ide Carrow.

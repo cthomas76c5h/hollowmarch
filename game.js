@@ -236,8 +236,8 @@ const places = {
 function headLines() {
   const w = marchCtx().w, plate = (save.record || {}).plate;
   const out = [
-    [null, 'Close to, the fallen head of Crownfall is not a king anyone remembers. Round the band of its crown runs a single word, cut deep, in letters nobody uses any more.'],
-    w.has('tamsin') ? ['tamsin', "The coronation rite's word for king. Built backwards: passive. 'The one who is answered'."] : ['maud', 'Somebody was proud of that word. Nobody can read it.'],
+    [null, 'Close to, the fallen head of Crownfall is not a king anyone remembers. Round the band of its crown runs a single word, cut deep, in letters older than any alphabet in Avarre.'],
+    w.has('tamsin') && !plate ? ['tamsin', "The coronation rite's word for king. Built backwards: passive. 'The one who is answered'."] : w.has('tamsin') ? null : ['maud', 'Whoever cut that meant it to be read from the far side of the vale.'],
     plate ? ['wren', "That's the word on the plate. In the city with no name."] : null,
     plate ? ['tamsin', "Then this wasn't a king of Avarre, or of Veyr. It's older than both. Somebody carved a giant of the one who was answered, and we've been fighting over the vale it fell in."] : null,
     w.has('tamsin') && !plate ? ['tamsin', "Not a name. A title, from before there were kings. Somebody was answered, once, and the realm cut him in stone to say so."] : null,
@@ -461,7 +461,7 @@ const WICK = {
   lit: [
     [null, 'The great wick catches. Above, every lamp in the city flickers once, together.'],
     [null, 'The keepers lower their lances. One by one they walk back into their alcoves, and as Wren passes, each of them bows.'],
-    [null, "In the warden's alcove, on a hook where a lamp should hang, there is a badge of green bronze: a lamp, and a word nobody can read. It is the city's own rank, and the warden holds it out."],
+    [null, "In the warden's alcove, on a hook where a lamp should hang, there is a badge of green bronze: a lamp, and a word in the old letters. It is the city's own rank, and the warden holds it out."],
   ],
   broken: [
     [null, 'The last keeper falls with a sound like a cracked bell.'],

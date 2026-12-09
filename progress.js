@@ -141,7 +141,7 @@ export function promotionLines(key, short, to) {
     tamsin: [['tamsin', "For the record: the College doesn't recognise field promotions by a march."], ['garran', 'Noted.'], ['tamsin', "...I'll keep it anyway. For the record."]],
     corlis: [['corlis', "Me? I was a Pennant at the new moon."], ['maud', "And now you're not. That's what the badge says. Don't make me a liar."], [null, 'Corlis pins it on himself, very carefully, as if it might go off.']],
   };
-  return [...(L[key] || [[null, `Wren pins the old guard's badge on ${short}. Nobody in the company says much. Nobody needs to.`]]), [null, `${short} is now a ${cls}.`]];
+  return [...(L[key] || [[null, `Wren pins the old guard's badge on ${short}. The company says very little. It doesn't need to.`]]), [null, `${short} is now a ${cls}.`]];
 }
 
 // ---------------------------------------------------------------- the first battle after rank
@@ -183,7 +183,7 @@ export const GIFTS = [
   { id: 'toll-rubbing', place: 'checkpoint', when: (c) => c.w.has('tamsin'), record: 'rubbing', lines: [
     [null, 'Tamsin takes a rubbing of both boards, one over the other, on the same sheet.']] },
   { id: 'cloak', place: 'hamlet-vale', when: (c) => c.s >= 2 && c.w.has('tamsin'), record: 'cloak', lines: [
-    [null, 'On the alehouse wall hangs a cloak nobody wears: dark blue, very fine, worn through at one shoulder as if something heavy had been carried in it a long way.'],
+    [null, 'On the alehouse wall hangs a cloak, hung up and never worn: dark blue, very fine, worn through at one shoulder as if something heavy had been carried in it a long way.'],
     [null, '"Eleven winters back," says the widow, "an old man in court shoes took my Tam\'s coat off the door in the snow, and left that. Fair trade, I call it."'],
     [null, 'The two old soldiers at once disagree. A priest. A pedlar. "A ghost," says the widow. They were all there.'],
     ['tamsin', "That's royal weave. Made for a queen, and carried a long way by someone who wasn't one."]] },

@@ -101,6 +101,9 @@ SCENES = [
   ('camp-odile-fane', 'camp', {'id': 'odile', 'stage': 3, 'extra': {'crownfallHow': 'parley'}}),
   ('camp-who-cuts-your-hair', 'camp', {'id': 'veyr', 'stage': 3, 'extra': {'crownfallHow': 'parley'}}),
   ('hollowmarch-so-you-could-choose', 'place', {'at': [9, 5], 'stage': 3, 'extra': {'crownfallHow': 'parley'}}),
+  ('hollowmarch-the-gate', 'room', {'room': 'hollowmarch', 'stage': 3, 'found': {'courtIn': 1}, 'extra': {'crownfallHow': 'parley'}, 'leave': True, 'choose_first': True}),
+  ('camp-the-song-about-the-silver-hand', 'camp', {'id': 'heir', 'stage': 2}),
+  ('camp-lost-with-all-hands', 'camp', {'id': 'pilgrimage', 'stage': 2}),
   # ---- the unmapped march: what the company knows, the secret ways round the gates, and the places on no map
   ('map-what-the-company-knows', 'view', {'at': [9, 5], 'stage': 0, 'fog': True}),
   ('map-the-edge-of-the-known', 'view', {'at': [20, 10], 'stage': 0, 'fog': True, 'look': [[14, 8], [20, 10]]}),
@@ -161,10 +164,10 @@ SETUP = """async (a) => {
 
 # the storybeat budget (docs/DIRECTION.md): major story, character and relationship, optional discovery or encounter,
 # ending; ambient (banter, props, the map) is kept and shown but not counted
-MAJOR = {'hollowmarch-hearing-day', 'hollowmarch-the-hearing', 'crownfall-the-word-on-the-crown', 'hollowmarch-after-the-fords', 'lamp-it-was-the-ninth', 'sunken-hand-the-forest-still-counts-you',
+MAJOR = {'hollowmarch-the-gate', 'hollowmarch-hearing-day', 'hollowmarch-the-hearing', 'crownfall-the-word-on-the-crown', 'hollowmarch-after-the-fords', 'lamp-it-was-the-ninth', 'sunken-hand-the-forest-still-counts-you',
          'siege-the-bridge-is-up', 'siege-the-sluice-gate', 'siege-turn-a-coin-over', 'crownfall-under-a-flag-of-truce',
          'crownfall-through-her-guard', 'crownfall-you-held', 'crownfall-well-struck', 'hollowmarch-so-you-could-choose'}
-CHARACTER = {'unsaid', 'start', 'first', 'street', 'saved', 'close', 'hew', 'guard', 'wheel', 'burned', 'mended:Maud Fenner', 'fell:Corlis',
+CHARACTER = {'heir', 'pilgrimage', 'unsaid', 'start', 'first', 'street', 'saved', 'close', 'hew', 'guard', 'wheel', 'burned', 'mended:Maud Fenner', 'fell:Corlis',
              'fell:Sir Garran Vale', 'fell:Tamsin Hale', 'fell:Old Nan Ebbe', 'fell:Brother Ansel', 'mended:Sir Garran Vale', 'mended:Tamsin Hale',
              'carrow', 'carrow-broken', 'tolley', 'ferrier', 'carts', 'carts-sent', 'dunmore', 'sluice', 'waited', 'odile'}
 DISCOVERY = {'hollowmarch-the-tally-post', 'hollowmarch-the-sealed-hall', 'mill-the-wheel-goes-back-up', 'mill-for-whoever-is-hungry',
@@ -180,8 +183,8 @@ def category(name, kind, a):
 CATS = [('major', 'Major narrative scenes'), ('character', 'Character and relationship scenes'),
         ('discovery', 'Optional discoveries and encounters'), ('ending', 'Endings and epilogue'), ('ambient', 'Ambient (not counted)')]
 
-NAMES = {'wren': 'Wren', 'garran': 'Garran', 'maud': 'Maud', 'ansel': 'Ansel', 'tamsin': 'Tamsin', 'corlis': 'Corlis', 'seraphine': 'Seraphine'}
-HEAD = '# Story beats\n\nAct I as visual-novel frames: one picture per page of dialogue, fully typed. Captured from the running game.\n\n- Camp scenes are what the player sees after pressing X on the road and choosing **make camp**. Only the people in the conversation sit at the fire.\n- "After battle" scenes are raised by what actually happened in a fight (see `chronicle.js`). These were captured with a staged battle history: Greywater just won, Garran cut down the man who wounded Wren, Corlis felled a Pennant, a village burned, Ansel pulled Maud back from the edge, Corlis was carried off.\n- Place scenes are the march itself (`march.js`), at the stage of Act I each belongs to.\n- Band scenes are meetings with the Grey Pennant bands on the road (`bands.js`): who they are, the choice the player is offered (the chosen answer in bold), and what it leads to. Later scenes show what each answer left behind.\n- City and court scenes are inside the hidden places (`rooms.js`): Wren walks them alone, and Z looks at whatever she faces.\n- Map and secret scenes are the unmapped march (`explore.js`): the parchment edge of what the company knows, the secret ways round the gates (the Please Stones, the goat track, the weir), and the places on no map.\n- Crownfall scenes play the last chapter of Act I to each of its three endings (talked down, held, struck down), then the sisters at the fallen head of Crownfall.\n- Regenerate with `python tools/storybeats.py` (needs the dev server on :8091). It clears and rewrites every scene folder.'
+NAMES = {'wren': 'Wren', 'garran': 'Garran', 'maud': 'Maud', 'ansel': 'Ansel', 'tamsin': 'Tamsin', 'corlis': 'Corlis', 'seraphine': 'Seraphine', 'vantry': 'Vantry', 'rhosk': 'Rhosk', 'odo': 'Odo Brask', 'ysolde': 'Ysolde'}
+HEAD = '# Story beats\n\nAct I as visual-novel frames: one picture per page of dialogue, fully typed. Captured from the running game.\n\n- Camp scenes are what the player sees after pressing X on the road and choosing **make camp**. Only the people in the conversation sit at the fire.\n- "After battle" scenes are raised by what actually happened in a fight (see `chronicle.js`). These were captured with a staged battle history: Greywater just won, Garran cut down the man who wounded Wren, Corlis felled a Pennant, a village burned, Ansel pulled Maud back from the edge, Corlis was carried off.\n- Place scenes are the march itself (`march.js`), at the stage of Act I each belongs to.\n- Band scenes are meetings with the Grey Pennant bands on the road (`bands.js`): who they are, the choice the player is offered (the chosen answer in bold), and what it leads to. Later scenes show what each answer left behind.\n- City and court scenes are inside the hidden places (`rooms.js`): Wren walks them alone, and Z looks at whatever she faces.\n- Map and secret scenes are the unmapped march (`explore.js`): the parchment edge of what the company knows, the secret ways round the gates (the Please Stones, the goat track, the weir), and the places on no map.\n- Crownfall scenes play the last chapter of Act I to each of its three endings (talked down, held, struck down), then the sisters at the fallen head of Crownfall.\n- Regenerate with `python tools/storybeats.py` (needs the dev server on :8091, or a Playwright route serving the folder from disk). It clears and rewrites every scene folder.'
 def write_readme(index):
     out = [HEAD, '', '| Kind | Act I scenes |', '|---|---|']
     for c, label in CATS: out.append(f'| {label} | {sum(1 for i in index if i[3] == c)} |')
@@ -241,6 +244,7 @@ with sync_playwright() as p:
             pg.wait_for_timeout(700)
             if a.get('stand'): ev("window.hollowmarch.screen.interact()")
             if a.get('leave'): ev("window.hollowmarch.screen.leave()")
+            if a.get('choose_first'): ev("(s => { if (s.menu) { s.menu.i = 0; s.confirm(); } })(window.hollowmarch.screen)")  # the farewell: take the road
         elif kind == 'ambush':  # Jory's foragers on the road home from the fords: the battle's own opening
             got = ev("() => { window.hollowmarch.joryAmbush([]); return 'ok'; }")
         elif kind == 'band':

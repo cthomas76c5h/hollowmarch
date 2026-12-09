@@ -28,7 +28,7 @@ Avarre is a kingdom with no king: year 12 of the **Interregnum**. **Hollowmarch*
 
 ### The central secret
 
-A new star, the **King's Star**, is brightening. Beneath the capital lies the **Throne Below**. When the Star stands overhead, whoever sits in the Throne wearing the regalia lets the Throne ask the realm a question, and the whole realm answers. Every record of this has been torn out.
+The **King's Star** is coming back, as it does once in a hundred and nine years. Beneath the capital lies the **Throne Below**. When the Star stands overhead, whoever sits in the Throne wearing the regalia lets the Throne ask the realm a question, and the whole realm answers. Every record of this has been torn out.
 
 The dying king's last words, said to one knight: **"Do not let the Crown return to the capital."** Not the heir: the Crown.
 
@@ -47,7 +47,7 @@ Act III descends through all six, from the Interregnum at the surface down to th
 
 ### What really happened (hidden from every character)
 
-- **Edric**, Aldren's elder brother, was asked by the Throne and would not sit. Aldren erased him from the genealogies and took the crown.
+- **Edric**, Aldren's elder brother, understood the coronation rite's question at his crowning and would not sit (STORY.md, canon 7). Aldren erased him from the genealogies and took the crown.
 - **Twenty years ago**, Aldren tried to wake the Throne out of season. Avel, a charter city where Veyrian and Avarran scholars studied side by side, burned.
 - **Twelve years ago** he tried again. His chamberlain, **Oswin Thale**, stopped him before the asking was complete, and the half-woken Throne killed Aldren. Thale paid the Pennants and broke up the regalia. *(Canon: STORY.md, second narrative review.)* Thale is still alive, in exile.
 - **Veyr's Chancellor** was Veyr's envoy at Avel. He took the one letter that explained how to ask the realm safely, and has kept it hidden for twenty years.

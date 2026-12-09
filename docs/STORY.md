@@ -13,7 +13,7 @@ Hollowmarch's campaign. All three acts are playable in the original build's **St
 
 King Aldren III of **Avarre** is dead. The **regalia** (crown, sceptre and ring) vanished on the night he died, and for twelve years the kingdom has had no king: the **Interregnum**. Lords who want the throne forge crowns from melted royal coin and call themselves king.
 
-A new star is brightening over Avarre. The old songs call it the **King's Star**. Beneath the capital lies the **Throne Below**, a mechanism older than the kingdom. When the Star stands overhead, whoever sits in the Throne wearing the regalia... every record of what happens next has been torn out.
+The **King's Star** is coming back. The old songs say it returns once in a hundred and nine years, and the College has been counting the nights. Beneath the capital lies the **Throne Below**, a mechanism older than the kingdom. When the Star stands overhead, whoever sits in the Throne wearing the regalia... every record of what happens next has been torn out.
 
 The king's last words, said to one knight: **"Do not let the Crown return to the capital."** Not the heir. The Crown.
 
@@ -69,11 +69,11 @@ Act II is written as **history, not lore**. The player is an archaeologist: vill
 | 4: The Forty-Seventh Village | Hollowwood | Fell Crake | witch-hunters burn villages from turn 4; Corlis can talk Kestrel over | The census counts 46 villages; the Hollow Folk have 47. The Seal of the Last Marshal. A ledger signed with a star. A shrine: "THE THRONE DOES NOT CROWN. IT ASKS." The Hollow Ring. |
 | 5: Sanctuary | Ruins of Avel | Rout the Ashen Hand | protect Seraphine, a guest | Five accounts of the Burning of Avel: the Royal Chronicle (a corruption), the Church of the Star (a heresy), a Veyrian historian, a survivor, and the ruins themselves (fire burned only the new buildings). Veyrian Mercy. |
 | 6: The Moneychangers of Cassiel | Cassiel | Fell Bain or take the vault | economy; Garran can talk Ysolde over | The Uncrowned Sovereign: full-weight coin of a king no genealogy names. Veyr calls him Edric, Aldren's elder brother; Avarre says Aldren had no brother. The sceptre. |
-| 7: The Throne Below | The Throne Below | Seize the Throne in 16 turns | timed seize | Four torn pages. Thale paid the Pennants, stopped Aldren from sitting a century early, and took the regalia apart. Avel burned when the Star was *not* up. |
+| 7: The Throne Below | The Throne Below | Seize the Throne in 16 turns | timed seize | Four torn pages. Thale paid the Pennants, stopped Aldren from sitting years before the Star, and took the regalia apart. Avel burned when the Star was *not* up. |
 
 **Three parallel histories** run under Act II, and no character knows all three.
 
-- *What happened:* Edric was asked by the Throne and would not sit; Aldren erased him and took the crown. Twenty years ago Aldren tried to wake the Throne out of season, and Avel burned. Twelve years ago he tried again; Thale stopped him, and the Throne killed him.
+- *What happened:* Edric was asked the rite's question at his crowning, understood it, and would not sit (canon 7); Aldren erased him and took the crown. Twenty years ago Aldren tried to wake the Throne out of season, and Avel burned. Twelve years ago he tried again; Thale stopped him, and the Throne killed him.
 - *What people believe:* Avel burned for corruption (the crown), for heresy (the Church), or for a theft (Veyr). Aldren died of a fever. There was never an Edric.
 - *What evidence remains:* the coins, unburned foundations, the scraped vellum, a seal on a dead queen's order, a forty-seventh village no census counts.
 
@@ -110,7 +110,7 @@ Act III goes **down**. The Throne Below is the top of a shaft, and each chapter 
 
 **Depth.** Each chapter has a depth, from 1 to 4. The deeper it is, the stronger the regalia: the sceptre's armour, the ring's healing and the crown's aim all grow, and enemies value a regalia bearer more.
 
-**The antagonist can be defeated without being killed.** Wound the Chancellor below half his HP and Seraphine can talk him down. He is the man who took the copyist's letter. For twenty years he knew how to ask safely and kept it hidden, because "if everyone is asked, nobody gets to be the one asking." Either way, he lives to hear the answer.
+**The antagonist can be defeated without being killed.** Wound the Chancellor below half his HP and Seraphine can talk him down. He is the man who took the copyist's letter. For twenty years he knew how to ask safely and kept it hidden. Seraphine accuses him of hiding it for power: "if everyone is asked, nobody gets to be the one asking." That is her reading, and the player may share it. The truth is the approved one below: he hid it because he believes a realm asked out loud while it is still burning will answer with its fear, and he means to ask it once, with the one question that ends the burning. He is sincere, and he is wrong (he would ask a realm that cannot afford to say no). Either way, he lives to hear the answer.
 
 **The ending is a choice.** After the last battle, Wren chooses one of five:
 
@@ -198,6 +198,9 @@ These answer the open truths. They are the author's, and they are settled.
 5. **The descent** gives the Age of Banners and the Night of the Answer physical strata. Proposed depth order: Surface Interregnum, Crowns, Night of the Answer, Empire, Banners, Well-Cities. The architecture grows more sophisticated the deeper it goes. The chapter count doesn't grow until Act III is in active development.
 6. **Aldren's death.** *Twelve years ago Aldren tried again to wake the Throne out of season. Thale stopped him before the asking was complete, and the half-woken Throne killed Aldren.* Thale knew that interrupting might kill the king and did it anyway, breaking his oath to save the realm. Garran obeyed the king's last command. These are two understandings of loyalty, and neither man is simply traitor or hero.
 
+7. **Edric's asking** (2026-12-09, closing the gap with the 109-year Star). Every king of Avarre is crowned in the Throne Below, by a rite in the old tongue. Without the Star the Throne cannot put its question to the realm, so for centuries the rite has been ceremony that nobody understood. Edric could read the old tongue. At his crowning he understood that the rite's words *are* the Throne's question, and that one day, with the Star up, the whole realm would have to answer it through whoever sat there. He would not sit, so that the realm would never have to answer for him. That is the red ASKED beside his name on the first genealogy roll: the rite, not the Star. Aldren sat in his place, had him written out, and spent the rest of his reign trying to make the Throne answer out of season (Avel, twenty years ago; his own death, twelve). The rite alone does nothing. Forcing an answer without the Star is what kills.
+8. **Ansel's church** (seed, 2026-12-09). Ansel is a priest of the church that teaches the Star *punished* the old city for asking; the other church says it *heard* it. His pilgrimage, the one nobody else came back from, went looking for which. He says so once, at the cliff shrine. He carries the split into Act II.
+
 **Chancellor Morvane (approved).** He saw Avel destroyed and has watched twelve years of fragmentation. He believes the Throne can end the cycle of conflict. The question he means to ask: *"Will you accept one peace?"* He is right about the disease and wrong about the cure.
 
 ## Guardrails
@@ -281,7 +284,7 @@ Meanwhile Vantry's new coin hires Pennants, who come up the road behind the comp
 
 All three endings carry the same facts:
 
-- The woman who carried the second child to Veyr was **Mirren Fane** (renamed from Odile in the thirteenth pass, so as not to share a name with the recruit Odile Pennywort), their mother's lady at the Avarran court. She was a Veyrian, and she died when Seraphine was nine. The name is proposed, for the author to confirm.
+- The woman who carried the second child to Veyr was **Mirren Fane** (renamed from Odile in the thirteenth pass, so as not to share a name with the recruit Odile Pennywort), their mother's lady at the Avarran court. She was a Veyrian, and she died when Seraphine was nine. The name is settled (2026-12-09).
 - Garran saw Mirren on the back stair that night with something wrapped in a cloak over her shoulder (Seraphine was five, asleep) and "thought it was the silver."
 - Morvane has always known what Seraphine is: "a door that opens both ways."
 - Seraphine wants the Throne kept from everyone, "especially me." Her last line is "Find the regalia before he does, sister. Or before I must."

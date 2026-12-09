@@ -411,7 +411,11 @@ const CITY = {
       [null, c.found.lampq ? 'It is exactly the size of the empty frame on the dark lamp. Wren takes it, and folds the blanket back the way it was.' : 'Wren takes it, and folds the blanket back the way it was.'],
       [null, '(Wren carries the lamp-glass.)'],
     ]), after: (c) => { c.found.glass = 1; } },
-    { id: 'plate', name: 'a bronze plate', at: [[25, 7]], when: (c) => !!c.found.lit, lines: (c) => (c.w.has('tamsin') ? [
+    { id: 'plate', name: 'a bronze plate', at: [[25, 7]], when: (c) => !!c.found.lit, lines: (c) => (c.w.has('tamsin') && (c.save.record || {}).head ? [
+      [null, 'A bronze plate on the lamp-house wall, with one word on it in the old letters.'],
+      ['tamsin', "...That word again. The one round the crown at Crownfall. 'The one who is answered'."],
+      ['tamsin', "On a giant's head in the vale, and here on a lamp-house door. Wherever this word was cut, somebody expected to be asked something."],
+    ] : c.w.has('tamsin') ? [
       [null, 'A bronze plate on the lamp-house wall, with one word on it in letters nobody uses any more.'],
       ['tamsin', "That's the old tongue, the one only the coronation rite still uses. I know this word. The rite uses it for 'king'."],
       ['tamsin', "But it's built wrong for king. It's passive. It means something like 'the one who is answered'."],
@@ -430,12 +434,12 @@ const CITY = {
     // under the lamp-house: the wick-room, and its keepers (an optional battle, game.js wickRoom)
     { id: 'stair', name: 'a stair going down', at: [[25, 10]], when: (c) => !!c.found.lit, lines: (c) => (c.found.deep >= 3 ? DEEP.finished : c.found.wick && c.descent ? [
       ...(c.found.wick === 'lit' ? [[null, 'The wick-room. Every lamp in it burns now. The bronze keepers stand in their alcoves, and as Wren passes on the stair, each of them bows.']]
-        : [[null, 'The wick-room. Its lamps burn, and its keepers lie where they fell. Nobody has swept up after them. Nobody here sweeps up after anything any more.']]),
+        : [[null, 'The wick-room. Its lamps burn, and its keepers lie where they fell. The dust has not been swept. Nothing here has been swept in a very long time.']]),
       ...DEEP.stair[1],
     ] : c.found.wick === 'lit' ? [
       [null, 'The wick-room. Every lamp in it burns now. The bronze keepers stand in their alcoves, and as Wren passes on the stair, each of them bows.'],
     ] : c.found.wick === 'broken' ? [
-      [null, 'The wick-room. Its lamps burn, and its keepers lie where they fell. Nobody has swept up after them. Nobody here sweeps up after anything any more.'],
+      [null, 'The wick-room. Its lamps burn, and its keepers lie where they fell. The dust has not been swept. Nothing here has been swept in a very long time.'],
     ] : [
       [null, 'Behind the lantern hook a stair goes down into the rock, and the dark at the bottom of it is the first real dark in the city.'],
       [null, 'Down there something of bronze is standing very still among cold lamps. More than one something.'],
@@ -533,7 +537,7 @@ const COURT = {
   setup(I, c) { c.found.court = 1; },
   onEnter: (c) => { c.found.courtIn = 1; },
   intro: (c) => (c.found.courtIn ? [] : [
-    [null, 'At the foot of the stair is a hall of living wood, lamp-lit and crowded: the court of the Hollow Folk. Nobody looks surprised to see the company. Several people look as if they had been expecting it a little sooner.'],
+    [null, 'At the foot of the stair is a hall of living wood, lamp-lit and crowded: the court of the Hollow Folk. The court does not look surprised to see the company. Several people look as if they had been expecting it a little sooner.'],
     ...(c.found.cartLost ? [[null, 'At the end of the long table five places are laid, with bread at each of them, and nobody sits there. Nobody explains. The door opened for the company anyway: it fought for them.']] : []),
   ]),
   exitLines: (c) => { if (c.found.courtOut) return null; c.found.courtOut = 1; return [[null, 'When the company climbs back out of the oak, the moon is further along than it should be. The green door has gone back to being bark.'], ['garran', 'How long were we down there?'], ['wren', 'One song. Ansel says one song.']]; },
@@ -709,9 +713,9 @@ const home = (name, stage = 1) => (c) => c.s >= stage && !fell(c, name);
 const settled = (name) => (c) => c.s >= 1 && !fell(c, name) && !!(c.save.joined || {})[name];
 /** the first time home after someone is promoted: how Hollowmarch marks it (no speech; the march doesn't make them) */
 const HONOURS = {
-  'Sir Garran Vale': [null, "Hessa Mott ties a sprig of wisteria to Garran's lance, the way the march marks a bride or a boundary stone. Nobody makes a speech. Garran stands at the back anyway."],
+  'Sir Garran Vale': [null, "Hessa Mott ties a sprig of wisteria to Garran's lance, the way the march marks a bride or a boundary stone. There is no speech. Garran stands at the back anyway."],
   'Maud Fenner': [null, 'The children have made Maud a gold feather out of a goose quill and egg-yolk. She wears it all afternoon, and tells anyone who asks that it is regulation.'],
-  Wren: [null, "Nobody calls Wren captain to her face. Old Nan does it behind her back, loudly, so that she'll hear."],
+  Wren: [null, "Tobin calls Wren captain, never to her face and always just loudly enough that she'll hear."],
   'Brother Ansel': [null, 'Somebody has left a basket of peas on the hall steps under Brother Ansel\'s new stole, as an offering, or a hint.'],
   Corlis: [null, 'Dav Rook shakes Corlis by the hand at the gate, in front of everybody, and holds on a moment longer than he has to.'],
   'Tamsin Hale': [null, 'Oswy Thatch asks Tamsin to read the whole tally post aloud, for the record. It takes an hour. Nobody leaves.'],
@@ -743,20 +747,41 @@ const GATHERED = [
   ['two shepherds from the vale', (c) => (c.found.valeFarms || 0) >= 3],
 ];
 const andList = (xs) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+// The end of Act I (docs/STORY_REVIEW.md, section 8): the reed-cutter's question, the sister, why the capital, the king's
+// last command walked straight into, and the word Wren doesn't say yet (it belongs to the epilogue).
+const SISTER = {
+  parley: [null, 'There is a snare-wire in Wren\'s pocket, coiled small. She told a princess once that it takes a morning to show. She means to find the morning.'],
+  held: [null, "Seraphine's letter is inside Wren's coat. She has read it so many times the folds have gone soft."],
+  fell: [null, 'Wren looks east once, towards the pass the Veyrian stretchers went down. "Next time I talk first," she says, to the road.'],
+};
 const FAREWELL = (c) => [
   [null, `At the gate, under fresh wisteria, the march has come to see the company off: ${andList(['every household', ...GATHERED.filter(([, ok]) => ok(c)).map(([n]) => n)])}.`],
+  ...(c.found.courtIn ? [
+    [null, 'Where the lane goes into the wood, the reed-cutter from the Sunken Hand is standing with an armful of reeds. She looks up at the Star, and then at Wren.'],
+    [null, '"It is up," she says. "Have you the question yet?"'],
+    ['wren', 'Not yet.'],
+    [null, 'She nods, as if that were the right answer for now, and goes back into the trees.'],
+  ] : []),
+  SISTER[((c.save && c.save.flags) || {}).crownfallHow] || null,
   ...(fell(c, 'Sir Garran Vale') ? [
     [null, 'Garran would have told her she could stay. Nobody says it for him. Wren says it to herself, at the gate, and answers it.'],
-    ['wren', 'Lock the gate behind us.'],
+    [null, 'He would have said the other thing too: that the king told him, dying, not to let the Crown go back to the capital. She has the words. She has had them since Greywater.'],
+    ['wren', "Then I'll be standing there when it does. Lock the gate behind us."],
   ] : [
     ['garran', 'You could stay. The march needs a captain more than Avarre needs a queen.'],
     ['wren', 'You carried me out of a burning city so I could stay in a village?'],
     ['garran', 'I carried you out so you could choose.'],
-    ['wren', 'Then I choose. Lock the gate behind us.'],
+    ['garran', "(quietly) His last words were to keep the Crown from the capital. I never even saw where it went. And now I'm walking his daughter there."],
+    ['wren', "Seraphine said find the regalia before Morvane does. Wherever they are, they all end up under the capital in the end: the crown, him, my sister. The Throne's there, and the Star's over it."],
+    ['wren', 'So we go and stand where they end up.'],
+    ['garran', "...That isn't what he told me to do."],
+    ['wren', "No. It's what you carried me out for."],
+    [null, 'She nearly says another word to him then. She says "Garran" instead. He hears both.'],
+    ['wren', 'Lock the gate behind us.'],
   ]),
   [null, 'Hessa Mott locks the gate behind them. Then, when the company is out of sight, she goes back and leaves it on the latch.'],
   [null, 'End of Act I.'],
-];
+].filter(Boolean);
 
 const THE_HEARING = (c) => [
   [null, 'Under the wisteria, the hearing. No chair and no table: the households stand round in a ring, and whoever has something to say steps into it.'],
@@ -816,14 +841,14 @@ const HOLLOW = {
     ]) },
     { id: 'dav', name: 'Dav Rook', npc: true, at: [10, 10], draw: villager('duelist', HOMESPUN), lines: (c) => (before(c) ? [
       [null, '"The hawthorn," says Dav Rook. "Tell them the hawthorn, Wren. My father set that stone back after every flood, and his father before him."'],
-    ] : [[null, "Dav Rook is ploughing Ellin Fenwick's furrow for her, very carefully, so that nobody could possibly say it wasn't done properly."]]) },
+    ] : [[null, "Dav Rook is ploughing Ellin Fenwick's furrow for her, very carefully, so that it can never be said it wasn't done properly."]]) },
     { id: 'ellin', name: 'Ellin Fenwick', npc: true, at: [15, 10], flip: true, draw: villager('archer', HOMESPUN), lines: (c) => (before(c) ? [
       [null, '"I ploughed to the ditch," says Ellin Fenwick. "The ditch is where the ditch is. I didn\'t move it. The river did."'],
       ['wren', 'I know.'],
       [null, '"Then say so. That\'s all I want. That somebody says so."'],
     ] : [[null, '"He ploughs straighter than I do," says Ellin Fenwick. "Don\'t tell him."']]) },
     { id: 'garran-home', name: 'Sir Garran Vale', npc: true, at: [4, 12], when: home('Sir Garran Vale'), draw: castAt('garran'), lines: (c) => (risen(c, 'Sir Garran Vale') ? [
-      [null, 'Garran is on his step, facing the road. His new plume lies on the step beside him. Eleven people and a goat have told him it is very fine.'],
+      [null, 'Garran is on his step, facing the road. His new plume lies on the step beside him. Eleven people have told him it is very fine.'],
       ['garran', "It's for the far end of a field, so they know where to come. It isn't for here."],
     ] : c.s === 1 ? [
       [null, 'Garran is on his step again, facing the road. The whetstone is getting some use now.'],
@@ -878,17 +903,18 @@ const HOLLOW = {
     ] : risen(c, 'Kit Sallow') ? [
       ['Kit Sallow', "They gave me a sash. Me. I've checked the hem twice for coin. Nothing. It's just a sash. It's just... mine."],
     ] : [
-      [null, 'Kit Sallow is sitting on a wall sorting hats into piles nobody else understands.'],
+      [null, 'Kit Sallow is sitting on a wall sorting hats into piles of his own devising.'],
       ['Kit Sallow', 'Nice village. Nobody locks anything. I find that very relaxing, and slightly insulting.'],
     ]) },
     { id: 'odile-home', name: 'Odile Pennywort', npc: true, at: [22, 12], when: settled('Odile Pennywort'), draw: castAt('odile'), lines: (c) => (lastNight(c) ? [
-      ['Odile Pennywort', "I've taught the children to press lichen. By spring they'll have named every wall in the march, and half of them after the goat."],
+      ['Odile Pennywort', "The children have named the lichen on Nan's wall after her. She'd have said it was the ugly one. It is. It's also the oldest thing in the march that's still alive."],
     ] : [
       [null, 'Odile Pennywort is lying on her front by a cottage wall, looking at it through her lens.'],
-      ['Odile Pennywort', "Your village has a lichen nobody has named. I've named it after the goat. Don't tell the goat."],
+      ['Odile Pennywort', "Your village has a lichen that's never been named. I've named it after Old Nan Ebbe. She says it's the first thing anyone's named after her that wasn't a cough."],
     ]) },
     { id: 'dunmore-home', name: 'Captain Edda Dunmore', npc: true, at: [11, 16], when: settled('Captain Edda Dunmore'), draw: castAt('dunmore'), lines: (c) => (lastNight(c) ? [
       ['Captain Edda Dunmore', "Pell has the watch. He stands it well. Don't tell him: he'll start standing it proudly, and that's how gates get left open."],
+      ['Captain Edda Dunmore', "Eleven years I stood a gate, and nobody once came to see me off it. ...Bring them back to this one, Wren. I'd like to have been missed somewhere."],
     ] : [
       [null, 'Edda Dunmore has taken the gate watch without being asked, and is teaching Pell Fenwick how to stand it.'],
       ['Captain Edda Dunmore', "Eleven years at Greywater and I never knew a soul in the town. Here I've been asked to three suppers and a wedding."],
@@ -930,17 +956,21 @@ const HOLLOW = {
       ['Old Nan Ebbe', "Back, are you. All of you?"],
       ['wren', 'All of us.'],
       ['Old Nan Ebbe', "Good. I've buried enough people who went down to the fords. I'd got out of the habit."],
+    ] : lastNight(c) ? [
+      [null, "Old Nan Ebbe's door is shut, and her shawl is hung on it, the right way round."],
+      [null, 'She went two nights ago, in her chair, between one complaint and the next. She had been telling everyone she was coming with the company next time. She was told that by her.'],
     ] : [
       ['Old Nan Ebbe', "I'm told I'm coming with you, next time. I'm told that by me."],
     ]) },
     { id: 'tobin', name: 'Tobin the Drover', npc: true, at: [14, 15], when: home('Tobin the Drover'), draw: villager('rider', HOMESPUN), lines: (c) => [
-      [null, c.s === 1 ? '"I saw the smoke first," says Tobin. "Me. Put that in whatever gets written. Somebody will write it. Somebody always ends up writing it down."' : '"The goat is not a war-goat," says Tobin, to nobody, in the tone of a man who has had to say it before.'],
+      [null, c.s === 1 ? '"I saw the smoke first," says Tobin. "Me. Put that in whatever gets written. Somebody will write it. Somebody always ends up writing it down."' : '"The goat is not a war-goat," says Tobin, to the green at large, in the tone of a man who has had to say it before.'],
     ] },
     { id: 'jory', name: 'one of Jory\'s people', npc: true, at: [16, 14], when: (c) => c.s >= 1 && c.fate('b1') === 'fed', draw: villager('archer', HOMESPUN), lines: (c) => (lastNight(c) ? [
       [null, `"Jory says if the capital keeps you, he'll come down and fetch you back," she says. "He says it like a joke. It isn't one."`],
     ] : [
       [null, "One of the foragers from the road, in a borrowed shirt, pulling turnips. She doesn't look up."],
       [null, '"Maud counts the spoons," she says, at last. "Every night. In front of us. I\'d do the same."'],
+      [null, '"They let us pull the turnips. They don\'t let us stand in the ring. Two winters, Hessa says, before a stranger speaks under the wisteria. She said it kindly. It\'s still two winters."'],
     ]) },
     // after Greywater: the town comes up the road to see how a hearing is done (siege.js, the counting-house)
     { id: 'tenants', name: "Greywater's tenants", npc: true, at: [5, 6], when: (c) => c.s >= 2, draw: villager('duelist', HOMESPUN), lines: (c) => (c.s === 2 ? [
@@ -951,7 +981,8 @@ const HOLLOW = {
       [null, 'The three of them look at one another. The oldest writes it down.'],
       c.found.ledgers === 'burned' ? ['Greywater tenant', "The rolls burned with the counting-house, so nobody knows what anybody owes. Some call that a mercy. The ones who were owed call it something else."] : null,
     ] : [
-      ['Greywater tenant', "We held our first hearing under the willow by the counting-house. The mill went to the widow. Nobody sat."],
+      ['Greywater tenant', "Our first hearing gave the mill to the Corbys. There are eleven of them, and they all came. We held another, and the widow has it now."],
+      ['Greywater tenant', "It took two hearings to learn that the loudest ring isn't the green. Some of us aren't sure the second one learned it either."],
       c.found.ledgers === 'burned'
         ? ['Greywater tenant', 'We had to go by what everybody remembered, without the rolls. It took three days. It held.']
         : ['Greywater tenant', 'Pim read out the rolls first, every name. Some of us had never heard our own.'],
@@ -985,6 +1016,7 @@ const HOLLOW = {
       [null, c.seen && c.seen('hob') ? 'Hob Pellam, at his counter in the west cottage door.' : "In the west cottage door, behind a counter made of a door, sits Hob Pellam: quartermaster of the old road guard, and of nothing else for twelve years. The wall behind him is hung with blades."],
       ['Hob Pellam', c.s === 0 ? 'Going down to the fords? Then you want something sharper than hope. Coin first.' : 'Back again. The wall has changed. Have you?'],
       c.s === 2 ? ['Hob Pellam', "Your Greywater tenants carted half of Vantry's armoury up the road to sell me. I've called it restitution. They called it Tuesday."] : null,
+      c.s >= 2 ? ['Hob Pellam', "In the old king's time a clerk came up from the capital every autumn and wrote down what we were owed. Never paid it. But he wrote it down, and you could hold them to the writing. Hessa's hearing can't make Vantry pay. A king could have. Say that at a hearing and see how far you get."] : null,
       c.s >= 1 && c.save.lastBuy ? ['Hob Pellam', `How's the ${nameOf(c.save.lastBuy)}? Bring it back if it bends. I'll swear it was like that when you bought it.`] : null,
     ], after: (c) => c.shop && c.shop() },
     { id: 'kid1', name: 'a child', npc: true, at: [7, 8], draw: kid, lines: (c) => [
@@ -999,6 +1031,8 @@ const HOLLOW = {
     { id: 'post', name: 'the tally post', at: [[8, 7]], lines: (c) => [
       [null, "The tally post. Every claim made on Hollowmarch is cut into it, a notch a demand: Odo Brask's crown tax, though Odo has no crown. Lord Vantry's levy, from down the Greywater road. The old royal tithe, last asked for in the year the King died."],
       ['maud', "We pay whoever comes with the most spears, and notch the rest. Hessa says the notches are so we remember who we owe. Oswy says they're so we remember who we don't."],
+      c.s === 0 ? ['maud', "Odo came for it himself, in the spring. Sat on Hessa's wall eating her plums. Said it wasn't a tax, it was the price of a quiet road, and somebody had to keep the road quiet now there's no king to."] : null,
+      c.s === 0 ? ['maud', "...He wasn't wrong about the road."] : null,
       c.found.hearing || c.s >= 1 ? [null, "Under the notches, newest of all and the only one in ink: the stone at the hawthorn, and a day's ploughing owed."] : null,
       c.s >= 1 ? [null, "Somebody has cut a line clean through Odo Brask's notches."] : null,
       c.s >= 2 && c.found.ledgers === 'saved' ? [null, "Under Lord Vantry's levy, in Oswy's careful hand: PAID IN FULL. TWICE. BY HIS OWN BOOKS."] : null,
@@ -1013,17 +1047,17 @@ const HOLLOW = {
       c.w.has('tamsin') ? ['tamsin', "In the capital they'd call this march in rebellion. I've never met rebels who mend their lord's roof."] : null,
     ] },
     { id: 'well', name: 'the well', at: [[18, 7]], lines: (c) => [
-      [null, "The well. The rota for cleaning it is carved on the windlass, and has been argued about for so long that nobody can read it any more. They argue about that instead."],
+      [null, "The well. The rota for cleaning it is carved on the windlass, and has been argued about for so long that the carving has worn past reading. They argue about that instead."],
       [null, 'The rim is worn into hollows, the shape of hands, all the way round.'],
       c.found.cityIn ? [null, "Wren looks at the rota again. Some of the marks under it are not names. She has seen them before, on every lintel in the city with no name, where somebody took a chisel to them. Nobody here knew to."] : null,
     ] },
     { id: 'blue', name: 'the blue stones', at: [[13, 6], [16, 10], [23, 7], [22, 5]], lines: (c) => [
       [null, 'A curve of blue stones, set flush in the grass and worn smooth. It runs round the well at a distance, under the wisteria, under a corner of the hall, and on beneath two cottage walls. In places a stone is missing, and there is a blue stone in the nearest wall instead.'],
-      ['maud', "You don't stand on the blue ones at a hearing. Nobody says why. You just don't."],
+      ['Hessa Mott', "You don't stand on the blue ones at a hearing. My mother didn't, and hers didn't. You just don't."],
       c.found.cityIn ? [null, 'In the city with no name the same ring goes round the well, whole, and the benches inside it all face in.'] : null,
     ] },
     { id: 'whetstone', name: "Hob's whetstone", at: [[7, 11]], lines: (c) => [
-      [null, "The stone Hob Pellam sharpens on: a squared block lying on its side by his door, dished in the middle by fifty years of knives. Under the dish, too deep to grind away, someone cut a bird with its wings spread, and a number in strokes and crosses."],
+      [null, "The stone Hob Pellam sharpens on: a squared block lying on its side by his door, dished in the middle by fifty years of knives. Under the dish, too deep to grind away, someone cut a bird with its wings spread, and a mason's count beside it."],
       ['Hob Pellam', "Came out of the lane when they dug the drain. Best edge in the march. I don't ask a stone where it's been."],
       c.save.record && c.save.record.stone ? [null, "It is the same bird as the one under the lion and the star, on the old stone in Crownfall vale."] : null,
     ] },

@@ -34,7 +34,7 @@ export const PEOPLE = {
       ['maud', "That one's Jory Pask. Weaver's son from the ford hamlet. He used to sell me thread."],
       ['wren', 'Then he knows where home is.'],
     ] : [
-      [null, "What is left of Odo Brask's foragers, three of them. With Odo gone they have nobody to pay them and nowhere to go."],
+      [null, "What is left of Odo Brask's foragers, three of them. With Odo gone there is no pay, and nowhere to go."],
       ['garran', "They've nobody to pay them now. That makes them worse, not better."],
       ['maud', "Or hungrier. It's the same thing out here, mostly."],
     ],
@@ -129,7 +129,7 @@ export const PEOPLE = {
     kind: 'displaced', title: 'the carts from Avel road', size: 5,
     leader: { name: 'Marta Quell', cls: 'rider' }, troops: ['duelist', 'archer', 'warden', 'duelist'],
     meet: () => [
-      [null, 'A line of carts with spears on top. Pennants, with their families inside: grandmothers, babies, a goat.'],
+      [null, 'A line of carts with spears on top. Pennants, with their families inside: grandmothers, babies, a crate of geese.'],
       [null, '"Our lord died in the eighth year," says Marta Quell, "and his heir sold the land out from under us. We take what we need to get through. We\'re sorry about it."'],
       ['ansel', "She means it. That doesn't make the farms they take from less hungry."],
     ],
@@ -137,10 +137,10 @@ export const PEOPLE = {
       ['wren', "Wennick has good land and nobody to work half of it. Go there. Tell the reeve the Hollowmarch company sent you."],
       ['maud', "That's three days of meal, Wren."],
       ['wren', "It's three days of meal or three weeks of them on the road."],
-      [null, 'The carts turn east. The goat looks back.'],
+      [null, 'The carts turn east. The geese complain all the way.'],
     ] }],
     talk: { by: 'Brother Ansel', wounded: true, fate: 'sent', lines: [['ansel', 'Marta! Enough. There are children in those carts. Go to Wennick: they have land.'], ['Marta Quell', "...Wennick. All right. All right."]] },
-    win: 'The band breaks. The carts scatter into the hills, families and all, and nobody can say where they will go.',
+    win: 'The band breaks. The carts scatter into the hills, families and all, and where they go now is anyone\'s guess.',
   },
   // The road from Greywater to Crownfall had nothing to decide (docs/DIRECTION.md, seventh pass: the longest stretch of
   // reading without a choice). Three answers, each readying the company for Crownfall a different way: fight them for a

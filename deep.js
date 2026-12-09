@@ -60,7 +60,7 @@ export const DEEP = {
   ]],
   won: [null, [
     [null, 'The company goes down the far stair with the keepers behind it. They stop at the top step, and fold back into their alcoves with a sound like bells put away.'],
-    [null, 'In a niche behind the valve, wrapped in oilcloth gone stiff: a flask with a sun stamped on the stopper, and a purse of square coins nobody has spent.'],
+    [null, 'In a niche behind the valve, wrapped in oilcloth gone stiff: a flask with a sun stamped on the stopper, and a purse of square coins, never spent.'],
   ], [
     [null, 'The well-keeper goes down on one knee, and then does not move again. The rest of them stand where they are.'],
     [null, 'Wren takes the lamp from the ledge. It is warm, and very light, and the flame does not move when she does.'],
@@ -78,11 +78,11 @@ export const DEEP = {
     [[null, 'Past the cistern there is one more stair, cut round and round, going down. Daylight comes up it from somewhere below, which should not be possible.']],
   ],
   rest: [
-    [null, 'The company sits on the stair and eats something, and whoever has a needle goes round the wounds. Nobody talks much. (One of the stores: everyone still standing is mended. The fallen are still carried.)'],
+    [null, 'The company sits on the stair and eats something, and whoever has a needle goes round the wounds. Hardly a word is said. (One of the stores: everyone still standing is mended. The fallen are still carried.)'],
   ],
   restNone: [['maud', "There's nothing left in the packs to sit and eat, Wren. We go on as we are, or we go up."]],
   climb: [
-    [[null, 'The company climbs back up into the lamp-house. Out in the street the lamplighter is on its round, as if nobody had been anywhere.']],
+    [[null, 'The company climbs back up into the lamp-house. Out in the street the lamplighter is on its round, as if the company had never been gone.']],
     [[null, 'The company climbs back up through the wick-room. Behind them, far down, the valve closes and the water comes back into the channel. The keepers will be standing again.']],
   ],
   // the stair-head in the lamp-house, once the wick-room is done

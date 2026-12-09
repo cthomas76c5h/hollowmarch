@@ -145,7 +145,7 @@ const HIDDEN = {
     [null, 'A hollow oak, so old its heart has gone. On the bark, about the height of a knee, someone has carved a very small door.'],
     [null, 'Beside it, smaller still: CLOSED. And under that, smaller: TO STRANGERS.'],
     [null, 'Round the trunk at the height of a tall man runs a ring of black copper nail-heads, most of them grown over. Whatever they once held up has rotted away. Under one of them somebody has tucked a thread of red wool, quite new: the Hollow Folk, or whoever passes. The bark has swallowed them as if it had decided to keep them.'],
-    ['maud', "Hollow Folk. They open to people they owe, and nobody else. Don't knock. They'll know."],
+    ['ansel', "Hollow Folk. They open to people they owe, and to no one else. I would not knock. They will know."],
   ]),
   // a fairy ring in the north woods, and a night Wren went missing (proposed)
   ring: ({ found }) => (found.ring ? [
@@ -159,7 +159,7 @@ const HIDDEN = {
   ]),
   // whimsy, and the ordinary kindness of the march
   hats: ({ w, found }) => (found.hats ? [
-    [null, "The Hill of Lost Hats. Wren's hood has gone already. Somebody else needed it. Nobody has taken the black cap at the top. Somebody has changed its ribbon."],
+    [null, "The Hill of Lost Hats. Wren's hood has gone already. Somebody else needed it. The black cap at the top is still there. Its ribbon has been changed."],
   ] : [
     [null, "A bare hill where the wind turns round twice before it goes anywhere. Caught in the heather all over it are hats: straw hats, felt hats, a bishop's mitre, a helmet with a plume, a baby's bonnet."],
     [null, "One hat isn't lost. At the very top, sunk in the turf, the hill has grown round a cap of copper gone black, with a crest like a pole. Somebody has tied a red ribbon round the crest, not long ago. The hill is too round to be a hill. At its foot the old paved road, squared stone, bends all the way round it rather than cut into it."],

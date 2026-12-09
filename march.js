@@ -53,6 +53,10 @@ const PLACES = {
     }
     if (s === 2) return [
       [null, 'Hollowmarch. Word has come up the road ahead of the company: Greywater has fallen, and Hollowmarch did it.'],
+      [null, "While the company was away, raiders came down the north lane by night. The bell rang and the march held, but the Pasks' barn burned to the ground."],
+      ['Dav Rook', 'You said the north lane would keep, Wren. You took the last of the spears down the Greywater road.'],
+      ['wren', 'I said it would keep.'],
+      [null, 'Dav Rook nods, and goes back to helping the Pasks. He does not say anything else, which is worse.'],
       ...news,
       ['corlis', "Old Nan won't sell me eggs. She remembers my face from the mill."],
       ['wren', 'So you went without?'],
@@ -91,6 +95,7 @@ const PLACES = {
     ['ansel', 'When the King\'s Star is up, the march folk lift the lid and say their question down into the dark. Then they put it back.'],
     ['wren', "What's down there?"],
     ['ansel', "Nothing answers, if that's what you mean. They do it anyway. So did their grandparents' grandparents, the last time it came round."],
+    ['ansel', 'My church teaches that the Star once punished a city for asking. The other church says it heard one. I walked a very long way to find out which, and came back alone, and no wiser.'],
     w.has('tamsin') ? ['tamsin', 'A lid over a shaft, a star over the door, and a rite nobody can explain. The College would give a Lamp for this floor.'] : null,
   ],
   'shrine-hill': () => [
@@ -105,11 +110,11 @@ const PLACES = {
   // Competing systems of taxation: three tallies on one door.
   mill: ({ s, w, found }) => found.millTurning ? [
     [null, 'The mill at the fords. The wheel is back on its axle, and the stones are turning. Somebody has hung a sack of grain on the door, where the tallies were.'],
-    [null, "Nobody is in. The sack has a note pinned to it in a child's hand: FOR WHOEVER IS HUNGRY. THE MILLER IS AT HIS SISTERS."],
-    [null, 'The race the wheel turns in again is a chamber of squared stone far too wide and deep for one wheel, with iron slots in either wall where gates once hung and a number cut over each in strokes and crosses. Chest-high above the water, an iron ring is set in the stone, the kind you tie a boat to.'],
+    [null, "The mill is empty. The sack has a note pinned to it in a child's hand: FOR WHOEVER IS HUNGRY. THE MILLER IS AT HIS SISTERS."],
+    [null, 'The race the wheel turns in again is a chamber of squared stone far too wide and deep for one wheel, with iron slots in either wall where gates once hung, each slot numbered by a mason who expected someone to come and check. Chest-high above the water, an iron ring is set in the stone, the kind you tie a boat to.'],
   ] : [
     [null, 'The burnt mill. The wheel has come off its axle and lies in the race, rocking in the current, carrying nothing.'],
-    [null, 'The race the wheel turns in is a chamber of squared stone far too wide and deep for one wheel, with iron slots in either wall where gates once hung and a number cut over each in strokes and crosses. Chest-high above the water, an iron ring is set in the stone, the kind you tie a boat to.'],
+    [null, 'The race the wheel turns in is a chamber of squared stone far too wide and deep for one wheel, with iron slots in either wall where gates once hung, each slot numbered by a mason who expected someone to come and check. Chest-high above the water, an iron ring is set in the stone, the kind you tie a boat to.'],
     [null, "Three tally-sticks are nailed to the door: one notched for the old royal tithe, one for Lord Vantry's levy, one for the Pennants' crown tax."],
     ['maud', 'The miller paid all three. Then the third lot burned him out for being late.'],
     s < 2 ? ['wren', "Who's he paying now?"] : null,
@@ -129,12 +134,12 @@ const PLACES = {
   // A village that did well without royal protection, and remembers who made the road safe.
   'hamlet-east': ({ s, beaten, fate }) => [
     [null, 'Wennick. Good roofs, a full granary, a watch-bell on a post, and no lord\'s banner anywhere.'],
-    [null, 'The bell-post is a squared stone stood on its end. There is an eagle on it, upside down, and a number under the bell-rope, in strokes and crosses, that nobody in Wennick can read.'],
+    [null, 'The bell-post is a squared stone stood on its end. There is an eagle on it, upside down, and under the bell-rope a column of short cuts and crossed cuts, like a tally kept by someone who could count much higher than Wennick needs to.'],
     ['wren', 'Who keeps you?'],
     [null, 'The reeve shrugs. "We do. The second winter without a king, we stopped waiting for one."'],
     beaten >= 2 ? [null, '"We heard about the Pennant camps you broke on the road. The road\'s cheaper this year. Wennick remembers who made it so."'] : null,
     // what keeping yourselves costs: nobody above you to hand a hard thing to
-    s >= 1 ? [null, 'At the edge of the green stands a gallows, new, and beside it a cart of household goods nobody has claimed.'] : null,
+    s >= 1 ? [null, 'At the edge of the green stands a gallows, new, and beside it a cart of household goods, unclaimed.'] : null,
     s >= 1 ? [null, '"A man killed his neighbour over a boundary stone," says the reeve. "No lord to send him to, no judge. So we voted."'] : null,
     s >= 1 ? [null, 'He looks at the cart. "His wife left the next morning. Half the village still won\'t speak to the other half."'] : null,
     fate('b6') === 'sent' ? [null, "Marta Quell's families are living in the long barn. The granary is not full any more."] : null,
@@ -162,21 +167,21 @@ const PLACES = {
     s >= 2 ? [null, "Today he also has a silver coin cut from Lord Vantry's crown, with a king's face stamped on the inside. That one, at least, is real."] : null,
     fate('b3') === 'driven' ? [null, "Since Ide Carrow's band left the road, boats have come in twice at night from the south. The Point sleeps with its nets in the house now."] : null,
     fate('b3') === 'driven' ? ['maud', "My cousin won't look at me."] : null,
-    fate('b3') === 'spared' ? [null, "Ide Carrow's people are mending nets on the shingle. Nobody here calls them Pennants."] : null,
+    fate('b3') === 'spared' ? [null, "Ide Carrow's people are mending nets on the shingle. The Point calls them the road-watch now."] : null,
     [null, 'Down the shingle a rowing boat lies keel-up, painted blue, with a name on the bow nobody in Greywater can read. It washed in eleven years ago. They still repaint it every spring.'],
   ],
 
   // A right that was painted over: the Crown once granted free passage here, and a self-made king sold it back as a
   // toll. Institutional memory (docs/DIRECTION.md, second pass): what the realm forgot it had. Proposed; for review.
   checkpoint: ({ s, w }) => [
-    [null, "The Spine checkpoint. A toll-house, a chain across the road, and nobody to lift it. Vantry's men left the day Greywater fell, and took the brazier with them."],
+    [null, "The Spine checkpoint. A toll-house, a chain across the road, and no one at the winch. Vantry's men left the day Greywater fell, and took the brazier with them."],
     [null, 'The chain runs through an iron eye set in a block of squared stone. The groove the chain has worn in it is much deeper than one chain could wear in twelve years. Somebody has been stopping people here for a very long time.'],
     [null, 'A board by the door gives the toll in fresh paint: a copper a head, two for a cart, four for a coffin. Soldiers: nothing.'],
     ['maud', 'Four for a coffin. He charged the dead to go home.'],
     w.has('tamsin') ? ['tamsin', "There's an older board under the paint. 'By leave of the Crown, free passage to all who walk.' Somebody painted over a right and called it a toll."] : null,
     w.has('tamsin') ? ['wren', 'Can you get it back?'] : null,
     w.has('tamsin') ? ['tamsin', 'The words, with a knife and an afternoon. Whether anyone honours them after is a different trade.'] : null,
-    s >= 3 ? [null, 'The chain is down now. Someone from Ashby has hung it across their goat pen.'] : null,
+    s >= 3 ? [null, 'The chain is down now. Someone from Ashby has hung it across their pig pen.'] : null,
   ],
 
   // ---------------------------------------------------------------- Crownfall vale (open once Greywater has fallen)
@@ -195,7 +200,7 @@ const PLACES = {
   ],
   // The border is younger than the road (the empire before the kings; Act III, Before the Crown). Proposed; for review.
   boundary: ({ w }) => [
-    [null, "A boundary stone in the long grass, beside a road nobody uses any more. Avarre's lion is cut into one face of it and Veyr's star into the other, both over something worn much smoother."],
+    [null, "A boundary stone in the long grass, beside a road gone to grass. Avarre's lion is cut into one face of it and Veyr's star into the other, both over something worn much smoother."],
     w.has('tamsin') ? ['tamsin', "Under both of them: an eagle. Imperial. This was never a border stone. It's a mile-stone, from when the vale was the middle of one country and neither of those names had been thought of."] : ['maud', "Somebody's lion is sitting on somebody's star. The sheep use it for scratching. That's the only treaty that's held."],
     w.has('tamsin') ? ['wren', 'Then whose vale is it?'] : null,
     w.has('tamsin') ? ['tamsin', "The road's. Everybody walked it. That's what a mile-stone is for: so everyone counts the same miles."] : null,
@@ -210,7 +215,7 @@ const PLACES = {
     s >= 3 && found.valeFarms === 4 ? [null, "Every farm in the vale is standing. Somebody has hung a Mist pennant over the alehouse door, and the old soldiers are arguing about whose idea it was."] : null,
     [null, "Through the alehouse door you can see the hearth. It is laid on three blue stones, worn hollow in the middle. They came out of the ground when Ashby dug its pond, and nobody would use them for anything less than the fire."],
     [null, "Across the lane a widow is hanging her husband's good coat on the door, the vale way. It stays there until the cherry blossom, and then it goes to whoever needs it."],
-    s >= 2 ? ['ansel', 'Ashby holds a cheese fair at midsummer. The prize is a goat. It has been the same goat for six years, and nobody will say how.'] : null,
+    s >= 2 ? ['ansel', 'Ashby holds a cheese fair at midsummer. The prize is a cheese. It has been the same cheese for six years, and nobody will say how.'] : null,
   ],
 };
 PLACES['hamlet-east'].counts = true; // Wennick hears about the bands

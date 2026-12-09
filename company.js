@@ -102,7 +102,7 @@ const ROAD = [
     ['garran', "Don't encourage her."],
   ] },
   { id: 'cards', pri: 4, when: (c) => c.s >= 2, lines: () => [
-    [null, 'Camp. Corlis is shuffling a deck of cards nobody remembers him owning.'],
+    [null, 'Camp. Corlis is shuffling a deck of cards he did not have yesterday.'],
     ['corlis', 'Hand of crowns? A copper a round.'],
     ['maud', "I've watched you play in the mill alehouse. You keep the queen of ash up your sleeve."],
     ['corlis', "The left sleeve. The right one's for honest games."],
@@ -140,6 +140,26 @@ const ROAD = [
     ['garran', 'A woman named Ysolde held the street behind me so I could reach the ship.'],
     ['tamsin', 'And then?'],
     ['garran', 'And then I reached the ship. Write that down.'],
+  ] },
+  // Wren, in private, on what knowing has been like (docs/STORY_REVIEW.md, section 2). After Greywater, when it has been said.
+  { id: 'heir', pri: 7, major: true, when: (c) => c.s >= 2, lines: () => [
+    [null, 'Camp, past midnight. Maud has the watch. Wren has not gone to sleep, and Maud has not told her to.'],
+    ['wren', 'I found out from a song. A pedlar at the fords, singing about the lost princess with the silver hand. I was ten. I went home and looked at my hand for a week.'],
+    ['maud', 'And said nothing. Seven years.'],
+    ['wren', "If I'd said it, he'd have had to answer. Then he'd have been the knight who carried a princess out of a fire. I wanted him to go on being whatever he was on the step."],
+    ['maud', 'And the crown?'],
+    ['wren', "Everyone I've ever seen want it was the wrong person for it. I don't want it. I can't tell yet if that's a good reason or a coward's."],
+    ['maud', "Vantry never once wondered which his was. Take the second half of my watch, since you're up."],
+  ] },
+  // Ansel, without an answer (section 7): the pilgrimage nobody else came back from
+  { id: 'pilgrimage', pri: 4, when: (c) => c.s >= 2, lines: () => [
+    [null, 'Camp. Tamsin has her book open on her knee and the look of someone about to catalogue a person.'],
+    ['tamsin', 'Brother. The pilgrimage to the Star-shrine in the south, the one the College lists as lost with all hands. You were on it.'],
+    ['ansel', 'Yes.'],
+    ['tamsin', 'Then it was not lost with all hands. What happened to the others?'],
+    [null, 'Ansel looks at the fire for a long time.'],
+    ['ansel', "I don't know how to say it so that it's true. When I do, I'll tell you first."],
+    [null, 'Tamsin closes the book. She does not open it again that night.'],
   ] },
   { id: 'chapel', pri: 1, when: (c) => c.s >= 1, lines: () => [
     [null, 'Camp, by a roadside chapel. Ansel is mending its gate.'],
@@ -228,7 +248,7 @@ const BATTLE = [
     ['Tobin the Drover', 'Everyone walked home.'],
     ['garran', 'Everyone walked home.'],
     ['wren', 'You say it like it surprises you.'],
-    ['garran', "It's the first time in twelve years it hasn't."],
+    ['garran', 'The last time I counted heads after a fight was Saltmere.'],
   ] },
   { id: 'count', pri: 6, when: (c) => c.chron.streak >= 4 && c.beaten >= 3, lines: () => [
     [null, 'Camp. The fire is bigger than it needs to be. Somebody is singing about the fords, badly.'],
@@ -273,7 +293,7 @@ const ROADS = [
     ['maud', "Good. Saves me saying it twice."],
   ] },
   { id: 'ferrier', pri: 7, major: true, when: (c) => c.fate('b5') === 'beaten', lines: (c) => [
-    [null, 'Camp, at the forest edge. Nobody has said much since the cage-cart.'],
+    [null, 'Camp, at the forest edge. The fire has been quiet since the cage-cart.'],
     ['ansel', 'Some of them don\'t need a reason, do they?'],
     ['garran', "No. Those are the easy ones to fight."],
     ['ansel', 'And the hard ones?'],
@@ -289,7 +309,7 @@ const ROADS = [
   ] },
   { id: 'carts-sent', pri: 5, major: true, when: (c) => c.fate('b6') === 'sent', lines: () => [
     [null, 'Camp. Supper is thin.'],
-    ['maud', 'Three days of meal, and a goat that never even looked grateful.'],
+    ['maud', 'Three days of meal, and geese that never once looked grateful.'],
     ['garran', 'Give Wren mine. She leads tomorrow.'],
     ['wren', "No. Same as everyone. If I'm hungry I'll know what I'm asking of them."],
     ['maud', "Lovely. It's still a thin pot."],

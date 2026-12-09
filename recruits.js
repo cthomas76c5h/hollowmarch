@@ -151,7 +151,7 @@ export const CAMP = [
     ['Tobin the Drover', 'There was a button. I was saving it.'],
   ] },
   { id: 'odile-tamsin', pri: 6, when: (c) => c.has('Odile Pennywort') && c.w.has('tamsin'), lines: () => [
-    [null, 'Camp. Tamsin and Odile have been arguing in low voices for an hour. Nobody else can follow it.'],
+    [null, 'Camp. Tamsin and Odile have been arguing in low voices for an hour. The rest of the fire gave up following it some time ago.'],
     ['tamsin', "You're telling me you can date a stone by what grows on it."],
     ['Odile Pennywort', "To twenty years. Crottle is slow and it never lies. It doesn't know who's king."],
     ['tamsin', 'Then tell me this. A carved stone: bare on the carved face, thick with it on the back.'],

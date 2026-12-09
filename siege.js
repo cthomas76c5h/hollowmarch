@@ -45,7 +45,7 @@ export const SIEGE = {
   ],
   countingAfter: {
     saved: [[null, "Pim Asher hands Tamsin the rolls of Greywater, every tenant's name and every coin taken. The tenants come up to the counting-house all evening, to hear their own names read out."]],
-    burned: [[null, "The counting-house is a shell. The tenants stand around it in the rain. Nobody will ever know now what Vantry took from whom, and every one of them is sure it was more."]],
+    burned: [[null, "The counting-house is a shell. The tenants stand around it in the rain. What Vantry took from whom is ash now, and every one of them is sure it was more."]],
   },
   // the captain at the bridge foot (the red army's ninth, campaign.js): Old Guard, paid in melted kings
   turncoat: { cls: 'duelist', name: 'Captain Edda Dunmore', look: 'vantry', items: ['sword', 'javelin'], boost: { hp: 3, skl: 2 },
@@ -70,8 +70,8 @@ export const SIEGE = {
   how: (shifts) => shifts.find((id) => ['sluice', 'turncoat', 'postern', 'sortie'].includes(id)) || 'sortie',
   after: {
     sluice: [[null, "They'll tell it in the march as the day Hollowmarch walked through Vantry's moat. Most of the company is still getting the mud out of its boots."]],
-    turncoat: [[null, "Captain Dunmore stands apart from both armies with Vantry's coin in her open hand. Nobody is sure yet what to call her."]],
-    postern: [[null, "Nobody in Greywater can say how Hollowmarch got into the courtyard. Vantry's steward swears the postern was bricked up in his grandfather's time. It was. Badly."]],
+    turncoat: [[null, "Captain Dunmore stands apart from both armies with Vantry's coin in her open hand. Neither army is sure yet what to call her."]],
+    postern: [[null, "Greywater cannot work out how Hollowmarch got into the courtyard. Vantry's steward swears the postern was bricked up in his grandfather's time. It was. Badly."]],
     sortie: [[null, 'Vantry opened his own gate in the end. Garran says most sieges end that way: somebody inside gets tired of waiting.']],
   },
 };
