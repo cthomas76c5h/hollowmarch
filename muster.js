@@ -11,6 +11,9 @@
 export const CITY = new Set(['Lamp Warden Ree', 'Hollow Shield']);
 /** who always goes */
 export const REQUIRED = new Set(['Wren']);
+/** the march's militia: volunteers who come along, not the company's sworn. By default they take turns with the rest
+ *  of the bench instead of a place in every battle (docs/ACT_I_REVIEW_6.md, weakness 2) */
+export const MILITIA = new Set(['Tobin the Drover', 'Old Nan Ebbe']);
 
 /** how many of the company a battle takes. written: the specs the battle was written with; slots: the field's room */
 export function capOf(written, slots) {
@@ -23,8 +26,8 @@ export function capOf(written, slots) {
  *  strong someone is now (level, more if promoted). last: the last muster { went, benched, custom, waited }, if any;
  *  waited counts the musters in a row each person has sat out.
  *  - Wren goes.
- *  - Until the player has changed a team themselves, the battle's own people go, and any place left goes round the
- *    rest in turn: whoever has waited longest goes (someone who joined since the last muster first of all), the
+ *  - Until the player has changed a team themselves, the battle's own people go (except the militia, who take turns with
+ *    the rest), and any place left goes round the rest in turn: whoever has waited longest goes (someone who joined since the last muster first of all), the
  *    strongest first among equals. Nobody sits out for good just
  *    for joining late or starting weak (they share the experience the bench gets, progress.js SHARE.bench).
  *  - Once they have (custom), their choice stands: whoever they sent goes again, whoever they benched stays benched.
@@ -40,10 +43,11 @@ export function choose(names, cap, last, written = names, strength = () => 0) {
     names.filter((n) => last.went.includes(n)).forEach(add);
     strongest(names.filter(fresh)).forEach(add);
   } else {
-    names.filter((n) => written.includes(n)).forEach(add);
+    names.filter((n) => written.includes(n) && !MILITIA.has(n)).forEach(add);
     // someone who joined since the last muster has never had a turn: they go first, the way a player tries the new face
     const waited = (last && last.waited) || {}, wait = (n) => (!last || !last.waited ? 0 : n in waited ? waited[n] : Infinity);
-    const rest = strongest(names.filter((n) => !written.includes(n)));
+    // the militia have no place by right: they take their turn in the rotation with everyone else
+    const rest = strongest(names.filter((n) => !written.includes(n) || MILITIA.has(n)));
     rest.map((n, k) => [n, k]).sort((a, b) => wait(b[0]) - wait(a[0]) || a[1] - b[1]).forEach(([n]) => add(n));
   }
   return out;

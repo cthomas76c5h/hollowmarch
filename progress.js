@@ -13,6 +13,7 @@
 // got = { giftId: 1 }.
 import * as E from './rules/engine.js';
 import { MEETINGS, join, hasJoined } from './recruits.js';
+import { MILITIA } from './muster.js';
 
 export const PROMOTE_LEVEL = 4; // 4, not 5 (tenth pass): so the first promotion lands before Greywater, with battles left to show it off
 export const CARRY = 5; // what one person can carry into a battle (the engine's limit)
@@ -124,6 +125,9 @@ export function canPromote(save, name, cls) {
   if (E.CLASSES[cls].tier || !E.PROMOTE[base]) return { ok: false, why: 'already promoted' };
   if ((rec.level || 1) < PROMOTE_LEVEL) return { ok: false, why: `needs level ${PROMOTE_LEVEL}` };
   if (!(save.packs || []).some((p) => p.id === 'insignia')) return { ok: false, why: 'needs an Old Guard insignia' };
+  // the militia start a few levels up and used to reach the badge first; the first badge goes to one of the company
+  // (docs/ACT_I_REVIEW_6.md, weakness 2), and after that a militiaman can earn one like anyone
+  if (MILITIA.has(name) && !Object.entries(save.roster || {}).some(([n, r]) => r && r.cls && !MILITIA.has(n))) return { ok: false, why: 'the first badge goes to one of the company' };
   return { ok: true, to: E.PROMOTE[base] };
 }
 export function promote(save, name, cls, items) {

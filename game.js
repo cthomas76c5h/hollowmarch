@@ -226,6 +226,8 @@ const places = {
   /** said once at a battle place before the march menu */
   preBattle: (pl) => (pl.id === 'crownfall' && save.flags.greywater && !save.seen['head@word'] ? (save.seen['head@word'] = 1, headLines()) : null),
   run: (pl) => startChapter(pl.chapter, BATTLES[pl.chapter].field),
+  /** what the company has found that bears on this battle, a few words each, listed under the march menu */
+  known: (pl) => known(pl.chapter),
   /** other ways into a battle: the Imperial Survey's roads */
   ways: (pl) => { const fid = BATTLES[pl.chapter] && BATTLES[pl.chapter].field; return save.record && save.record.survey && SURVEY[fid] ? [[SURVEY[fid].march, () => startChapter(pl.chapter, fid, 'survey')]] : []; },
   lines: (pl) => {
@@ -302,6 +304,25 @@ const FRIENDS = [
 ];
 const HORN_AT = { greywater: [0, 9], crownfall: [1, 7] }; // the road behind the company; the sheep-track behind the castle
 /** whoever answers the horn now, at the strength of the chapter they come to */
+/** does the company carry this (in the packs, or on anyone)? */
+const carries = (id) => (save.packs || []).some((i) => i.id === id) || Object.values(save.roster || {}).some((r) => (r.items || []).some((i) => i.id === id));
+/** What the march has given the company for a chapter battle, said where the player chooses how to march in
+ *  (docs/ACT_I_REVIEW_6.md, weakness 1: finds that change a battle went unused because nothing named them there). */
+function known(id) {
+  const out = [], horn = HORN_AT[id] && carries('horn') ? friends(id).length : 0, found = save.found || {};
+  if (id === 'greywater') {
+    if (!lost(save, 'Tamsin Hale')) out.push('Tamsin could talk to Dunmore');
+    if (carries('lantern')) out.push('the lantern may show another way in');
+    if (carries('armorslayer')) out.push("the Armorslayer: for Vantry's Wardens");
+  }
+  if (id === 'crownfall') {
+    if (found.weir) out.push('the weir holds the ford 2 turns longer');
+    if (carries('mercy')) out.push('the Mercy wounds Seraphine, never kills');
+    if (carries('horseslayer')) out.push("the Horseslayer: for Veyr's riders");
+  }
+  if (horn) out.push(`the horn: ${horn} ${horn === 1 ? 'friend' : 'friends'} will come`);
+  return out;
+}
 function friends(id) {
   const up = id === 'crownfall' ? 2 : 0;
   return FRIENDS.filter((f) => fate(f.band) === f.fate && (!f.when || f.when())).slice(0, 3).map((f) => ({ ...f.spec, level: f.spec.level + up })); // three at most: help, not an army

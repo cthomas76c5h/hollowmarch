@@ -234,7 +234,8 @@ export class Overworld {
         if (asked || !this.seen({ id: `early:${pl.id}` })) this.say(this.onPlace && this.onPlace.early ? this.onPlace.early(pl) : [[null, `${pl.name}. The road beyond this point is still being built.`]]);
         return;
       }
-      const menu = () => { this.menu = { i: 0, title: pl.name, items: [[pl.march || 'march in', () => this.onPlace.run(pl)], ...(this.onPlace.ways ? this.onPlace.ways(pl) : []), ['not yet', () => {}]] }; };
+      // what the company has found that bears on this battle, under the choice of how to march in (ACT_I_REVIEW_6.md, weakness 1)
+      const menu = () => { this.menu = { i: 0, title: pl.name, items: [[pl.march || 'march in', () => this.onPlace.run(pl)], ...(this.onPlace.ways ? this.onPlace.ways(pl) : []), ['not yet', () => {}]], notes: this.onPlace.known ? this.onPlace.known(pl) : [] }; };
       const pre = this.onPlace.preBattle ? this.onPlace.preBattle(pl) : null;
       if (pre && pre.length) this.say(pre, menu); else menu();
       return;
@@ -373,13 +374,18 @@ export class Overworld {
     for (let i = 0; i < max; i++) { const X = 30 + i * 5; p.rect(X, 8, 3, 5, i < n ? 'y' : 'v'); p.set(X + 1, 7, i < n ? 'K' : 'v'); }
   }
   drawMenu(p, now) {
-    const m = this.menu, w = Math.max(70, HM.textWidth(m.title) + 20, ...m.items.map(([s]) => HM.textWidth(s) + 26)), h = m.items.length * 11 + 22;
+    const m = this.menu, notes = m.notes || [], w = Math.max(70, HM.textWidth(m.title) + 20, ...m.items.map(([s]) => HM.textWidth(s) + 26), ...notes.map((s) => HM.textWidth(s) + 20));
+    const h = m.items.length * 11 + 22 + (notes.length ? notes.length * 10 + 6 : 0);
     const sx = this.wren.px - Math.round(this.cam[0]), sy = this.wren.py - Math.round(this.cam[1]);
     const x = sx < 160 ? Math.min(314 - w, sx + 24) : Math.max(6, sx - w - 8), y = Math.max(28, Math.min(174 - h, sy - 12));
     HM.panel(p, x, y, w, h); HM.text(p, m.title, x + 8, y + 5, 'x');
     p.hline(x + 6, x + w - 7, y + 15, 'v');
     m.box = [x, y + 12, w];
     m.items.forEach(([s], i) => HM.text(p, s, x + 16, y + 18 + i * 11, i === m.i ? 'k' : 'x'));
+    if (notes.length) { // what the company has for this: read, not chosen
+      const ny = y + 18 + m.items.length * 11 + 2; p.hline(x + 6, x + w - 7, ny - 2, 'v');
+      notes.forEach((s, i) => HM.text(p, s, x + 10, ny + 2 + i * 10, 'v'));
+    }
     p.stamp(['.KKK.....', 'KwwwKKKK.', 'KwVwwwwwK', 'KwVVKKKK.', 'KvVVwK...', '.KvvVK...', '..KKK....'], x + 3 + (Math.floor(now / 300) % 2), y + 18 + m.i * 11);
   }
 }

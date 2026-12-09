@@ -1,7 +1,7 @@
 // The muster (muster.js) and the recruits (recruits.js): who goes, and who has joined.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { capOf, choose, arrange, remember, CITY } from '../muster.js';
+import { capOf, choose, arrange, remember, CITY, MILITIA } from '../muster.js';
 import { RECRUITS, join, hasJoined, joinedSpecs, kitFinds, KIT_FIND, LAST, GRAVES, FELL, MENDED, ART } from '../recruits.js';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
@@ -19,12 +19,15 @@ test('a battle takes the company it was written for, plus one, within the field'
 
 test('with nobody extra, everyone goes: the battles play as they were balanced', () => {
   const names = FORDS.map((s) => s.name);
-  assert.deepEqual(choose(names, 7, null), names);
+  assert.deepEqual([...choose(names, 7, null)].sort(), [...names].sort());
 });
 
 test('once the player has chosen, their choice stands; newcomers wait for a free place; Wren always goes', () => {
   const names = [...FORDS.map((s) => s.name), 'Sergeant Bram Tolley', 'Kit Sallow'];
-  assert.deepEqual(choose(names, 7, null), names.slice(0, 7)); // Kit, newest, waits
+  // the named company and the newcomers go; the militia take turns for what is left (ACT_I_REVIEW_6.md, weakness 2)
+  const first = choose(names, 7, null);
+  assert.ok(['Wren', 'Sir Garran Vale', 'Maud Fenner', 'Brother Ansel', 'Sergeant Bram Tolley', 'Kit Sallow'].every((n) => first.includes(n)));
+  assert.equal(first.length, 7); assert.equal(first.filter((n) => MILITIA.has(n)).length, 1, 'one militiaman takes the last place');
   const last = { went: ['Maud Fenner', 'Kit Sallow'], benched: ['Wren', 'Tobin the Drover'], custom: true };
   const got = choose(names, 7, last);
   assert.ok(got.includes('Wren'), 'Wren goes even if somehow benched');
@@ -37,18 +40,21 @@ test('once the player has chosen, their choice stands; newcomers wait for a free
 test('by default the free place goes round the bench: whoever has waited longest, the strongest among equals', () => {
   const fords = FORDS.map((s) => s.name), LV = { 'Odile Pennywort': 2, 'Kit Sallow': 3, 'Sergeant Bram Tolley': 4 };
   const names = [...fords, 'Sergeant Bram Tolley', 'Odile Pennywort', 'Kit Sallow'], strength = (n) => LV[n] || 1;
-  // the first time, nobody has waited: the strongest goes
+  const named = fords.filter((n) => !MILITIA.has(n));
+  // the first time, nobody has waited: the strongest goes. The militia have no place by right: they take turns too
   let last = null, went = [];
-  for (let k = 0; k < 3; k++) {
-    const got = choose(names, 7, last, fords, strength);
-    assert.ok(fords.every((n) => got.includes(n)), "the battle's own people always go");
-    went.push(got[6]); last = remember(last, names, got, false);
+  for (let k = 0; k < 5; k++) {
+    const got = choose(names, 5, last, fords, strength);
+    assert.ok(named.every((n) => got.includes(n)), "the battle's own named people always go");
+    went.push(got[4]); last = remember(last, names, got, false);
   }
-  assert.deepEqual(went, ['Sergeant Bram Tolley', 'Kit Sallow', 'Odile Pennywort'], 'each takes a turn, strongest first');
+  assert.deepEqual(went, ['Sergeant Bram Tolley', 'Kit Sallow', 'Odile Pennywort', 'Tobin the Drover', 'Old Nan Ebbe'], 'each takes a turn, strongest first');
+  last = null; for (let k = 0; k < 3; k++) last = remember(last, names, choose(names, 5, last, fords, strength), false);
+  assert.ok(choose(names, 9, null, fords, strength).filter((n) => MILITIA.has(n)).length === 2, 'with room to spare, the militia go too');
   // Greywater: Tamsin and Corlis are written in, at low levels, and still go; the free place keeps turning
   const siege = [...fords, 'Tamsin Hale', 'Corlis'];
   const got = choose([...siege, 'Sergeant Bram Tolley', 'Odile Pennywort', 'Kit Sallow'], 9, last, siege, strength);
-  assert.ok(siege.every((n) => got.includes(n)) && got.includes('Sergeant Bram Tolley'), 'Tolley has waited longest now');
+  assert.ok(siege.filter((n) => !MILITIA.has(n)).every((n) => got.includes(n)) && got.includes('Sergeant Bram Tolley'), 'Tolley has waited longest now');
   // someone who joins later gets the next free place, before anyone who has merely waited
   const later = choose([...names, 'Captain Edda Dunmore'], 7, last, fords, (n) => (n === 'Captain Edda Dunmore' ? 5 : strength(n)));
   assert.ok(later.includes('Captain Edda Dunmore'), 'the new captain is tried at once');
@@ -114,4 +120,20 @@ test('every recruit, and Maud and Corlis, has a map sprite (two frames, 24x24), 
     for (const g of frames) assert.ok(g.length === 24 && g.every((r) => r.length === 24), `${name} sprite`);
     for (const g of frames) for (const r of g) for (const c of r) assert.ok(keys.has(c), `${name}: ${c}`);
   }
+});
+
+test('the first badge goes to one of the company: a militiaman can be promoted only once someone named has been', async () => {
+  const { canPromote, PROMOTE_LEVEL } = await import('../progress.js');
+  const lv = PROMOTE_LEVEL || 10, cls = Object.keys(E.PROMOTE).find((c) => !E.CLASSES[c].tier);
+  const save = { packs: [{ id: 'insignia' }], roster: { 'Tobin the Drover': { level: lv }, Wren: { level: lv } } };
+  assert.equal(canPromote(save, 'Tobin the Drover', cls).ok, false);
+  assert.equal(canPromote(save, 'Wren', cls).ok, true);
+  save.roster.Wren.cls = E.PROMOTE[cls];
+  assert.equal(canPromote(save, 'Tobin the Drover', cls).ok, true, 'after that, the militia earn it like anyone');
+});
+
+test("the fords can't stall: Odo comes down from the fort himself on a late turn", async () => {
+  const { CHAPTERS } = await import('../rules/campaign.js');
+  const ch = CHAPTERS.find((c) => c.id === 'smoke'), sh = (ch.scenario.shifts || []).find((s) => s.id === 'odo');
+  assert.ok(sh && Array.isArray(sh.rouse) && sh.rouse.includes('Odo Brask') && sh.turn < ch.rules.turnLimit);
 });

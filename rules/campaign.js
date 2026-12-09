@@ -151,8 +151,11 @@ export const CHAPTERS = [
         { at: [1, 1], ev: { event: 'The Counterfeit Crowns', source: 'A Hollowmarch miller' }, title: 'The mill-keeper\'s hut', item: 'vulnerary', text: '"They took the flour and called it the crown tax. I asked them whose crown. The big one laughed and said, whoever pays best this year."' },
         { at: [12, 8], title: 'The burnt chapel', item: 'armorslayer', text: 'Behind the altar is a blade with a heavy, chisel-tipped point. Brother Ansel\'s note is tied to the hilt: "For armour. Not for people. Mostly."' },
       ],
+      // a cautious company can't stall the fords (docs/ACT_I_REVIEW_6.md, weakness 3): on the fourteenth turn Odo loses
+      // patience and comes down from the fort himself, as Garran said he would: "let them come across to us"
+      shifts: [{ id: 'odo', turn: 14, side: 'red', tiles: [], rouse: ['Odo Brask'], note: 'Odo Brask loses patience. He comes down from the fort to finish it himself!' }],
     },
-    goal: 'Defeat Odo Brask, or hold his fort through a whole enemy phase. Wren commands: if Wren falls, Hollowmarch falls.',
+    goal: 'Defeat Odo Brask, or hold his fort through a whole enemy phase. Wren commands: if Wren falls, Hollowmarch falls. Whoever stands in the fords is easier to hit: let them come across to you. Odo himself comes down on the fourteenth turn.',
     blue: [WREN, GARRAN, MAUD, MILITIA('rider', 'Tobin the Drover', ['lance']), MILITIA('arcanist', 'Old Nan Ebbe', ['tome']), ANSEL],
     red: [
       { ...who('odo'), items: ['axe', 'handaxe'], boost: { hp: 4, str: 1, def: 1 }, stay: true, boss: true, quote: 'Twelve years I\'ve collected taxes for crowns that don\'t exist. What\'s one more village on the bill?' },

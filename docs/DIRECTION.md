@@ -1355,3 +1355,23 @@ From [ACT_I_REVIEW_5.md](ACT_I_REVIEW_5.md); the measurements are in its addendu
 - A settled band now counts as much as a chapter's share.
 - A peaceful company reaches Greywater at mixed play's level. It won 10 of its 11 Greywater attempts (before: 10 of 20) and finished Act I in about 1 h 53.
 - See ACT_I_REVIEW_5.md, addendum 3.
+
+## Act I sign-off review 6 (2026-12-09)
+
+[ACT_I_REVIEW_6.md](ACT_I_REVIEW_6.md): the full review, rerun on the current game with the director's eight tests. **Not signed off.**
+
+**Assessment:** the director's concern is partly right. Battles are the strongest part of the act and most of its time. The loop between battles is mostly reading (walking is 2–3% of a run), and its rewards are the same in every run.
+
+**Proposed as blocking** (all small):
+- a late-turn shift at the fords, so cautious play can't stall;
+- the muster default and militia insignia;
+- the ways in that a company has found, listed on the march menu.
+
+**Proposed as the condition for Act II's design:** every discovery touches a battle, and rewards depend on the road taken.
+
+**Review 6 blocking fixes (2026-12-09, the director: "fix the three blocking issues"):**
+- **The fords:** Odo comes down on turn 14, and the goal panel warns about the fords. Restrained draws went from 18 to 0.
+- **The militia** take turns in the muster rotation instead of a place by right, and can't take the first insignia.
+- **The march menu** lists what the company has found for that battle.
+- **Measured:** every style finishes in about 2 to 2½ hours; 38 of 40 runs finish. See ACT_I_REVIEW_6.md, addendum.
+- **Rejected:** putting the militia last of all. It made Crownfall and Greywater much harder.
