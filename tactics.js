@@ -137,7 +137,7 @@ export class Tactics {
   openActions() {
     const B = this.B, u = this.sel, [x, y] = this.tileOf(this.pending), items = [];
     if (u.canto != null) { this.openMenu('act', [['wait', () => { this.mode = 'anim'; this.act({ uid: u.id, to: this.pending, kind: 'wait' }); }]]); return; } // Breach: the blow is struck
-    const foes = (k) => B.units.filter((v) => !v.dead && v.side !== u.side && E.armsFor(B, u, E.manhattan(x, y, v.x, v.y)).length);
+    const foes = (k) => B.units.filter((v) => !v.dead && v.side !== u.side && E.armsFor(B, u, E.manhattan(x, y, v.x, v.y)).length && E.mayStrike(B, u, x, y, v)); // beside Ysolde, only Ysolde
     const att = foes();
     if (att.length) items.push(['attack', () => this.chooseTarget('attack', att)]);
     if (E.weaponOf(u).heal) {
@@ -152,6 +152,8 @@ export class Tactics {
     if (E.canHorn(B, u)) items.push(['horn', () => { this.mode = 'anim'; this.act({ uid: u.id, to: this.pending, kind: 'horn' }); }]); // the marching horn: the company's friends, called
     const talkers = E.talkTargets(B, u, x, y);
     if (talkers.length) items.push(['talk', () => this.chooseTarget('talk', talkers)]);
+    const buys = E.bribeTargets(B, u, x, y).filter((t) => B.gold[u.side] >= t.price); // a sellsword beside you, if the purse holds his price
+    if (buys.length) items.push(['buy', () => this.chooseTarget('bribe', buys)]);
     const keep = B.M.keeps.red;
     if (B.R.seize === 1 && x === keep[0] && y === keep[1] && E.canSeize(B, u)) items.unshift(['seize', () => { this.mode = 'anim'; this.act({ uid: u.id, to: this.pending, kind: 'wait' }); }]);
     if (E.itemSlots(u).length) items.push(['items', () => this.openItems()]);
@@ -428,6 +430,8 @@ export class Tactics {
     } else if (T.kind === 'mark') {
       HM.text(p, `mark ${nm(t)}`, X + 8, 11, 'k');
       HM.text(p, `+${E.ARTS.tamsin.dmg} dmg  +${E.ARTS.tamsin.hit} hit`, X + 8, 24, 'T'); HM.text(p, 'on every blow,', X + 8, 35, 'x'); HM.text(p, 'until its phase ends', X + 8, 46, 'x');
+    } else if (T.kind === 'bribe') {
+      HM.text(p, `buy ${nm(t)}`, X + 8, 11, 'k'); HM.text(p, `${t.price} gold`, X + 8, 24, 'Y'); HM.text(p, `you have ${B.gold[u.side]}`, X + 8, 35, 'x'); HM.text(p, 'fights for you', X + 8, 46, 'T');
     } else { HM.text(p, `talk to ${nm(t)}`, X + 8, 11, 'k'); }
   }
   drawMenu(p, now) {

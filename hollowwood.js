@@ -4,6 +4,7 @@
 // themselves (engine.js burn): what burns and what is ash is drawn each frame from the battle's own ground.
 // The rules grid is 20×11 tiles and fills the screen, set 2px down like the camp's.
 import { ROWS, WAY_ROWS } from './rules/hwmap.js';
+import * as K from './paintkit.js';
 const HM = window.HM;
 const { Pix, SHADE } = HM;
 
@@ -29,77 +30,111 @@ function field(test) {
 }
 
 function paint() {
+  // The storybook night (docs/DIRECTION.md): a village hidden in an old wood, under a moon nobody here has ever been
+  // counted by. Cool lilac light from the upper right; violet shade; the only warm things are the doors and lanterns.
   const p = new Pix(320, 180);
-  // ---------------------------------------------------------------- the clearing: moss and long grass, darker under the trees
-  p.rect(0, 0, 320, 180, 'G');
-  const wood = field((c) => c === 'f');
-  for (let y = 0; y < 180; y++) for (let x = 0; x < 320; x++) { const f = wood(x, y); if (f > 0.35) p.set(x, y, f > 0.7 ? 'h' : 'g'); }
-  for (const [x, y, rx, ry] of [[100, 50, 24, 8], [90, 120, 20, 7], [140, 150, 16, 6], [60, 30, 14, 5]]) p.ellipse(x, y, rx, ry, 'H');
+  const wood = field((c) => c === 'f'), wet = field((c) => c === '~' || c === 's' || c === '=');
+  // ---------------------------------------------------------------- turf and heather, darker where the wood leans over
+  K.ground(p, (X, Y) => Math.max(0, wood(X, Y) - 0.15) * 1.2, { heather: 0.62, seed: 3 });
 
-  // ---------------------------------------------------------------- the brook, down the west of the clearing
-  const wet = field((c) => c === '~' || c === 's' || c === '=');
-  for (let y = 0; y < 180; y++) for (let x = px(1); x < px(4); x++) {
-    const f = wet(x, y);
-    if (f > 0.55) p.set(x, y, at(2, Math.max(0, Math.min(10, ((y - OY) / T) | 0))) === 's' ? 'U' : f > 0.8 ? 't' : 'T');
-    else if (f > 0.45) p.set(x, y, 'v');
-  }
-  for (const [x, y, l] of [[px(2) + 3, 20, 4], [px(2) + 5, 70, 3], [px(2) + 2, 124, 5], [px(2) + 4, 166, 3]]) p.hline(x, x + l, y, 'L');
-
-  // ---------------------------------------------------------------- the paths: trodden earth between the houses, and the road east
+  // ---------------------------------------------------------------- the paths: trodden earth, moon-pale, pebbled
   const lane = (pts, w) => {
     for (let k = 0; k + 1 < pts.length; k++) {
       const [ax, ay] = pts[k], [bx, by] = pts[k + 1], n = Math.ceil(Math.hypot(bx - ax, by - ay));
-      for (let s = 0; s <= n; s++) p.ellipse(Math.round(ax + ((bx - ax) * s) / n), Math.round(ay + ((by - ay) * s) / n), w, Math.max(1, w - 2), 'v');
-      for (let s = 0; s <= n; s += 4) p.set(Math.round(ax + ((bx - ax) * s) / n) + 1, Math.round(ay + ((by - ay) * s) / n), 'V');
+      for (let s2 = 0; s2 <= n; s2++) {
+        const cx = Math.round(ax + ((bx - ax) * s2) / n), cy = Math.round(ay + ((by - ay) * s2) / n);
+        for (let j = -w; j <= w; j++) for (let i = -w - 1; i <= w + 1; i++) {
+          const d = Math.hypot(i / (w + 1), j / w); if (d > 1) continue;
+          const X = cx + i, Y = cy + j; if (d > 0.8 && !K.dither(X, Y, 0.5)) continue;
+          p.set(X, Y, K.ramp(X, Y, 0.45 + (K.vnoise(X, Y, 4) - 0.5) * 0.5 + (j < 0 ? 0.1 : -0.05), ['x', 'l', 'v', 'L', 'V']));
+        }
+      }
     }
   };
   lane([[px(3), py(5) + 8], [px(8), py(5) + 7], [px(12), py(5) + 9], [px(16), py(5) + 7], [330, py(5) + 8]], 4);
   lane([[px(3), py(2) + 8], [px(7), py(2) + 7], [px(10) + 8, py(2) + 9]], 3);
   lane([[px(3), py(8) + 8], [px(5) + 8, py(8) + 8]], 3);
   lane([[px(8) + 8, py(4) + 2], [px(8) + 8, py(5) + 6]], 2);
+  for (let k = 0; k < 90; k++) { const X = h2(k, 7) % 320, Y = h2(7, k) % 180, c = p.get(X, Y); if (c === 'v' || c === 'L') p.set(X, Y, k % 3 ? 'x' : 'V'); } // pebbles
+
+  // ---------------------------------------------------------------- the brook: dark and slow, the moon lying in it
+  for (let y = 0; y < 180; y++) for (let x = px(1); x < px(4); x++) {
+    const f = wet(x, y), ford = at(2, Math.max(0, Math.min(10, ((y - OY) / T) | 0))) === 's';
+    if (f > 0.55) p.set(x, y, ford ? K.ramp(x, y, 0.55 + (K.vnoise(x, y, 3) - 0.5) * 0.4, ['u', 't', 'T', 'U']) : K.ramp(x, y, 0.25 + (f - 0.55) * 0.3 + (K.vnoise(x, y, 6) - 0.5) * 0.3, ['K', 'k', 'u', 't']));
+    else if (f > 0.45) p.set(x, y, K.dither(x, y, 0.5) ? 'i' : 'l'); // wet stones at the edge
+  }
+  K.moonOnWater(p, px(2) + 8, py(6) + 8, (x, y) => wet(x, y) > 0.7 && at(2, Math.max(0, Math.min(10, ((y - OY) / T) | 0))) !== 's');
+  for (const [x, y] of [[px(1) + 12, 40], [px(3) + 3, 92], [px(1) + 13, 140], [px(3) + 2, 30]]) { p.ellipse(x, y, 2, 1, 'l'); p.set(x - 1, y - 1, 'L'); p.set(x + 1, y + 1, 'g'); } // stones, mossed
 
   const shadow = (pts) => { const q = new Pix(320, 180); q.poly(pts, 'K'); p.tint(SHADE, (x, y) => !!q.get(x, y)); };
-  // footbridges over the brook
+  // footbridges: old planks, silver with age
   for (const fy of [2, 8]) { const X0 = px(2) - 2, Y = py(fy); shadow([[X0, Y + 13], [X0 + 20, Y + 13], [X0 + 22, Y + 16], [X0 + 2, Y + 16]]);
-    for (let x = X0; x < X0 + 20; x++) p.vline(x, Y + 4, Y + 12, (x >> 2) % 2 ? 'R' : 'S'); p.hline(X0, X0 + 19, Y + 3, 's'); p.hline(X0, X0 + 19, Y + 13, 'k'); }
+    for (let x = X0; x < X0 + 20; x++) p.vline(x, Y + 4, Y + 12, (x >> 2) % 2 ? 'l' : 'L'); p.hline(X0, X0 + 19, Y + 3, 'm'); p.hline(X0, X0 + 19, Y + 13, 'k');
+    for (let x = X0 + 2; x < X0 + 20; x += 4) p.set(x, Y + 8, 'I'); }
 
-  // ---------------------------------------------------------------- the elders' long-house: living wood, a turf roof, a door of woven withies
-  { const X = px(0), Y = py(5) + 14;
-    shadow([[X + 14, Y - 22], [X + 24, Y - 14], [X + 22, Y + 2], [X, Y + 2]]);
-    p.rect(X, Y - 14, 16, 14, 'r'); for (let x = X + 1; x < X + 16; x += 3) p.vline(x, Y - 14, Y - 1, 's');
-    p.ellipse(X + 8, Y - 16, 11, 6, 'g'); p.ellipse(X + 7, Y - 17, 9, 4, 'G'); p.ellipse(X + 5, Y - 19, 4, 2, 'H');
-    p.rect(X + 6, Y - 8, 5, 8, 'k'); p.rect(X + 7, Y - 7, 3, 6, 'R'); p.set(X + 9, Y - 4, 'Y'); }
-
-  // ---------------------------------------------------------------- the round houses: wattle walls, turf roofs, a smoke-hole
+  // ---------------------------------------------------------------- the round houses: turf roofs, a lit door, a pool of warm light
   const house = (x, y, counting) => {
     const X = px(x) + 8, Y = py(y) + 13;
+    K.warmPool(p, X - 1, Y + 2, 11, 0.85);
     shadow([[X + 6, Y - 14], [X + 14, Y - 6], [X + 12, Y + 2], [X - 6, Y + 2]]);
-    p.ellipse(X, Y - 3, 7, 5, 'r'); p.ellipse(X, Y - 4, 6, 4, 'R'); for (let k = -5; k <= 5; k += 2) p.vline(X + k, Y - 6, Y, 's');
-    p.ellipse(X, Y - 9, 8, 5, counting ? 'h' : 'g'); p.ellipse(X - 1, Y - 10, 6, 3, counting ? 'g' : 'G'); p.set(X, Y - 13, 'k'); p.set(X + 1, Y - 13, 'k');
-    p.rect(X - 2, Y - 4, 3, 4, 'k');
-    if (counting) for (let k = 0; k < 5; k++) { p.vline(X + 4 + k, Y - 6, Y - 1 + (k % 2), ['v', 'x', 'V', 'L', 'R'][k]); p.set(X + 4 + k, Y - 3 - (k % 3), 'w'); } // cords of knots by the door
+    for (let j = -5; j <= 0; j++) for (let i = -7; i <= 7; i++) if ((i * i) / 49 + ((j + 3) * (j + 3)) / 12 <= 1) p.set(X + i, Y + j, ((i + 9) >> 1) % 2 ? 'r' : (i > 2 ? 'R' : 's')); // wattle
+    for (let j = -15; j <= -3; j++) for (let i = -10; i <= 10; i++) { // the turf roof: a dark eave, then thatch-and-turf lit from the upper right
+      const d = (i * i) / 100 + ((j + 9) * (j + 9)) / 36; if (d > 1) continue;
+      if (d > 0.82) { p.set(X + i, Y + j, j > -9 ? 'K' : 'k'); continue; }
+      const l = (i * 0.5 - (j + 9) * 0.9) / 8, straw = (i + j * 2) % 4 === 0;
+      p.set(X + i, Y + j, straw ? (l > 0.1 ? 'V' : 'v') : K.ramp(X + i, Y + j, 0.5 + l * 0.4, counting ? ['u', 't', 'T', 'U'] : ['x', 'v', 'G', 'H']));
+    }
+    if (!counting) { K.flowers(p, X + 4, Y - 11, 0); K.flowers(p, X - 3, Y - 8, 1); }
+    p.set(X, Y - 14, 'I'); p.set(X + 1, Y - 15, 'L'); p.set(X, Y - 16, 'l'); // a thread of smoke from the smoke-hole
+    p.rect(X - 2, Y - 4, 3, 4, 'E'); p.rect(X - 1, Y - 3, 1, 3, 'F'); p.set(X - 2, Y - 4, 'r'); // the door, firelit from within
+    if (counting) for (let k = 0; k < 5; k++) { p.vline(X + 4 + k, Y - 6, Y - 1 + (k % 2), ['v', 'x', 'V', 'L', 'R'][k]); p.set(X + 4 + k, Y - 3 - (k % 3), 'w'); } // cords of knots
   };
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (at(x, y) === 'v') house(x, y, x === 12 && y === 1);
 
-  // the shrine: a star cut over a low stone door
-  { const X = px(4) + 3, Y = py(4) + 14; shadow([[X + 10, Y - 10], [X + 16, Y - 4], [X + 14, Y + 2], [X, Y + 2]]);
-    p.rect(X, Y - 11, 10, 11, 'V'); p.rect(X + 7, Y - 11, 3, 11, 'v'); p.hline(X, X + 9, Y - 11, 'w'); p.rect(X + 3, Y - 6, 4, 6, 'k');
-    p.set(X + 5, Y - 9, 'Y'); p.set(X + 4, Y - 9, 'y'); p.set(X + 6, Y - 9, 'y'); p.set(X + 5, Y - 10, 'y'); p.set(X + 5, Y - 8, 'y'); }
+  // ---------------------------------------------------------------- the shrine: a sun-disc stone, older than the village; a fallen drum beside it
+  { const X = px(4) + 8, Y = py(4) + 8; K.shadowBlob(p, X, Y + 3, 7, 4); K.sunStone(p, X, Y, 6); p.set(X, Y + 7, 'F'); K.warmPool(p, X, Y + 8, 6, 0.5); // a candle at its foot
+    K.columnDrum(p, px(3) + 1, py(3) + 9, 8); }
 
-  // ---------------------------------------------------------------- the old wood: oaks and yews, two or three to a tile
-  const tree = (X, Y, r, yew) => {
-    shadow([[X, Y + r], [X + r * 2 + 2, Y + r - 2], [X + r * 2 + 4, Y + r + 2], [X + 2, Y + r + 3]]);
-    p.rect(X, Y + r - 2, 2, 4, 's');
-    if (yew) { p.ellipse(X + 1, Y, r - 1, r + 1, 'k'); p.ellipse(X, Y - 1, r - 2, r, 'h'); p.set(X - 1, Y - r + 1, 'g'); return; }
-    p.ellipse(X + 1, Y + 1, r, r - 1, 'h'); p.ellipse(X, Y, r, r - 1, 'g'); p.ellipse(X - 1, Y - 1, r - 2, r - 3, 'G'); p.set(X - 2, Y - 3, 'H');
-  };
-  const SPOTS = [[[4, 5, 6], [11, 9, 5], [5, 13, 4]], [[10, 4, 6], [4, 10, 5], [12, 13, 4]], [[7, 6, 7], [3, 13, 4], [13, 12, 4]]];
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (at(x, y) === 'f') SPOTS[(x * 3 + y) % 3].forEach(([dx, dy, r], k) => tree(px(x) + dx, py(y) + dy, r, (x + y + k) % 3 === 0));
-  // the wood's last edge, past the field: the frame, not the play
-  for (const [X, Y, r] of [[312, 2, 6], [300, 176, 6], [250, 178, 5], [8, 177, 5]]) tree(X, Y, r, true);
+  // ---------------------------------------------------------------- the old wood: oaks, a few yews; wisteria where it comes down to the village
+  const trees = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (at(x, y) === 'f') {
+    const k = (x * 7 + y * 13) % 5;
+    trees.push([px(x) + 8 + ((h2(x, y) % 5) - 2), py(y) + 7 + ((h2(y, x) % 5) - 2), k === 0 ? 'yew' : 'oak', x, y]);
+  }
+  trees.sort((a, b) => a[1] - b[1]);
+  for (const [X, Y, kind, x, y] of trees) {
+    if (kind === 'yew') { K.yew(p, X, Y, 6, x + y); continue; }
+    const edge = at(x - 1, y) !== 'f' || at(x, y + 1) !== 'f' || at(x, y - 1) !== 'f'; // where the wood meets the clearing
+    K.oak(p, X, Y, 1.25, { wist: edge && h2(x, y) % 3 === 0, seed: x * 31 + y, cool: x > 15 });
+  }
+  // mushrooms and star-flowers where the wood comes down to the turf
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (at(x, y) !== '.' && at(x, y) !== '-') continue;
+    const X = px(x), Y = py(y), n = h2(x * 3, y * 5);
+    if ((at(x + 1, y) === 'f' || at(x, y - 1) === 'f') && n % 3 === 0) K.flowers(p, X + 11, Y + 12, 2);
+    if (n % 4 === 1) K.flowers(p, X + 3 + (n % 9), Y + 4 + (n % 7), 0);
+    if (n % 5 === 2) K.flowers(p, X + 9, Y + 11, 1);
+  }
 
-  // wildflowers in the clearing
-  for (const [x, y, c] of [[80, 40, 'w'], [84, 44, 'a'], [120, 100, 'w'], [124, 104, 'S'], [100, 140, 'a'], [70, 150, 'w'], [140, 30, 'S']]) { p.set(x, y, c); p.set(x, y + 1, 'g'); p.set(x + 2, y + 1, c); }
+  // ---------------------------------------------------------------- the elders' long-house: a hollow oak with a door in it, hung with wisteria
+  { const X = px(0) + 8, Y = py(5) + 12;
+    K.warmPool(p, X + 6, Y + 3, 16, 1);
+    for (let j = -22; j <= 1; j++) for (let i = -9; i <= 10; i++) { // the trunk: wide, buttressed, twisted
+      const wdt = 8 + Math.round(Math.sin(j / 4) * 1.5) + (j > -3 ? 2 : 0); if (Math.abs(i - 1) > wdt) continue;
+      const ridge = (i + Math.round(Math.sin(j * 0.45 + i * 0.3) * 2)) & 3, lit = i > 3;
+      p.set(X + i, Y + j, ridge === 0 ? 'k' : ridge === 1 ? (lit ? 'L' : 'I') : lit ? 'm' : 'l');
+    }
+    for (let j = -11; j <= 0; j++) for (let i = -2; i <= 4; i++) if ((i - 1) * (i - 1) / 9 + (j + 5) * (j + 5) / 38 <= 1) p.set(X + i, Y + j, j > -3 ? 'E' : 'F'); // the doorway, alight
+    for (let j = -10; j <= 0; j++) { p.set(X - 2, Y + j, 'r'); p.set(X - 1, Y + j, j % 3 ? 'R' : 'r'); } // the door, standing open
+    for (const [dx, dy, r] of [[-4, -26, 7], [6, -28, 8], [12, -22, 6], [-8, -20, 5]]) K.leafClump(p, X + dx, Y + dy, r, { seed: dx });
+    for (const [dx, dy] of [[-7, -20], [3, -21], [11, -17], [-2, -23]]) K.wisteria(p, X + dx, Y + dy, 3, 9, dx);
+    for (const [dx, dy] of [[-9, 0], [11, -1]]) K.flowers(p, X + dx, Y + dy, 2); }
+
+  // lanterns on the way in from the road, and at the footbridges
+  K.lantern(p, px(13) + 4, py(4) + 10); K.lantern(p, px(8) + 2, py(5) + 2); K.lantern(p, px(3) + 12, py(1) + 9); K.lantern(p, px(3) + 12, py(7) + 9);
+
+  // fireflies are drawn live (fields.js ambience); the edges sink into the night
+  K.vignette(p, 26);
   return p;
 }
 
@@ -122,31 +157,32 @@ function paintWay() {
   const fieldOf = (test) => { const g = (x, y) => (test(wat(Math.max(0, Math.min(W - 1, x)), Math.max(0, Math.min(H - 1, y)))) ? 1 : 0);
     return (X, Y) => { const fx = (X - OX + Math.sin(Y / 6) * 3) / T - 0.5, fy = (Y - OY) / T - 0.5, x0 = Math.floor(fx), y0 = Math.floor(fy), u = ss(fx - x0), v = ss(fy - y0);
       const a = g(x0, y0), b = g(x0 + 1, y0), cc = g(x0, y0 + 1), d = g(x0 + 1, y0 + 1); return a + (b - a) * u + (cc - a) * v + (a - b - cc + d) * u * v; }; };
-  p.rect(0, 0, 320, 180, 'g');
   const wood = fieldOf((ch) => ch === 'f' || ch === 'h');
-  for (let y = 0; y < 180; y++) for (let x = 0; x < 320; x++) { const f = wood(x, y); p.set(x, y, f > 0.7 ? 'h' : f > 0.35 ? 'g' : 'G'); }
+  K.ground(p, (X, Y) => wood(X, Y) * 1.1, { heather: 0.6, seed: 9 });
   // the village's west edge, east: trodden, ash-dusted
   for (let y = py(3); y < py(8); y++) for (let x = px(17); x < 320; x++) if (h2(x, y) % 9 === 0) p.set(x, y, 'V');
   // the stream
   const wet = fieldOf((ch) => ch === '~' || ch === '=' || ch === 's');
-  for (let y = 0; y < 180; y++) for (let x = 0; x < 320; x++) { const f = wet(x, y); if (f > 0.55) p.set(x, y, f > 0.8 ? 't' : 'T'); else if (f > 0.45) p.set(x, y, 'v'); }
+  for (let y = 0; y < 180; y++) for (let x = 0; x < 320; x++) { const f = wet(x, y); if (f > 0.55) p.set(x, y, K.ramp(x, y, 0.25 + (f - 0.55) * 0.4 + (K.vnoise(x, y, 6) - 0.5) * 0.3, ['K', 'k', 'u', 't'])); else if (f > 0.45) p.set(x, y, K.dither(x, y, 0.5) ? 'i' : 'l'); }
+  K.moonOnWater(p, px(8) + 8, py(6) + 4, (x, y) => wet(x, y) > 0.7);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const ch = wat(x, y), X = px(x), Y = py(y);
-    if (ch === 's') { p.rect(X + 2, Y + 3, 12, 10, 'U'); for (let k = 0; k < 4; k++) p.set(X + 3 + k * 3, Y + 6 + (k % 2) * 3, 'V'); }
+    if (ch === 's') { for (let j = 1; j < 15; j++) for (let k = 1; k < 15; k++) p.set(X + k, Y + j, K.ramp(X + k, Y + j, 0.45 + (K.vnoise(X + k, Y + j, 3) - 0.5) * 0.4, ['u', 't', 'T'])); // shallows, and stepping stones
+      for (const [sx, sy] of [[4, 4], [9, 7], [5, 11], [11, 12]]) { p.ellipse(X + sx, Y + sy, 2, 1, 'l'); p.set(X + sx, Y + sy - 1, 'L'); } }
     if (ch === '=') { for (let k = 0; k < 16; k++) p.vline(X + k, Y + 5, Y + 10, k % 4 ? 'R' : 'S'); p.hline(X, X + 15, Y + 4, 's'); p.hline(X, X + 15, Y + 11, 'k'); } // a fallen oak, adzed flat
     if (ch === '.' && x === 0) for (let k = 0; k < T; k += 3) p.set(X + 4 + (k % 7), Y + k, 'V'); // the steadings path
   }
-  const tree = (X, Y, r, yew) => {
-    p.rect(X, Y + r - 2, 2, 4, 's');
-    if (yew) { p.ellipse(X + 1, Y, r - 1, r + 1, 'k'); p.ellipse(X, Y - 1, r - 2, r, 'h'); p.set(X - 1, Y - r + 1, 'g'); return; }
-    p.ellipse(X + 1, Y + 1, r, r - 1, 'h'); p.ellipse(X, Y, r, r - 1, 'g'); p.ellipse(X - 1, Y - 1, r - 2, r - 3, 'G'); p.set(X - 2, Y - 3, 'H');
-  };
-  const SPOTS = [[[4, 5, 6], [11, 9, 5], [5, 13, 4]], [[10, 4, 6], [4, 10, 5], [12, 13, 4]], [[7, 6, 7], [3, 13, 4], [13, 12, 4]]];
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const ch = wat(x, y);
-    if (ch === 'f') SPOTS[(x * 5 + y) % 3].forEach(([dx, dy, r], k) => tree(px(x) + dx, py(y) + dy, r, (x + y + k) % 2 === 0)); // more yew than the village's wood
-    if (ch === 'h') { p.ellipse(px(x) + 8, py(y) + 10, 8, 5, 'H'); p.ellipse(px(x) + 7, py(y) + 9, 5, 3, 'G'); tree(px(x) + 10, py(y) + 4, 4, true); }
+  // the old wood: more yew than the village's, close and dark, an oak with wisteria where a glade opens
+  const trees = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const ch = wat(x, y); if (ch === 'f' || ch === 'h') trees.push([px(x) + 8 + ((h2(x, y) % 5) - 2), py(y) + 7 + ((h2(y, x) % 5) - 2), ch, x, y]); }
+  trees.sort((a, b) => a[1] - b[1]);
+  for (const [X, Y, ch, x, y] of trees) {
+    if (ch === 'h') { K.shadowBlob(p, X, Y + 4, 8, 4); p.ellipse(X, Y + 4, 7, 4, 'g'); p.ellipse(X + 1, Y + 3, 4, 2, 'G'); K.sunStone(p, X - 2, Y + 2, 3); continue; } // a knoll, and an old carved stone on it
+    if ((x * 3 + y) % 3) K.yew(p, X, Y, 6, x * 7 + y);
+    else K.oak(p, X, Y, 1.2, { wist: ['.', '~', '='].includes(wat(x - 1, y)) || ['.', '~'].includes(wat(x, y + 1)), seed: x * 31 + y, cool: true });
   }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (wat(x, y) === '.') { const n = h2(x * 3, y * 5); K.flowers(p, px(x) + 4 + (n % 8), py(y) + 5 + (n % 6), n % 2); if (n % 3 === 0) K.flowers(p, px(x) + 11, py(y) + 12, 2); }
+  K.vignette(p, 26);
   return p;
 }
 let WAY_PIC = null;
@@ -165,8 +201,11 @@ function overlay(c, now, B, rows) {
     const x = i % w, y = (i / w) | 0, X = px(x), Y = py(y);
     if (ch === '-') { // a way opened under the trees: the canopy stays, the ground under it is trodden
       if (rows[y][x] !== 'f') continue;
-      q.rect(X, Y + 3, 16, 10, 'G'); for (let k = 0; k < 16; k++) { q.set(X + k, Y + 6 + ((k >> 2) % 2), 'v'); q.set(X + k, Y + 8 + ((k >> 1) % 2), 'V'); if (h2(X + k, Y) % 5 === 0) q.set(X + k, Y + 4, 'g'); }
-      q.ellipse(X + 3, Y + 1, 4, 2, 'h'); q.ellipse(X + 12, Y + 14, 4, 2, 'h'); // the leaves close over it
+      for (let j = 2; j < 14; j++) for (let k = 0; k < 16; k++) { // a deer-path: trodden earth, moon-pale in the middle, ragged at the edges
+        const e = Math.abs(j - 8) + (K.vnoise(X + k, Y + j, 3) - 0.5) * 4; if (e > 5) continue;
+        q.set(X + k, Y + j, e > 4 ? 'k' : K.ramp(X + k, Y + j, 0.55 - e * 0.08 + (K.vnoise(X + k, Y + j, 2.5) - 0.5) * 0.3, ['I', 'x', 'l', 'v', 'L']));
+      }
+      if (h2(x, y) % 2) K.flowers(q, X + 4 + (h2(y, x) % 8), Y + 4, 0); // a star-flower by the path
       continue;
     }
     if (ch === 's') { // the fire-ditch, flooded: a line of water under the trees (the brook's own ford is in the picture)
@@ -174,18 +213,25 @@ function overlay(c, now, B, rows) {
       continue;
     }
     if (ch === 'a') { // ash: black ground, grey drift, a stump
-      for (let j = 0; j < T; j++) for (let k = 0; k < T; k++) q.set(X + k, Y + j, h2(X + k, Y + j) % 7 === 0 ? 'L' : h2(X + k, Y + j) % 3 ? 'k' : 'I');
-      if (rows[y][x] === 'f') { q.rect(X + 6, Y + 6, 3, 6, 'K'); q.set(X + 7, Y + 5, 'I'); if (((f >> 3) + x) % 5 === 0) q.set(X + 7, Y + 4, 'D'); }
+      for (let j = 0; j < T; j++) for (let k = 0; k < T; k++) q.set(X + k, Y + j, K.ramp(X + k, Y + j, 0.35 + (K.vnoise(X + k, Y + j, 4) - 0.5) * 0.5, ['K', 'k', 'I', 'i']));
+      if (h2(X, Y) % 9 === 0) q.set(X + (h2(Y, X) % 14) + 1, Y + (h2(X, 5) % 14) + 1, 'D'); // an ember still alive in it
+      if (rows[y][x] === 'f' && h2(x, y) % 3 === 0) { const sx = X + 3 + (h2(y, x) % 9), sy = Y + 4 + (h2(x, 9) % 6); q.rect(sx, sy, 2, 4, 'K'); q.set(sx, sy - 1, 'I'); q.set(sx + 2, sy + 3, 'k'); } // a stump
       continue;
     }
-    // burning: a bed of embers, flames that move, smoke going up
-    for (let j = 2; j < T; j++) for (let k = 1; k < T - 1; k++) if (h2(X + k, Y + j) % 4) q.set(X + k, Y + j, h2(X + k + f, Y + j) % 5 ? 'D' : 'k');
-    for (let n = 0; n < 4; n++) {
-      const fx = X + 2 + ((n * 4 + h2(x, n)) % 12), hgt = 6 + ((f + n * 3 + x) % 5), sway = ((f + n) % 3) - 1;
-      q.vline(fx, Y + 15 - hgt, Y + 14, 'E'); q.vline(fx + 1, Y + 14 - hgt + 2, Y + 14, 'E');
-      q.vline(fx + sway, Y + 12 - hgt, Y + 15 - hgt, 'F'); q.set(fx, Y + 14 - (hgt >> 1), 'F');
+    // burning: an ember bed that spills past the tile's edge, tongues of flame that taper and move, sparks going up
+    for (let j = -2; j < T + 2; j++) for (let k = -2; k < T + 2; k++) {
+      const e = K.vnoise(X + k, Y + j, 3, f >> 2) - (Math.max(0, -j, j - T + 1, -k, k - T + 1) * 0.18);
+      if (e > 0.62) q.set(X + k, Y + j, 'E'); else if (e > 0.48) q.set(X + k, Y + j, 'D'); else if (e > 0.4 && K.dither(X + k, Y + j, 0.5)) q.set(X + k, Y + j, 's');
     }
-    for (let n = 0; n < 3; n++) { const sy = Y - ((f * 2 + n * 9 + x * 5) % 22), sx = X + 6 + n * 2 + Math.round(Math.sin((f + n * 7) / 4) * 2); if (sy > -2) q.set(sx, sy, n % 2 ? 'I' : 'L'); }
+    for (let n = 0; n < 3; n++) {
+      const fx = X + 3 + ((n * 5 + h2(x, n)) % 10), hgt = 7 + ((f + n * 3 + x) % 6), sway = Math.sin((f + n * 5 + x) / 2) * 1.5;
+      for (let j = 0; j < hgt; j++) {
+        const t = j / hgt, w = Math.max(0, Math.round((1 - t) * 2.2)), cx = Math.round(fx + sway * t);
+        for (let i = -w; i <= w; i++) q.set(cx + i, Y + 13 - j, t > 0.75 ? 'F' : Math.abs(i) < w ? (t > 0.4 ? 'F' : 'E') : 'D');
+      }
+      q.set(Math.round(fx + sway), Y + 12 - hgt, 'w');
+    }
+    for (let n = 0; n < 3; n++) { const sy = Y - ((f * 2 + n * 9 + x * 5) % 22), sx = X + 6 + n * 2 + Math.round(Math.sin((f + n * 7) / 4) * 2); if (sy > -2) q.set(sx, sy, n % 2 ? 'E' : 'L'); }
   }
   q.draw(c, 0, 0);
 }

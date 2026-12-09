@@ -6,7 +6,8 @@
 // Dialogue lines are [speaker, text]; a speaker is a CAST key, or null for the narrator.
 
 /** Who speaks: name, class and palette for the portrait. */
-import { FIRE_LINE as HW_FIRE, WAY_FIRE, WAY_FOLK, WAY_EXIT, WAYS } from './hwmap.js'; // where the Ashen Hand fire the wood; Rook's ways west
+import { FIRE_LINE as HW_FIRE, WAY_FIRE, WAY_FOLK, WAY_EXIT, WAYS } from './hwmap.js';
+import { LEDGERS, HOARD, COUNTING as CS_COUNTING, HILL_POST, HARBOUR_POST, WINCH, STAGES } from './csmap.js'; // Cassiel's quarter and harbour // where the Ashen Hand fire the wood; Rook's ways west
 export const CAST = {
   garran: { name: 'Sir Garran Vale', cls: 'rider', look: 'garran', side: 'blue' },
   ysolde: { name: 'Dame Ysolde Marr', cls: 'warden', look: 'ysolde', side: 'blue' },
@@ -25,6 +26,8 @@ export const CAST = {
   crake: { name: 'Huntmaster Crake', cls: 'reaver', look: 'pennant', side: 'red' },
   torchCaptain: { name: 'Torch-Captain Abel Sarn', cls: 'reaver', look: 'ashen', side: 'red' },
   calder: { name: 'Inquisitor Calder', cls: 'arcanist', look: 'ashen', side: 'red' },
+  vesk: { name: 'Commodore Aurel Vesk', cls: 'duelist', look: 'veyr', side: 'red' },
+  sergeant: { name: 'Sergeant Hobb Lattery', cls: 'warden', look: 'veyr', side: 'red' },
   bain: { name: 'Magister Orsolo Bain', cls: 'warden', look: 'morna', side: 'red' },
   ysoldeR: { name: 'Dame Ysolde Marr', cls: 'warden', look: 'ysolde', side: 'red' },
   thale: { name: 'Lord Chamberlain Thale', cls: 'arcanist', look: 'thale', side: 'red' },
@@ -521,34 +524,39 @@ export const CHAPTERS = [
     lose: [[null, 'The Ashen Hand carries the princess east, and the charter of Avel is finally broken. (Try again: keep Seraphine behind the library walls, and bring the Seal\'s bearer close.)']],
   },
   {
-    act: 2,
+    // Cassiel (docs/ACT_II_PLAN.md, the template in DIRECTION.md): a battle of money. Every counting house pays whoever
+    // holds it, every watch post hires, and most of Bain's soldiers are sellswords with a price. The second problem: the
+    // strongroom holds Bain's ledgers and the hoard of Uncrowned Sovereigns, and there's room to carry one out. Ysolde
+    // holds the vault gate and won't let anyone past her to anyone else. morna.js dress() adds what the quarter gave.
+    title: 'Chapter 6 · The Moneychangers',
     id: 'cassiel',
-    foeLevel: 8,
-    title: 'Chapter 6 · The Moneychangers of Cassiel',
     place: 'Cassiel, Morna\'s great port',
     map: 'cassiel',
-    rules: { seize: 2, commander: true, economy: true, turnLimit: 20 },
+    rules: { seize: 2, commander: true, economy: true, turnLimit: 16 },
     scenario: {
+      foeGrowth: 6,
+      hireGrowth: 5, hireLevel: 6, hireLook: { blue: 'militia', red: 'morna' }, // Cassiel's sellswords are veterans, whoever pays them
+      gold: { blue: 300, red: 500 },
+      own: [...CS_COUNTING.map(([x, y]) => [x, y, 'red']), [...HILL_POST, 'red'], [...HARBOUR_POST, 'red']], // Bain holds the town's money and its posts
       visits: [
-        { at: [2, 9], title: 'A moneychanger\'s bench', item: 'sovereign', ev: { event: 'The Uncrowned King', source: 'A Cassiel moneychanger' },
-          text: '"This one? The Uncrowned Sovereign, we call it. A king no genealogy names, and more of his coins about than of any king who is named. Somebody struck them by the barrel, full weight, every one. Take it. It\'s bad luck to own the only one you\'ve ever seen."' },
-        { at: [8, 9], title: 'The assay office', item: 'vulnerary', ev: { event: 'The Counterfeit Crowns', source: 'A Morna assayer' },
-          text: '"Vantry silver? We melt it. Too much copper, and the old kings\' faces still stamped on the inside. Avarran silver from before the Interregnum, though... nothing since has been that pure. As if the old royal mint was refining something other than ore."' },
-        { at: [18, 9], title: 'A shipping clerk', item: 'javelin', ev: { event: 'The Night of Saltmere', source: 'Morna\'s shipping ledger' },
-          text: '"Saltmere, the night of the fire. Our ledger shows two ships out past the chain, not one. The first, the knight\'s. The second sailed east an hour later, for Veyr, with one passenger written down: a child, asleep. Paid in gold. Paid in advance."' },
-        { at: [25, 9], title: 'A Veyrian factor', item: 'elixir', ev: { event: 'The Uncrowned King', source: 'A Veyrian factor' },
-          text: '"Our archives call him Edric: Aldren\'s elder brother. Avarre\'s archives say Aldren never had a brother. Somebody is lying, and both sides have paid well to keep their version."' },
-        { at: [8, 12], title: 'A sailors\' chapel', item: 'vulnerary', ev: { event: 'The Star Shrines', source: 'Morna sailors' },
-          text: '"The star over our door? Sailors steer by the new one now. The old priests say it\'s come before, every hundred and nine years. The last time, Avarre got a new royal house. The time before that, it lost a city."' },
-        { at: [19, 12], title: 'A retired guardsman', item: 'silver', ev: { event: 'The Night of Saltmere', source: 'A former Royal Guardsman' },
-          text: '"Dame Ysolde? She\'s been in the vault since the fire. Bain bought her contract along with the thing she was guarding. She says she\'s waiting. Never says for what. Here: I\'ve no use for a knight\'s sword in a counting town."' },
+        { at: LEDGERS, title: "Bain's ledgers", group: 'strongroom', ev: { event: 'The Moneychangers', source: "Magister Bain's ledgers" },
+          leaves: 'There is room in the company\'s packs for one thing out of the strongroom. The rest is left to Morna.',
+          text: 'Forty years of Bain\'s ledgers, bound in red. Every man in the capital who was ever paid from this vault is in them, and what for. The oldest volume goes back past Bain, past the Interregnum: a century of Morna\'s accounts with no war in it, entered as plainly as a harvest.' },
+        { at: HOARD, title: 'The hoard of Uncrowned Sovereigns', group: 'strongroom', ev: { event: 'The Uncrowned King', source: "Magister Bain's strongroom" },
+          leaves: 'There is room in the company\'s packs for one thing out of the strongroom. The rest is left to Morna.',
+          text: 'Chests of them, full weight, the same nameless king on every one. Bain has been buying them up for twenty years and never spending one. Enough to buy a mercenary company, or two.' },
+        { at: [7, 7], title: 'The sailors\' chapel', item: 'vulnerary', ev: { event: 'The Star Shrines', source: 'Morna sailors' },
+          text: 'A star over the door, and candles for the drowned. "Sailors steer by the new star now," says the keeper. "It comes every hundred and nine years. The last time, Avarre got a new royal house. The time before, it lost a city."' },
+      ],
+      reinforce: [
+        { turn: 4, side: 'red', at: [19, 8], note: 'More of Bain\'s hired blades, up from the east quay. Paid by the day, and it\'s early yet.', units: [{ cls: 'duelist', look: 'morna', price: 350 }, { cls: 'archer', look: 'morna', price: 300 }], tag: 'quay' },
       ],
     },
-    goal: 'Take the vault: hold its keep through an enemy phase, or fell Magister Bain. Counting houses pay gold and watch posts let you recruit. Garran can talk to Ysolde.',
-    blue: [WREN2, GARRAN2, TAMSIN2, MAUD2, ANSEL2, CORLIS2, ROOK, { ...KESTREL, optional: true }, MILITIA('rider', 'Tobin the Drover', ['lance', 'javelin']), MILITIA('arcanist', 'Old Nan Ebbe', ['tome']), MILITIA('warden', 'Hollow Shield', ['lance'])],
+    goal: 'Take the vault: hold its strongroom through an enemy phase, or fell Magister Bain. This is a battle of money. Counting houses pay whoever holds them every turn; watch posts hire soldiers. Most of Bain\'s soldiers are sellswords: stand beside one and you can buy them over, if you have the price (the gold is shown at the top). Ysolde holds the vault gate: whoever stands beside her can strike only her. Garran can talk to her once she\'s wounded. In the strongroom there\'s room to carry one thing out: Bain\'s ledgers, or the hoard.',
+    blue: [WREN2, GARRAN2, TAMSIN2, MAUD2, ANSEL2, CORLIS2, ROOK, MILITIA('rider', 'Tobin the Drover', ['lance', 'javelin'])],
     red: [
       { ...who('bain'), items: ['lance', 'javelin', 'vulnerary'], boost: { hp: 8, def: 2, res: 4, skl: 3 }, stay: true, boss: true, quote: 'A sceptre is a stick with gold on it. A king is a man with a sceptre. Today, that\'s me.' },
-      { ...who('ysoldeR'), items: ['lance', 'javelin'], boost: { hp: 6, def: 2, skl: 3 }, stay: true, talk: { by: 'Sir Garran Vale', lines: [
+      { ...who('ysoldeR'), items: ['lance', 'javelin'], boost: { hp: 6, def: 2, skl: 3 }, stay: true, holds: true, talk: { by: 'Sir Garran Vale', wounded: true, lines: [
         ['garran', 'Ysolde.'],
         ['ysoldeR', 'Twelve years, Garran. I held the street. I held it until there was no street left. Morna\'s ships took the wounded, and Morna\'s vault took my sword, and I\'ve stood beside the thing that came out of Saltmere every day since.'],
         ['garran', 'The sceptre.'],
@@ -556,40 +564,78 @@ export const CHAPTERS = [
         ['garran', 'She\'s here. The child. She\'s grown.'],
         ['ysoldeR', '...Then I\'ve waited long enough.'],
       ] } },
-      { cls: 'archer', look: 'morna' },
-      { cls: 'warden', look: 'morna' },
-      { cls: 'arcanist', look: 'morna' },
-      { cls: 'arcanist', look: 'morna', items: ['gale'] },
-      { cls: 'warden', look: 'morna' },
-      { cls: 'archer', look: 'morna' },
-      { cls: 'reaver', look: 'morna' },
-      { cls: 'duelist', look: 'morna' },
-      { cls: 'duelist', look: 'morna' },
-      { cls: 'rider', look: 'morna' },
-      { cls: 'rider', look: 'morna' },
-      { cls: 'mender', look: 'morna' },
+      { cls: 'warden', look: 'morna', stay: true }, // Bain's own house guard on the stair: not for sale
+      { cls: 'archer', look: 'morna', price: 300 },
+      { cls: 'duelist', look: 'morna', price: 350 },
+      { cls: 'reaver', look: 'morna', price: 300 },
+      { cls: 'archer', look: 'morna', price: 300 },
+      { cls: 'rider', look: 'morna', price: 400 },
+      { cls: 'arcanist', look: 'morna', price: 400 },
+      { cls: 'duelist', look: 'morna', price: 350 },
+      { cls: 'reaver', look: 'morna', price: 300 },
+      { cls: 'mender', look: 'morna', price: 250 },
     ],
     intro: [
-      [null, 'Cassiel, Morna\'s great port. Here every crown in the world is only a weight of metal, and every king\'s face is only a stamp.'],
-      ['corlis', 'I\'ve been paid in Cassiel. They bite every coin, even their own.'],
-      ['tamsin', 'Avarran silver still trades here at full weight, though no Avarran king has struck a coin in twelve years. Vantry\'s coins they melt on sight.'],
+      [null, 'Cassiel, Morna\'s great port, at night. Lanterns on every counting house, and the moon on the harbour. Here every crown in the world is a weight of metal, and every king\'s face is a stamp.'],
+      ['corlis', 'I\'ve been paid in Cassiel. They bite every coin, even their own. Half the swords in this town are for hire, and the other half are for hire tomorrow.'],
       ['garran', 'The sceptre is in the vault on the hill. Morna bought it eleven years ago from a man who didn\'t know what it was.'],
       ['maud', 'Or knew exactly, and needed the money more.'],
-      ['bain', 'Avarrans in my harbour, and a forest girl wearing a ring she can\'t afford. Everything in my vault was bought and paid for. Everything in Cassiel is.'],
-      ['garran', '...That\'s Ysolde. On the vault steps, in Morna\'s colours.'],
+      ['bain', 'Avarrans on my quay, and a forest girl wearing a ring she can\'t afford. Everything in my vault was bought and paid for. Everything in Cassiel is. Even you, if the price is right.'],
+      ['garran', '...That\'s Ysolde. On the vault gate, in Morna\'s colours.'],
       ['wren', 'Your Ysolde? From Saltmere?'],
-      ['garran', 'She held the street behind me. I thought she died holding it. Let me reach her first.'],
+      ['garran', 'She held the street behind me. I thought she died holding it. Let me reach her.'],
     ],
     win: [
       [null, 'In the strongroom, in a case lined with Morna velvet, lies a black sceptre cased in old gold.'],
       ['tamsin', 'That gold is older than Avarre\'s mint. The College has a sample from Avel\'s foundations: the same purity. The same impossible purity.'],
       ['garran', 'A man with the queen\'s seal sold it here. There was only ever one man who carried that seal after she died. Oswin Thale.'],
-      ['maud', 'Who has ruled from the capital as Regent of the Interregnum for twelve years, and who hasn\'t been seen above ground since the Star grew bright.'],
-      ['wren', 'Then he\'s already below. With the crown.'],
-      ['rook', 'Then we go below.'],
     ],
     rewards: [{ to: 'Wren', item: 'sceptre' }],
-    lose: [[null, 'Morna keeps what it bought, and the sceptre goes to the highest bidder: the Chancellor of Veyr. (Try again: the counting houses pay for an army; spend it.)']],
+    lose: [[null, 'Morna keeps what it bought. (Try again: hold the counting houses and the gold comes to you; spend it on Bain\'s own sellswords, and his army becomes yours.)']],
+  },
+  {
+    // Ysolde's battle (the recruit's battle): Veyr's marines come by boat for the sceptre. The company holds the
+    // chain-house winch on the mole until the harbour chain is up. Ysolde holds the line: beside her, a foe can strike
+    // only her. What was left in the purse after the vault hires the harbour's sellswords (morna.js chainDress).
+    title: 'Chapter 7 · The Harbour Chain',
+    id: 'harbour',
+    place: 'Cassiel harbour, the same night',
+    map: 'harbour',
+    rules: { seize: 0, commander: true, economy: true, turnLimit: 12 },
+    scenario: {
+      foeGrowth: 6, leaderless: ['red'], timeWin: 'red', // the commodore stays on his flagship: his marines are the battle
+      hireGrowth: 5, hireLevel: 6, hireLook: { blue: 'militia', red: 'veyr' },
+      gold: { blue: 0, red: 0 },
+      winch: { at: WINCH, turns: 3, tag: 'boats', done: 'The great chain comes up out of the harbour with a sound like a bell, and the boats outside it turn back for the flagship.' },
+      visits: [],
+      reinforce: [2, 3, 4, 5, 6, 7, 8, 9, 10].map((turn, k) => ({ turn, side: 'red', tag: 'boats', at: [STAGES.mole, STAGES.head, STAGES.beach, STAGES.west][k % 4],
+        note: ['Boats at the mole! Veyr\'s marines, climbing up the stones.', 'Another boat at the head of the mole.', 'Marines wading in under the wall to the east.', 'A boat at the west quay steps, behind you!'][k % 4],
+        units: k % 3 === 2 ? [{ cls: 'archer', look: 'veyr' }, { cls: 'duelist', look: 'veyr' }] : [{ cls: 'duelist', look: 'veyr' }, { cls: k % 2 ? 'reaver' : 'warden', look: 'veyr' }] })),
+    },
+    goal: 'Hold the chain-house winch at the end of the mole. Whoever of the company stands on it when your phase ends turns it once; three turns and the harbour chain is up, the boats stop, and the battle is won. The mole is one stone wide. Ysolde holds the line: a marine beside her can strike only her. Veyr\'s boats come every turn until the chain is up. The harbour watch post hires: whatever was left in the purse is yours to spend. Wren must live.',
+    blue: [WREN2, { ...who('ysolde'), items: ['lance', 'javelin', 'vulnerary'], boost: { hp: 6, def: 2, skl: 3 }, level: 8, holds: true }, GARRAN2, TAMSIN2, MAUD2, ANSEL2, CORLIS2, ROOK],
+    red: [
+      { ...who('sergeant'), items: ['lance', 'javelin'], boost: { hp: 4, def: 2 }, stay: true, quote: 'The Chancellor\'s compliments. He\'ll take the sceptre now.' },
+      { cls: 'duelist', look: 'veyr' },
+      { cls: 'archer', look: 'veyr' },
+      { cls: 'reaver', look: 'veyr' },
+      { cls: 'duelist', look: 'veyr' },
+      { cls: 'archer', look: 'veyr' },
+    ],
+    intro: [
+      [null, 'The same night. Below the vault, the harbour is full of lanterns that are not Morna\'s: boats, rowing in from a ship with violet sails.'],
+      ['ysolde', 'Veyr. The Chancellor has wanted that sceptre since the night of the fire. Bain was going to sell it to him at the next new moon.'],
+      ['corlis', 'Then he\'s come to collect without paying. Very Veyrian.'],
+      ['ysolde', 'There\'s a chain across the harbour mouth, and a winch at the end of the mole. Turn it and the chain comes up, and nothing gets in or out till morning.'],
+      ['garran', 'The mole is one stone wide.'],
+      ['ysolde', 'Then I\'ll stand on it. I held a street once, Garran. A stone is narrower.'],
+    ],
+    win: [
+      ['ysolde', 'The chain\'s up. They\'ll sit out there till dawn, and at dawn Morna will want to know why a Veyrian flagship is in its water.'],
+      ['garran', 'You held it.'],
+      ['ysolde', 'I hold things. It\'s what I\'m for. This time I\'d like to know what for, before I start.'],
+    ],
+    lose: [[null, 'The boats come in under the chain, and the sceptre goes out to the ship with violet sails. (Try again: put Ysolde on the winch, and let her hold the mole while the others keep the boats off the quay.)']],
   },
   {
     act: 2,

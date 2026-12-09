@@ -4,6 +4,7 @@
 
 // ---------------------------------------------------------------- rules (every one is an experiment knob)
 import * as HW from './hwmap.js';
+import * as CS from './csmap.js';
 export const RULES = {
   doubleAt: 4, // strike twice when your speed beats the foe's by this much (99 = never)
   triangle: true, // sword beats axe, axe beats lance, lance beats sword
@@ -571,32 +572,17 @@ MAPS.avel = {
   keep: {blue: [13, 8], red: [25, 8]},
   armies: {'blue':  ['duelist', 'arcanist', 'rider', 'archer', 'warden', 'reaver', 'mender', 'arcanist', 'archer', 'duelist'], 'red':  ['arcanist', 'duelist', 'reaver', 'archer', 'warden', 'duelist', 'arcanist', 'rider', 'rider', 'reaver', 'archer', 'duelist', 'reaver', 'archer']},
 };
-MAPS.cassiel = {
+MAPS.cassiel = { // the moneychangers' quarter (rules/csmap.js; painted by cassiel.js)
   name: "Cassiel",
-  note: "A scenario: Morna's port of moneychangers. The vault stands on the hill above the town. Counting houses pay; watch posts recruit.", economy: true,
-  rows: [
-    'ff.......##########.......ff',
-    'f.....f..#TooooooT#..f.....f',
-    '..h......#oooCoooo#......h..',
-    '.....F...#oooooooo#...F.....',
-    '.........#oooooooo#.........',
-    '...h.....####--####.....h...',
-    '.......h.....--.....h.......',
-    '.............--.............',
-    '----------------------------',
-    '.#v#-.##v##..--.##v###.-#v#.',
-    '.###-.#####dd--dd#####.-###.',
-    '.###-.#####dd--dd#####.-###.',
-    '.###-.##v##dd--dd##v##.-###.',
-    '.F..-........--........-..F.',
-    'dddddddddddddddddddddddddddd',
-    '~~~~=~~~~~~~=~~~~~~~=~~~~~~~',
-    '~~~~=~~~~~~~=~~~~~~~=~~~~~~~',
-    '~~~~~~~~~~~~~~~~~~~~~~~~~~~~',
-  ],
-  deploy: {blue: [[12, 13], [11, 13], [13, 13], [14, 13], [15, 13], [16, 13], [11, 14], [12, 14], [13, 14], [14, 14], [15, 14]], red: [[13, 2], [14, 3], [12, 3], [13, 4], [10, 1], [17, 1], [5, 3], [22, 3], [13, 8], [8, 7], [19, 7], [2, 7], [25, 7], [3, 4]]},
-  keep: {blue: [12, 13], red: [13, 2]},
-  armies: {'blue':  ['duelist', 'rider', 'arcanist', 'archer', 'warden', 'reaver', 'mender', 'archer', 'rider', 'duelist', 'arcanist'], 'red':  ['warden', 'archer', 'archer', 'warden', 'arcanist', 'arcanist', 'rider', 'rider', 'reaver', 'duelist', 'duelist', 'reaver', 'archer', 'mender']},
+  note: "A scenario: Morna's port of moneychangers. The vault stands on the hill above the town. Counting houses pay; watch posts hire.", economy: true,
+  rows: CS.ROWS, deploy: CS.DEPLOY, keep: CS.KEEP,
+  armies: { blue: ['duelist', 'archer', 'rider', 'arcanist', 'archer', 'mender', 'reaver', 'rider', 'warden'], red: ['warden', 'warden', 'reaver', 'archer', 'duelist', 'archer', 'reaver', 'rider', 'arcanist', 'duelist', 'archer', 'mender'] },
+};
+MAPS.harbour = { // the harbour chain (rules/csmap.js; painted by cassiel.js)
+  name: 'The Harbour Chain',
+  note: "A scenario: hold the chain-house winch on the mole until the harbour chain is up, while Veyr's marines come in by boat.", economy: true,
+  rows: CS.CHAIN_ROWS, deploy: CS.CHAIN_DEPLOY, keep: CS.CHAIN_KEEP,
+  armies: { blue: ['warden', 'duelist', 'archer', 'rider', 'arcanist', 'mender', 'reaver', 'archer', 'duelist'], red: ['warden', 'duelist', 'archer', 'reaver', 'rider', 'archer'] },
 };
 MAPS.throne = {
   name: "The Throne Below",
@@ -699,12 +685,13 @@ function fromSpec(B, id, side, spec, x, y) {
   const o = typeof spec === 'string' ? { cls: spec } : spec;
   const u = makeUnit(id, side, o.cls, x, y, o.extra || KITS[B.R.kits]?.[o.cls] || KITS[B.R.kits]?.[baseClass(o.cls)] || [], o.items || null); // a promoted class takes its base class's kit
   for (const [k, v] of Object.entries(o.boost || {})) { u[k] += v; if (k === 'hp') u.maxhp += v; }
-  for (const k of ['name', 'look', 'boss', 'quote', 'tag', 'stay', 'talk', 'guest', 'bound', 'pays', 'woodwise']) if (o[k] != null) u[k] = o[k];
+  for (const k of ['name', 'look', 'boss', 'quote', 'tag', 'stay', 'talk', 'guest', 'bound', 'pays', 'woodwise', 'price', 'holds']) if (o[k] != null) u[k] = o[k];
   if (u.bound) u.moved = true; // in chains: can't act until an ally reaches them
   if (o.level != null) u.level = o.level;
   else if (side === 'red' && B.foeLevel) u.level = B.foeLevel + (o.boss ? 3 : 0);
-  if (side === 'red' && B.foeGrowth) for (const k of STATS) { // veteran enemies: the growth of a few levels, at its expected value
-    const n = Math.round((GROWTH[u.cls][k] * B.foeGrowth) / 100);
+  const grown = side === 'red' ? B.foeGrowth : B.hireGrowth && o.hired ? B.hireGrowth : 0; // veteran enemies; and in a city of sellswords, veteran hires
+  if (grown) for (const k of STATS) { // the growth of a few levels, at its expected value
+    const n = Math.round((GROWTH[u.cls][k] * grown) / 100);
     u[k] += n; if (k === 'hp') u.maxhp += n;
   }
   if (o.xp != null) u.xp = o.xp;
@@ -719,6 +706,21 @@ function fromSpec(B, id, side, spec, x, y) {
 export const willListen = (t) => !!t.talk && (!t.talk.wounded || t.hp * 2 <= t.maxhp);
 const inCall = (t, d) => d >= 1 && d <= ((t.talk && t.talk.reach) || 1);
 export const canTalk = (u, t) => willListen(t) && !t.dead && t.side !== u.side && t.talk.by === u.name && inCall(t, manhattan(u.x, u.y, t.x, t.y));
+/**
+ * Money (Cassiel): a foe with a `price` is a sellsword, and changes sides for that much gold, paid by whoever stands
+ * next to it. Not a commander, and not while the side can't pay.
+ */
+export const canBribe = (B, u, t, x = u.x, y = u.y) => !!B.R.economy && !t.dead && !!t.price && !t.lead && t.side !== u.side && u.tag !== 'folk'
+  && B.gold[u.side] >= t.price && manhattan(x, y, t.x, t.y) === 1;
+export const bribeTargets = (B, u, x, y) => B.units.filter((t) => canBribe(B, u, t, x, y));
+/**
+ * Holding the line (Ysolde, `holds`): a foe that stands beside her may strike only her. Whoever is behind her is safe
+ * from anyone who has reached her.
+ */
+export function mayStrike(B, u, x, y, t) {
+  const held = B.units.filter((v) => !v.dead && v.holds && v.side !== u.side && manhattan(v.x, v.y, x, y) === 1);
+  return !held.length || held.includes(t);
+}
 /** The foes u could talk to from tile (x, y). */
 export const talkTargets = (B, u, x, y) => B.units.filter((t) => !t.dead && willListen(t) && t.side !== u.side && t.talk.by === u.name && inCall(t, manhattan(x, y, t.x, t.y)));
 /** The unit's usable weapons, as item slots. */
@@ -741,11 +743,13 @@ export function newBattle({ map = 'ford', blue, red, rules = {}, seed = 1, first
   const M = buildMap(map);
   const R = { ...RULES, ...rules };
   if (R.economy === 'map') R.economy = !!MAPS[map].economy;
-  const B = { R, M, units: [], side: first, first, turn: 1, rng: makeRng(seed), dice: null, over: null, reason: null, cover: 0, ends: 0, cache: new Map(), threat: null, kf: {}, seizers: scenario.seizers || ['blue', 'red'], anySeize: scenario.anySeize || [], reinforce: scenario.reinforce || [], raze: scenario.raze === true ? 1 : scenario.raze || 0, razeLook: [].concat(scenario.razeLook || []), horn: scenario.horn && scenario.horn.units && scenario.horn.units.length ? scenario.horn : null, hornBlown: false, protect: scenario.protect || [], shifts: scenario.shifts || [], star: scenario.star || null, depth: scenario.depth || 0, fog: !!scenario.fog, memo: { blue: {}, red: {} }, levels: !!scenario.levels, foeLevel: scenario.foeLevel || 0, foeGrowth: scenario.foeGrowth || 0, lvRng: makeRng((seed ^ 0x5bd1e995) >>> 0), timeWin: scenario.timeWin || null, escort: scenario.escort || null, ways: scenario.ways ? scenario.ways.map((wy) => ({ ...wy, open: false })) : null, village: scenario.village || null, gone: [], promoteAt: scenario.promoteAt ?? LEVEL.promote, visits: {}, gold: { blue: ECON.start, red: ECON.start }, own: {}, cap: {}, recruits: { blue: 0, red: 0 } };
+  const B = { R, M, units: [], side: first, first, turn: 1, rng: makeRng(seed), dice: null, over: null, reason: null, cover: 0, ends: 0, cache: new Map(), threat: null, kf: {}, seizers: scenario.seizers || ['blue', 'red'], anySeize: scenario.anySeize || [], reinforce: scenario.reinforce || [], raze: scenario.raze === true ? 1 : scenario.raze || 0, razeLook: [].concat(scenario.razeLook || []), horn: scenario.horn && scenario.horn.units && scenario.horn.units.length ? scenario.horn : null, hornBlown: false, protect: scenario.protect || [], shifts: scenario.shifts || [], star: scenario.star || null, depth: scenario.depth || 0, fog: !!scenario.fog, memo: { blue: {}, red: {} }, levels: !!scenario.levels, foeLevel: scenario.foeLevel || 0, foeGrowth: scenario.foeGrowth || 0, lvRng: makeRng((seed ^ 0x5bd1e995) >>> 0), timeWin: scenario.timeWin || null, escort: scenario.escort || null, ways: scenario.ways ? scenario.ways.map((wy) => ({ ...wy, open: false })) : null, village: scenario.village || null, gone: [], hireGrowth: scenario.hireGrowth || 0, hireLevel: scenario.hireLevel || 0, hireLook: scenario.hireLook || null, winch: scenario.winch ? { ...scenario.winch, n: 0 } : null, bribed: 0, promoteAt: scenario.promoteAt ?? LEVEL.promote, visits: {}, gold: { blue: ECON.start, red: ECON.start }, own: {}, cap: {}, recruits: { blue: 0, red: 0 } };
   Object.assign(B.gold, scenario.gold || {});
+  // ground already held when the battle opens (scenario.own: [[x, y, side]]): Bain's counting houses, a watch post paid for
+  for (const [x, y, side] of scenario.own || []) B.own[y * B.M.w + x] = side;
   // homes: people who stay put all battle (a visit doesn't take them away); a raider who stops on one burns it
   B.homes = {}; for (const h of scenario.homes || []) B.homes[h.at[1] * M.w + h.at[0]] = { title: h.title, cry: true };
-  for (const v of scenario.visits || []) B.visits[v.at[1] * M.w + v.at[0]] = { item: v.item, text: v.text, title: v.title, ev: v.ev, shift: v.shift, hidden: !!v.hidden, kindle: !!v.kindle, cry: !!v.cry, until: v.until || 0, lost: v.lost || null, only: v.only || null, barred: !!v.barred, errand: !!v.errand }; // barred: no torch gets in (only the fire takes it) // only: the names it will go with (nobody else can bring these people out) // cry: people inside, who wave until saved or burned
+  for (const v of scenario.visits || []) B.visits[v.at[1] * M.w + v.at[0]] = { item: v.item, text: v.text, title: v.title, ev: v.ev, shift: v.shift, hidden: !!v.hidden, kindle: !!v.kindle, cry: !!v.cry, until: v.until || 0, lost: v.lost || null, only: v.only || null, barred: !!v.barred, errand: !!v.errand, group: v.group || null, leaves: v.leaves || null }; // barred: no torch gets in (only the fire takes it) // only: the names it will go with (nobody else can bring these people out) // cry: people inside, who wave until saved or burned
   for (const [side, army] of [['blue', blue], ['red', red]]) {
     const slots = M.deploy[side];
     B.cap[side] = slots.length + ECON.extra;
@@ -1159,7 +1163,8 @@ export function apply(B, act) {
     const side = B.side, w = B.M.w;
     if (!canRecruit(B, side, act.cls, act.to)) return [];
     B.gold[side] -= CLASSES[act.cls].cost;
-    const u = fromSpec(B, B.units.length, side, act.cls, act.to % w, (act.to / w) | 0);
+    const u = fromSpec(B, B.units.length, side, { cls: act.cls, hired: true, ...(B.hireLook && B.hireLook[side] ? { look: B.hireLook[side] } : {}) }, act.to % w, (act.to / w) | 0);
+    if (side === 'blue' && B.hireGrowth) u.level = B.hireLevel || u.level;
     u.moved = true; // fresh troops act next phase
     u.post = [u.x, u.y];
     u.lead = false;
@@ -1193,6 +1198,7 @@ export function apply(B, act) {
     }
   }
   if (act.weapon != null && weaponSlots(u).includes(act.weapon) && act.weapon !== u.eq) { u.eq = act.weapon; ev.push({ type: 'equip', uid: u.id, weapon: u.items[u.eq].id }); B.threat = null; }
+  if (act.kind === 'attack' && !mayStrike(B, u, u.x, u.y, B.units[act.target])) act = { ...act, kind: 'wait' }; // held: past her, nobody can be reached
   if (act.kind === 'attack') ev.push(...exchange(B, u, B.units[act.target], forecast(B, u, u.x, u.y, B.units[act.target])));
   else if (act.kind === 'item' && itemSlots(u).includes(act.item)) {
     const it = u.items[act.item], I = ITEMS[it.id], n = I.heal ? Math.min(u.maxhp - u.hp, I.heal) : 0;
@@ -1207,6 +1213,13 @@ export function apply(B, act) {
     it.uses--;
     ev.push({ type: 'item', uid: u.id, item: it.id, amt: n, hp: u.hp, left: it.uses, ...(I.torch ? { torch: true } : {}), ...(I.flare ? { flare: { ...burst, r: I.flare } } : {}) });
     if (!it.uses) u.items.splice(act.item, 1), (u.eq = u.eq > act.item ? u.eq - 1 : u.eq);
+  }
+  else if (act.kind === 'bribe' && canBribe(B, u, B.units[act.target])) {
+    const t = B.units[act.target], from = t.side;
+    B.gold[u.side] -= t.price; if (B.gold[from] != null) B.gold[from] += 0; // the gold goes into a sellsword's purse, not his old master's
+    t.side = u.side; t.guest = true; t.stay = false; t.lead = false; t.moved = true; t.post = [t.x, t.y]; t.talk = null; t.price = 0;
+    B.bribed++; B.threat = null; B.cache.clear();
+    ev.push({ type: 'bribe', src: u.id, dst: t.id, from, gold: B.gold[u.side] });
   }
   else if (act.kind === 'talk' && canTalk(u, B.units[act.target])) {
     const t = B.units[act.target], from = t.side, lines = t.talk.lines || [], opens = t.talk.shift || null; // a foe won over may open something for us
@@ -1288,6 +1301,9 @@ export function apply(B, act) {
     if (visit.item && !full) u.items.push({ id: visit.item, uses: ITEMS[visit.item] ? ITEMS[visit.item].uses ?? null : null });
     ev.push({ type: 'visit', uid: u.id, at: here, item: visit.item, text: visit.text, title: visit.title, full, ev: visit.ev || null });
     if (visit.shift) ev.push(shift(B, visit.shift)); // a door that changes the ground: a sluice, a lever, a gate
+    if (visit.group) for (const [k, o] of Object.entries(B.visits)) if (o.group === visit.group) { // room to carry one: the rest stay behind
+      delete B.visits[k]; ev.push({ type: 'lost', at: +k, title: o.title, note: visit.leaves || null, by: 'choice' });
+    }
   }
   if (B.escort && !u.dead && u.tag === 'folk' && (B.escort.exit || []).some(([x, y]) => y * w + x === here)) { // out of the wood
     u.dead = true; u.out = true; B.threat = null; B.cache.clear();
@@ -1354,6 +1370,11 @@ export function errandOf(B, u) {
   if (u.side !== 'blue') return null;
   const near = (list) => list.reduce((a, [x, y]) => (!a || manhattan(x, y, u.x, u.y) < manhattan(a.x, a.y, u.x, u.y) ? { x, y } : a), null);
   if (B.escort && u.tag === 'folk') return near(B.escort.exit || []);
+  if (B.winch && B.winch.n < B.winch.turns) { // the winch wants someone on it: whoever holds lines, else the nearest who isn't leading
+    const [x, y] = B.winch.at, mine = B.units.filter((o) => !o.dead && o.side === 'blue' && o.tag !== 'folk' && !weaponOf(o).heal);
+    const sent = mine.find((o) => o.holds) || mine.filter((o) => !o.lead).reduce((a, o) => (!a || manhattan(o.x, o.y, x, y) < manhattan(a.x, a.y, x, y) ? o : a), null);
+    if (sent === u) return { x, y };
+  }
   if (B.ways) { const wy = B.ways.find((o) => !o.open && o.by === u.name); if (wy) return near(wy.tiles); } // the ways open in order
   for (const [k, v] of Object.entries(B.visits || {})) {
     if (v.hidden || !(v.only || v.errand) || (v.only && !v.only.includes(u.name))) continue;
@@ -1430,6 +1451,7 @@ export function endPhase(B) {
     return [];
   }
   const ev = [];
+  if (B.winch && B.side === 'red') { ev.push(...crank(B)); if (B.over) return ev; } // whoever holds the winch through the company's phase turns it
   for (const sh of B.shifts) if (sh.turn === B.turn && (sh.side || 'blue') === B.side) ev.push(shift(B, sh));
   for (const r of B.reinforce) if (r.turn === B.turn && r.side === B.side) ev.push(...arrive(B, r));
   // a place on a clock (until: a turn): if nobody of the company has reached it by the enemy's phase that turn, it's gone
@@ -1475,6 +1497,21 @@ export function endPhase(B) {
       ev.push({ type: 'heal', src: null, dst: v.id, amt: n, hp: v.hp });
     }
   }
+  return ev;
+}
+
+// ---------------------------------------------------------------- the winch (Cassiel's harbour chain)
+/**
+ * scenario.winch = { at: [x, y], turns, tag, note, done }: a blue unit standing on `at` when the company's phase ends
+ * turns it once; after `turns` turns (not necessarily in a row) the chain is up. The reinforcements tagged `tag` stop
+ * coming, and the battle is won (reason 'chain').
+ */
+function crank(B) {
+  const W = B.winch, [x, y] = W.at, on = B.units.find((v) => !v.dead && v.side === 'blue' && v.x === x && v.y === y && v.tag !== 'folk');
+  if (!on || W.n >= W.turns) return [];
+  W.n++;
+  const ev = [{ type: 'winch', uid: on.id, n: W.n, of: W.turns, note: W.n >= W.turns ? W.done || null : W.note ? W.note(W.n, W.turns) : null }];
+  if (W.n >= W.turns) { B.reinforce = B.reinforce.filter((r) => r.tag !== W.tag); B.over = 'blue'; B.reason = 'chain'; }
   return ev;
 }
 
@@ -1676,6 +1713,9 @@ function cachedOdds(B, u, ch, e, d) {
   return o;
 }
 function planUnit(B, u, P, foes, maps) {
+  if (B.winch && !u.__winch && u.side === 'blue' && u.x === B.winch.at[0] && u.y === B.winch.at[1] && B.winch.n < B.winch.turns) { // on the winch: keep turning it
+    const o = planUnit(B, { ...u, mov: 0, canto: 0, __winch: true }, P, foes, maps); return o ? { ...o, uid: u.id } : o;
+  }
   if (u.tag === 'folk') P = { ...P, risk: Math.min(P.risk ?? 1, 0.5), advance: Math.max(P.advance ?? 1, 1.4) }; // the Folk are told to go, and they go
   const w = B.M.w, r = reach(B, u), cls = CLASSES[u.cls], healer = weaponOf(u).heal;
   // a foe whose talk "comes": once it will listen, it lowers its weapon and walks to meet the one it would listen to
@@ -1699,7 +1739,7 @@ function planUnit(B, u, P, foes, maps) {
     // Sanctuary: Ansel goes where the wounded are, since his heal reaches everyone near him
     const hurt = artOf(u) === 'sanctuary' ? friends.filter((v) => v.hp < v.maxhp) : [];
     goal = field(B, u, hurt.length ? hurt : friends);
-  } else if ((B.escort && u.tag === 'folk') || (B.ways && B.ways.some((wy) => !wy.open && wy.by === u.name))) {
+  } else if ((B.escort && u.tag === 'folk') || (B.ways && B.ways.some((wy) => !wy.open && wy.by === u.name)) || (B.winch && u.side === 'blue' && errandOf(B, u))) {
     // people being taken out go for the way out; whoever knows the ways goes to open the next one (errandOf)
     const to = errandOf(B, u); goal = to ? field(B, u, [to]) : field(B, u, foes);
   } else if (P.errands && errandOf(B, u)) {
@@ -1766,6 +1806,7 @@ function planUnit(B, u, P, foes, maps) {
       continue;
     }
     for (const e of foes) {
+      if (!mayStrike(B, u, x, y, e)) continue; // Ysolde holds the line: beside her, she is the only one to strike
       if (e.talk && !e.talk.wounded && B.units.some((v) => !v.dead && v.side === u.side && v.name === e.talk.by)) continue; // someone is coming to talk to it
       if (e.bound) continue; // a prisoner in chains is worth more alive
       const d = manhattan(e.x, e.y, x, y);
@@ -1786,6 +1827,14 @@ function planUnit(B, u, P, foes, maps) {
       const s = o.dealt * vE + P.kill * o.kill * vE - P.risk * (o.taken + P.death * o.die * vU) + raid + door + hook + p;
       if (s > best.score) best = { uid: u.id, to: i, kind: 'attack', target: e.id, weapon: k, score: s };
       }
+    }
+  }
+  // buy a sellsword: worth a good strike and more, while the purse holds; less once it's running low
+  if (!healer && B.R.economy && B.units.some((t) => t.price && !t.dead && t.side !== u.side)) for (const i of r.tiles) {
+    const x = i % w, y = (i / w) | 0;
+    for (const t of bribeTargets(B, u, x, y)) {
+      const s = 30 + (CLASSES[t.cls].value / 10) * 10 * (t.hp / t.maxhp) - (t.price / Math.max(1, B.gold[u.side])) * 10 + pos(i);
+      if (s > best.score) best = { uid: u.id, to: i, kind: 'bribe', target: t.id, score: s };
     }
   }
   // talk a waiting foe over to our side: worth more than any strike

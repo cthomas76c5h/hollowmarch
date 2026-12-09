@@ -1402,3 +1402,69 @@ The director signed off Act I after review 6 and its blocking fixes. **The suspe
 - **Measured:** every campaign wins both battles first try. The region runs about 34–39 minutes (budget 45–60). Neglecting the village means fewer people walk, and reckless play can then lose the second battle.
 - See ACT_II_SLICE_REVIEW.md, addendum.
 - **Still awaiting the director:** whether this slice is the template for Cassiel and the other regions.
+
+**The Hollowwood is the template for Act II's regions (2026-12-09, the director: "yes, make it the template and start Cassiel").**
+
+Each region has:
+1. **A walkable hub painted from its chapter battle's map,** so the places walked are the places fought over.
+2. **At least three finds in the hub that change the battle,** each as terrain, a reinforcement, a visit or a rule (the ditch, the counters' promise, Rook's false trails).
+3. **A chapter battle with its own identity, and a second problem inside it.** The battle can be lost only by neglect of what it's about.
+4. **An optional band on the road,** with one companion's scene as the peaceful answer, and its outcome felt in the battle.
+5. **The recruit's battle straight after,** where the recruit is plainly the answer, and the first battle's outcome decides its starting state.
+6. **A letter home,** and leverage recorded for the other regions.
+
+Next: Cassiel.
+
+## Art direction: the storybook night (2026-12-09)
+
+**The director:** "you need to do better art style and thematically. For example this image". The image is a painted storybook scene:
+- a hollow ancient oak, hung with wisteria, with a wooden door in its trunk;
+- Wren with a lantern, the company peering out behind;
+- carved sun-disc stones, a fallen column drum, mushrooms and white star-flowers;
+- a moonlit sea, a ruined colonnade on the far headland;
+- torn parchment edges.
+
+**What it asks of the pixel art.** The palette already holds the image's colours (Dusk, Lilac, Mist, Sage, Ivory, Clay, wisteria violet). What's missing is how they're used:
+- **Light with a source.** Lilac moonlight from above; shadows lean violet, not black; warm lantern and window pools are the only warm light.
+- **Texture and age.** Bark in twisted ridges, moss on stone, roots, worn carvings, dithered gradients instead of flat fills.
+- **The motifs, everywhere it fits:** wisteria, ancient oaks, the sun-disc and star carvings, broken columns and arches of an older age, mushrooms, star-flowers, the moon and its reflection.
+- **Depth:** a dark framing foreground, a lit middle ground, a hazy distance.
+- **A storybook finish:** paper grain and a soft vignette.
+
+**What it doesn't change:** pixel art only. The portrait ruling (2026-12-04) stands: no painted or generated character art.
+
+**How it's applied:** a demonstration repaint of one field first (the Hollowwood village) for the director to judge; then Cassiel is painted in it; then the other fields.
+
+### Correction: art direction, not style (2026-12-09, later the same day)
+
+**The director:** "focus on the story and what you can do realistically for now to bring the story to life with art where appropriate", with a written critique. In short:
+- The storybook image was taken as a **style** to copy: wisteria, moonlight, lanterns and star-flowers everywhere. It should have been read as an **art direction**: what made it work.
+- What made it work: asymmetry, with the environment mattering more than the people; atmospheric depth; one small warm light in an indifferent landscape; history lying under the roots, not shown off as spectacle. Above all, **a moment of discovery, not of heroism**.
+- The proposed name for this is **Archaeological Romanticism**.
+
+**Rules from now on:**
+- **Each place gets its own composition and palette.** One world, not one colour scheme.
+  - The Hollow Oak is a special place, and its motifs belong to it.
+  - Proposed: Hollowmarch, belonging (earth, linen, timber); the Twin Fords, exposure (cold water, reeds, overcast); Greywater, decay (wet limestone, oxide, silt); Crownfall, sovereignty (chalk, sandstone, faded crimson); the forty-seventh village, fragility (fern, bark, then sudden vermilion); the well-cities, inheritance (blue mineral stone, ivory, restrained brass).
+- **Architecture shows history.** An older age has its own way of building, not just more ornament.
+- **Characters have occupations before costumes.**
+- **Magic is exceptional.**
+- **A battle is a geographical problem.**
+- **Shape before texture.**
+- **Keep negative space.**
+- **Art that serves the story:** the same place seen on arrival, under attack and in the aftermath. Not separate illustrations of a different world.
+
+**What's realistic now, and what isn't.**
+- The critique proposes a Blender/Inkscape pre-rendered pipeline. That is a larger production decision, for the director, and is not started.
+- What can be done now, in the existing pixel renderer:
+  - give each region its own palette and silhouette;
+  - take the Hollow Oak motifs back off places that aren't the oak;
+  - keep the hub, battle and aftermath as one painted place.
+
+**Applied so far: Cassiel.** Its belief is that wealth and blood make legitimacy, so its language is *weight and commerce*:
+- clay pantile roofs, packed-clay yards, grey cobbles, a green-black Morna sea, brass coin-signs;
+- the counting houses' lamps are its only warm light, because money never sleeps here;
+- the vault is the older age: pale coursed ashlar with green weather-streaks, a sun-disc over the gate, and a verdigris dome older than Morna's mint;
+- no wisteria, no star-flowers, fewer lanterns; the wood behind the town is dark cypress.
+
+The Hollowwood repaint keeps its wisteria. That is its own place, and the nearest of all to the oak.

@@ -111,7 +111,8 @@ test('a foe with talk.reach can be called to from that far; everyone else only f
 
 test('every recruit, and Maud and Corlis, has a map sprite (two frames, 24x24), in palette keys only', () => {
   const ctx = { window: { HM: {} } }; vm.createContext(ctx);
-  for (const f of ['art/pal.js', 'art/company.js']) vm.runInContext(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), ctx);
+  for (const f of ['art/pal.js', 'art/units.js', 'art/company.js']) // Ysolde's figure is the prologue's (art/units.js)
+    vm.runInContext(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), ctx);
   const HM = ctx.window.HM, keys = new Set([...Object.keys(HM.P), '.']);
   for (const [name, k] of [...RECRUITS.map((r) => [r.name, ART[r.name]]), ['Maud Fenner', 'maud'], ['Corlis', 'corlis']]) {
     assert.ok(k, name);

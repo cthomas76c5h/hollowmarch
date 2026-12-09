@@ -5,6 +5,9 @@ import { drawFord, OX as FORD_X, OY as FORD_Y, rows as FORD_ROWS } from './ford.
 import { drawGreywater, OY as GREY_Y, rows as GREY_ROWS } from './greywater.js';
 import { drawCamp, OY as CAMP_Y, rows as CAMP_ROWS, DEPLOY as CAMP_DEPLOY, KEEP as CAMP_KEEP } from './camp.js';
 import { drawCrownfall, OY as CROWN_Y, rows as CROWN_ROWS, ENTRIES as CROWN_ENTRIES } from './crownfall.js';
+import { drawCassiel, drawHarbour, OY as CS_Y } from './cassiel.js';
+const px16 = (x) => x * 16;
+import { ROWS as CS_ROWS, DEPLOY as CS_DEPLOY, KEEP as CS_KEEP, CHAIN_ROWS, CHAIN_DEPLOY, CHAIN_KEEP } from './rules/csmap.js';
 import { drawHollowwood, drawHollowway, OY as HW_Y, rows as HW_ROWS, DEPLOY as HW_DEPLOY, KEEP as HW_KEEP, WAY_ROWS, WAY_DEPLOY, WAY_KEEP } from './hollowwood.js';
 import { drawLamphouse, OX as LAMP_X, OY as LAMP_Y, rows as LAMP_ROWS, DEPLOY as LAMP_DEPLOY, KEEP as LAMP_KEEP, LEVELS as DEEP } from './lamphouse.js';
 
@@ -109,6 +112,27 @@ FIELDS.hollowway = {
   ambience: { weather: ['embers'], smoke: [[5 * 16, HW_Y], [14 * 16, HW_Y]], wind: 0.5, fireflies: 4 },
   deploy: WAY_DEPLOY, keep: WAY_KEEP,
   places: { '8,5': 'The old bridge', '6,8': 'The stream ford', '0,4': 'The steadings path', '0,5': 'The steadings path', '0,6': 'The steadings path', '18,5': "The village's west edge" },
+  visitAt: {},
+  caches: [],
+};
+
+// Cassiel at night (Act II): the moneychangers' quarter, and the harbour chain below it (cassiel.js)
+FIELDS.cassiel = {
+  name: 'Cassiel', rows: CS_ROWS, y0: CS_Y,
+  draw: (c) => drawCassiel(c), front: () => {},
+  ambience: { wind: 0.3, smoke: [[px16(11), CS_Y + 16], [px16(4), CS_Y + 100]], lights: [{ x: px16(2) + 8, y: CS_Y + 24, r: 18, c: 'E', flicker: 0.3 }, { x: px16(13) + 8, y: CS_Y + 120, r: 18, c: 'E', flicker: 0.3 }] },
+  deploy: CS_DEPLOY, keep: CS_KEEP,
+  places: { '16,1': 'The strongroom', '13,1': "Bain's ledgers", '18,1': 'The hoard', '15,3': 'The vault gate', '15,4': 'The vault stair', '2,1': 'The hill watch post', '13,7': 'The harbour watch post',
+    '6,1': 'A counting house', '9,2': 'A counting house', '3,7': 'A counting house', '10,6': 'A counting house', '17,7': 'A counting house', '7,7': "The sailors' chapel", '0,0': 'The old wood' },
+  visitAt: {},
+  caches: [{ at: [11, 0], title: 'A loose stone in the alley', item: 'elixir', text: 'Behind a stone in the alley wall, a smuggler\'s flask, wrapped in a Veyrian shirt. The lantern finds what the moneychangers missed.' }],
+};
+FIELDS.harbour = {
+  name: 'The Harbour Chain', rows: CHAIN_ROWS, y0: CS_Y,
+  draw: (c) => drawHarbour(c), front: () => {},
+  ambience: { wind: 0.6, lights: [{ x: px16(16) + 8, y: CS_Y + 56, r: 16, c: 'E', flicker: 0.3 }, { x: px16(3) + 8, y: CS_Y + 152, r: 16, c: 'E', flicker: 0.3 }] },
+  deploy: CHAIN_DEPLOY, keep: CHAIN_KEEP,
+  places: { '16,3': 'The chain-house winch', '11,5': 'The mole', '11,3': 'The mole', '3,9': 'The harbour watch post', '12,5': 'A landing stage', '13,2': 'A landing stage', '1,7': 'The west quay steps', '18,7': 'The beach under the wall', '9,10': 'A counting house' },
   visitAt: {},
   caches: [],
 };
