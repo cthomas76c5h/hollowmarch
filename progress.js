@@ -183,7 +183,7 @@ export const GIFTS = [
   { id: 'toll-rubbing', place: 'checkpoint', when: (c) => c.w.has('tamsin'), record: 'rubbing', lines: [
     [null, 'Tamsin takes a rubbing of both boards, one over the other, on the same sheet.']] },
   { id: 'cloak', place: 'hamlet-vale', when: (c) => c.s >= 2 && c.w.has('tamsin'), record: 'cloak', lines: [
-    [null, 'On the alehouse wall hangs a cloak, hung up and never worn: dark blue, very fine, worn through at one shoulder as if something heavy had been carried in it a long way.'],
+    [null, 'On the alehouse wall hangs a cloak nobody wears: dark blue, very fine, worn through at one shoulder as if something heavy had been carried in it.'],
     [null, '"Eleven winters back," says the widow, "an old man in court shoes took my Tam\'s coat off the door in the snow, and left that. Fair trade, I call it."'],
     [null, 'The two old soldiers at once disagree. A priest. A pedlar. "A ghost," says the widow. They were all there.'],
     ['tamsin', "That's royal weave. Made for a queen, and carried a long way by someone who wasn't one."]] },
@@ -193,7 +193,7 @@ export const GIFTS = [
     ['tamsin', "An Uncrowned Sovereign. More of these were minted than of any real king, and Morna still takes them at full weight. Somebody in Morna was paying somebody on this coast."],
     ['maud', "Eleven years it's lain there. The Point repaints that boat every spring."]] },
   { id: 'mercy', place: 'gibbet', when: (c) => c.s >= 2, item: 'mercy', lines: [
-    [null, "At the foot of the post, driven into the ground as the Veyrian law requires, is the hanged man's sword: so that anyone may take it, and nobody may say Veyr kept it."],
+    [null, "At the foot of the post, as Veyrian law requires, the hanged man's sword is driven into the ground, so nobody may say Veyr kept it."],
     ['wren', "It's blunt at the point."],
     ['garran', "It's meant to be. A Veyrian mercy. Old law: a man who turns his back has lost his honour, not his life. It wounds. It never kills."],
     ['wren', 'And they hang their looters over it.'],
@@ -210,8 +210,8 @@ export const GIFTS = [
   // the twelfth pass: discoveries that change the battle. The Imperial Survey changes where the company can begin one
   // (game.js SURVEY); the Old Marching Horn calls whoever the company was kind to on the road (game.js FRIENDS)
   { id: 'survey', place: 'hand', when: (c) => c.s >= 1, record: 'survey', lines: [
-    [null, "In the palm of the stone hand, under a drift of leaves, something catches the light: a bronze tube, capped and sealed, as if the hand had been holding it out all along."],
-    [null, 'Inside, rolled tight, a map on vellum. Roads in a careful red hand, and fortresses, and mile-stones, all of the march, none of it in any shape the march has now.'],
+    [null, "In the palm of the stone hand, under the leaves, a bronze tube, capped and sealed, as if the hand had been holding it out all along."],
+    [null, 'Inside, a map on vellum: roads, fortresses and mile-stones, all of the march, none of it in any shape the march has now.'],
     ['garran', "An imperial survey. The old army drew these for marching, not for lords. Look: a road along the sea under Greywater's cliff. And one up to the watchtower over Crownfall."],
     ['wren', "Nobody uses them?"],
     ['garran', "Nobody remembers them. Which is the next best thing to a road of your own."],
@@ -219,9 +219,9 @@ export const GIFTS = [
   ] },
   { id: 'horn', place: 'hollowmarch', item: 'horn', when: (c) => c.s >= 1 && (c.fate('b1') === 'fed' || c.fate('b3') === 'spared' || (c.fate('b5') === 'beaten' && !c.found.cartLost) || c.fate('b6') === 'sent'), lines: [
     [null, 'Hob Pellam is waiting at the gate with something long, wrapped in a feed sack.'],
-    ['Hob Pellam', "The road guard's marching horn. Forty years it hung behind my counter. When a post was in trouble it blew this, and every farm that owed the guard a kindness came running with whatever they had."],
+    ['Hob Pellam', "The road guard's marching horn. When a post was in trouble it blew this, and every farm that owed the guard a kindness came running."],
     ['Hob Pellam', "Nobody's owed the guard a kindness in twelve years. I hear people on the road owe you a few."],
-    [null, '(The Old Marching Horn: once a battle, whoever carries it can blow it, and the people the company has been kind to come. Who comes depends on what the company did on the road.)'],
+    [null, '(The Old Marching Horn: once a battle, whoever carries it can call the people the company has been kind to.)'],
   ] },
   { id: 'reed', place: 'hand', when: (c) => c.fate('b5') === 'beaten' && !c.found.cartLost, record: 'reed', lines: [] },
 ];

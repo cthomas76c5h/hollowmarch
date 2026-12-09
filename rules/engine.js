@@ -1308,6 +1308,11 @@ function shift(B, sh) {
   const w = B.M.w, t = [...B.M.t], done = [];
   for (const [x, y] of sh.tiles) if (!unitAt(B, x, y)) { t[y * w + x] = sh.to || 'o'; done.push([x, y]); }
   B.M = { ...B.M, t: t.join('') };
+  // the side's money runs out (unpay: its paymasters pay no one) or it stops holding its posts and comes on (rouse)
+  if (sh.unpay) for (const v of B.units) if (v.side === sh.unpay) v.pays = 0;
+  // rouse: a side (everyone leaves their posts) or a list of names (only they do: a lord who comes down to finish it himself)
+  if (Array.isArray(sh.rouse)) { for (const v of B.units) if (sh.rouse.includes(v.name)) { v.stay = false; v.roused = true; } }
+  else if (sh.rouse) { B.M = { ...B.M, hold: (B.M.hold || []).filter((s) => s !== sh.rouse) }; for (const v of B.units) if (v.side === sh.rouse) v.stay = false; }
   B.kf = {};
   B.threat = null;
   B.cache.clear();
@@ -1549,7 +1554,7 @@ function planUnit(B, u, P, foes, maps) {
   }
   const friends = B.units.filter((v) => !v.dead && v.side === u.side && v !== u && !weaponOf(v).heal);
   let goal;
-  const holding = B.M.hold.includes(u.side) || !!u.stay;
+  const holding = (B.M.hold.includes(u.side) && !u.roused) || !!u.stay;
   if (holding) {
     // a holding army returns to its posts; it still strikes whatever comes within reach
     const key = `post${u.id}`;
@@ -1575,9 +1580,9 @@ function planUnit(B, u, P, foes, maps) {
   const S = B.R.seize, ws = holding || !canSeize(B, u) ? 0 : P.seize ?? 1, kf = S ? keepField(B, u) : null;
   // a commander is the army: it moves as if every threat counts double
   // a commander is the army; a unit the battle says must live counts the same
-  const lead = (B.R.commander && u.lead) || (B.protect || []).includes(u.name), care = lead ? 5 : 1;
+  const lead = (B.R.commander && u.lead) || (B.protect || []).includes(u.name), care = lead && !u.roused ? 5 : 1; // a roused lord has stopped minding his own skin
   const ek = S ? keepOf(B, other(u.side)) : -1, hk = S ? keepOf(B, u.side) : -1, watch = S ? keepWatch(B, u.side) : null, guard = S && watch.danger <= 1;
-  const hf = watch && watch.garrison === u.id && watch.danger <= 2 ? homeField(B, u) : null;
+  const hf = watch && watch.garrison === u.id && watch.danger <= 2 && !u.roused ? homeField(B, u) : null;
   // in fog: unseen ground near a tile might hide anything; a sturdy unit minds it less than a frail one
   const dark = B.sight && P.dark ? darkField(B) : null, fear = dark ? P.dark * 20 * Math.min(1, 12 / Math.max(1, u.def + u.res / 2 + u.hp / 4)) : 0;
   const pos = (i) => {

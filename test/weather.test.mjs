@@ -50,3 +50,24 @@ test('the well-lamp mends its bearer and whoever stands next to them, at the sta
   assert.equal(near.hp, near.maxhp - 2);
   assert.equal(far.hp, far.maxhp - 5);
 });
+
+test('a turn shift can end a side\'s pay (unpay) and send it off its posts (rouse): the siege that cannot stall', () => {
+  const B = field(['duelist'], [{ cls: 'warden', name: 'Paymaster', pays: 2, stay: true }, { cls: 'duelist', name: 'Paid' }], [[0, 0], [5, 5], [5, 6]],
+    { shifts: [{ id: 'purse', turn: 2, side: 'red', tiles: [[9, 9]], to: '=', unpay: 'red', rouse: 'red' }] });
+  B.M = { ...B.M, hold: ['red'] };
+  const [, boss, man] = B.units;
+  assert.ok(E.isPaid(B, man));
+  E.endPhase(B); E.endPhase(B); E.endPhase(B); // past red's second turn
+  assert.equal(boss.pays, 0); assert.ok(!E.isPaid(B, man));
+  assert.equal(boss.stay, false); assert.ok(!B.M.hold.includes('red'));
+});
+
+test('rouse by name frees only the named: the lord comes down, his garrison keeps its posts', () => {
+  const B = field(['duelist'], [{ cls: 'warden', name: 'Lord', stay: true }, { cls: 'duelist', name: 'Guard', stay: true }], [[0, 0], [5, 5], [5, 6]],
+    { shifts: [{ id: 'purse', turn: 2, side: 'red', tiles: [[9, 9]], to: '=', rouse: ['Lord'] }] });
+  B.M = { ...B.M, hold: ['red'] };
+  const [, lord, guard] = B.units;
+  E.endPhase(B); E.endPhase(B); E.endPhase(B);
+  assert.equal(lord.stay, false); assert.equal(lord.roused, true);
+  assert.equal(guard.stay, true); assert.ok(B.M.hold.includes('red'));
+});

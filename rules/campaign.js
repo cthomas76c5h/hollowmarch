@@ -227,10 +227,10 @@ export const CHAPTERS = [
       { cls: 'archer', look: 'vantry' },
     ],
     intro: [
-      [null, 'Greywater: a moated castle on the southern road. Its lord has declared himself King of Avarre, and he wears a crown to prove it.'],
-      ['tamsin', 'You\'re the ones who broke Odo Brask at the fords? Good. Tamsin Hale, Third Lamp of the College of Nine Lamps. I\'ve come to prove a crown is a fake.'],
+      [null, 'Greywater, on the southern road. Its lord calls himself King of Avarre, and wears a crown to prove it.'],
+      ['tamsin', 'You broke Odo Brask at the fords? Good. Tamsin Hale, Third Lamp of the College. I\'ve come to prove a crown is a fake.'],
       ['wren', 'You can tell from here?'],
-      ['tamsin', 'The true crown of Avarre was cast before Avarre ever minted silver. Vantry\'s is silver. It\'s made of melted coin, with the old kings\' faces still stamped on the inside. He is wearing the treasury on his head.'],
+      ['tamsin', 'Vantry\'s is melted coin, with the old kings\' faces still stamped on the inside. He is wearing the treasury on his head.'],
       ['garran', 'And the true crown?'],
       ['tamsin', 'Gone, with the sceptre and the ring, since the night Aldren died. The College has a theory about why. You won\'t like it.'],
       ['garran', 'I was there that night.'],

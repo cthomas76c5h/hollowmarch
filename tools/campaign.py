@@ -92,6 +92,9 @@ with sync_playwright() as p:
         m['errors'] = errs[:10]
         log = [e for e in pg.evaluate('H.log') if e['type'] in ('battle', 'promote', 'promotable', 'campaign-failed', 'band-avoided', 'camp', 'kit', 'buy')]
         (out / f'{name}{"-classic" if MODE == "classic" else ""}-{seed}.json').write_text(json.dumps({'metrics': m, 'log': log}, indent=1), encoding='utf-8')
+        # everything read, scene by scene: what a page budget is spent on (docs/ACT_I_REVIEW_5.md)
+        talk = [e for e in pg.evaluate('H.log') if e['type'] == 'talk']
+        (out / f'{name}{"-classic" if MODE == "classic" else ""}-{seed}.talk.json').write_text(json.dumps(talk, indent=1), encoding='utf-8')
         if SNAP:
             sv = pg.evaluate('H.snapshot()')
             if sv: (out / f'{name}-{seed}-{SNAP}.save.json').write_text(json.dumps(sv), encoding='utf-8')

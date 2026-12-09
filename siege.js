@@ -20,10 +20,9 @@ export const SIEGE = {
   goal: "Fell Lord Mercer Vantry, or hold his keep through a whole enemy phase. The drawbridge is up: open the sluice by the sea, win over the captain at the bridge foot (Tamsin), or wait for Vantry to come out. Within 2 tiles of Vantry his soldiers are paid, and fight harder (a coin over their heads): draw them off him. From the third turn it rains: the low fields south of the road go to mud, and bows hit less often, theirs and yours.",
   intro: [
     [null, 'Greywater, in the rain. The drawbridge is up, and the moat is the width of a river.'],
-    ['garran', "He's pulled the bridge. We'll not get a ladder across that water."],
-    ['maud', "There's a sluice on the sea wall. Old one. My cousin's man says the moat used to drain out to the sea through it, before Vantry's time."],
-    ['tamsin', "And the captain at the bridge foot is Edda Dunmore. Old Guard. She's been paid in Vantry's coin for a year. I wonder if she's ever turned one over."],
-    ['garran', "Look at the walls. They crowd round him like gulls round a herring boat. Near him, they're paid. Away from him, they're men in the rain."],
+    ['maud', "There's an old sluice on the sea wall. My cousin's man says the moat used to drain out through it."],
+    ['tamsin', "And the captain at the bridge foot is Edda Dunmore, Old Guard, paid in Vantry's coin. I wonder if she's ever turned one over."],
+    ['garran', "His men crowd round him like gulls round a herring boat. Near him, they're paid. Away from him, they're men in the rain."],
   ],
   visits: [
     { at: [18, 7], title: 'The sluice-gate', text: "An iron wheel in the sea wall, older than the castle and older than the wall. Its housing is fitted without mortar, a bright line in every joint; round it is the plain squared stone of the Empire, with an eagle on the keystone. It turns, slowly. Somewhere under the bridge a gate opens to the sea, and the moat begins to run out.",
@@ -60,7 +59,10 @@ export const SIEGE = {
   // alike. Mud alone made the siege harder for the company and nothing else (sims, level 4: 30 wins in 60 dry, 17 in
   // the mud); the wet strings make the rain a change of plan for both sides, not a penalty for one.
   shifts: [{ id: 'sortie', turn: 7, side: 'red', tiles: [BRIDGE], to: '=', note: "Vantry's household riders sally from the gate!" },
-    { id: 'rain', turn: 3, side: 'blue', tiles: MUD, to: 'm', wet: true, note: 'The rain sets in. The low fields go to mud, and every bowstring on the field goes slack.' }],
+    { id: 'rain', turn: 3, side: 'blue', tiles: MUD, to: 'm', wet: true, note: 'The rain sets in. The low fields go to mud, and every bowstring on the field goes slack.' },
+    // a siege can't simply stall (docs/ACT_I_REVIEW_5.md): on the twentieth turn Vantry's money is gone. Nobody near him is
+    // paid any more, and he leaves the keep alone to finish it himself; his garrison keeps its posts. A patient company gets its battle.
+    { id: 'purse', turn: 20, side: 'red', tiles: [BRIDGE], to: '=', unpay: 'red', rouse: ['Lord Mercer Vantry'], note: "Vantry's coffers are empty. Nobody near him is paid any more, and he comes down from the keep to finish it himself!" }],
   reinforce: [
     { turn: 4, side: 'red', at: [0, 8], note: "Grey Pennants on the road behind you, paid in Vantry's new coin.", units: [
       { cls: 'reaver', look: 'pennant' }, { cls: 'archer', look: 'pennant' }] },

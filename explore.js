@@ -140,11 +140,11 @@ const HIDDEN = {
   ] : fate('b5') === 'beaten' ? [
     [null, 'A hollow oak, so old its heart has gone. Tonight there is a door in it, painted green, exactly the size of a person. It was not there yesterday.'],
     [null, 'Behind it, stairs go down among roots, and the roots are full of small lights.'],
-    [null, 'Round the trunk at the height of a tall man runs a ring of black copper nail-heads, most of them grown over. Whatever they once held up has rotted away. Under one of them somebody has tucked a thread of red wool, quite new: the Hollow Folk, or whoever passes. The bark has swallowed them as if it had decided to keep them.'],
+    [null, 'Round the trunk runs a ring of black copper nail-heads, most of them grown over. Under one, somebody has tucked a thread of red wool, quite new.'],
   ] : [
     [null, 'A hollow oak, so old its heart has gone. On the bark, about the height of a knee, someone has carved a very small door.'],
     [null, 'Beside it, smaller still: CLOSED. And under that, smaller: TO STRANGERS.'],
-    [null, 'Round the trunk at the height of a tall man runs a ring of black copper nail-heads, most of them grown over. Whatever they once held up has rotted away. Under one of them somebody has tucked a thread of red wool, quite new: the Hollow Folk, or whoever passes. The bark has swallowed them as if it had decided to keep them.'],
+    [null, 'Round the trunk runs a ring of black copper nail-heads, most of them grown over. Under one, somebody has tucked a thread of red wool, quite new.'],
     ['ansel', "Hollow Folk. They open to people they owe, and to no one else. I would not knock. They will know."],
   ]),
   // a fairy ring in the north woods, and a night Wren went missing (proposed)
@@ -162,7 +162,7 @@ const HIDDEN = {
     [null, "The Hill of Lost Hats. Wren's hood has gone already. Somebody else needed it. The black cap at the top is still there. Its ribbon has been changed."],
   ] : [
     [null, "A bare hill where the wind turns round twice before it goes anywhere. Caught in the heather all over it are hats: straw hats, felt hats, a bishop's mitre, a helmet with a plume, a baby's bonnet."],
-    [null, "One hat isn't lost. At the very top, sunk in the turf, the hill has grown round a cap of copper gone black, with a crest like a pole. Somebody has tied a red ribbon round the crest, not long ago. The hill is too round to be a hill. At its foot the old paved road, squared stone, bends all the way round it rather than cut into it."],
+    [null, "One hat isn't lost: at the very top, the hill has grown round a cap of black copper with a crest like a pole, and a red ribbon tied on it. The hill is too round to be a hill. The old paved road bends all the way round it rather than cut into it."],
     ['maud', "Every hat the wind ever took in the march ends up here. My father's is up there somewhere. Brown, with a hole in it."],
     ['ansel', 'There is a rule. You may take one, if you leave one.'],
     [null, 'Garran thinks about it, and leaves nothing and takes nothing. Wren leaves her hood and takes a straw hat with a blue ribbon. It fits as if it had been waiting for her.'],

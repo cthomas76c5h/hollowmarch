@@ -22,7 +22,7 @@ export const VALE = {
     // Morvane, first named: sincere, and wrong about what a desperate yes is worth (DIRECTION.md, second pass)
     ['seraphine', "My father's Chancellor taught me to keep that list. Morvane. He says a realm that cannot stop burning should be asked, once, what it wants, and then held to the answer."],
     ['wren', 'Held by whom?'],
-    ['seraphine', "...Keep your march, then. Veyr will hold this vale every night the King's Star is up, so that no Avarran with a crown reaches the capital while it's overhead. Your march won't go hungry for it. We pay for what we take."],
+    ['seraphine', "...Keep your march, then. Veyr will hold this vale while the King's Star is up, so that no Avarran with a crown reaches the capital under it. We pay for what we take."],
     ['garran', 'The shepherds say so. It frightens them.'],
     ['seraphine', "...Who cuts your hair?"],
     ['wren', "Maud. With the shears she uses on the sheep."],
@@ -31,7 +31,7 @@ export const VALE = {
     [null, "A silver mark on the back of the princess's left hand. The same as the one on Wren's."],
     ['seraphine', "Whatever you think you see, don't. Not here, in front of my soldiers. Hold the vale if you can."],
     [null, 'She pulls her glove on and walks back to her lines without looking round.'],
-    ['garran', "We hold until the Star sets. Their mages draw on its light: when it goes down, they'll turn for home. Hold the villages, Wren. They'll pay for every soldier we can muster."],
+    ['garran', "We hold till the Star sets. Their mages draw on it, and when it goes down they go home. Hold the villages: they pay for soldiers."],
     ['tamsin', "Or thin her guard and go and talk to her. She came to talk once. People who do that usually mean to again."],
   ],
   // on the princess herself: Wren can talk her down once she is losing (the engine ends the battle: a commander won over)

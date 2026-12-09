@@ -134,7 +134,8 @@ window.H = (() => {
         if (G.screen !== s) return;
         if (it.when && !it.when(s.ctx)) continue;
         if (!it.lines) continue;
-        const lines = it.lines(s.ctx).filter(Boolean);
+        const lines = s.news ? s.news(it) : it.lines(s.ctx).filter(Boolean); // as a player would see it: only what is new
+        if (lines.stale) continue;
         const key = it.id + '#' + JSON.stringify(lines).length;
         if (doInterior.seen.has(key)) continue; doInterior.seen.add(key);
         s.say(lines, () => { if (it.after) it.after(s.ctx, s); });
@@ -296,10 +297,10 @@ window.H = (() => {
   function fun() {
     const CITY = new Set(['Lamp Warden Ree', 'Hollow Shield']);
     let pages = 0, sincePages = 0, lastStep = 0, choices = 0, musters = 0, acts = 0, fights = 0, drought = null, where = [];
-    const pageGaps = [], stepGaps = [], fielded = {};
+    const pageGaps = [], stepGaps = [], fielded = {}, byWhere = {}, byScene = {}; // byWhere: pages by source, to aim cuts at (ACT_I_REVIEW_5.md)
     const cut = (e) => { if (!drought || sincePages > drought.pages) drought = { pages: sincePages, from: where[0] || null, to: e.type === 'battle' ? `battle ${e.name}` : e.type === 'muster' ? 'who goes' : `menu ${e.title}`, stage: e.stage, read: [...new Set(where)].slice(0, 12) }; where = []; pageGaps.push(sincePages); stepGaps.push((e.steps || 0) - lastStep); sincePages = 0; lastStep = e.steps || 0; };
     for (const e of log) {
-      if (e.type === 'talk') { const n = (e.pages || []).length; pages += n; sincePages += n; where.push(e.where); }
+      if (e.type === 'talk') { const n = (e.pages || []).length; pages += n; sincePages += n; where.push(e.where); byWhere[e.where || '?'] = (byWhere[e.where || '?'] || 0) + n; const k = `${e.where}|${e.stage}|${((e.pages[0] || {}).text || '').slice(0, 60)}`; byScene[k] = (byScene[k] || 0) + n; }
       else if (e.type === 'menu' && (e.options || []).length >= 2) { choices++; cut(e); }
       else if (e.type === 'muster') { choices++; musters++; cut(e); }
       else if (e.type === 'battle') {
@@ -311,7 +312,7 @@ window.H = (() => {
     const counts = sorted(Object.values(fielded)).reverse(), slots = counts.reduce((a, b) => a + b, 0);
     return {
       choicesOutsideBattle: choices, battles: fights, movesPerBattle: fights ? +(acts / fights).toFixed(1) : 0,
-      pagesRead: pages, pagesBetweenChoices: { median: med(pageGaps), longest: Math.max(0, ...pageGaps) },
+      pagesRead: pages, pagesByWhere: Object.fromEntries(Object.entries(byWhere).sort((x, y) => y[1] - x[1])), pagesByScene: Object.fromEntries(Object.entries(byScene).sort((x, y) => y[1] - x[1])), pagesBetweenChoices: { median: med(pageGaps), longest: Math.max(0, ...pageGaps) },
       stepsBetweenChoices: { median: med(stepGaps), longest: Math.max(0, ...stepGaps) },
       longestDrought: drought,
       musterScreens: musters, // administration: the one menu a player must pass that a smaller company never shows

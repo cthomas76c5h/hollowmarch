@@ -116,9 +116,18 @@ function resumeLines() {
   return [[null, next ? ahead[next] : 'Act I is done. The march is quiet, for now.']];
 }
 
+/** A battle's opening talk is told in full once a session; begun again (lost, or 'begin again'), it opens on its first
+ *  line and the goal panel says the rest (docs/ACT_I_REVIEW_5.md: retries replayed every opening in full). */
+const toldIntro = new Set();
+function retold(id, intro) {
+  if (!toldIntro.has(id)) { toldIntro.add(id); return intro; }
+  return intro.slice(0, 1);
+}
+
 function startPrologue() {
   const map = registerField('saltmere');
-  screen = new Tactics({ field: FIELDS.saltmere, map, chapter: prologue(), seed: 7, onEnd: (who) => {
+  const pro = prologue(); pro.intro = retold('prologue', pro.intro);
+  screen = new Tactics({ field: FIELDS.saltmere, map, chapter: pro, seed: 7, onEnd: (who) => {
     if (who === 'blue') screen = interlude([[null, 'Twelve years later.']], () => enterRoom('hollowmarch'));
     else startPrologue();
   } });
@@ -645,6 +654,7 @@ function fightChapter(id, fieldId, specs, way = null) {
   }
   if (id === 'greywater') chapter = siege(chapter);
   if (id === 'crownfall') chapter = vale(chapter);
+  chapter.intro = retold(id, chapter.intro); // a battle begun again doesn't tell its whole opening twice
   chapter.intro = [...chapter.intro, ...artCues(save, chapter.blue)]; // the newly promoted say what's changed
   // the Imperial Survey: some of the company come in by a road nobody guards
   if (way === 'survey' && SURVEY[fieldId]) { const sv = surveyMap(fieldId, chapter.blue); map = sv.id; chapter.intro = [...chapter.intro, ...SURVEY[fieldId].lines(sv.who)]; }

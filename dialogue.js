@@ -36,13 +36,32 @@ export function wrap(s, w) {
 export const ABSENT = new Set();
 export function setAbsent(keys) { ABSENT.clear(); for (const k of keys) ABSENT.add(k); }
 
+/** a reward notice: narration in brackets, or what went into the packs */
+const RECEIVED = /^Received: (.*)\. \(In the packs\.\)$/;
+const isNotice = (l) => Array.isArray(l) && !l[0] && (/^\(.*\)$/.test(l[1]) || RECEIVED.test(l[1]) || /, into the packs\.$/.test(l[1]));
+/** Consecutive notices share pages instead of taking one each, and what was received is one list
+ *  (docs/ACT_I_REVIEW_5.md: the act's length is reading, and a tenth of the pages were notices). */
+export function packNotices(lines) {
+  const out = []; let run = [];
+  const flush = () => {
+    if (!run.length) return;
+    const got = run.map((l) => (l[1].match(RECEIVED) || [])[1]).filter(Boolean);
+    const rest = run.filter((l) => !RECEIVED.test(l[1])).map((l) => l[1]);
+    const text = [...rest, ...(got.length ? [`Received: ${got.join(', ')}. (In the packs.)`] : [])].join(' ');
+    out.push([null, text]); run = [];
+  };
+  for (const l of lines) { if (isNotice(l)) run.push(l); else { flush(); out.push(l); } }
+  flush();
+  return out;
+}
+
 export class Dialogue {
   /** lines: [[speaker key or null, text], ...], or a page object: { levelup } / { promotion } (levelpanel.js), or
    *  { joined: { name, cls, level, art } }: a recruit's card, with their figure (recruits.js join) */
   /** scene: the narration sits low, in a band under the picture, so the people in the scene stay in view */
   constructor(lines, { dim = 0.45, scene = false } = {}) {
     this.pages = [];
-    for (const line of lines) {
+    for (const line of packNotices(lines)) {
       if (!Array.isArray(line)) {
         if (line && (line.levelup || line.promotion)) this.pages.push({ ...line, who: null, lines: [describe(line)] });
         else if (line && line.joined) this.pages.push({ ...line, who: null, lines: [`${line.joined.name} joins the company.`] });

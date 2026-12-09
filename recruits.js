@@ -47,7 +47,7 @@ export const MEETINGS = {
     c.w.has('maud') ? ['Kit Sallow', "...Is it? (He takes it off and holds it out to her, brim first, very properly.) Then the hole's from a heron. I'd put money on a heron."] : ['Kit Sallow', "Nothing on this hill is anybody's. That's the beauty of it."],
     ['Kit Sallow', "You're the Hollowmarch lot. The ones who feed deserters. I heard you pay in stew."],
     c.w.has('garran') ? ['garran', 'We pay in stew and wounds.'] : ['wren', 'And wounds.'],
-    ['Kit Sallow', "I've had both. The stew's better. Kit Sallow: I find things. Locks, mostly, and whatever's behind them. I'd like to see what's past Greywater, and I'd rather not see it on my own."],
+    ['Kit Sallow', "I've had both. The stew's better. Kit Sallow: I find things. Locks, mostly. I'd like to see what's past Greywater, and not on my own."],
     [null, 'Kit Sallow comes down the hill with the company. He keeps three of the hats.'],
   ],
   odile: (c) => [
@@ -56,10 +56,10 @@ export const MEETINGS = {
     c.w.has('ansel') ? ['ansel', 'You are the herbalist the reeve spoke of.'] : ['wren', "You're the herbalist."],
     ['Odile Pennywort', "Herbs are what I do for money. Lichen is what I do for love. Hold this jar. Don't open it."],
     ['wren', "We're going to Greywater. There'll be fighting."],
-    ['Odile Pennywort', "There's a lichen on the Greywater wall that grows in rings round the arrow-slits, from the breath of three hundred years of archers. Nobody has ever drawn it. Get me to that wall and I'll keep your people breathing."],
+    ['Odile Pennywort', "There's a lichen on the Greywater wall that grows in rings round the arrow-slits, from three hundred years of archers' breath. Get me to that wall and I'll keep your people breathing."],
     c.w.has('garran') ? ['garran', 'And if the wall comes down?'] : ['wren', 'And if the wall comes down?'],
     ['Odile Pennywort', 'Then I shall draw very quickly.'],
-    [null, 'Odile Pennywort joins the company. She mends people the way she looks at walls: slowly, closely, and with great interest.'],
+    [null, 'She mends people the way she looks at walls: slowly, closely, and with great interest.'],
   ],
   /** if the company never went to Wennick while she was there: what Wennick says after */
   odileGone: () => [

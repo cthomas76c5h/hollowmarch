@@ -1213,6 +1213,12 @@ Nothing in the game changes either way until story expansion resumes.
 
 **Decided (2026-12-09, the user: "3"):** it stays parked until Act II work begins, and the choice between the two forms is made then. Until that point, nothing in the game commits to either reading. In particular, don't add finds that name the answerer, or that rule it out.
 
+**Superseded the same day (2026-12-09, the director): the answerer is an approved narrative direction.**
+- It may be a genuinely benevolent ancient intelligence, not merely a religious misreading.
+- Its exact nature, its origin and its relationship to the Throne Below stay open. "One mechanism, not two" is still the recommendation, not a decision.
+- Keep the Well-Cities' achievements genuine, and keep the moral ambiguity of the ancient world's collapse.
+- **Development is unchanged.** The suspension on Act II and on new story scenes stays in force until Act I passes its review. So nothing about the answerer is written into the game yet.
+
 ## Story review fixes (2026-12-09, the user: "fix the lore holes and the missing end beats")
 
 From [STORY_REVIEW.md](STORY_REVIEW.md), sections 4 and 8. The rest of the review (the one-sided argument, Wren's private scene, Vantry, the tics, the charm-to-grief ratio) is not yet acted on.
@@ -1321,3 +1327,20 @@ The old build numbered twelve chapters, and `campaign.js` and the archive still 
   - about 20 substantial discoveries and encounters (target 12).
 - The tool tags every object in the nameless city and the court as a discovery. By the new rules most of them are minor discoveries and should be retagged.
 - **Act I's quantity is about right. Its distribution is not:** 18 of the 20 discoveries come before Greywater.
+
+## Act I blocking fixes (2026-12-09, the user: "fix the blocking issues")
+
+From [ACT_I_REVIEW_5.md](ACT_I_REVIEW_5.md); the measurements are in its addendum. Act I is **not** signed off: that is the director's decision.
+
+- **Greywater: the purse.** On turn 20 Vantry's money runs out. Nobody near him is paid, and he comes down from the keep himself. Campaign draws went from 8 to 2 (both in restrained play). Engine: shift flags `unpay` and `rouse`.
+- **Length rules, standing from now on:**
+  - The main path (story pages plus notices, first attempts, no optional interiors) is budgeted at **≤600 pages**, measured by `tools/campaign.py`: `fun.pagesByScene` and `<run>.talk.json`.
+  - New text has to fit inside it.
+  - Revisits say only what's new (map and interiors alike).
+  - A retried battle opens on its first line.
+  - Reward notices share pages.
+- **Measured:**
+  - main path ~630 → 584–618 pages;
+  - all pages read 937–974 → 852–887;
+  - estimated time 2 h 33 → 2 h 29 (mixed play).
+- **Open: the 60–90 minute target is a decision about battles.** Battles alone take about 90 minutes in mixed play. The options are listed in the review addendum.

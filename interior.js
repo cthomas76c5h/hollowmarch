@@ -74,7 +74,21 @@ export class Interior {
   interact() {
     const it = this.facing(); if (!it || !it.lines) return;
     if (it.route) it.paused = 2000; // someone on a round stops to listen
-    this.say(it.lines(this.ctx), () => { if (it.after) it.after(this.ctx, this); });
+    this.say(this.news(it), () => { if (it.after) it.after(this.ctx, this); });
+  }
+  /** a thing or person come back to says only what has changed since (docs/ACT_I_REVIEW_5.md: revisits replayed in full).
+   *  Nothing new: its first line, as a reminder (marked stale, so a harness can skip it). What ends the room is exempt. */
+  news(it) {
+    const lines = it.lines(this.ctx).filter(Boolean);
+    const save = this.ctx.save; if (!save || it.ends || it.replay) return lines;
+    const h = (save.heardIn = save.heardIn || {}), mine = (h[`${this.room.id}:${it.id}`] = h[`${this.room.id}:${it.id}`] || []);
+    const key = (l) => { let k = 0; for (const ch of JSON.stringify(l)) k = (k * 31 + ch.charCodeAt(0)) | 0; return k; };
+    const fresh = lines.filter((l) => !mine.includes(key(l)));
+    if (!mine.length) { for (const l of lines) mine.push(key(l)); return lines; }
+    for (const l of fresh) mine.push(key(l));
+    if (!fresh.length) { const r = lines.slice(0, 1); r.stale = true; return r; }
+    if (!it.npc && !this.npcs.includes(it) && fresh[0] !== lines[0] && it.name) fresh.unshift([null, `${it.name[0].toUpperCase()}${it.name.slice(1)}, again.`]);
+    return fresh;
   }
   leave() {
     const no = this.room.stay ? this.room.stay(this.ctx) : null; // somewhere Wren is wanted first
