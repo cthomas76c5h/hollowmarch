@@ -128,7 +128,7 @@ const HIDDEN = {
   wellcity: ({ found }) => (found.wellcity ? [
     [null, 'The city with no name. Its lamps are lit, as always.'],
   ] : [
-    [null, 'Behind the mountain, a hidden valley, and in it a city: small, roofless, perfectly whole. Streets of gold-seamed stone climb in rings round a well.'],
+    [null, 'Behind the mountain, a hidden valley, and in it a city: small, roofless, perfectly whole. Streets of pale stone, laid without mortar, climb in rings round a well.'],
     [null, 'Lamps on bronze posts line every street, and every one of them is lit, though it is broad day.'],
     ['garran', '...Is that a man?'],
     [null, 'Down the far street a figure of green bronze lifts a long pole to a lamp, and moves on to the next one.'],

@@ -90,7 +90,7 @@ const PLACES = {
   // remembers why. (The Well-Cities, Act III.)
   'shrine-north': ({ w }) => [
     [null, 'The cliff shrine. A star is cut over the door. In the floor there is a round stone lid with an iron ring, worn bright by hands.'],
-    [null, 'Beside the lid stands one rough stone seat, with its back to the shaft, facing the door: whoever sat in it spoke for the shaft to everyone else. The floor under it is finer work, with gold in its joints, and it has cracked where the seat was forced into it. Either side of the door are sockets for poles, black copper, with a rag of red knotted in one.'],
+    [null, 'Beside the lid stands one rough stone seat, with its back to the shaft, facing the door: whoever sat in it spoke for the shaft to everyone else. The floor under it is finer work, stones cut so close a knife will not go between them, and it has cracked where the seat was forced into it. Something bright shows in the cracks. Either side of the door are sockets for poles, black copper, with a rag of red knotted in one.'],
     ['maud', "We tie a new rag on at midsummer. Red. For luck, Mother says. Whose luck, she doesn't say."],
     ['ansel', 'When the King\'s Star is up, the march folk lift the lid and say their question down into the dark. Then they put it back.'],
     ['wren', "What's down there?"],

@@ -55,7 +55,7 @@ export const DEEP = {
     ['garran', "Water's still as glass. Somebody built this to keep it still."],
   ], [
     [null, 'The last stair comes out at the bottom of the well. It is a round room, and far above it, very small, is a circle of daylight.'],
-    [null, 'Round the walls the floor is worn into hollows, the way the well-rim in the plaza is, by people sitting. At the east end something on a ledge is burning.'],
+    [null, 'Round the walls the floor is worn into hollows by people sitting. The well-rim in the plaza is worn the same. At the east end something on a ledge is burning.'],
     ['wren', "There's a lamp down here. Somebody's kept a lamp lit at the bottom of a well."],
   ]],
   won: [null, [

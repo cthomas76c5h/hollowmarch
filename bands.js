@@ -71,7 +71,7 @@ export const PEOPLE = {
       [null, 'Ide Carrow nods once, the way one captain nods to another.'],
     ] }, { label: 'order them off the road', cost: 0, fate: 'driven', lines: () => [
       ['garran', "This is the march's road. Nobody keeps it under a grey rag."],
-      [null, 'Ide Carrow counts the company, slowly, the way the Point counts a catch. Then she rolls up her rag.'],
+      [null, 'Ide Carrow counts the company, slowly, her lips moving. Then she rolls up her rag.'],
       [null, '"Tell the Point it was your idea," she says. By dark her band is gone down the coast.'],
     ] }],
   },

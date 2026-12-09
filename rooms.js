@@ -344,7 +344,7 @@ const CITY = {
         [null, 'Wren leans on the wheel and it turns back the way it came, easier this time.'],
         [null, 'The east channel gurgles and runs dry. Behind the company, the water comes back up the street of doors, quietly, to the sills.'],
       ] : [
-        [null, first ? (c.s >= 2 ? "An iron wheel with gold in its joints, twin to the sluice-wheel on Greywater's sea wall." : 'An iron wheel with gold in its joints. It is cold, and it has not moved in a very long time.') : 'The iron wheel. Wren puts her shoulder to it.'],
+        [null, first ? (c.s >= 2 ? "An iron wheel, black and without a fleck of rust, its spokes cast in one piece with the hub: twin to the sluice-wheel on Greywater's sea wall." : 'An iron wheel, black and without a fleck of rust, its spokes cast in one piece with the hub. It is cold, and it has not moved in a very long time.') : 'The iron wheel. Wren puts her shoulder to it.'],
         first ? ['wren', 'Garran. Help me turn it.'] : null,
         [null, 'Under the plaza something heavy shifts. The pool in the west street begins to sink, gurgling away under the stones, and the street of doors comes up out of it, wet and shining.'],
         [null, 'On the east side of the plaza, an empty stone channel fills from end to end. The water has to go somewhere.'],
@@ -396,7 +396,7 @@ const CITY = {
       ['maud', '(sniffing) Honey. A thousand years old and still honey. Bees know what they are about.'],
     ] },
     { id: 'harp', name: 'a harp', at: [[23, 14]], lines: () => [
-      [null, 'A harp of gold-seamed stone, with no strings. When the wind comes over the mountain it plays anyway: one low note, then another.'],
+      [null, 'A harp cut from a single block of stone, with no strings. When the wind comes over the mountain it plays anyway: one low note, then another.'],
       ['ansel', 'It is a tune. Give it a hundred years and we would hear the end of it.'],
     ] },
     { id: 'chalk', name: 'chalk on the wall', at: [[2, 14], [2, 13]], lines: () => [
@@ -404,7 +404,7 @@ const CITY = {
       ['wren', 'Somebody liked the lamplighter.'],
     ] },
     { id: 'bed', name: 'a little bed', at: [[5, 15]], lines: (c) => (c.found.glass ? [
-      [null, 'The little bed-shelf. The blanket is still folded, the way the child left it.'],
+      [null, 'The little bed-shelf. The blanket lies folded over nothing now.'],
     ] : [
       [null, 'A stone bed-shelf, too small for anyone grown. On it, wrapped in a blanket that has worn to lace, is a lamp-glass, whole.'],
       ['wren', 'Somebody was keeping this safe.'],

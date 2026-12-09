@@ -66,7 +66,7 @@ export const MEETINGS = {
     [null, 'The reeve says the lichen woman went south with a carter the week Greywater fell. "To see a wall," he says. "She said you\'d know which."'],
   ],
   dunmore: () => [
-    [null, "In Greywater's yard, Captain Dunmore is unbuckling Vantry's colours from her shoulder, very neatly, the way a flag comes down."],
+    [null, "In Greywater's yard, Captain Dunmore is unbuckling Vantry's colours from her shoulder. She folds them in three, very neatly, and leaves them on the mounting block."],
     ['Captain Edda Dunmore', "Eleven years I drew Greywater's pay. Vantry's money ran out the day he put that crown on. After that it was only his."],
     ['tamsin', "You lowered the bridge before I'd finished the argument."],
     ['Captain Edda Dunmore', "You'd made it well enough. I'd been making it to myself since spring. I'm a soldier, Hale. I want somebody to soldier for who isn't lying to me about why."],
@@ -75,7 +75,7 @@ export const MEETINGS = {
   ],
   /** won over after the castle was already open (the sluice, or Vantry's sortie): she changed sides when it cost her nothing to stay put */
   dunmoreLate: () => [
-    [null, "In Greywater's yard, Captain Dunmore is unbuckling Vantry's colours from her shoulder, very neatly, the way a flag comes down."],
+    [null, "In Greywater's yard, Captain Dunmore is unbuckling Vantry's colours from her shoulder. She folds them in three, very neatly, and leaves them on the mounting block."],
     ['tamsin', "The gate was already open when I asked you. You could have walked away with your pay."],
     ['Captain Edda Dunmore', "That's why it counts, Hale. Nobody's ever asked me when it didn't matter what I said."],
     ['Captain Edda Dunmore', "I'm a soldier. I want somebody to soldier for who isn't lying to me about why."],

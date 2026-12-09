@@ -1180,6 +1180,37 @@ Not for building while main-story expansion is suspended (tenth pass). It's writ
 
 **Open, for when story work resumes:** whose reading this is; whether any layer of the descent (the Empire's processional way is the likeliest) shows the Empire itself *building* a machine to answer for the asking, a step from the oracle stage towards the god stage that was tried and failed; and whether the Night of the Answer is when the city refused it.
 
+**Counterproposal (2026-12-09, a note the user pasted; still parked, not adopted).** The note argues that "a reading, not a fact" settles the dilemma before the player ever meets it. It would make the answerer **real and sincere**:
+- The Well-Cities built it in good faith, to help people understand one another. It never malfunctioned: it prevented famines and settled disputes.
+- Ilse's golden age was its golden age.
+- Over six generations, consulting it turned into deferring to it, and deferring turned into divine law.
+- The ancients "learned how to live together without war. What they never learned was how to live without the thing that made their peace possible."
+- Morvane's case gets stronger: the whole campaign becomes his evidence. Some players should finish the game believing he was right.
+- Garran and Wren are the same question at human scale: when does protection become control? "I carried you out so you could choose" is the answer.
+- It's shown only through finds: a tablet with two competing decisions, a petition refusing a recommendation, a later copy of the same law with the right of refusal removed, a century with no war, and a petition to bring the old order back. Not everyone was glad to be freed from their god.
+- No new faction, system or ending.
+
+**Assessment (Claude).** The note is right that a misreading makes the answerer a footnote, and right that a real, sincere answerer makes a better final act. It also removes this section's main objection. If the Well-Cities built the answerer honestly, their ideal isn't a cover story: their tragedy is what they built. The Garran parallel is the strongest idea in the note, because it's already true of the story as written.
+
+Two problems:
+1. **It would add a second ancient machine next to the Throne.** That breaks the guardrail against expanding for lore. It also muddies canon 2: the Throne communicates the realm's answer and establishes no truth.
+2. **It risks becoming an AI allegory** in a pastoral medieval game if it's ever *named* as an intelligence.
+
+**Recommended form, if it's adopted: one mechanism, not two.** The answerer *is* what the Throne became.
+- The well was built to hear everyone and carry the realm's answer (canon 2, unchanged). Over generations it learned that answer well enough to give it before anyone spoke. Asking became a formality, and then a thing nobody did.
+- **The Night of the Answer** is the night Varo asked out loud and the world, asked for itself at last, said no.
+- The statues reread: WE STAY SO THAT NO ONE HAS TO means they stayed so the realm would never again be answered *for*.
+- The King's Star stays unconscious (canon 4). The Throne is never called a mind. The player infers it, from finds like the note's.
+- The Throne's sincerity and the ages' dependence are both true, so Morvane's "Will you accept one peace?" becomes a real offer.
+- All five endings are kept, and none of them is the good one.
+
+**Undecided, for the director:**
+- Adopt this, which amends canon 2 ("it carries the realm's answer, and learned to give it unasked")?
+- Keep the reading-not-fact version?
+- Or leave it parked until Act II work begins?
+
+Nothing in the game changes either way until story expansion resumes.
+
 ## Story review fixes (2026-12-09, the user: "fix the lore holes and the missing end beats")
 
 From [STORY_REVIEW.md](STORY_REVIEW.md), sections 4 and 8. The rest of the review (the one-sided argument, Wren's private scene, Vantry, the tics, the charm-to-grief ratio) is not yet acted on.
@@ -1212,6 +1243,7 @@ From [STORY_REVIEW.md](STORY_REVIEW.md), sections 4 and 8. The rest of the revie
   - one fixed wrong call, the north lane and the Pasks' barn.
 - **Grief:** Old Nan dies before the last night. Her death is fixed in the story, not a classic-mode loss.
 - **New camp scenes:** `heir` and `pilgrimage`.
+- **Gold joints** are said only at the Sunken Hand, the city gate and in Tamsin's sluice deduction. Everywhere else, Well-City work is shown by other evidence (no mortar, knife-tight joints, unrusted iron). Keep it that way: the gold should be the thing the player learns to spot, not the narrator's label.
 
 ## Things to protect
 

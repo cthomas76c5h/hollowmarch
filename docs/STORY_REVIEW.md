@@ -132,7 +132,8 @@ STORY.md's own rule is that *every antagonist has a distinct answer to "what mak
 > - About 30 of the narrator's "Nobody"s are rewritten. The ones that carry a moment stay ("Nobody asks who should go", "Nobody bows", the bell).
 > - Goats are kept only for Tobin and the shrine. Ashby's prize is a cheese, Marta's carts carry geese, and Odile names the lichen after Old Nan.
 > - Four of the six "strokes and crosses" are now described in other ways.
-> - Not done: the gold joints and the ", the way" similes.
+> - **Gold joints (2026-12-09)** now appear in only three places, the ones that teach the player what gold means: the Sunken Hand (first sight), the city gate (the reveal) and Tamsin's deduction about the sluice. Elsewhere, old work is dated by other signs: stone laid without mortar (the city from afar, the sluice), joints too tight for a knife (the cliff shrine), iron with no rust (the city's wheel), a harp cut from a single block.
+> - **", the way" similes** are cut from 17 to 9. The ones kept each tell you something about the march: Carrow's nod, the goat and the reeve, Garran's step, hearing day, the wisteria on the lance, the lamplighter's hat, the Ferrier's children.
 
 These counts come from the dialogue and narration in the code.
 
