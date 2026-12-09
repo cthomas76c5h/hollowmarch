@@ -90,6 +90,7 @@ export function choreograph(S, e, opts = {}) {
     // the Lamplighter's Lantern shows something hidden (engine.js lampReveal)
     case 'lamp': return opts.replay ? [] : [{ dur: 420, start: () => { const a = S.actor(e.uid); const [x, y] = S.chest(a); S.lights.flash(x, y - 6, 26, 'F', 900); S.popup(a, 'the lantern shows', 'F', 1100); S.sfx.play('coin'); S.hooks.note && S.hooks.note(`The lantern shows something: ${(e.title || 'something').toLowerCase()}.`, 2000); } }];
     case 'breach': return [{ dur: 260, start: () => S.popup(S.actor(e.uid), `breach: ${e.left} more`, 'Y', 900) }];
+    case 'fire': return opts.replay ? [] : [{ dur: e.note ? 900 : 350, start: () => { S.sfx.play('hit-ember'); if (e.note) { S.cam.shake(0.3); S.hooks.note && S.hooks.note(e.note, 2400); } } }]; // the Hollowwood burning (engine.js burn)
     case 'shift': return [{ dur: 600, start: () => { S.cam.shake(0.5); S.sfx.play('hit-blunt', { big: true }); if (e.note) S.hooks.note && S.hooks.note(e.note, 2200); } }];
     case 'equip': return [{ dur: 120, start: () => S.sfx.play('draw', { pan: S.pan(S.actor(e.uid)) }) }];
     case 'visit': return opts.replay ? [] : [{ dur: 0, start: () => S.hooks.visit && S.hooks.visit(e) }];

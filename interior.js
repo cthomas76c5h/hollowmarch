@@ -98,7 +98,8 @@ export class Interior {
     if (ask) {
       const stepBack = () => { if (this.back) { const [x, y] = this.back; this.wren.x = x; this.wren.y = y; this.wren.px = x * T; this.wren.py = y * T; } };
       this.route = null; this.held = null;
-      this.menu = { i: 1, items: [[ask.yes, () => { this.asked = true; if (ask.then) ask.then(); this.say(ask.lines, () => this.leave()); }], [ask.no, stepBack]] };
+      this.menu = { i: 1, items: [[ask.yes, () => { this.asked = true; if (ask.then) ask.then(); this.say(ask.lines, () => this.leave()); }],
+        [ask.no, ask.away ? () => { this.asked = true; this.onExit && this.onExit(null, 'away'); } : stepBack]] }; // away: the other answer leaves by the road instead
       return;
     }
     const lines = this.room.exitLines ? this.room.exitLines(this.ctx) : null; this.onExit && this.onExit(lines);

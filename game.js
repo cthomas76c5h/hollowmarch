@@ -27,6 +27,10 @@ import { joinedSpecs, join, MEETINGS, kitFinds } from './recruits.js';
 import { Muster, CITY, capOf, choose, arrange, remember as rememberMuster } from './muster.js';
 import { DEEP } from './deep.js';
 import { Landing } from './landing.js';
+import { ROOM as HW_ROOM, OUTRIDERS, dress as hwDress, outcome as hwOutcome, afterLines as hwAfter, letter as hwLetter } from './hollowfolk.js';
+// Act II's first region (docs/ACT_II_PLAN.md): the forty-seventh village's hub, and the outriders on its road
+ROOMS.hollowwood = HW_ROOM;
+PEOPLE.b8 = OUTRIDERS;
 
 const HM = window.HM;
 const cv = document.getElementById('screen'), ctx = cv.getContext('2d');
@@ -219,8 +223,8 @@ const places = {
   has: (pl) => !!BATTLES[pl.chapter] && pl.chapter === (['smoke', 'greywater', 'crownfall'].find((id) => !save.flags[id]) || null),
   early: (pl) => earlyLines(pl),
   /** the hidden places you can walk into: what to call going in, or null if it won't have you */
-  inside: (pl) => (pl.id === 'wellcity' ? 'walk into the city' : pl.id === 'court' && fate('b5') === 'beaten' ? 'go down the stair' : pl.id === 'hollowmarch' ? 'walk into hollowmarch' : null),
-  enter: (pl) => enterRoom(pl.id === 'wellcity' ? 'city' : pl.id === 'hollowmarch' ? 'hollowmarch' : 'court'),
+  inside: (pl) => (pl.id === 'hollowwood' ? ((save.found || {}).departed ? 'walk into the hollowwood' : null) : pl.id === 'wellcity' ? 'walk into the city' : pl.id === 'court' && fate('b5') === 'beaten' ? 'go down the stair' : pl.id === 'hollowmarch' ? 'walk into hollowmarch' : null),
+  enter: (pl) => enterRoom(pl.id === 'hollowwood' ? (((save.found.hwVia = save.found.hwVia || 'road')), 'hollowwood') : pl.id === 'wellcity' ? 'city' : pl.id === 'hollowmarch' ? 'hollowmarch' : 'court'),
   /** what the march gives here, now (asked before the company's arrival changes what it has found) */
   gifts: (pl) => giftsAt(save, pl.id, { ...marchCtx(), fate, found: save.found || {}, flags: save.flags, revisit: !!(save.found || {})[pl.secret || pl.id] }),
   /** said once at a battle place before the march menu */
@@ -233,6 +237,7 @@ const places = {
   lines: (pl) => {
     if (pl.hidden) return hiddenLines(pl.id, { ...marchCtx(), fate, found: save.found || {}, flags: save.flags });
     if (pl.id === 'hollowmarch') return [[null, 'Hollowmarch. The wisteria over the gate, and the smoke of a dozen chimneys.']];
+    if (pl.id === 'hollowwood') return (save.found || {}).departed ? [[null, 'The old forest road ends at a brook, and the wood beyond it is on no map.']] : [[null, 'The old forest goes on west, thicker than anywhere in the march, and there is no path into it.']];
     const fd = (save.found = save.found || {});
     if (pl.id === 'mill' && fd.wheel != null && fd.wheel !== save.steps) fd.millTurning = 1; // come back another day: it turns
     const m = placeLines(pl.id, save);
@@ -370,10 +375,10 @@ const statsOf = (sp) => (sp.maxhp != null ? { ...Object.fromEntries(E.STATS.map(
   : Object.fromEntries(E.STATS.map((k) => [k, E.CLASSES[sp.cls][k] + ((sp.boost || {})[k] || 0)]))); // a spec, as the next battle fields it
 const sharers = (list) => list.filter((sp) => sp.name && !sp.guest && !lost(save, sp.name)).map((sp) => ({ name: sp.name, cls: sp.cls, look: sp.look, level: sp.level, stats: statsOf(sp) }));
 /** coin: what a victory pays (the quartermaster's only currency; nothing repeatable pays it) */
-const CHAPTER_COIN = { smoke: [400, "Odo's strongbox"], greywater: [800, "Vantry's treasury, in the old coin"], crownfall: [500, "the Veyrian paymaster's chest"] };
+const CHAPTER_COIN = { hollowwood: [300, "the torch-captain's purse"], smoke: [400, "Odo's strongbox"], greywater: [800, "Vantry's treasury, in the old coin"], crownfall: [500, "the Veyrian paymaster's chest"] };
 function earn(n, from) { save.coin = (save.coin || 0) + n; return [[null, `(+${n} coin, from ${from}. The quartermaster in Hollowmarch will take it.)`]]; }
 const chapterCoin = (id) => (CHAPTER_COIN[id] ? earn(...CHAPTER_COIN[id]) : []);
-const CHAPTER_SHARE = { smoke: 'Everyone who held the fords', greywater: 'Everyone who took Greywater', crownfall: 'Everyone who held the vale' };
+const CHAPTER_SHARE = { hollowwood: 'Everyone who stood with the village', smoke: 'Everyone who held the fords', greywater: 'Everyone who took Greywater', crownfall: 'Everyone who held the vale' };
 /** a chapter won: everyone it deployed shares in it, fallen or not (after remember(), which writes their levels) */
 function chapterShare(id, B, specs) {
   if (!CHAPTER_SHARE[id]) return [];
@@ -392,7 +397,7 @@ function standing() { return CHAPTERS.find((c) => c.id === (save.flags.greywater
 function company() { return veterans(standing().blue); }
 
 // ---------------------------------------------------------------- the roaming bands of Grey Pennants
-const BAND_MOOD = { north: 'day', south: 'dusk', forest: 'deep', vale: 'day' };
+const BAND_MOOD = { north: 'day', south: 'dusk', forest: 'deep', vale: 'day', hollow: 'deep' };
 /** what the bands, the places and the camp need to know about the march so far */
 function marchCtx() {
   const s = stageOf(save.flags), beaten = Object.values(save.bands).filter((b) => b && b.beaten).length;
@@ -620,6 +625,7 @@ const TALKED = {
   spared: (P) => [[null, `${P.leader.name}'s band goes back to keeping its road. They give the company a wide berth, and a nod.`]],
   joined: (P) => [[null, `${P.leader.name} and what is left of the road guard fall in behind the company.`]],
   sent: (P) => [[null, `${P.leader.name}'s carts turn east, for Wennick.`]],
+  turned: (P) => [[null, `${P.leader.name} and his riders put out their lanterns and go home.`]],
 };
 
 // ---------------------------------------------------------------- provisions: what the company carries to give away
@@ -685,6 +691,7 @@ function fightChapter(id, fieldId, specs, way = null) {
   }
   if (id === 'greywater') chapter = siege(chapter);
   if (id === 'crownfall') chapter = vale(chapter);
+  if (id === 'hollowwood') chapter = hwDress(chapter, save); // the sluice, the counters' word, the outriders (hollowfolk.js)
   chapter.intro = retold(id, chapter.intro); // a battle begun again doesn't tell its whole opening twice
   chapter.intro = [...chapter.intro, ...artCues(save, chapter.blue)]; // the newly promoted say what's changed
   // the Imperial Survey: some of the company come in by a road nobody guards
@@ -710,6 +717,10 @@ function fightChapter(id, fieldId, specs, way = null) {
       const gone = remember(B, specs); const shared = [...VALE.homesAfter(standing, VALE.homes.length), ...gone, ...chapterShare(id, B, specs), ...chapterCoin(id)]; save.flags[id] = true; writeSave();
       screen = new Campfire({ lines: VALE.after[how], field: 'crownfall', seats: HEAD_SEATS, view: HEAD_VIEW, done: () => startWorld(afterBattle([...BATTLES[id].after, ...shared])) });
       return;
+    }
+    if (who === 'blue' && id === 'hollowwood') { // the forty-seventh village: what stood, the count, Rook, the ring, a letter home
+      const hw = hwOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [4, 21];
+      startWorld(afterBattle([...hwAfter(hw), stow(save, 'ring'), ...join(save, 'Rook'), ...gone, ...chapterShare(id, B, specs), ...chapterCoin(id), ...hwLetter(hw)])); return;
     }
     if (who === 'blue' && id === 'smoke') { const gone = remember(B, specs); save.flags[id] = true; save.at = [9, 5]; joryAmbush([...BATTLES.smoke.after, ...MILL.after(log), ...gone, ...chapterShare(id, B, specs), ...chapterCoin(id), ...spoils(save, 'chapter:smoke')]); return; }
     if (who === 'blue') { const gone = remember(B, specs); save.flags[id] = true; startWorld(afterBattle([...gone, ...BATTLES[id].after])); }
@@ -740,14 +751,27 @@ const camp = {
 
 function enterRoom(id, before = null) {
   initKit(save); writeSave();
-  const ctx = { ...marchCtx(), fate, found: save.found, flags: save.flags, save, before, place: () => placeLines('hollowmarch', save), guardian: () => wickRoom(), descent: () => descentChoices(), deepDone,
+  const ctx = { ...marchCtx(), fate, found: save.found, flags: save.flags, save, before, place: () => placeLines('hollowmarch', save), guardian: () => wickRoom(), descent: () => descentChoices(), deepDone, go: (to) => enterRoom(to),
     shop: () => { const back = screen; screen = new Shop({ save, stage: stageOf(save.flags), members: company, done: () => { writeSave(); screen = back; } }); } };
-  screen = new Interior({ room: ROOMS[id], ctx, onExit: (lines) => {
+  screen = new Interior({ room: ROOMS[id], ctx, onExit: (lines, how) => {
     if (id === 'hollowmarch' && !save.flags.smoke) { startChapter('smoke', 'ford'); return; } // the hearing is over: the smoke
+    if (id === 'hollowwood') { // the forty-seventh village: stand with it tonight, or go out to the road first
+      save.at = [4, 21];
+      if (!save.flags.hollowwood && how !== 'away') { startChapter('hollowwood', 'hollowwood'); return; }
+      startWorld(lines); return;
+    }
+    if (id === 'hollowmarch' && save.found.departed && !save.found.act2) { save.found.act2 = 1; startWorld([...(lines || []), ...ACT_II_OPENS]); return; } // Act II: the first road
     startWorld(id === 'hollowmarch' && before ? afterBattle(lines || []) : lines); // home from the road: the night's talk waits outside
   } });
 }
 
+/** the first road of Act II: where the Hollowwood is (docs/ACT_II_PLAN.md: through the NOT YET door, or overland) */
+const ACT_II_OPENS = [
+  [null, 'Act II. The Throne Below.'],
+  [null, 'At the first milestone past the gate, a Hollow Folk child is waiting with a twist of reed.'],
+  [null, '"The green door in the court says NOW," she says. "Or come the long way, by the old forest road past the Sunken Hand. There are torches in our wood."'],
+  ['wren', 'The capital can wait a night.'],
+];
 function startWorld(intro = null) {
   sfx.ambience(['wind']);
   writeSave(); hasSave = true;

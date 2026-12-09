@@ -56,7 +56,9 @@ export function absent(save) {
 export const lost = (save, name) => !!(save.roster && save.roster[name] && save.roster[name].fallen);
 export const sittingOut = (save, name) => !!(save.roster && save.roster[name] && save.roster[name].out);
 /** may this chapter spec be fielded: not a grave, not a bed */
-export const fieldable = (save) => (sp) => !sp.name || (!lost(save, sp.name) && !sittingOut(save, sp.name));
+/** gone in the story, whatever the mode: Old Nan dies before the last night (DIRECTION.md, the story review: grief) */
+export const departedInStory = (save, name) => name === 'Old Nan Ebbe' && !!(save.flags && save.flags.crownfall);
+export const fieldable = (save) => (sp) => !sp.name || (!lost(save, sp.name) && !sittingOut(save, sp.name) && !departedInStory(save, sp.name));
 
 /** After a battle the company won. Anyone who sat it out is back on their feet. In classic, anyone who fell in it
  *  (named, of the company, not a guest) is lost or, if the story needs them, carried off to sit out the next one.

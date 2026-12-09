@@ -21,7 +21,7 @@
 // (b3) is optional and cannot be fought: a band nobody appointed, keeping a road nobody else would, and the company has
 // to decide whether that is authority (docs/DIRECTION.md, decision 3).
 
-export const GONE = new Set(['beaten', 'fed', 'sent', 'joined', 'driven', 'hired']);
+export const GONE = new Set(['beaten', 'fed', 'sent', 'joined', 'driven', 'hired', 'turned']);
 export const PEACE = new Set(['spared']);
 
 /** id -> the band's people. Ids and places are in world.js (BANDS). */

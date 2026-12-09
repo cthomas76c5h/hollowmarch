@@ -1379,3 +1379,18 @@ From [ACT_I_REVIEW_5.md](ACT_I_REVIEW_5.md); the measurements are in its addendu
 ## Act I signed off (2026-12-09, the director: "Sign off; plan Act II")
 
 The director signed off Act I after review 6 and its blocking fixes. **The suspension on Act II is lifted, for planning first.** Act II begins with [ACT_II_PLAN.md](ACT_II_PLAN.md), a design for the director's approval. Nothing is built until it's approved.
+
+**Act II plan approved (2026-12-09, the director: "approve the plan, start with the Hollowwood"):**
+- [ACT_II_PLAN.md](ACT_II_PLAN.md) is approved as written: the leverage loop, the budgets, and the battle identities as directions.
+- **The first vertical slice is the Hollowwood.**
+- **Section 8, decision 3** was not raised, so it takes the plan's recommendation: the Answerer's relationship to the Throne stays open through Act II.
+
+**The Hollowwood slice is built (2026-12-09).**
+- Built: the hub (the Forty-Seventh Village), three finds that change the battle (the ditch, the counters' promise, Rook's false trails), the outriders band with Ansel's scene for Brother Edric, the fire battle *The Forty-Seventh Village*, Rook as a recruit, and the home letter.
+- Old Nan now leaves the company after Crownfall in both modes. This is canon: she dies before the last night.
+- **Review:** [ACT_II_SLICE_REVIEW.md](ACT_II_SLICE_REVIEW.md).
+- **Awaiting the director's decisions:**
+  - (a) a loss condition;
+  - (b) Rook's own evacuation battle, to reach the time budget;
+  - (c) the fire going on after the captain falls;
+  - then whether this slice is the template for the other regions.

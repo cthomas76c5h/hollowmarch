@@ -1,0 +1,203 @@
+// The Hollowwood: Act II's first region, as one vertical slice (docs/ACT_II_PLAN.md, section 6).
+// The forty-seventh village, the Hollow Folk's own, on no map since the census of 297. The company comes in through the
+// court's NOT YET door, or by the old forest road, the night before the Ashen Hand fire the wood.
+//   - the hub (ROOM): walked before the fire; three of its people each change the battle (FINDS)
+//   - the optional encounter (OUTRIDERS, bands.js b8): the Ashen riders on the forest road; dealt with, they never come
+//   - the battle (rules/campaign.js hollowwood; dress() adds what was found): a defence against fire
+//   - after (after()): what stood, who came out, Rook, the ring, and a letter home
+// The region's belief to test: that a community needs recognition to exist. Its Answerer strand (evidence only, never a
+// reveal): the Hollow Folk count everything they have, and refuse to count the answers.
+import { rows as FIELD, DITCH, SLUICE, picture } from './hollowwood.js';
+
+const HM = window.HM;
+const T = 16;
+
+// ---------------------------------------------------------------- the hub: the village the night before
+// the field's own ground, walked: woods, the brook and the houses are walls; the road east is the way out
+const GRID = FIELD.map((r, y) => [...r].map((c, x) => (x === 19 && y === 5 ? 'g' : c === 'f' ? '#' : c === 'v' ? 'C' : c === 'T' ? 'P' : c === 'F' ? 'L' : c === '-' || c === '=' || c === 's' ? '.' : c)).join(''));
+
+/** a person of the Hollow Folk (the militia's cut, recoloured: the same people as the court's) */
+function folk(cls, map) {
+  return (c, X, Y, now, n) => {
+    const t = (HM.troops && HM.troops.militia && HM.troops.militia[cls]) || null; if (!t) return;
+    const f = Math.floor(now / 520 + (n.x % 2)) % t.length;
+    c.fillStyle = 'rgba(31,28,42,0.4)'; c.fillRect(X + 2, Y + 13, 12, 2);
+    HM.blit(c, t[f], X - 4, Y - 8, { flip: n.flip, map });
+  };
+}
+const MOSS = { r: 'h', R: 'g', s: 'k' }, GREY = { r: 'L', R: 'l', s: 'k' }, ROOKS = { r: 'k', R: 'h', s: 's' }, SOOT = { r: 'k', R: 'I', s: 's' };
+
+/** has the village been fought for (and how it came out) */
+const done = (c) => !!c.flags.hollowwood;
+const hw = (c) => c.found.hw || {};
+
+export const ROOM = {
+  id: 'hollowwood', name: 'the forty-seventh village', grid: GRID, start: [4, 5], leave: 'go out to the road',
+  solid: '#~CPL', exits: 'g',
+  paint: (p) => { const src = picture(); for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) p.set(x, y, src.get(x, y + 2)); },
+  anim: (q, now, cx, cy, I) => { // smoke over the eastern trees before; after, a thin smoke from the ash
+    for (let k = 0; k < 10; k++) { const t = now / 900 + k * 1.3, x = 17 * T + Math.sin(t + k) * 20 - cx, y = ((k * 37 + now / 60) % 90) - cy; if (((now / 300 + k) | 0) % 4) q.set(Math.round(x), Math.round(y), done(I.ctx) ? 'I' : 'L'); }
+  },
+  onEnter: (c) => { c.found.hwIn = (c.found.hwIn || 0) + 1; },
+  intro: (c) => {
+    if (done(c)) return c.found.hwBack ? [] : (c.found.hwBack = 1, [
+      [null, `The village is coming back. ${hw(c).standing >= 4 ? 'Most of the houses stood.' : hw(c).standing >= 2 ? 'Some of the houses stood; the rest are being rebuilt in green wood.' : 'Most of the houses are ash. The Hollow Folk are building again, in green wood, where they stood.'}`],
+    ]);
+    if (c.found.hwIn > 1) return [];
+    return [
+      ...(c.found.hwVia === 'door' ? [[null, 'Behind the NOT YET door: a long root-stair up, and then a wood at dusk, and a village in it that is on no map.']]
+        : [[null, 'The old forest road ends at a brook. Past it, where no map has anything, is a village: round houses with turf on their roofs, and a long-house of living wood.']]),
+      ['rook', 'You\'re the one with the mark. The elders said you\'d come when the Star got bright. They didn\'t say tonight.'],
+      ['rook', 'I\'m Rook. There are men in white coats in the eastern wood, with torches. They\'ll come at first light.'],
+      ['wren', 'Then we have a night. Show us the village.'],
+    ];
+  },
+  // the way out asks: stand with the village tonight, or go out to the road first (the outriders, the march)
+  farewell: (c) => (done(c) ? null : {
+    yes: 'stand with the village tonight', no: 'go out to the road first', away: true,
+    lines: [[null, 'The company sleeps in the long-house, in its boots. Before dawn the bell in the counting-house starts to ring.']],
+  }),
+  npcs: [
+    { id: 'rook', name: 'Rook', npc: true, at: [5, 5], draw: folk('archer', ROOKS), when: (c) => !done(c), lines: (c) => [
+      ['rook', 'Their torches are lit in a line in the east wood. When they come, they\'ll fire the wood behind them, so nothing goes back past them.'],
+      ['wren', 'And the fire comes this way.'],
+      ['rook', 'A tile of wood a turn of the sun. It won\'t cross open ground or water. I can walk where it\'s been, and through it if I\'m quick: I was born under these trees.'],
+      ...(outridersGone(c.save) ? [] : [['rook', 'Their riders are camped on the forest road, west of here. If they\'re still there at dawn, they\'ll come up the east road behind the fire.']]),
+      ['rook', 'And some of them will come round through the old wood, to the brook-head behind the long-house. I\'ll lay them false trails tonight. It won\'t stop them. It\'ll make them late.'],
+    ], after: (c) => { c.found.hwRook = 1; } },
+    { id: 'eldest', name: 'the eldest', npc: true, at: [1, 4], draw: folk('mender', GREY), lines: (c) => (done(c) ? [
+      [null, `"${hw(c).counted === 'saved' ? 'The count came out with you, and so we are still a village' : 'The count burned. We will start it again from what we remember, and it will be wrong, and it will be ours'}," says the eldest.`],
+    ] : [
+      [null, 'The eldest sits on the long-house step with a cord of knots across her knees.'],
+      [null, '"The census of the year 297 left us off. We asked it to. The crown agreed to forget us, and took a measure of iron every year for the forgetting."'],
+      ['wren', 'And you still pay?'],
+      [null, '"The crown stopped asking when the king died. We kept on counting. A village is the people who count it, not the people who tax it."'],
+    ]) },
+    { id: 'ditch', name: 'the ditch-keeper', npc: true, at: [9, 5], flip: true, draw: folk('warden', MOSS), when: (c) => !done(c), lines: () => [
+      [null, 'An old man with a spade sits by the road where it goes into the trees.'],
+      [null, '"After the last burning, my grandfather dug a ditch the length of the wood\'s edge, from the brook-head round. It\'s silted now. There is a sluice where the road goes in."'],
+      [null, '"Open it and the ditch fills. Fire won\'t cross water. It will cost whoever opens it a walk to the trees."'],
+      [null, '(In the battle, the fire-ditch sluice stands where the road enters the wood. Whoever stops there floods the ditch.)'],
+    ], after: (c) => { c.found.hwDitch = 1; } },
+    { id: 'counter', name: 'the head counter', npc: true, at: [10, 2], flip: true, draw: folk('arcanist', SOOT), when: (c) => !done(c), lines: (c) => [
+      [null, 'At the end of the path into the trees, a woman with ink to the elbow, and the counting-house behind her.'],
+      [null, '"We won\'t leave it. A count that walks out on its houses isn\'t a count."'],
+      ['wren', 'What do you count?'],
+      [null, '"What we have. Who is born, who dies, how many loaves. Not what we are owed. Not the answers: those, our grandmothers\' grandmothers stopped counting, the year the others handed theirs over to be kept."'],
+      ['wren', 'Handed them to who?'],
+      [null, '"Ask the others. They\'ve had a long time to wonder." She looks at the company. "Send whoever you send. If you sent them, we\'ll come out for them."'],
+      [null, '(In the battle, the counters will come out for anyone of the company, not only for Wren and Rook.)'],
+    ], after: (c) => { c.found.hwCounters = 1; } },
+    { id: 'smith', name: 'the smith', npc: true, at: [9, 4], draw: folk('reaver', MOSS), when: (c) => !done(c), lines: () => [
+      [null, 'The smith is sharpening hatchets on the step of his house, one after another, and laying them in a row.'],
+      [null, '"For the timber," he says. "Tomorrow the timber is the trouble."'],
+    ] },
+    { id: 'child', name: 'a Hollow Folk child', npc: true, at: [6, 7], draw: folk('duelist', MOSS), lines: (c) => (done(c) ? [
+      [null, 'The child is counting the new rafters, and getting a different answer each time, and enjoying it.'],
+    ] : [
+      [null, 'A child is counting the company on her fingers, and gets to Wren, and starts again.'],
+      [null, '"You\'re on our wall," she says. "On the cords, in the court. The silver one. I\'ve touched it."'],
+    ]) },
+  ],
+  things: [
+    { id: 'longhouse', name: "the elders' long-house", at: [[0, 5]], lines: () => [[null, 'A long-house of living wood: the walls are trees, grown close and bent over. Inside, the whole village could sleep, and tonight will.']] },
+    { id: 'shrine', name: 'the star shrine', at: [[4, 4]], lines: () => [[null, 'A star cut over a low stone door, like the shrines at Saltmere and Crownfall. The door is barred from inside. Someone in there is praying, or counting.']] },
+    { id: 'h1', name: "the weaver's house", at: [[6, 1]], lines: () => [[null, "A loom through the door, and a baby asleep in the warp. The weaver has rolled up the cloth she was making and is sitting on it, as if somebody might take it."]] },
+    { id: 'h2', name: "the smith's house", at: [[10, 3]], lines: () => [[null, 'The forge is banked down. The smith\'s house is the nearest to the trees.']] },
+    { id: 'h3', name: 'a house on the green', at: [[7, 6]], lines: () => [[null, 'A girl is packing a flask into a basket, and unpacking it, and packing it again.']] },
+    { id: 'h4', name: "the bee-keeper's house", at: [[10, 8]], lines: () => [[null, 'Hives along the wall, smoked quiet. The bee-keeper says they will wake up somewhere else. They always have.']] },
+  ],
+};
+
+// ---------------------------------------------------------------- the optional encounter: the outriders (bands.js b8)
+export const OUTRIDERS = {
+  kind: 'ashen', title: 'Ashen outriders', size: 4, level: 2,
+  leader: { name: 'Brother Edric', cls: 'rider', items: ['lance', 'vulnerary'] }, troops: ['rider', 'archer', 'duelist'],
+  meet: (c) => [
+    [null, 'On the forest road: four riders in white coats round a cold camp, and a stack of torches under oilcloth.'],
+    ...(c.w.has('ansel') ? [['ansel', '...Edric? Edric Thorne. We were novices together, under the same roof.'],
+      ['Brother Edric', 'Ansel. They told us you went to a village and stayed. The Inquisitor says the wood is to be cleansed by morning.'],
+      ['ansel', 'Cleansed. That is the word we were given for it.']] : [['Brother Edric', 'Turn back. The wood is to be cleansed by morning.']]),
+  ],
+  options: [{ label: 'Ansel speaks to him', when: (c) => c.w.has('ansel'), fate: 'turned', lines: () => [
+    ['ansel', 'Edric. You used to carry spiders out of the dormitory in your cap. Go home.'],
+    ['Brother Edric', '...The Inquisitor will ask where we were.'],
+    ['ansel', 'Tell him the truth. Tell him you were asked to burn a village, and you went home instead.'],
+    [null, 'The outriders put out their lanterns and ride west. They leave the torches.'],
+    [null, '(At the forty-seventh village, the Ashen riders will not come up the road behind the fire.)'],
+  ] }],
+  talk: { by: 'Brother Ansel', wounded: true, fate: 'turned', lines: [['ansel', 'Edric! Enough. Go home.'], ['Brother Edric', '...Home. All right. All right.']] },
+  win: 'The outriders break and scatter west. Their torches are still under the oilcloth, unlit. (At the forty-seventh village, the Ashen riders will not come up the road.)',
+  coin: 150,
+};
+/** dealt with, one way or another: the riders don't come to the fire */
+export const outridersGone = (save) => { const b = (save.bands || {}).b8; return !!(b && (b.fate === 'beaten' || b.fate === 'turned')); };
+
+// ---------------------------------------------------------------- the battle, with what the company found
+/** the chapter as written, plus the finds: the sluice, the counters' word, the outriders gone */
+export function dress(ch, save) {
+  const f = save.found || {}, sc = ch.scenario;
+  let visits = sc.visits, reinforce = sc.reinforce || [], shifts = sc.shifts || [], intro = [...ch.intro], goal = ch.goal;
+  if (f.hwCounters) {
+    visits = visits.map((v) => (v.title === 'The counting-house' ? { ...v, only: null } : v));
+    goal = goal.replace('The counters in the counting-house will come out only for Wren or Rook.', 'The counters will come out for whoever the company sends.');
+  }
+  if (f.hwDitch) {
+    visits = [...visits, { at: SLUICE, title: 'The fire-ditch sluice', text: 'The sluice-board comes up on its rope with a groan, and water runs along the wood\'s edge, filling the old ditch as it goes.',
+      shift: { id: 'ditch', tiles: DITCH, to: 's', note: 'The fire-ditch fills: a line of water down the wood\'s edge. The fire will not cross it.' } }];
+    intro.push(['wren', 'Somebody gets to the sluice, where the road goes into the trees. Fill the ditch, and the fire stops at the wood\'s edge.']);
+    goal += ' The fire-ditch sluice is where the road enters the wood: whoever stops there floods the ditch, and the fire will not cross it.';
+  }
+  if (f.hwRook) { // Rook's false trails: the brook-head party comes late, and the company knows where
+    reinforce = reinforce.map((r) => (r.at[0] === 1 && r.at[1] === 0 ? { ...r, turn: r.turn + 2 } : r));
+    goal += ' Rook\'s false trails will hold the white coats coming round to the brook-head, behind the long-house, until turn 7.';
+  }
+  if (outridersGone(save)) {
+    reinforce = reinforce.filter((r) => r.tag !== 'outriders');
+    intro.push(['rook', 'No riders on the east road. Whatever you did on the forest road, it kept them off it.']);
+  }
+  return { ...ch, intro, goal, scenario: { ...sc, visits, reinforce, shifts } };
+}
+
+const HOUSES = ["The weaver's house", "The smith's house", 'A house on the green', "The bee-keeper's house"];
+const HOUSE_AT = [[6, 1], [10, 3], [7, 6], [10, 8]], COUNTING = [12, 1];
+
+/** what the battle left, kept in the save (found.hw) and said after: the houses, the count, Rook, the ring */
+export function outcome(B, log, save) {
+  const w = B.M.w, tileAt = ([x, y]) => B.M.t[y * w + x];
+  const came = HOUSES.filter((t) => log.visits.some(([v]) => v === t)).length;
+  const standing = HOUSE_AT.filter((p) => tileAt(p) === 'v' && !(B.razedAt || []).includes(p[1] * w + p[0])).length;
+  const counted = log.visits.some(([v]) => v === 'The counting-house') ? 'saved' : 'burned';
+  const ditch = log.visits.some(([v]) => v === 'The fire-ditch sluice');
+  const hw = { came, standing, counted, ditch, how: B.reason, turn: B.turn };
+  save.found = save.found || {}; save.found.hw = hw;
+  // leverage (docs/ACT_II_PLAN.md, section 3): what this region gives the company for the others
+  save.leverage = { ...(save.leverage || {}), scout: 'Rook', ...(counted === 'saved' ? { forestWay: 1 } : {}) };
+  return hw;
+}
+
+/** after the battle: the village, the count, and Rook (the join card is added by game.js) */
+export function afterLines(hw) {
+  return [
+    hw.how === 'commander' ? [null, 'With the torch-captain down, the white coats break east through their own smoke. The fire burns on to the open ground, and stops there.']
+      : [null, 'By the end of the day the wood has burned as far as it can, and stopped. The Ashen Hand are gone east through their own smoke.'],
+    [null, `${hw.came === 4 ? 'Every house got its people out' : hw.came ? `The company got the people out of ${hw.came} of the four houses` : 'The company got nobody out of the houses'}. ${hw.standing === 4 ? 'All four houses stand.' : hw.standing ? `${hw.standing} of them still stand${hw.standing === 1 ? 's' : ''}.` : 'None of them stands.'}`],
+    ...(hw.counted === 'saved'
+      ? [[null, 'The counters walk back across the brook with every cord on their shoulders. The eldest unknots one cord and reties it with a new knot, in grey and silver, for the company.'],
+        [null, '(The Hollow Folk will open a forest way for the company: to Cassiel, or to the capital.)']]
+      : [[null, 'Where the counting-house was, there is a ring of ash, and in it, the iron fittings of the cords. The counters stand round it and say the names they can remember, out loud, in order.']]),
+    [null, 'The elders give Wren what the village kept for the crown, and never gave it: a ring of plain iron, heavier than iron should be.'],
+    ['tamsin', 'The College\'s oldest drawing of the regalia shows a crown, a sceptre and a blank circle. We always thought the artist hadn\'t finished.'],
+    ['rook', 'I\'m coming with you. Somebody has to tell you where the trees are.'],
+  ];
+}
+
+/** home, written to (docs/ACT_II_PLAN.md, the region's loop, step 5): Wren's letter, and what came back */
+export function letter(hw) {
+  return [
+    [null, 'That night Wren writes to Hollowmarch, on the back of a page of the counters\' spare cord-paper.'],
+    ['wren', `Hessa. We found the forty-seventh village. It was there all along: they just asked not to be counted. The Inquisitor's men burned ${4 - hw.standing ? `${4 - hw.standing} of their houses` : 'their wood but not their houses'}. ${hw.counted === 'saved' ? 'Their count came out whole.' : 'Their count burned. They are starting again.'}`],
+    ['wren', 'Tell Maud\'s mother where her washing tune comes from. Tell Dav the stone is by the hawthorn. Leave the gate on the latch.'],
+    [null, 'The carrier who takes it is a Hollow Folk boy. He says he will be at Hollowmarch by the hearing. He does not say how.'],
+  ];
+}

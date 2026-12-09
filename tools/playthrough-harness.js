@@ -88,8 +88,10 @@ window.H = (() => {
     const title = `${String(name).replace('band:', 'band ')}${tries > 1 ? ` (attempt ${tries})` : ''}`;
     snap(`${title}: the field`, 'battle');
     while (!B.over && n++ < 20000) {
-      if (B.side === 'blue') for (const u of B.units) if (u.side === 'blue') u.stay = u._stay || B.turn <= hold;
-      let a = E.aiAction(B, B.side === 'blue' ? E.POLICIES[pol] : s.policy);
+      // holding: everyone keeps their post for the first turns, except whoever the player has sent on an errand (engine.js errandOf)
+      const sent = (u) => D.errands && !!E.errandOf(B, u);
+      if (B.side === 'blue') for (const u of B.units) if (u.side === 'blue') u.stay = u._stay || (B.turn <= hold && !sent(u));
+      let a = E.aiAction(B, B.side === 'blue' ? { ...E.POLICIES[pol], errands: !!D.errands } : s.policy); // errands: sends whoever the goal names (engine.js errandOf)
       if (a && spare != null && B.side === 'blue' && a.kind === 'attack' && B.units[a.target].talk && killChance(B, a) > spare) a = { ...a, kind: 'wait' }; // hold back
       if (a && B.side === 'blue') acts++; // one of the player's own moves: a decision
       const evs = a ? E.apply(B, a) : E.endPhase(B);
@@ -205,9 +207,12 @@ window.H = (() => {
   function bfs(w, tx, ty) {
     const WW = 56, WH = 40, k = (x, y) => y * WW + x, prev = new Map([[k(w.wren.x, w.wren.y), -1]]), q = [[w.wren.x, w.wren.y]];
     const D = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    // a band slipped away from is walked round, the way a player would: keep a tile clear of it (not of the goal)
+    const shy = Object.values(w.state.bands || {}).filter((b) => b && b.wary && !b.gone && !b.beaten && !b.peace && b.x != null);
+    const near = (x, y) => !(x === tx && y === ty) && shy.some((b) => Math.abs(b.x - x) + Math.abs(b.y - y) <= 1);
     while (q.length) {
       const [x, y] = q.shift(); if (x === tx && y === ty) break;
-      for (const [dx, dy] of D) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= WW || ny >= WH || prev.has(k(nx, ny)) || !w.open(nx, ny)) continue; prev.set(k(nx, ny), k(x, y)); q.push([nx, ny]); }
+      for (const [dx, dy] of D) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= WW || ny >= WH || prev.has(k(nx, ny)) || !w.open(nx, ny) || near(nx, ny)) continue; prev.set(k(nx, ny), k(x, y)); q.push([nx, ny]); }
     }
     if (!prev.has(k(tx, ty))) return null;
     const out = []; for (let c = k(tx, ty); c !== k(w.wren.x, w.wren.y); c = prev.get(c)) out.unshift([c % WW, (c / WW) | 0]);
@@ -276,7 +281,7 @@ window.H = (() => {
     const carried = Object.values(R).flatMap((r) => (r.items || []).map((i) => i.id));
     const KEY = ['unsaid', 'saved', 'close', 'hew', 'guard', 'wheel', 'cards', 'cards-again', 'start', 'first', 'street', 'forty', 'jory', 'tolley', 'carrow', 'carrow-broken', 'ferrier', 'carts', 'carts-sent', 'dunmore', 'sluice', 'waited', 'odile', 'folds', 'veyr'];
     return {
-      doctrine: D.name, seed: D.seed, failed, arts: { ...arts }, artActs: { ...artActs }, completed: !!(sv.flags || {}).crownfall, stage: stageOf(), steps: sv.steps,
+      doctrine: D.name, seed: D.seed, failed, arts: { ...arts }, artActs: { ...artActs }, completed: !!(sv.flags || {}).crownfall, act2: !!(sv.flags || {}).hollowwood, hw: (sv.found || {}).hw || null, b8: ((sv.bands || {}).b8 || {}).fate || null, stage: stageOf(), steps: sv.steps,
       attempts: battles.length, won: battles.filter((b) => b.result === 'blue').length, lost: battles.filter((b) => b.result !== 'blue').length,
       forced: battles.filter((b) => b.reason === 'forced-by-harness').length,
       perBattle: Object.fromEntries(Object.entries(autoBattle.tries)),

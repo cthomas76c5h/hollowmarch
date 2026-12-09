@@ -6,6 +6,7 @@
 // Dialogue lines are [speaker, text]; a speaker is a CAST key, or null for the narrator.
 
 /** Who speaks: name, class and palette for the portrait. */
+import { FIRE_LINE as HW_FIRE } from './hwmap.js'; // where the Ashen Hand fire the wood behind them
 export const CAST = {
   garran: { name: 'Sir Garran Vale', cls: 'rider', look: 'garran', side: 'blue' },
   ysolde: { name: 'Dame Ysolde Marr', cls: 'warden', look: 'ysolde', side: 'blue' },
@@ -22,6 +23,7 @@ export const CAST = {
   rook: { name: 'Rook', cls: 'archer', look: 'rook', side: 'blue' },
   kestrel: { name: 'Kestrel Maun', cls: 'archer', look: 'pennant', side: 'red' },
   crake: { name: 'Huntmaster Crake', cls: 'reaver', look: 'pennant', side: 'red' },
+  torchCaptain: { name: 'Torch-Captain Abel Sarn', cls: 'reaver', look: 'ashen', side: 'red' },
   calder: { name: 'Inquisitor Calder', cls: 'arcanist', look: 'ashen', side: 'red' },
   bain: { name: 'Magister Orsolo Bain', cls: 'warden', look: 'morna', side: 'red' },
   ysoldeR: { name: 'Dame Ysolde Marr', cls: 'warden', look: 'ysolde', side: 'red' },
@@ -54,7 +56,8 @@ const TAMSIN2 = grow(TAMSIN, { hp: 3, mag: 2, skl: 1, res: 1 });
 const MAUD2 = grow(MAUD, { hp: 3, str: 2, skl: 2 });
 const ANSEL2 = grow(ANSEL, { hp: 3, mag: 2, def: 1 });
 const CORLIS2 = grow(CORLIS, { hp: 3, str: 1, skl: 2, def: 1 });
-const ROOK = who('rook', { items: ['bow', 'shortbow', 'vulnerary'], boost: { hp: 2, skl: 3, spd: 2 }, level: 5 });
+const ROOK = who('rook', { items: ['bow', 'shortbow', 'vulnerary'], boost: { hp: 2, skl: 3, spd: 2 }, level: 5, woodwise: true }); // born in the Hollowwood (engine.js WOODWISE)
+
 const KESTREL = who('kestrel', { items: ['bow', 'vulnerary'], boost: { hp: 2, str: 1, skl: 2 }, level: 5 });
 const MILITIA = (cls, n, items, level = 3) => ({ cls, name: n, look: 'militia', level, ...(items ? { items } : {}) });
 // Act III: the same company, a season harder. Seraphine joins it; Calder may.
@@ -333,69 +336,68 @@ export const CHAPTERS = [
   {
     act: 2,
     id: 'hollowwood',
-    foeLevel: 6,
+    foeLevel: 8,
     title: 'Chapter 4 · The Forty-Seventh Village',
     place: 'The Hollowwood, a forest that is on no map',
     map: 'hollowwood',
-    rules: { seize: 2, commander: true, economy: false, turnLimit: 20 },
+    // Act II's first region (docs/ACT_II_PLAN.md): a defence against fire. The Ashen Hand fire the wood behind them and
+    // torch the houses they reach; the fire comes west a tile a turn. The company holds until it burns out, or fells the
+    // torch-captain on the road behind it. The second problem: the counters, who won't leave the counting-house for
+    // anyone but the one with the mark, or one of their own (game.js hollowwood adds the finds from the village).
+    rules: { seize: 2, commander: true, economy: false, turnLimit: 10 },
     scenario: {
-      raze: 4, // the hunters search first and burn from turn 4
+      foeGrowth: 6, // a season of war on from Crownfall: the Ashen Hand are veterans (engine.js fromSpec)
+      raze: 2, // the torch-bearers burn the houses they stop at from the second turn; a torched house spreads the fire
+      timeWin: 'blue', // hold the village until the wood has burned itself out
+      fire: { turn: 1, at: HW_FIRE, burn: 2, dmg: 5, note: 'The Ashen Hand fire the wood behind them. The fire comes west through the trees, a tile a turn: nothing burns past open ground or water.' },
+      reinforce: [{ turn: 4, side: 'red', at: [18, 5], note: 'Ashen riders, up the road through the smoke!', units: [{ cls: 'rider', look: 'ashen' }, { cls: 'rider', look: 'ashen', items: ['lance', 'javelin'] }], tag: 'outriders' },
+        // the second line: round by the brook-head, behind the village, for whoever thought holding the long-house was enough
+        { turn: 5, side: 'red', at: [1, 0], note: 'White coats at the brook-head, behind the village! They came round through the old wood.', units: [{ cls: 'reaver', look: 'ashen' }, { cls: 'duelist', look: 'ashen' }, { cls: 'archer', look: 'ashen' }] }],
       visits: [
-        { at: [16, 5], title: 'The elder\'s house', item: 'vulnerary', ev: { event: 'The Forty-Seventh Village', source: 'A Hollow Folk elder' },
-          text: '"Your census stopped counting us the year we agreed to keep the ring. That was the price: no name on a map, no soldier on the road, no collector at the door. The tax we paid was the keeping. Your king\'s grandfather came here himself, once. He wept the whole time."' },
-        { at: [21, 5], title: 'A smith\'s hut', item: 'seal', ev: { event: 'The Northern Campaign', source: 'A Hollow Folk smith' },
-          text: '"One marshal came home from the northern campaign. He came here, not home, and he never said what happened in the north. The morning he died he left this on my anvil and said: give it to whoever stands beside their soldiers."' },
-        { at: [16, 12], title: 'The tally house', item: 'wardlance', ev: { event: 'The Forty-Seventh Village', source: 'The crown\'s tax ledger' },
-          text: 'A ledger in a royal clerk\'s hand: "Received of the forty-seventh village, one measure of iron, for the keeping." The entries run for forty-one years. The last is in a different hand, dated three days before King Aldren died, and signed only with a small drawn star.' },
-        { at: [21, 12], title: 'A house at the edge', item: 'elixir', ev: { event: 'The Forty-Seventh Village', source: 'A Hollow Folk girl' },
-          text: 'A girl hands Wren a flask through the door. "Mother said the one with the mark would come when the Star got bright, and would need it more than we do. She said you\'d look like the other one."' },
-        { at: [3, 15], title: 'A shrine in the wood', ev: { event: 'The Star Shrines', source: 'A shrine in the Hollowwood' },
-          text: 'Another star carved over a door, like the ones at Saltmere and Crownfall. Inside, scratched into the stone in an old hand: THE THRONE DOES NOT CROWN. IT ASKS.' },
+        { at: [6, 1], title: "The weaver's house", item: 'vulnerary', cry: true, ev: { event: 'The Forty-Seventh Village', source: 'A Hollow Folk weaver' },
+          text: 'The weaver comes out with a loom-shuttle in one hand and a baby in the other, and gives Wren the wrong one. They swap. "There is a salve on the shelf. Take that too. Things are going to want salving."' },
+        { at: [10, 3], title: "The smith's house", item: 'handaxe', cry: true, ev: { event: 'The Forty-Seventh Village', source: 'A Hollow Folk smith' },
+          text: '"I made these for the timber," says the smith, and hands over a hatchet still warm from the forge. "Today the timber is the trouble. Go on."' },
+        { at: [7, 6], title: 'A house on the green', item: 'elixir', cry: true, ev: { event: 'The Forty-Seventh Village', source: 'A Hollow Folk girl' },
+          text: 'A girl hands Wren a flask through the door. "Mother said the one with the mark would come when the Star got bright, and would need it more than we do."' },
+        { at: [10, 8], title: "The bee-keeper's house", item: 'vulnerary', cry: true, ev: { event: 'The Forty-Seventh Village', source: 'A Hollow Folk bee-keeper' },
+          text: 'The bee-keeper has smoked the hives himself, so the bees will sleep through it. "They\'ll wake up somewhere else," he says. "They always have."' },
+        { at: [12, 1], title: 'The counting-house', only: ['Wren', 'Rook'], barred: true, errand: true, ev: { event: 'The Forty-Seventh Village', source: 'The counters of the Hollowwood' },
+          lost: 'The fire reaches the counting-house. The cords go up all at once.',
+          text: 'The counters come out with the cords over their shoulders, every knot of them. "We count what we have," the eldest says to Wren. "Not what we are owed. And never the answers. Our grandmothers stopped counting those, the year the others handed theirs over."' },
+        { at: [4, 4], title: 'The star shrine', ev: { event: 'The Star Shrines', source: 'A shrine in the Hollowwood' },
+          text: 'A star carved over a low door, like the ones at Saltmere and Crownfall. Inside, scratched into the stone in an old hand: THE THRONE DOES NOT CROWN. IT ASKS. Under it, in a newer hand: WE DID NOT.' },
       ],
     },
-    goal: 'Fell Huntmaster Crake, or hold her lodge through an enemy phase. From turn 4 the hunters burn every house they stop at: get there first. Corlis can talk his sister Kestrel over to your side.',
-    blue: [WREN2, GARRAN2, TAMSIN2, MAUD2, ANSEL2, CORLIS2, ROOK, MILITIA('rider', 'Tobin the Drover', ['lance', 'javelin']), MILITIA('arcanist', 'Old Nan Ebbe', ['tome']), MILITIA('warden', 'Hollow Shield', ['lance'])],
+    goal: 'Hold the village until the wood burns out (the end of turn 10), or fell the torch-captain on the road behind the fire. The fire comes west a tile a turn and stops at open ground and water: whoever stands in it is scorched. Reach the houses before the torches or the fire do. The counters in the counting-house will come out only for Wren or Rook. Rook walks the wood as if it were a road, and knows the ways under the fire.',
+    blue: [WREN2, ROOK, GARRAN2, TAMSIN2, MAUD2, ANSEL2, CORLIS2, MILITIA('rider', 'Tobin the Drover', ['lance', 'javelin'])],
     red: [
-      { ...who('crake'), items: ['axe', 'handaxe', 'vulnerary'], boost: { hp: 4, str: 1, skl: 3, def: 1 }, stay: true, boss: true, quote: 'The census forgot this place. So will everyone else, by morning.' },
-      { cls: 'warden', look: 'pennant' },
-      { cls: 'archer', look: 'pennant' },
-      { cls: 'reaver', look: 'pennant', extra: ['handaxe'] },
-      { ...KESTREL, talk: { by: 'Corlis', lines: [
-        ['corlis', 'Kes. Put the bow down. These aren\'t the ones who\'ll pay you.'],
-        ['kestrel', 'Nobody pays like the Chamberlain, Corlis.'],
-        ['corlis', 'Nobody pays like being able to go home.'],
-        ['kestrel', '...Mother used to say that. Fine. Whose head do I aim at?'],
-      ] } },
-      { cls: 'archer', look: 'pennant' },
-      { cls: 'duelist', look: 'pennant' },
-      { cls: 'reaver', look: 'pennant' },
-      { cls: 'archer', look: 'pennant' },
-      { cls: 'rider', look: 'pennant' },
+      { ...who('torchCaptain'), items: ['axe', 'handaxe', 'vulnerary'], boost: { hp: 8, str: 2, skl: 3, def: 3 }, stay: true, boss: true, quote: 'The Inquisitor wants the wood clean. Clean is what fire does.' },
+      { cls: 'warden', look: 'ashen', stay: true, boost: { hp: 4, def: 2 } }, // the road behind the fire is one tile wide, and he stands in it
+      { cls: 'reaver', look: 'ashen', extra: ['handaxe'] },
+      { cls: 'archer', look: 'ashen' },
+      { cls: 'reaver', look: 'ashen' },
+      { cls: 'duelist', look: 'ashen' },
+      { cls: 'archer', look: 'ashen' },
+      { cls: 'arcanist', look: 'ashen', items: ['tome'] },
+      { cls: 'reaver', look: 'ashen' },
+      { cls: 'duelist', look: 'ashen' },
     ],
     intro: [
-      [null, 'The road south from Crownfall. Behind the company, Veyr\'s banners. Ahead, the capital. Between them, a wood that is on no map.'],
-      ['tamsin', 'The College\'s copy of the census of the year 296 lists forty-seven villages in the march of Hollowmarch. The census of 297 lists forty-six.'],
-      ['maud', 'Forty-six is right. I\'ve hunted near every one of them.'],
-      ['tamsin', 'And yet the crown went on collecting a tax from the forty-seventh for forty-one more years. The ledgers say it was paid. In iron.'],
-      ['rook', 'You\'re the one with the mark. The elders said you\'d come when the Star got bright. They didn\'t say you\'d bring the Grey Pennants with you.'],
-      ['wren', 'We didn\'t bring them.'],
-      ['rook', 'Somebody paid them to find us. I\'m Rook. I\'ll show you the way in. Hurry: they burn as they go.'],
-      ['crake', 'Search every house. The Chamberlain wants the ring, and he isn\'t paying for ashes. Burn them after.'],
-      ['tamsin', 'The Chamberlain. Lord Oswin Thale. He kept the queen\'s seal after she died.'],
-      ['corlis', 'That\'s Kestrel\'s bow on the near flank. My sister. Let me talk to her before anyone shoots her.'],
+      [null, 'Dawn in the forty-seventh village. Smoke over the eastern trees, and a bell ringing in the counting-house.'],
+      ['rook', 'They came in the night by the old road. White coats. They walk in a line through the wood with torches, and they burn the wood behind them as they go.'],
+      ['calder', 'Every house. Every cord. This place was never on the census: it will not be missed off it.'],
+      [null, 'A man in a white coat with a book under his arm turns his horse on the road and rides east, out of the smoke. He does not stay to watch.'],
+      ['ansel', 'That was an Inquisitor of the Church. I was taught by men in that coat.'],
+      ['rook', 'The counters won\'t leave. They say a count that walks out on its houses isn\'t a count. They might come for the one with the mark. Or for me.'],
+      ['wren', 'Then we hold the brook, and we get them out, and we don\'t let the fire choose for us.'],
     ],
     win: [
-      ['rook', 'The elders want to see the one with the mark.'],
-      [null, 'In the lodge, the elders unwrap a bundle of oilcloth. Inside is an iron ring, heavier than iron should be.'],
-      ['wren', 'This is it? It\'s... plain.'],
-      ['tamsin', 'The College\'s oldest drawing of the regalia shows a crown, a sceptre and a blank circle. We always thought the artist hadn\'t finished.'],
-      ['garran', 'Thale sent these hunters. And the boy at Saltmere saw a paper with the queen\'s seal in the hands of the men who closed the harbour.'],
-      ['wren', 'Then we know who paid the Pennants.'],
-      ['garran', 'We know whose seal it was. That isn\'t the same thing.'],
-      ['rook', 'The ruins of Avel are two days east. The elders say the oldest building there never burned, and that it has a stair. I\'m coming with you.'],
+      ['rook', 'It\'s out. It went as far as the open ground and no further.'],
+      [null, 'The Hollow Folk come back across the brook in a long line, carrying what they carried out. The elders come last.'],
     ],
     rewards: [{ to: 'Wren', item: 'ring' }],
-    lose: [[null, 'The forty-seventh village burns, and this time even its ledger is lost. (Try again: Rook knows the wood, and the houses need you before the hunters reach them.)']],
+    lose: [[null, 'The forty-seventh village burns, and its count with it. (Try again: hold the brook, reach the houses before the torches do, and send Rook where the fire is.)']],
   },
   {
     act: 2,

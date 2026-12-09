@@ -3,6 +3,7 @@
 // so a rule you test in simulation is exactly the rule you play.
 
 // ---------------------------------------------------------------- rules (every one is an experiment knob)
+import * as HW from './hwmap.js';
 export const RULES = {
   doubleAt: 4, // strike twice when your speed beats the foe's by this much (99 = never)
   triangle: true, // sword beats axe, axe beats lance, lance beats sword
@@ -68,15 +69,21 @@ export const TERRAIN = {
   r: { name: 'Rubble', def: 1, avo: 15, cover: true },
   T: { name: 'Shrine', def: 2, avo: 20, cover: true, heal: true },
   m: { name: 'Mud', def: 0, avo: 0 }, // weather's ground: rain on a field (fields.js `weather`), never authored into a map
+  b: { name: 'Fire', def: 0, avo: 0 }, // a wood or a house burning (scenario.fire): nobody walks into it but the woodwise
+  a: { name: 'Ash', def: 0, avo: 0 }, // what the fire leaves: open ground, and nothing more to burn
 };
 /** rain (a shift with wet: true, like Greywater's): wet bowstrings, for everyone, from then on */
 export const WET_BOW = 15;
 const X = Infinity;
 export const COST = {
-  foot: { '.': 1, f: 2, h: 3, F: 1, '~': X, '=': 1, s: 3, M: 4, '^': X, v: 1, '-': 1, C: 1, '#': X, d: 2, o: 1, r: 2, T: 1, m: 2 },
-  armor: { '.': 1, f: 3, h: X, F: 1, '~': X, '=': 1, s: 4, M: X, '^': X, v: 1, '-': 1, C: 1, '#': X, d: 3, o: 1, r: 3, T: 1, m: 3 },
-  horse: { '.': 1, f: 3, h: X, F: 1, '~': X, '=': 1, s: X, M: X, '^': X, v: 1, '-': 1, C: 1, '#': X, d: 3, o: 1, r: 4, T: 1, m: 3 },
+  foot: { '.': 1, f: 2, h: 3, F: 1, '~': X, '=': 1, s: 3, M: 4, '^': X, v: 1, '-': 1, C: 1, '#': X, d: 2, o: 1, r: 2, T: 1, m: 2, b: X, a: 1 },
+  armor: { '.': 1, f: 3, h: X, F: 1, '~': X, '=': 1, s: 4, M: X, '^': X, v: 1, '-': 1, C: 1, '#': X, d: 3, o: 1, r: 3, T: 1, m: 3, b: X, a: 1 },
+  horse: { '.': 1, f: 3, h: X, F: 1, '~': X, '=': 1, s: X, M: X, '^': X, v: 1, '-': 1, C: 1, '#': X, d: 3, o: 1, r: 4, T: 1, m: 3, b: X, a: 1 },
 };
+/** the woodwise (Rook, born in the Hollowwood): a wood is a road to them, and they know the ways under a burning one */
+export const WOODWISE = { ...COST.foot, f: 1, b: 2 };
+/** what it costs u to cross each kind of ground */
+export const costOf = (u) => (u.woodwise ? WOODWISE : COST[CLASSES[u.cls].move]);
 /**
  * Weapons. `eff` names a movement type the weapon is made to break (armour, horse): against it, might
  * counts triple. Tomes carry an element with its own triangle: Ember burns Gale, Gale scatters Thunder,
@@ -520,32 +527,11 @@ MAPS.star = {
 };
 // ---- end act III maps
 // ---- act II maps (painted by a script; see ../hollowmarch/docs/STORY.md)
-MAPS.hollowwood = {
-  name: "Hollowwood",
-  note: "A scenario: a hidden village deep in the wood, and the hunters who found it.",
-  rows: [
-    'fffffffffff~ffffffffffffff',
-    'fffffffffff~f.....ffff....',
-    'fff.....rff~f.....fhff....',
-    'ffh........s......ffff....',
-    'fff...r..ff~fff.........ff',
-    'fff......ff~fff.v....v..ff',
-    'fffff.fffff~fff...f.....ff',
-    '.......ffff~............ff',
-    '...........~.h.....F....hf',
-    '-----.--...=.....f......hf',
-    '...........~..h.....f...ff',
-    '.......ffff~............ff',
-    'fffff.fffff~fff.v....v..ff',
-    'fff....h..f~fff.........ff',
-    'fff.......f~.......fff....',
-    'fffT.......s......hfff....',
-    'fff.r.....f~.......fff....',
-    'fffffffffff~ffffffffff....',
-  ],
-  deploy: {blue: [[1, 9], [0, 8], [1, 8], [0, 10], [1, 10], [2, 9], [2, 8], [2, 10], [0, 9], [3, 9]], red: [[19, 8], [18, 8], [20, 8], [15, 9], [24, 2], [25, 3], [24, 15], [25, 14], [13, 2], [14, 16], [23, 1], [9, 9]]},
-  keep: {blue: [1, 9], red: [19, 8]},
-  armies: {'blue':  ['duelist', 'rider', 'archer', 'arcanist', 'mender', 'reaver', 'warden', 'archer', 'rider', 'duelist'], 'red':  ['archer', 'reaver', 'warden', 'archer', 'duelist', 'reaver', 'rider', 'archer', 'reaver', 'duelist', 'rider', 'arcanist']},
+MAPS.hollowwood = { // the forty-seventh village (rules/hwmap.js; painted by hollowwood.js)
+  name: 'The Forty-Seventh Village',
+  note: 'A scenario: a village on no map, and the Ashen Hand firing the wood behind them.',
+  rows: HW.ROWS, deploy: HW.DEPLOY, keep: HW.KEEP,
+  armies: { blue: ['duelist', 'archer', 'rider', 'arcanist', 'archer', 'mender', 'reaver', 'rider', 'mender'], red: ['reaver', 'warden', 'reaver', 'archer', 'reaver', 'duelist', 'archer', 'arcanist', 'reaver', 'duelist'] },
 };
 MAPS.avel = {
   name: "Ruins of Avel",
@@ -702,7 +688,7 @@ function fromSpec(B, id, side, spec, x, y) {
   const o = typeof spec === 'string' ? { cls: spec } : spec;
   const u = makeUnit(id, side, o.cls, x, y, o.extra || KITS[B.R.kits]?.[o.cls] || KITS[B.R.kits]?.[baseClass(o.cls)] || [], o.items || null); // a promoted class takes its base class's kit
   for (const [k, v] of Object.entries(o.boost || {})) { u[k] += v; if (k === 'hp') u.maxhp += v; }
-  for (const k of ['name', 'look', 'boss', 'quote', 'tag', 'stay', 'talk', 'guest', 'bound', 'pays']) if (o[k] != null) u[k] = o[k];
+  for (const k of ['name', 'look', 'boss', 'quote', 'tag', 'stay', 'talk', 'guest', 'bound', 'pays', 'woodwise']) if (o[k] != null) u[k] = o[k];
   if (u.bound) u.moved = true; // in chains: can't act until an ally reaches them
   if (o.level != null) u.level = o.level;
   else if (side === 'red' && B.foeLevel) u.level = B.foeLevel + (o.boss ? 3 : 0);
@@ -748,13 +734,14 @@ export function newBattle({ map = 'ford', blue, red, rules = {}, seed = 1, first
   Object.assign(B.gold, scenario.gold || {});
   // homes: people who stay put all battle (a visit doesn't take them away); a raider who stops on one burns it
   B.homes = {}; for (const h of scenario.homes || []) B.homes[h.at[1] * M.w + h.at[0]] = { title: h.title, cry: true };
-  for (const v of scenario.visits || []) B.visits[v.at[1] * M.w + v.at[0]] = { item: v.item, text: v.text, title: v.title, ev: v.ev, shift: v.shift, hidden: !!v.hidden, kindle: !!v.kindle, cry: !!v.cry, until: v.until || 0, lost: v.lost || null }; // cry: people inside, who wave until saved or burned
+  for (const v of scenario.visits || []) B.visits[v.at[1] * M.w + v.at[0]] = { item: v.item, text: v.text, title: v.title, ev: v.ev, shift: v.shift, hidden: !!v.hidden, kindle: !!v.kindle, cry: !!v.cry, until: v.until || 0, lost: v.lost || null, only: v.only || null, barred: !!v.barred, errand: !!v.errand }; // barred: no torch gets in (only the fire takes it) // only: the names it will go with (nobody else can bring these people out) // cry: people inside, who wave until saved or burned
   for (const [side, army] of [['blue', blue], ['red', red]]) {
     const slots = M.deploy[side];
     B.cap[side] = slots.length + ECON.extra;
     B.own[keepOf(B, side)] = side;
     army.slice(0, slots.length).forEach((c, i) => { const u = fromSpec(B, B.units.length, side, c, slots[i][0], slots[i][1]); u.post = [slots[i][0], slots[i][1]]; u.lead = i === 0 && !(scenario.leaderless || []).includes(side); if (u.lead && B.R.commander) { u.hp += 6; u.maxhp += 6; u.def += 2; u.res += 2; } B.units.push(u); });
   }
+  B.fire = scenario.fire ? { ...scenario.fire, age: {} } : null; // the Hollowwood: a fire lit on a turn, spreading through the trees
   B.lampAtStart = lampReveal(B); // what the lantern shows from where the company stands
   return B;
 }
@@ -933,7 +920,7 @@ function heapPop(h, d) {
 }
 /** Tiles `u` can end its move on. Allies can be walked through, foes block. */
 export function reach(B, u) {
-  const { w, h, t } = B.M, cost = COST[CLASSES[u.cls].move];
+  const { w, h, t } = B.M, cost = costOf(u);
   const occ = new Map();
   for (const v of B.units) if (!v.dead) occ.set(v.y * w + v.x, v);
   const dist = new Array(w * h).fill(Infinity), prev = new Int16Array(w * h).fill(-1);
@@ -1274,12 +1261,13 @@ export function apply(B, act) {
   }
   if (!u.dead && u.side === 'blue') ev.push(...lampReveal(B)); // the lantern, first: a cache stepped on is a cache found
   const visit = B.visits && B.visits[here], home = B.homes && B.homes[here];
-  if ((visit || home) && !u.dead && u.side === 'red' && B.raze && B.turn >= B.raze && B.M.t[here] === 'v' && razes(B, u)) {
+  if ((visit || home) && !(visit && visit.barred) && !u.dead && u.side === 'red' && B.raze && B.turn >= B.raze && B.M.t[here] === 'v' && razes(B, u)) {
     delete B.visits[here]; delete B.homes[here]; delete B.own[here]; // a burned village pays nobody
     (B.razedAt = B.razedAt || []).push(here); // the ruin stays on the field
     ev.push({ type: 'raze', uid: u.id, at: here, title: (visit || home).title });
+    if (B.fire && B.turn >= B.fire.turn) ignite(B, [here]); // where a fire is already loose, a torched house catches and spreads it
   }
-  if (visit && !u.dead && u.side === 'blue' && !visit.hidden) {
+  if (visit && !u.dead && u.side === 'blue' && !visit.hidden && mayVisit(visit, u)) {
     delete B.visits[here];
     if (visit.kindle && !Object.values(B.visits).some((v) => v.kindle)) B.kindled = true; // the last wick lit
     const full = !!visit.item && u.items.length >= 5;
@@ -1299,6 +1287,23 @@ export function apply(B, act) {
   else if (B.protect.length && B.units.some((v) => v.dead && B.protect.includes(v.name) && ev.some((e) => e.type === 'die' && e.uid === v.id))) { B.over = 'red'; B.reason = 'protect'; }
   else if (B.R.seize === 1 && !u.dead && canSeize(B, u) && u.y * w + u.x === keepOf(B, other(u.side))) { B.over = u.side; B.reason = 'seize'; ev.push({ type: 'seize', uid: u.id }); }
   return ev;
+}
+/** some people will only come out for certain of the company (visit.only: a list of names) */
+const mayVisit = (v, u) => !v.only || v.only.includes(u.name);
+/** the visit u is sent for, if any (a harness's stand-in for a player who read the goal): one that only certain of the
+ *  company may take, or one the chapter marks as an errand. Who is sent: of those who may go and are standing, not the
+ *  one leading, the woodwise first, else the nearest */
+export function errandOf(B, u) {
+  if (u.side !== 'blue') return null;
+  for (const [k, v] of Object.entries(B.visits || {})) {
+    if (v.hidden || !(v.only || v.errand) || (v.only && !v.only.includes(u.name))) continue;
+    const x = +k % B.M.w, y = (+k / B.M.w) | 0;
+    const who = B.units.filter((o) => !o.dead && o.side === 'blue' && (!v.only || v.only.includes(o.name)));
+    const free = who.filter((o) => !o.lead), pool = free.length ? free : who;
+    const sent = pool.find((o) => o.woodwise) || pool.reduce((a, o) => (manhattan(o.x, o.y, x, y) < manhattan(a.x, a.y, x, y) ? o : a), pool[0]);
+    if (sent === u) return { x, y };
+  }
+  return null;
 }
 /** who burns: every red unit, or only those whose look the scenario names (razeLook: raiders among an army that doesn't loot) */
 const razes = (B, u) => !(B.razeLook && B.razeLook.length) || B.razeLook.includes(u.look);
@@ -1371,6 +1376,7 @@ export function endPhase(B) {
     delete B.visits[k]; (B.razedAt = B.razedAt || []).push(+k);
     ev.push({ type: 'lost', at: +k, title: v.title, note: v.lost });
   }
+  if (B.fire && B.side === 'red') ev.push(...burn(B)); // the fire moves at the start of the enemy's phase, before anyone else
   if (B.star) {
     // the Star's light: whoever carries the regalia is heard; whoever carries none is burned
     for (const v of B.units) {
@@ -1406,6 +1412,57 @@ export function endPhase(B) {
       v.hp += n;
       ev.push({ type: 'heal', src: null, dst: v.id, amt: n, hp: v.hp });
     }
+  }
+  return ev;
+}
+
+// ---------------------------------------------------------------- fire (the Hollowwood)
+/** what catches: woods and houses. Roads, open ground, water, stone and ash are the firebreaks. */
+export const FLAMMABLE = new Set(['f', 'v']);
+/** set tiles alight (only what can burn); returns the tiles that caught */
+function ignite(B, tiles) {
+  const t = B.M.t.split(''), lit = [];
+  for (const i of tiles) if (FLAMMABLE.has(t[i])) { t[i] = 'b'; B.fire.age[i] = 0; lit.push(i); }
+  if (lit.length) { B.M = { ...B.M, t: t.join('') }; B.kf = {}; B.threat = null; B.cache.clear(); }
+  return lit;
+}
+/**
+ * The fire's turn: scenario.fire = { turn, at: [[x, y]...], burn = 2, every = 1, dmg = 5, note, spreads }.
+ * On `turn` it is lit at `at`. After that, every `every` turns, each burning tile catches the woods and houses next to
+ * it, and a tile that has burned `burn` turns is ash. Whatever stood in a house it reaches is lost (a visit, a home).
+ * Anyone standing in fire is scorched, never below 1 HP: it drives people out, it doesn't execute them. The woodwise
+ * are not scorched. Played at the start of the enemy's phase (endPhase), so the company always sees where it is going.
+ */
+export function burn(B) {
+  const F = B.fire, { w, h } = B.M, ev = [];
+  if (!F || B.turn < F.turn) return ev;
+  let lit = [];
+  if (B.turn === F.turn && !F.started) { F.started = true; lit = ignite(B, F.at.map(([x, y]) => y * w + x)); if (F.note) ev.push({ type: 'fire', tiles: lit.map((i) => [i % w, (i / w) | 0]), note: F.note }); }
+  else if ((B.turn - F.turn) % (F.every || 1) === 0) {
+    const was = Object.keys(F.age).map(Number), next = new Set();
+    for (const i of was) {
+      const x = i % w, y = (i / w) | 0;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx >= 0 && ny >= 0 && nx < w && ny < h) next.add(ny * w + nx); }
+    }
+    const t = B.M.t.split('');
+    for (const i of was) if (++F.age[i] >= (F.burn || 2)) { t[i] = 'a'; delete F.age[i]; } // burned out
+    B.M = { ...B.M, t: t.join('') };
+    lit = ignite(B, [...next]);
+    if (lit.length) ev.push({ type: 'fire', tiles: lit.map((i) => [i % w, (i / w) | 0]), note: null });
+    B.kf = {}; B.threat = null; B.cache.clear();
+  }
+  for (const i of lit) {
+    const v = B.visits && B.visits[i], hm = B.homes && B.homes[i];
+    if (v || hm) {
+      delete B.visits[i]; if (B.homes) delete B.homes[i];
+      (B.razedAt = B.razedAt || []).push(i);
+      ev.push({ type: 'lost', at: i, title: (v || hm).title, note: (v && v.lost) || `The fire reaches ${(v || hm).title.replace(/^The /, 'the ')}.`, by: 'fire' });
+    }
+  }
+  for (const u of B.units) {
+    if (u.dead || u.woodwise || B.M.t[u.y * w + u.x] !== 'b') continue;
+    const n = Math.min(F.dmg || 5, u.hp - 1);
+    if (n > 0) { u.hp -= n; ev.push({ type: 'scorch', uid: u.id, amt: n, hp: u.hp, by: 'fire' }); }
   }
   return ev;
 }
@@ -1482,7 +1539,7 @@ function threatAt(B, u, i, maps) {
 const FAR = 9999; // 'no route' in a distance field
 /** Movement-cost distance from every tile to the nearest goal, ignoring units. */
 function field(B, u, goals) {
-  const { w, h, t } = B.M, cost = COST[CLASSES[u.cls].move];
+  const { w, h, t } = B.M, cost = costOf(u);
   const dist = new Array(w * h).fill(FAR), q = [], qd = [];
   for (const g of goals) { const i = g.y * w + g.x; dist[i] = 0; heapPush(q, qd, i, 0); }
   while (q.length) {
@@ -1563,6 +1620,10 @@ function planUnit(B, u, P, foes, maps) {
     // Sanctuary: Ansel goes where the wounded are, since his heal reaches everyone near him
     const hurt = artOf(u) === 'sanctuary' ? friends.filter((v) => v.hp < v.maxhp) : [];
     goal = field(B, u, hurt.length ? hurt : friends);
+  } else if (P.errands && errandOf(B, u)) {
+    // a player's errand (the harness's stand-in for someone who read the goal): people who will come out only for
+    // certain of the company are fetched by one of them, not the one leading
+    goal = field(B, u, [errandOf(B, u)]);
   }
   else {
     const key = `g${CLASSES[u.cls].move}:${foes.map((e) => e.id).join(',')}`;
@@ -1595,10 +1656,10 @@ function planUnit(B, u, P, foes, maps) {
       if (i === hk && guard) s += 25 * (P.seize ?? 1);
       if (hf) s -= 5 * Math.max(0, hf[i] - u.mov); // the garrison stays within a move of home
     }
-    if (B.visits && B.visits[i] && !B.visits[i].hidden && u.side === 'blue') s += (B.visits[i].kindle ? 30 : 12) * (lead ? 0.5 : 1); // someone is waiting to talk (or a wick to light)
+    if (B.visits && B.visits[i] && !B.visits[i].hidden && u.side === 'blue' && mayVisit(B.visits[i], u)) s += (B.visits[i].kindle ? 30 : 12) * (lead ? 0.5 : 1) * (P.visit ?? 1); // someone is waiting to talk (or a wick to light)
     if (B.units.some((v) => v.bound && !v.dead && v.side === u.side && manhattan(v.x, v.y, i % w, (i / w) | 0) === 1)) s += 40; // strike off the chains
     if (B.star && !regaliaOf(u) && u.tag !== 'throne' && inStar(B, i % w, (i / w) | 0)) s -= 2; // the light burns
-    if (B.raze && B.turn >= B.raze && B.visits && (B.visits[i] || (B.homes && B.homes[i])) && u.side === 'red' && B.M.t[i] === 'v' && !holding && razes(B, u)) s += B.razeLook.length ? 30 : 8; // the hunters' orders: burn it all (raiders named for it want little else)
+    if (B.raze && B.turn >= B.raze && B.visits && ((B.visits[i] && !B.visits[i].barred) || (B.homes && B.homes[i])) && u.side === 'red' && B.M.t[i] === 'v' && !holding && razes(B, u)) s += B.razeLook.length ? 30 : 8; // the hunters' orders: burn it all (raiders named for it want little else)
     // ground that pays: villages bring gold every turn, forts and castles let you recruit
     if (B.R.economy && !holding && CAPTURE.has(B.M.t[i]) && B.own[i] !== u.side) s += (P.econ ?? 1) * (B.M.t[i] === 'v' ? 10 : 7) * (lead ? 0.3 : 1);
     return s;

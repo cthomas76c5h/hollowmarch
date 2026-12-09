@@ -97,6 +97,7 @@ export const PLACES = {
   '13,30': { id: 'greywater', name: 'Greywater', kind: 'battle', chapter: 'greywater' },
   '45,25': { id: 'crownfall', name: 'Crownfall Vale', kind: 'battle', chapter: 'crownfall' },
   '38,26': { id: 'checkpoint', name: 'The Spine checkpoint', kind: 'gate' },
+  '4,21': { id: 'hollowwood', name: 'The Hollowwood', kind: 'village' }, // Act II: the old forest road's end, the forty-seventh village (hollowfolk.js)
   '46,32': { id: 'hamlet-vale', name: 'Ashby in the vale', kind: 'village' },
   '42,27': { id: 'gibbet', name: 'A rise over the road', kind: 'event' },
   '51,22': { id: 'boundary', name: 'An old stone', kind: 'event' },
@@ -136,4 +137,5 @@ export const BANDS = [
   { id: 'b5', at: [10, 26], home: 'forest', size: 5 },
   { id: 'b6', at: [33, 33], home: 'south', size: 5 },
   { id: 'b7', at: [43, 29], home: 'vale', size: 4 }, // Veyrian deserters in a sheepfold below the vale road, once Greywater falls
+  { id: 'b8', at: [6, 26], home: 'hollow', size: 4, still: true }, // Act II: the Ashen outriders on the old forest road (hollowfolk.js), once the company has left home
 ];

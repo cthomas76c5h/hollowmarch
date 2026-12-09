@@ -5,6 +5,7 @@ import { drawFord, OX as FORD_X, OY as FORD_Y, rows as FORD_ROWS } from './ford.
 import { drawGreywater, OY as GREY_Y, rows as GREY_ROWS } from './greywater.js';
 import { drawCamp, OY as CAMP_Y, rows as CAMP_ROWS, DEPLOY as CAMP_DEPLOY, KEEP as CAMP_KEEP } from './camp.js';
 import { drawCrownfall, OY as CROWN_Y, rows as CROWN_ROWS, ENTRIES as CROWN_ENTRIES } from './crownfall.js';
+import { drawHollowwood, OY as HW_Y, rows as HW_ROWS, DEPLOY as HW_DEPLOY, KEEP as HW_KEEP } from './hollowwood.js';
 import { drawLamphouse, OX as LAMP_X, OY as LAMP_Y, rows as LAMP_ROWS, DEPLOY as LAMP_DEPLOY, KEEP as LAMP_KEEP, LEVELS as DEEP } from './lamphouse.js';
 
 const HM = window.HM;
@@ -87,6 +88,18 @@ export const FIELDS = {
     },
     visitAt: { 'Border shepherds': [6, 1], 'The old watch house': [7, 7], 'A Veyrian deserter': [16, 2], 'A hilltop shrine': [16, 8] },
   },
+};
+
+// the forty-seventh village, in the Hollowwood (Act II's first region): the fire is drawn from the battle's own ground
+FIELDS.hollowwood = {
+  name: 'The Forty-Seventh Village', rows: HW_ROWS, y0: HW_Y,
+  draw: (c, t, B) => drawHollowwood(c, t, B), front: () => {},
+  ambience: { weather: ['embers'], smoke: [[17 * 16 + 8, HW_Y + 2 * 16], [17 * 16 + 8, HW_Y + 8 * 16]], wind: 0.4, fireflies: 6 },
+  deploy: HW_DEPLOY, keep: HW_KEEP,
+  places: { '0,5': "The elders' long-house", '12,1': 'The counting-house', '4,4': 'The star shrine', '11,5': 'The fire-ditch sluice', '19,5': 'The road east',
+    '6,1': "The weaver's house", '10,3': "The smith's house", '7,6': 'A house on the green', '10,8': "The bee-keeper's house", '2,5': 'The brook ford' },
+  visitAt: {},
+  caches: [{ at: [8, 0], title: 'A cache under the hazel', item: 'elixir', text: 'Wrapped in oiled bark at the foot of the hazel: a flask, and a knot of grey wool tied round its neck. Somebody counted it, and left it for whoever came next.' }],
 };
 
 // the wick-room under the lamp-house, in the city with no name (the Zelda slice's guardian)

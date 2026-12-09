@@ -12,5 +12,7 @@ ROUTE = [
   ('stage2', [('camp',), ('promote',), ('walk', 15, 33), ('walk', 9, 5), ('camp',), ('walk', 27, 16), ('walk', 31, 20), ('camp',), ('walk', 38, 26), ('walk', 46, 32), ('camp',),
               ('walk', 42, 27), ('walk', 51, 22), ('camp',), ('walk', 19, 21), ('walk', 27, 16), ('promote',), ('shot', 'stage2-map'), ('walk', 45, 25)]),
   ('stage3', [('camp',), ('walk', 46, 32), ('walk', 9, 5), ('camp',)]),
+  # Act II's first region (hollowfolk.js): out by the old forest road, past the Ashen outriders, into the forty-seventh village
+  ('hollowwood', [('camp',), ('promote',), ('walk', 6, 25), ('walk', 6, 26), ('walk', 4, 21)]),
 ]
 

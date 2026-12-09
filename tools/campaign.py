@@ -19,19 +19,19 @@ sys.path.insert(0, str(HERE))
 from route import ROUTE
 
 URL = 'http://127.0.0.1:8091/index.html'
-COMMON = ['walk into the city', 'go down the stair', 'walk into hollowmarch', 'march on the fords', 'lay siege', 'hold the vale']
+COMMON = ['walk into the city', 'go down the stair', 'walk into hollowmarch', 'walk into the hollowwood', 'march on the fords', 'lay siege', 'hold the vale']
 DOCTRINES = {
     # kills what is in front of it, never talks, takes every fight on the road
     'aggressive': dict(policy='aggressive', hold=0, talk=False, spare=None, pref=['^fight$', 'order them off', *COMMON]),
     # holds ground, talks when it can, will not land a blow likely to kill someone who could be talked down,
     # and answers bands with food and words; fights only where there is nothing to say (the Ferrier)
-    'restrained': dict(policy='cautious', hold=5, talk=True, spare=0.25, pref=['give them food', 'leave them', 'Garran speaks', *COMMON, '^fight$']),
+    'restrained': dict(policy='cautious', hold=5, talk=True, errands=True, spare=0.25, pref=['give them food', 'leave them', 'Garran speaks', 'Ansel speaks', *COMMON, '^fight$']),
     # a sensible player with no creed: waits for the enemy to come to it, then commits; talks when it is handy,
     # makes peace with some bands and fights others
-    'mixed': dict(policy='aggressive', hold=5, talk=True, spare=None, pref=['Garran speaks', 'leave them', *COMMON, '^fight$']),
+    'mixed': dict(policy='aggressive', hold=5, talk=True, errands=True, spare=None, pref=['Garran speaks', 'Ansel speaks', 'leave them', *COMMON, '^fight$']),
     # takes no fight it can decline (the director: "make the band fights optional"): answers bands with food and words,
     # slips away from the rest, and plays only the chapters and whatever the story makes it fight; fights as mixed does
-    'peaceful': dict(policy='aggressive', hold=5, talk=True, spare=None, pref=['give them food', 'leave them', 'Garran speaks', *COMMON, 'slip away', 'walk on']),
+    'peaceful': dict(policy='aggressive', hold=5, talk=True, errands=True, spare=None, pref=['give them food', 'leave them', 'Garran speaks', 'Ansel speaks', *COMMON, 'slip away', 'walk on']),
 }
 
 out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
@@ -76,7 +76,7 @@ with sync_playwright() as p:
         pg.add_script_tag(path=str(HERE / 'playthrough-harness.js')); pg.evaluate('H.init()')
         pg.evaluate('(d) => H.setDoctrine(d)', {**DOCTRINES[name], 'name': name, 'seed': seed, 'tries': 5, 'bandTries': 3, 'force': False, 'mode': MODE, 'shots': SHOTS, 'snapshot': SNAP})
         pg.evaluate('H.start()')
-        NEEDS = {'stage1': 'greywater', 'stage2': 'crownfall'}  # the chapter each segment ends by marching on
+        NEEDS = {'stage1': 'flags.greywater', 'stage2': 'flags.crownfall', 'stage3': 'found?.departed', 'hollowwood': 'flags.hollowwood'}  # what each segment must reach (a band met on the way can turn it back)  # the chapter each segment ends by marching on
         for seg, steps in ROUTE:
             if pg.evaluate('H.failed()'): break
             pg.evaluate('(s) => H.seg(s)', seg)
@@ -88,9 +88,9 @@ with sync_playwright() as p:
             # a band on the road can turn the company back before it reaches the battle: go again, as a player would
             goal, walks = NEEDS.get(seg), [s for s in steps if s[0] == 'walk']
             for _ in range(5):
-                if not goal or len(walks) < 2 or pg.evaluate('H.failed()') or pg.evaluate(f'!!H.save().flags.{goal}'): break
+                if not goal or len(walks) < 2 or pg.evaluate('H.failed()') or pg.evaluate(f'!!H.save().{goal}'): break
                 for w in walks[-2:]: pg.evaluate('([x, y]) => H.walkTo(x, y)', [w[1], w[2]])  # step off, and back on
-            if goal and not pg.evaluate('H.failed()') and not pg.evaluate(f'!!H.save().flags.{goal}'): break  # stuck on the road: report it as it stands
+            if goal and not pg.evaluate('H.failed()') and not pg.evaluate(f'!!H.save().{goal}'): break  # stuck on the road: report it as it stands
         m = pg.evaluate('H.metrics()')
         m['errors'] = errs[:10]
         log = [e for e in pg.evaluate('H.log') if e['type'] in ('battle', 'promote', 'promotable', 'campaign-failed', 'band-avoided', 'camp', 'kit', 'buy')]
@@ -102,6 +102,6 @@ with sync_playwright() as p:
             sv = pg.evaluate('H.snapshot()')
             if sv: (out / f'{name}-{seed}-{SNAP}.save.json').write_text(json.dumps(sv), encoding='utf-8')
         if SHOTS: print('shots:', save_shots(pg.evaluate('H.shots()'), out / f'{name}{"-classic" if MODE == "classic" else ""}-{seed}-shots'))
-        print(name, seed, json.dumps({k: m[k] for k in ('completed', 'failed', 'won', 'lost', 'forced', 'killed', 'talkedDown', 'casualties', 'avgLevel', 'promoted', 'crownfallHow', 'mode', 'lost', 'arts')}), m['errors'][:2])
+        print(name, seed, json.dumps({k: m[k] for k in ('completed', 'act2', 'failed', 'won', 'lost', 'forced', 'killed', 'talkedDown', 'casualties', 'avgLevel', 'promoted', 'crownfallHow', 'mode', 'lost', 'arts')}), m['errors'][:2])
         pg.close()
     b.close()

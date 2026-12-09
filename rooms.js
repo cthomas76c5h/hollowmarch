@@ -595,11 +595,15 @@ const COURT = {
       [null, 'The far table is not root-wood. It is a single pole of black oak, longer than the hall is wide, laid on trestles, with rings of black copper along it where something was once tied on. The Hollow Folk put the honey on it.'],
       ['ansel', 'It was made to be carried in front of somebody. Now it is carried by nobody, and holds the honey. I prefer it this way.'],
     ] },
-    { id: 'notyet', name: 'a round green door', at: [[21, 8]], lines: () => [
+    { id: 'notyet', name: 'a round green door', at: [[21, 8]], replay: true, lines: (c) => (c.found.departed ? [
+      [null, 'The round green door. Under the NOT YETs, in fresh paint, one word, large: NOW.'],
+      ['wren', 'Where does it go?'],
+      [null, '"Home," says the reed-cutter. "Ours. The village the census forgot. There are men with torches in its wood tonight."'],
+    ] : [
       [null, 'A round green door at the deep end of the hall. On it, in letters that get smaller as they go: NOT YET. NOT YET. NOT YET. not yet.'],
       ['wren', 'When?'],
       [null, '"When the Star is up," says the reed-cutter, "and you have the right question." She will not say which question.'],
-    ] },
+    ]), after: (c) => { if (c.found.departed && c.go) { c.found.hwVia = c.found.hwVia || 'door'; c.go('hollowwood'); } } },
   ],
 };
 
