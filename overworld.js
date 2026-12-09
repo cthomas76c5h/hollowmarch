@@ -200,10 +200,11 @@ export class Overworld {
       const b = this.state.bands[d.id], home = { x: d.at[0], y: d.at[1] };
       let to = null;
       if (b.rest) b.rest--;
-      const seen = !d.still && !b.rest && !b.peace && dist(b, this.wren) <= CHASE && dist(this.wren, home) <= LEASH; // a band at peace with the company lets it pass
+      const seen = !d.still && !b.rest && !b.peace && !b.wary && dist(b, this.wren) <= CHASE && dist(this.wren, home) <= LEASH; // a band at peace with the company lets it pass
       if (seen) to = this.bandStep(d, this.wren.x, this.wren.y);
       else if (dist(b, home) > ROAM) to = this.bandStep(d, home.x, home.y);
-      else if ((n + h2(home.x, home.y)) % 2 === 0) { // a lazy wander round the camp
+      else if (b.wary && (b.x !== home.x || b.y !== home.y)) to = this.bandStep(d, home.x, home.y); // slipped once: it keeps to its camp
+      else if (!b.wary && (n + h2(home.x, home.y)) % 2 === 0) { // a lazy wander round the camp
         const [dx, dy] = DIRS[h2(n, home.x * 7 + home.y) % 4], nx = b.x + dx, ny = b.y + dy;
         if (dist({ x: nx, y: ny }, home) <= ROAM && this.bandOpen(nx, ny, d)) to = [nx, ny];
       }
@@ -221,7 +222,7 @@ export class Overworld {
   /** what the company can do about a band: the owner's answers if it has them, else fight or slip away */
   meetAgain(d) {
     const b = this.state.bands[d.id], O = this.onPlace || {};
-    const items = O.bandChoices ? O.bandChoices(d) : [['fight', () => O.band(d)], ['slip away', () => { b.rest = 6; if (this.onStep) this.onStep(); }]];
+    const items = O.bandChoices ? O.bandChoices(d) : [['fight', () => O.band(d)], ['slip away', () => { b.rest = 6; b.wary = 1; if (this.onStep) this.onStep(); }]];
     this.menu = { i: 0, title: O.bandTitle ? O.bandTitle(d) : `grey pennants  ${d.size} strong`, items };
   }
 

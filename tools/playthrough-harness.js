@@ -14,7 +14,7 @@ window.H = (() => {
   let segment = 'boot';
   const ev = (type, data = {}) => log.push({ seg: segment, steps: G.save.steps || 0, stage: stageOf(), type, ...data });
   const stageOf = () => { const f = G.save.flags || {}; return f.crownfall ? 3 : f.greywater ? 2 : f.smoke ? 1 : 0; };
-  const kind = (s) => s.B ? 'battle' : s.picks ? 'muster' : s.room ? 'interior' : s.seat ? 'camp' : s.fog ? 'world' : s.wares ? 'shop' : s.items ? 'title' : 'interlude';
+  const kind = (s) => s.options && s.field ? 'choice' : s.B ? 'battle' : s.picks ? 'muster' : s.room ? 'interior' : s.seat ? 'camp' : s.fog ? 'world' : s.wares ? 'shop' : s.items ? 'title' : 'interlude';
 
   // ---- highlights (campaign.py --shots): the screen as a player would see it at the moments that matter. Off unless
   // the doctrine asks (D.shots), so ordinary sims are untouched. Each is { label, tag, seg, png } (a data URL, 320x180).
@@ -165,6 +165,12 @@ window.H = (() => {
       if (k === 'battle') { autoBattle(s); continue; }
       if (k === 'muster') { ev('muster', { cap: s.cap, people: s.people.length, went: [...s.picks] }); snap(`${s.title || 'who goes'}: ${s.picks.size} of ${s.people.length}`, 'muster'); s.march(); continue; } // keeps the last choice (muster.js)
       if (k === 'camp') { drainTalk(s, 'camp'); continue; }
+      if (k === 'choice') { // a landing-style choice (the descent's stairs, Jory on the road home): the doctrine's preference, else the first
+        if (s.talk) { drainTalk(s, 'choice'); continue; }
+        const labels = s.options().map((o) => o[0]); let i = -1;
+        for (const re of PREF) { i = labels.findIndex((l) => re.test(l)); if (i >= 0) break; }
+        s.i = Math.max(0, i); ev('menu', { title: s.title, options: labels, chose: labels[s.i] }); s.confirm(); continue;
+      }
       if (k === 'interior') { doInterior(s); continue; }
       if (k === 'shop') { // looks at the wall; buys a pavise before Greywater if it can (the tenth pass's one purchase)
         const has = (id) => (G.save.packs || []).some((i) => i.id === id) || Object.values(G.save.roster || {}).some((r) => (r.items || []).some((i) => i.id === id));

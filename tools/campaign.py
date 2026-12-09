@@ -29,6 +29,9 @@ DOCTRINES = {
     # a sensible player with no creed: waits for the enemy to come to it, then commits; talks when it is handy,
     # makes peace with some bands and fights others
     'mixed': dict(policy='aggressive', hold=5, talk=True, spare=None, pref=['Garran speaks', 'leave them', *COMMON, '^fight$']),
+    # takes no fight it can decline (the director: "make the band fights optional"): answers bands with food and words,
+    # slips away from the rest, and plays only the chapters and whatever the story makes it fight; fights as mixed does
+    'peaceful': dict(policy='aggressive', hold=5, talk=True, spare=None, pref=['give them food', 'leave them', 'Garran speaks', *COMMON, 'slip away', 'walk on']),
 }
 
 out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)

@@ -401,7 +401,8 @@ function bandChoices(d) {
     }]);
   }
   if (!P.peaceful) out.push(['fight', () => startBand(d)]);
-  out.push([P.peaceful ? 'walk on' : 'slip away', () => { b.rest = 6; writeSave(); }]);
+  // slipped away from, a band stops hunting the company and keeps to its camp: the fight is there to take, not forced
+  out.push([P.peaceful ? 'walk on' : 'slip away', () => { b.rest = 6; if (!P.peaceful) b.wary = 1; writeSave(); }]);
   return out;
 }
 
@@ -575,13 +576,22 @@ function landing(level, specs, carry, lines) {
 /** the road home from the fords: Odo's last foragers, frightened, between the company and Hollowmarch. The first
  *  fight the company can end without winning it (DIRECTION.md, second pass: teach restraint before Crownfall). */
 function joryAmbush(before) {
-  const P = PEOPLE.b1;
+  const P = PEOPLE.b1, def = BANDS.find((b) => b.id === 'b1');
   // classic: if Maud fell at the fords, it is Wren who knows him, and he has nobody's name to plead with
   const intro = lost(save, 'Maud Fenner') ? P.ambush.intro.map(([who, t]) => (who === 'maud' ? ['wren', "That's Jory Pask. Weaver's son, from the ford hamlet."] : [who, t.replace(" Don't make me, Maud.", '')])) : P.ambush.intro;
-  startBand({ id: 'b1' }, { intro: [...before, ...intro], goal: P.ambush.goal, then: (lines) => {
-    if (fate('b1') === 'fed') { const n = Math.min(2, save.stores); save.stores -= n; lines.push([null, `Wren gives them ${n ? "two days' meal" : 'what the company has, which is nothing'} for the road.`]); }
-    enterRoom('hollowmarch', lines);
-  } });
+  const home = (lines) => enterRoom('hollowmarch', lines);
+  const feed = (lines) => { if (fate('b1') === 'fed') { const n = Math.min(2, save.stores); save.stores -= n; lines.push([null, `Wren gives them ${n ? "two days' meal" : 'what the company has, which is nothing'} for the road.`]); } home(lines); };
+  // the fight is optional (docs/ACT_I_REVIEW_5.md, the director: "make the band fights optional"): the company can
+  // answer him with food before anyone draws, or fight, and talk him down once he is losing
+  screen = new Landing({ field: FIELDS['camp-' + BAND_MOOD[def.home]], title: `${P.leader.name}, on the road home`, lines: [...before, ...intro], people: () => [], options: () => [
+    ['give them food, send them home', () => {
+      const n = Math.min(2, save.stores || 0); save.stores = (save.stores || 0) - n;
+      save.bands.b1 = save.bands.b1 || { x: def.at[0], y: def.at[1] }; settle('b1', 'fed');
+      const got = [...spoils(save, 'band:b1:fed'), ...bandShare()]; writeSave();
+      home([...P.options[0].lines(), ...(n ? [] : [[null, 'The company has nothing left to give but the road home. Jory takes that.']]), ...got]);
+    }],
+    ['fight', () => startBand({ id: 'b1' }, { intro: [], goal: P.ambush.goal, then: feed })],
+  ] });
 }
 // what a band talked down mid-battle does next
 const TALKED = {

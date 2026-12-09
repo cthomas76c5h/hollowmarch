@@ -302,3 +302,29 @@ Polish is unchanged from section 5. Still open: the turncoat route killing Tamsi
 python tools/disk_run.py <game> tools/campaign.py <out> <style> 1 2 3 4 5 6 7 8 9 10
 ```
 Each run writes `<style>-<seed>.json` (metrics, with `fun.pagesByWhere` and `fun.pagesByScene`) and `<style>-<seed>.talk.json` (every page read). Times use this review's assumptions: 9 s per action, 8 s per enemy phase, 3.5 s per page, 0.3 s per step, 20 s per choice.
+
+## Addendum 2: band fights made optional (2026-12-09, the director: "make the band fights optional")
+
+**What changed:**
+- **Slipping away lasts.** A band the company has slipped away from stops hunting it, and keeps to its camp (overworld.js `b.wary`). Before, it was back on the company's heels six steps later. The fight is still there for whoever walks up to the camp.
+- **Jory's ambush is a choice** (game.js `joryAmbush`). After the encounter, the company can "give them food, send them home" or "fight". Feeding settles the band (fed), with the usual reward for settling without a blow. Fighting is the old battle, which can still end by talking him down.
+- Unchanged:
+  - Ide Carrow, Bram Tolley, Marta Quell and Petra Voss already had peaceful answers.
+  - The Ferrier still has none. Declining him means the cart reaches the coast, and the court under the oak stays shut. That's the price of the choice.
+- **Harness:**
+  - it now plays choice screens by the doctrine's preferences;
+  - new doctrine **peaceful**: it answers every band with food or words, slips away from the rest, and fights like mixed.
+
+**Measured** (10 casual seeds per style, no forced wins):
+
+| Style | Finished | Band battles per run | Battle time (won / lost or drawn attempts) | Greywater attempts per finished run | Estimated total |
+|---|---|---|---|---|---|
+| Aggressive | 7 | 4–5 | 60 / 28 min | 1–5 | ~2 h 29 |
+| Mixed | 9 | 4 | 86 / 5 min | 1 | ~2 h 30 |
+| Restrained | 9 | 1 (the Ferrier) | 96 / 40 min | 1–2 | ~3 h 06 |
+| **Peaceful** | **10** | **0** | **60 / 44 min** | **1–3** | **~2 h 36** |
+
+**Findings:**
+- **Optional in fact, not only on paper:** peaceful finished all 10 runs without a band battle. Its levels end near mixed's (average 4.8–6.3, against 4–6.5).
+- **But skipping the bands doesn't shorten the act.** It saves about 26 minutes of battles and gives them back at Greywater. Without the bands' experience and kit, Greywater was lost 7 times and drawn 3 times in 20 attempts. Mixed play lost none.
+- **The time target is still open.** The next lever is Greywater itself, for a company that comes to it lighter. One option is to let a peaceful settlement count for more: settling without a blow currently gives +30 experience to those present, against about +50 to +100 for a won fight. That's a balance decision, so I've left it.

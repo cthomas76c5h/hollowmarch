@@ -1344,3 +1344,9 @@ From [ACT_I_REVIEW_5.md](ACT_I_REVIEW_5.md); the measurements are in its addendu
   - all pages read 937–974 → 852–887;
   - estimated time 2 h 33 → 2 h 29 (mixed play).
 - **Open: the 60–90 minute target is a decision about battles.** Battles alone take about 90 minutes in mixed play. The options are listed in the review addendum.
+
+**Band fights optional (2026-12-09, the director: "make the band fights optional"):**
+- Slipping away from a band now lasts: it keeps to its camp.
+- Jory's ambush offers food or a fight.
+- Act I can be finished with no band fights at all: the new peaceful doctrine did so in 10 of 10 runs.
+- **Not** shorter: the time saved is lost again in Greywater retries (7 losses and 3 draws in 20 attempts). Open: whether Greywater, or the reward for a peaceful settlement, should change for a company that skipped the bands. See ACT_I_REVIEW_5.md, addendum 2.
