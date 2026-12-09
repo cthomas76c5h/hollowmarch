@@ -77,6 +77,7 @@ function build() {
   const P = { H: [9, 5], T: [23, 12], o: [27, 16], L: [19, 21], V: [31, 20], S: [37, 4], R: [6, 23], G: [13, 30], C: [45, 25], x: [38, 26] };
   for (const [c, [x, y]] of Object.entries(P)) set(x, y, c);
   set(46, 32, 'V'); set(15, 33, 'V'); set(44, 9, 'S');
+  set(27, 38, 'r'); // the second lock-house, on a rock in the sea at the end of Tansy Marrow's water-road (lockhouse.js)
   set(38, 37, 'r'); // a cave in the Spine, sealed in the rock above the strand: only the Lamplighter's Lantern finds the way (explore.js)
   return g.map((r) => r.join(''));
 }
@@ -110,6 +111,8 @@ export const PLACES = {
   '3,7': { id: 'ring', name: 'A ring of mushrooms', kind: 'hidden', hidden: true },
   '15,24': { id: 'hats', name: 'The Hill of Lost Hats', kind: 'hidden', hidden: true },
   '26,36': { id: 'bell', name: 'The bell in the shallows', kind: 'hidden', hidden: true },
+  '16,35': { id: 'lockdoor', name: 'A door in the cliff', kind: 'hidden', hidden: true }, // the lock-house under the cliff, for whoever has the pedlar's map (lockhouse.js)
+  '27,38': { id: 'lock2', name: 'The second lock-house', kind: 'hidden', hidden: true }, // at the end of the water-road
   '38,37': { id: 'lampcave', name: 'A cave in the Spine', kind: 'hidden', hidden: true },
 };
 
@@ -139,5 +142,6 @@ export const BANDS = [
   { id: 'b6', at: [33, 33], home: 'south', size: 5 },
   { id: 'b7', at: [43, 29], home: 'vale', size: 4 }, // Veyrian deserters in a sheepfold below the vale road, once Greywater falls
   { id: 'b8', at: [6, 26], home: 'hollow', size: 4, still: true },
+  { id: 'b10', at: [16, 35], home: 'lock', size: 4, still: true }, // never on the road: Tansy Marrow's smugglers, met at the lock-house's far door (lockhouse.js)
   { id: 'b9', at: [24, 35], home: 'coast', size: 4, still: true }, // Act II: Corlis's old company on the strand road, hired by Bain (morna.js), once the Folk are west // Act II: the Ashen outriders on the old forest road (hollowfolk.js), once the company has left home
 ];

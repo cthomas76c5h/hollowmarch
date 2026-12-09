@@ -121,6 +121,9 @@ export const WEAPONS = {
   boathook: { name: 'Boathook', kind: 'lance', mt: 5, hit: 85, crit: 0, rng: [1, 1], pull: 1, note: 'Drags the foe it hits back one tile, as the bearer steps away.',
     lore: "An ash pole with an iron hook, from the ferry at the Twin Fords. Odo's men used it to fish people out of the river. It works just as well the other way." },
   oathblade: { name: 'Oathblade', kind: 'sword', mt: 8, hit: 90, crit: 10, rng: [1, 1], note: 'Garran\'s sword, sworn to Aldren III.' },
+  // the second lock-house (lockhouse.js): the Boathook's elder, for whoever kept the gate turning
+  tidepike: { name: 'Tide-Pike', kind: 'lance', mt: 6, hit: 80, crit: 0, rng: [1, 2], pull: 1, note: 'Reaches two tiles, and drags whoever it bites to the bearer, over whatever lay between: a ditch, a moat, a wall.',
+    lore: 'A hooked pike on a long haft wound with tarred cord, from a sealed lock-house on a rock in the sea. The plate under it said FOR WHOEVER KEEPS IT TURNING.' },
 };
 /** Things a unit carries that aren't weapons. Using one is the unit's action. */
 export const ITEMS = {
@@ -144,6 +147,10 @@ export const ITEMS = {
   // relics: carried, never used up. Their effects work from the bag.
   seal: { name: 'Seal of the Last Marshal', relic: true, note: 'Allies next to the bearer get +2 Def and +2 Res.',
     lore: 'A silver signet worn smooth. The marshals sealed their orders with it so their men would know an order came from someone who would be standing beside them when it was carried out.' },
+  cog: { name: 'Bronze Wheel', relic: true, note: 'Forty-one teeth, every one worn bright on the same side. Too fine for a mill. Somebody might be missing it.',
+    lore: 'Out of the river silt by the Please Stones, brought up to Hollowmarch by Dav Rook\'s boy. Heavier than bronze should be.' },
+  tidekey: { name: 'Tide-Key', relic: true, note: 'A key of green bronze, long as a forearm, its bit cut like a wave. What it opens, nobody knows.',
+    lore: 'From a room in the lock-house under the cliff that only the Lamplighter\'s Lantern could find.' },
   sovereign: { name: 'Uncrowned Sovereign', relic: true, note: 'While carried, villages and recruiting pay you 40 more gold a turn.',
     lore: 'A gold coin bearing a king who is missing from every surviving royal genealogy. More of them were minted than of any recognised king. Morna\'s moneychangers still take them at full weight.' },
   ring: { name: 'The Hollow Ring', relic: true, regalia: true, note: 'Regalia. The bearer recovers 5 HP at the start of each of its phases.',

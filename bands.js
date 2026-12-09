@@ -171,8 +171,8 @@ export const PEOPLE = {
 /** the band's own name for a menu, and its people as an army */
 export function bandArmy(id, level) {
   const P = PEOPLE[id], L = P.leader;
-  const lead = { cls: L.cls, name: L.name, look: 'pennant', boost: { hp: 2, str: 1, ...(L.boost || {}) } };
+  const lead = { cls: L.cls, name: L.name, look: P.look || 'pennant', boost: { hp: 2, str: 1, ...(L.boost || {}) } };
   if (L.items) lead.items = L.items;
   if (P.talk) lead.talk = { by: P.talk.by, wounded: !!P.talk.wounded, lines: P.talk.lines };
-  return { red: [lead, ...P.troops.map((cls) => ({ cls, look: 'pennant' }))], foeLevel: level + 1 + (P.level || 0), foe: P.foe || null };
+  return { red: [lead, ...P.troops.map((cls) => ({ cls, look: P.look || 'pennant' }))], foeLevel: level + 1 + (P.level || 0), foe: P.foe || null };
 }

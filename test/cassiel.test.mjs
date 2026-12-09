@@ -79,3 +79,17 @@ test('the winch only turns with someone on it', () => {
   const B = field(['.'], ['warden'], ['duelist'], [[2, 2], [12, 9]], { winch: { at: [4, 4], turns: 3, tag: 'boats' } });
   E.endPhase(B); E.endPhase(B); assert.equal(B.winch.n, 0);
 });
+
+test('the Tide-Pike reaches two tiles and drags whoever it bites to the bearer, over what lay between', () => {
+  // the bearer at (3,0), a ditch of water at (2,0), the foe at (1,0)
+  const B = field(['..~.'], [{ cls: 'warden', items: ['tidepike'] }], ['duelist', 'duelist'], [[3, 0], [10, 9], [1, 0]]);
+  const [w, , foe] = B.units;
+  assert.equal(E.weaponOf(w).rng[1], 2);
+  let ev = [];
+  for (let k = 0; k < 20 && !ev.some((e) => e.type === 'pull'); k++) { // a miss drags nobody: try until the hook bites
+    foe.hp = foe.maxhp; w.hp = w.maxhp; w.x = 3; foe.x = 1; w.moved = false; B.cache.clear(); B.threat = null;
+    ev = E.apply(B, { uid: w.id, to: 3, kind: 'attack', target: foe.id });
+  }
+  assert.ok(ev.some((e) => e.type === 'pull'), 'the hook bites at range 2');
+  assert.deepEqual([w.x, foe.x], [4, 3], 'the bearer steps back; the foe comes over the water to where the bearer stood');
+});

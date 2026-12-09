@@ -1468,3 +1468,69 @@ Next: Cassiel.
 - no wisteria, no star-flowers, fewer lanterns; the wood behind the town is dark cypress.
 
 The Hollowwood repaint keeps its wisteria. That is its own place, and the nearest of all to the oak.
+
+## The Adventure Experience Directive (2026-12-09)
+
+**The director** sent a written directive: *"Hollowmarch needs to make the player fall in love with adventuring before it asks them to care about civilization."* The philosophical depth should reward staying, not be the reason to start.
+
+**Core fantasy:** build a company, walk into the unknown, find remarkable things, make friends and enemies, grow stronger, and return somewhere that feels like home.
+
+**Think like a dungeon master, not a novelist.** Present situations rather than sequences. History is met through curiosity, not obligation. Here is the difference:
+
+| A novelist writes | A dungeon master puts out |
+|---|---|
+| A traveller explains the politics. | A traveller sells a suspicious map. |
+| The next destination is revealed. | Three rumours point three ways. |
+
+**Priorities:**
+- Anticipation
+- Curiosity
+- Progression in capability and identity, not just numbers
+- Discovery that is tangible
+- Attachment through ordinary life
+- Consequence
+- Delight
+
+**Recurring adventure archetypes:**
+- the impossible place
+- the wandering eccentric
+- the forgotten mechanism
+- the unexpected friendship
+- the peculiar treasure
+- the ordinary celebration
+
+**Every recruit gets four things:**
+- a personality and silhouette;
+- a tactical reason to deploy them;
+- something they can do outside combat that no one else can;
+- something to look forward to as they develop.
+
+**Every expedition advances at least one kind of progression,** noticeably:
+- character
+- equipment
+- company
+- exploration
+- relationships
+
+**Location checklist:**
+- Why would the player visit of their own accord?
+- What makes them curious?
+- What is there to do besides the main quest, and who is there to meet?
+- What can they acquire, and what does it unlock?
+- Why come back?
+- What is mechanically and visually distinct?
+
+**Implementation strategy:**
+- Don't begin with new systems.
+- Review the game as a player who doesn't know the lore.
+- Build **one excellent 20–30 minute optional adventure** from existing mechanics: preparation, exploration, a meaningful encounter, a tangible reward and a reason for another expedition.
+- Judge it before spreading its principles.
+
+**Acceptance test:** *if the main quest disappeared for an hour, would the player still want to explore Hollowmarch?* If not, more history, dialogue or chapters isn't the answer.
+
+**Evaluation:** a player-experience scorecard replaces engineering-oriented reviews. Simulations check rewards, branches, balance and progression; they can't tell whether anyone is curious, delighted or attached.
+
+**Consequences for the work in hand:**
+- **Cassiel is parked where it stands.** It is playable and tested by unit tests, with its balance simulations unfinished.
+- **No further chapters for now.**
+- The review is docs/ADVENTURE_REVIEW.md.

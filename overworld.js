@@ -174,6 +174,7 @@ export class Overworld {
     const b = this.state.bands[d.id], f = this.state.flags;
     if (b.beaten || b.gone) return false;
     const found = this.state.found || {}; // a secret way into the south or the vale puts its bands on the road early
+    if (d.home === 'lock') return false; // met only through the lock-house (game.js lockEncounter)
     if (d.home === 'coast') return !!f.hollowway && !f.cassiel; // Act II's second: on the strand only between the Hollowwood and the vault
     if (d.home === 'hollow') return !!found.departed; // Act II's: on the road only once the company has left home
     return d.home === 'north' || (d.home === 'vale' ? !!(f.greywater || found.weir) : !!(f.smoke || found.stones));

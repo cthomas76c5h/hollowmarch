@@ -23,6 +23,13 @@ export const PASSES = [
   // Lantern. One through the Spine above Wennick into the vale; one up into a sealed cave over the strand.
   { id: 'lamproad', lamp: true, tiles: [[37, 20], [38, 20]] },
   { id: 'lampstair', lamp: true, tiles: [[36, 37], [37, 37]] },
+  { id: 'waterroad', tiles: [[28, 37], [28, 38]] }, // Tansy Marrow's causeway under the shallows, out to the second lock-house (lockhouse.js)
+];
+/** Leads: what somebody at home told the company about (lockhouse.js RUMOURS). Pinned on the map until the place is found. */
+export const LEADS = [
+  { id: 'lock', name: 'a cliff door', at: [16, 35], done: 'lockdoor' },
+  { id: 'stones', name: "the wheel's river", at: [9, 13], done: 'stones' },
+  { id: 'bell', name: 'a bell at sea', at: [26, 36], done: 'bell' },
 ];
 /** is this secret way open? the lantern's roads open for the lantern; the rest once they are found */
 export const isOpen = (ps, found) => !!(found && (ps.lamp ? found.lamp : found[ps.id]));
@@ -41,6 +48,8 @@ export const SECRETS = [
   { id: 'hats', name: 'hill of lost hats', at: [15, 24] },
   { id: 'bell', name: 'the drowned bell', at: [26, 36] },
   { id: 'lampcave', name: 'the long light', at: [38, 37] },
+  { id: 'lockdoor', name: 'the lock-house', at: [16, 35] },
+  { id: 'lock2', name: 'the second lock', at: [27, 38] },
 ];
 
 // ---------------------------------------------------------------- what the company sees, and when
@@ -279,6 +288,12 @@ export function drawSecrets(p, now, fog, found, cx, cy, wren) {
   // the goat's track: a thread of path up the mountain, and a cairn
   if (found.goat) for (const [x, y] of PASSES[1].tiles) if (on(x, y)) { const [X, Y] = at2(x, y); for (let j = 0; j < 16; j += 2) { const ox = 7 + Math.round(Math.sin((y * 16 + j) / 3) * 3); p.set(X + ox, Y + j, 'V'); p.set(X + ox + 1, Y + j, 'v'); } }
   if (found.goat && on(51, 8)) { const [X, Y] = at2(51, 8); p.ellipse(X + 4, Y + 10, 3, 2, 'i'); p.ellipse(X + 4, Y + 7, 2, 2, 'L'); p.set(X + 4, Y + 4, 'm'); }
+  // Tansy Marrow's water-road: a causeway of blue flags just under the shallows, the sea breaking pale along its edges
+  if (found.waterroad) for (const [x, y] of PASSES.find((q) => q.id === 'waterroad').tiles) if (on(x, y)) { const [X, Y] = at2(x, y); p.rect(X + 4, Y, 8, 16, 't'); p.vline(X + 4, Y, Y + 15, 'U'); p.vline(X + 11, Y, Y + 15, 'U'); for (let j = 3; j < 16; j += 5) p.hline(X + 5, X + 10, Y + j, 'u'); }
+  // the second lock-house: a small square house of the same blue stone, no windows, on its rock
+  if (on(27, 38)) { const [X, Y] = at2(27, 38); p.rect(X + 3, Y + 3, 10, 10, 'K'); p.rect(X + 4, Y + 2, 8, 9, 'u'); p.hline(X + 4, X + 11, Y + 2, 'T'); p.vline(X + 8, Y + 6, Y + 10, found.lock2Open ? 'K' : 'U'); }
+  // the cliff door, once the company has been through it: a dark square in the rock, ivy round it
+  if (found.lockdoor && on(16, 35)) { const [X, Y] = at2(16, 35); p.rect(X + 5, Y + 2, 6, 7, 'K'); p.vline(X + 4, Y + 1, Y + 9, 'h'); p.vline(X + 11, Y + 2, Y + 8, 'g'); }
   // the goat itself, on the shrine roof, until somebody follows it
   if (!found.goat && on(44, 9)) { const [X, Y] = at2(44, 9), b = ((now / 900) | 0) % 2; p.stamp(['.w.w..', '.www..', 'wwwwwk', 'w.ww..', 'w.w.w.'], X + 7, Y - 9 + b); p.set(X + 11, Y - 5 + b, 'Y'); }
   // the city with no name: rings of gold-seamed wall round a well, lamps, and its lamplighter on his round
@@ -357,6 +372,9 @@ export function drawMap(p, now, fog, found, flags, wren) {
     p.rect(X, Y, 3, 3, 'K'); p.set(X + 1, Y + 1, c);
   }
   if (found.goat) { const X = ox + 44 * S, Y = oy + 9 * S; p.set(X + 3, Y - 1, 'a'); }
+  // leads: an inked cross where somebody said to look, until it is found (it pulses, so the eye goes to it)
+  const open = LEADS.filter((l) => (found.leads || {})[l.id] && !found[l.done]);
+  for (const l of open) { const X = ox + l.at[0] * S, Y = oy + l.at[1] * S, ink = ((now / 500) | 0) % 2 ? 'D' : 'R'; p.line(X - 2, Y - 2, X + 4, Y + 4, ink); p.line(X + 4, Y - 2, X - 2, Y + 4, ink); }
   // the company
   if (((now / 350) | 0) % 2 === 0) { const X = ox + wren.x * S, Y = oy + wren.y * S; p.rect(X - 1, Y - 1, 5, 5, 'K'); p.rect(X, Y, 3, 3, 'D'); p.set(X + 1, Y + 1, 'F'); }
   // the margin: the title, and what has been found
@@ -365,8 +383,11 @@ export function drawMap(p, now, fog, found, flags, wren) {
   p.hline(mx, 312, 24, 'x');
   const n = SECRETS.filter((s) => found[s.id]).length;
   HM.text(p, `secrets ${n} of ${SECRETS.length}`, mx, 30, 'x');
-  SECRETS.filter((s) => found[s.id]).forEach((s, i) => { p.set(mx + 1, 43 + i * 10, 'a'); HM.text(p, s.name, mx + 6, 39 + i * 10, 'k'); });
+  { const got = SECRETS.filter((s) => found[s.id]), room = 7; // the leads need the margin's foot
+    got.slice(0, room).forEach((s, i) => { p.set(mx + 1, 43 + i * 10, 'a'); HM.text(p, s.name, mx + 6, 39 + i * 10, 'k'); });
+    if (got.length > room) HM.text(p, `and ${got.length - room} more`, mx + 6, 39 + room * 10, 'x'); }
   const known = fog.m.reduce((a, v) => a + v, 0);
+  if (open.length) { HM.text(p, 'leads', mx, 104, 'D'); open.forEach((l, i) => { p.set(mx + 1, 117 + i * 10, 'D'); HM.text(p, l.name, mx + 6, 113 + i * 10, 'k'); }); }
   HM.text(p, `mapped ${Math.round((100 * known) / (WW * WH))}%`, mx, 150, 'x');
   HM.text(p, 'z  close', mx, 164, 'x');
 }
