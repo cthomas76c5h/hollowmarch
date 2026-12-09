@@ -37,12 +37,10 @@ export const MAP_PRICE = 60;
 export const PEDLAR = {
   id: 'pedlar', name: 'a pedlar', npc: true, at: [10, 15], draw: person('reaver', MOTLEY), when: (c) => afterFords(c) && !c.found.lockIn,
   lines: (c) => (leads(c).lock ? [
-    [null, '"Still here," says the pedlar. "Today I found a spoon, two left boots and the feeling I\'m being followed. The boots are a pair, if you\'re not fussy."'],
+    [null, '"Still here," says the pedlar. "Today I found a spoon and two left boots. They\'re a pair, if you\'re not fussy."'],
   ] : [
-    [null, 'A pedlar has set up on an upturned barrel by the gate: a man in a coat of many patches, every patch a different decade.'],
-    [null, '"Everything on this barrel I found this morning," he says. "That is my whole rule of business. Yesterday is somebody else\'s problem."'],
-    [null, 'On the barrel: a door-knocker shaped like a fish, half a pair of spectacles, a jar of something that might be honey, and a map, rolled and tied with fishing-line.'],
-    [null, '"The map? Found it in a gull\'s nest on the strand cliffs. Somebody inked a door on it where there is no door. Very good ink. Expensive ink. ' + MAP_PRICE + ' coin, and I\'ll throw in the feeling I\'m being followed."'],
+    [null, 'A pedlar in a coat of many patches sits on a barrel by the gate. "Everything here I found this morning. Yesterday is somebody else\'s problem."'],
+    [null, '"The map? Out of a gull\'s nest on the strand cliffs. Somebody inked a door on it where there is no door. ' + MAP_PRICE + ' coin."'],
     coin(c) >= MAP_PRICE ? null : [null, `(The company has ${coin(c)} coin.)`],
   ]),
   after: (c, I) => {
@@ -50,9 +48,7 @@ export const PEDLAR = {
     I.menu = { i: 0, items: [[`buy the map (${MAP_PRICE} coin)`, () => {
       c.save.coin = coin(c) - MAP_PRICE; leads(c).lock = 1;
       I.say([
-        [null, 'The map is a strip of the southern strand, drawn by somebody who knew it well. Halfway along the cliffs east of Greywater point, a door is inked in, and beside it, very small: KEEP IT TURNING.'],
-        ['wren', 'There\'s no door there. I\'ve seen that cliff from the road.'],
-        ['maud', 'You\'ve seen it from the road.'],
+        [null, 'A strip of the southern strand. On the cliffs east of Greywater point, an inked door, and beside it, very small: KEEP IT TURNING.'],
         [null, '(Marked on the map: a door in the strand cliffs.)'],
       ]);
     }], ['not today', () => {}]] };
@@ -60,17 +56,13 @@ export const PEDLAR = {
 };
 /** the other two leads, given by people already at home */
 const DAV_WHEEL = (c) => [
-  [null, 'Dav Rook\'s boy comes running with something in both hands, wet to the elbows.'],
-  [null, '"Out of the silt by the Please Stones, where the river\'s gone down. Dad says it\'s off a mill. It\'s not off a mill."'],
-  [null, 'It is a bronze wheel the size of a plate, with forty-one teeth, every tooth worn bright on the same side. It is heavier than bronze should be.'],
-  c.w.has('tamsin') ? ['tamsin', 'Forty-one. Nobody cuts forty-one teeth on a mill-wheel. You cut forty, or forty-eight. Forty-one is somebody counting something.']
-    : ['maud', 'Forty-one teeth. I counted twice. Who cuts forty-one of anything?'],
-  [null, '(The bronze wheel goes into the packs. Marked on the map: the Please Stones, where it came out of the river.)'],
+  [null, 'Dav Rook\'s boy runs up, wet to the elbows, with a bronze wheel from the river silt.'],
+  c.w.has('tamsin') ? ['tamsin', 'Nobody cuts forty-one teeth on a mill-wheel. Forty-one is somebody counting something.']
+    : ['maud', 'Forty-one teeth. Who cuts forty-one of anything?'],
+  [null, '(The bronze wheel goes into the packs. Marked on the map: the Please Stones.)'],
 ].filter(Boolean);
 const OSWY_BELL = () => [
-  [null, '"Two things from the coast," says Oswy Thatch. "The fishermen at Greywater point hear a bell at low tide, out past the strand, where there isn\'t one. And the Greywater smugglers have stopped using the coast road."'],
-  ['wren', 'Because of the bell?'],
-  [null, '"Because they\'ve found a better road. Smugglers never stop. They only go round." He thinks about it. "We should hold a hearing about the bell."'],
+  [null, 'Oswy Thatch: "The fishermen hear a bell at low tide, past the strand, where there isn\'t one. We should hold a hearing."'],
   [null, '(Marked on the map: the shallows past the strand, where the bell is heard.)'],
 ];
 /** put the leads into Hollowmarch's own people (rooms.js): Dav's boy brings the wheel; Oswy has heard about the bell */
@@ -115,11 +107,9 @@ export const ROOM = {
   },
   onEnter: (c) => { c.found.lockIn = (c.found.lockIn || 0) + 1; c.found.lockdoor = 1; },
   intro: (c) => (c.found.lockIn ? [] : [ // read before onEnter counts this visit
-    [null, 'Behind a curtain of ivy, where the pedlar\'s map said, a door: square, cut in the living rock, and standing a hand\'s width open.'],
-    [null, 'A stair goes down. And down. The company counts steps and stops counting. The cliff above is perhaps sixty feet tall. The stair has gone further than that, and is still going.'],
-    [null, 'At the bottom, a hall of blue stone, fitted without mortar, a bright line in every joint. Water runs along the walls in two stone channels. One of them is running uphill.'],
+    [null, 'Behind the ivy, a door cut in the rock. The stair beyond it goes down further than the cliff is tall.'],
+    [null, 'At the bottom, a hall of blue stone. Water runs along the walls in two channels, and one runs uphill.'],
     ['garran', '...Nobody touch the water.'],
-    ['wren', 'Somebody\'s been here. There\'s a lamp-hook by the door, and it\'s been oiled.'],
   ]),
   npcs: [],
   things: [
@@ -134,16 +124,13 @@ export const ROOM = {
     { id: 'post', name: 'a mooring-post', at: [[16, 3]], lines: () => [[null, 'A brass mooring-post, polished bright where ropes have run round it. Fresh hemp fibres in the grooves. Boats come in here, under the cliff.']] },
     { id: 'prints', name: 'boot-prints in the silt', at: [[10, 6], [11, 6]], floor: true, step: true, when: (c) => !c.found.lockPrints, lines: (c) => [
       ...(c.w.has('maud') ? [
-        ['maud', 'Boots. Five of them. Four men and a woman: she\'s the one who walks in front and stops to look at things. Wet to the knee. They came in by water and they went out that way, to the far door.'],
-        ['maud', 'And they carried something heavy between them, and set it down by the post, and picked it up again. Cases. Coin, or wine.'],
+        ['maud', 'Five sets. Four men and a woman, wet to the knee, carrying cases. In by water, out by the far door.'],
       ] : [[null, 'Boot-prints in the silt on the floor, several sets, coming and going between the water and the far door.']]),
     ], after: (c) => { c.found.lockPrints = 1; } },
     { id: 'sealed', name: 'a wall', at: [[0, 4]], lines: (c) => (c.found.tidekey ? [
       [null, 'The sealed room. Empty now, except for the wheel cut in its floor.'],
     ] : c.found.lamp ? [
-      [null, 'In the lantern\'s light the wall is not a wall: there is a door in it, fitted so close that only the light finds the seam. A wheel of eight spokes is carved where a handle should be.'],
-      [null, 'It turns. Behind it: a small dry room, a stone shelf, and on the shelf a key of green bronze, long as a forearm, its bit cut like a wave.'],
-      ['wren', 'Somebody hid this from the people who oil the lamp-hooks.'],
+      [null, 'In the lantern\'s light the wall has a seam. Behind it, on a shelf: a key of green bronze, its bit cut like a wave.'],
       [null, '(The tide-key goes into the packs. What it opens, nobody here knows.)'],
     ] : [
       [null, 'A wall of the same blue stone. The bright lines in its joints are brighter here than anywhere else in the hall, as if the light were trying to get out.'],
@@ -191,12 +178,11 @@ function paintLock(p, c) {
 export const ENCOUNTER = {
   title: 'Tansy Marrow, on the water-stair',
   meet: (c) => [
-    [null, 'On the water-stair, two boats, four smugglers and a stack of wine cases. A woman in a sea-green oilskin and a knitted cap is standing in the front boat with a boathook, as if she has been expecting the company for some time and is disappointed in it.'],
-    ['Tansy Marrow', 'Tansy Marrow. My grandmother kept the sluice at Greywater, and her grandmother kept this. This is our road. Vantry taxes the coast road; nobody taxes the water.'],
-    ['Tansy Marrow', 'You came down the cliff stair. Nobody comes down the cliff stair. So either you\'re very lost, or somebody sold you a map.'],
+    [null, 'On the water-stair: two boats, a stack of wine cases, and a woman in a sea-green oilskin, holding a boathook.'],
+    ['Tansy Marrow', 'Tansy Marrow. Nobody comes down the cliff stair. So you\'re lost, or somebody sold you a map.'],
     ['wren', 'Both.'],
-    c.w.has('maud') ? ['maud', '...Tansy? Tansy Marrow, from the sluice-house. You married my cousin\'s man\'s brother.'] : null,
-    c.w.has('maud') ? ['Tansy Marrow', 'Briefly. Maud Fenner. They said you went off with a knight to start a war.'] : null,
+    c.w.has('maud') ? ['maud', '...Tansy Marrow, from the sluice-house? Last I heard you were keeping the water.'] : null,
+    c.w.has('maud') ? ['Tansy Marrow', 'Still am. Vantry taxes the coast road. Nobody taxes the water.'] : null,
   ],
   /** what each answer says; game.js does what it does */
   wheel: () => [
@@ -241,16 +227,13 @@ export function lock2Lines(c) {
   const key = carries(c, 'tidekey') || c.found.lock2Open;
   if (c.found.lock2Open) return [[null, 'The second lock-house. Its door stands open on an empty room, and the sea comes and goes under the floor.']];
   return [
-    [null, 'Along the water-road, past the strand, the sea goes shallow over a causeway nobody can see until Tansy Marrow steps on it. At its end, on a rock in the sea, a small square house of blue stone with no windows.'],
-    ['Tansy Marrow', 'Grandmother\'s chart calls it the second lock. Nobody in my family ever got it open. There\'s a keyhole like a wave, and no key.'],
+    [null, 'A causeway under the shallows that only Tansy can find. At its end, a windowless house of blue stone.'],
+    ['Tansy Marrow', 'The second lock. A keyhole like a wave, and never a key.'],
     ...(key ? [
-      [null, 'The bronze key from the sealed room fits. It turns three times, and something heavy inside the rock turns with it.'],
-      [null, 'Inside, on two brass pegs: a long pike with a hooked head, the haft wound with tarred cord, and a brass plate under it worn almost smooth: FOR WHOEVER KEEPS IT TURNING.'],
-      ['Tansy Marrow', '...My grandmother would have given her other leg for this.'],
-      [null, '(The Tide-Pike goes into the packs: a hook on a long haft. It reaches two tiles, and drags whoever it bites over whatever was between them: a ditch, a moat, a wall-walk.)'],
+      [null, 'The key turns. Inside: a hooked pike, and a plate: FOR WHOEVER KEEPS IT TURNING.'],
+      [null, '(The Tide-Pike goes into the packs: it reaches two tiles, and drags whoever it bites across a ditch or a moat.)'],
     ] : [
-      ['wren', 'Then it waits.'],
-      [null, 'Through a slot in the door: a room, and something on the wall that catches the light, long and hooked.'],
+      [null, 'Through a slot in the door, something long and hooked catches the light.'],
     ]),
   ];
 }

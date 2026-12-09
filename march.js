@@ -132,25 +132,19 @@ const PLACES = {
   ],
   // A village that did well without royal protection, and remembers who made the road safe.
   'hamlet-east': ({ s, beaten, fate }) => [
-    [null, 'Wennick. Good roofs, a full granary, a watch-bell on a post, and no lord\'s banner anywhere.'],
-    [null, 'The bell-post is a squared stone on its end, with an eagle on it upside down, and a tally of cuts that counts much higher than Wennick needs to.'],
+    [null, 'Wennick. Good roofs, a full granary, and no lord\'s banner. The watch-bell hangs from an old squared stone with an eagle on it, upside down.'],
     ['wren', 'Who keeps you?'],
     [null, 'The reeve shrugs. "We do. The second winter without a king, we stopped waiting for one."'],
     beaten >= 2 ? [null, '"We heard about the Pennant camps you broke on the road. The road\'s cheaper this year. Wennick remembers who made it so."'] : null,
     // what keeping yourselves costs: nobody above you to hand a hard thing to
     s >= 1 ? [null, 'At the edge of the green stands a gallows, new, and beside it a cart of household goods, unclaimed.'] : null,
-    s >= 1 ? [null, '"A man killed his neighbour over a boundary stone," says the reeve. "No lord to send him to, no judge. So we voted."'] : null,
-    s >= 1 ? [null, 'He looks at the cart. "His wife left the next morning. Half the village still won\'t speak to the other half."'] : null,
+    s >= 1 ? [null, '"A man killed his neighbour over a boundary stone," says the reeve. "No lord, no judge, so we voted. Half the village still won\'t speak to the other half."'] : null,
     fate('b6') === 'sent' ? [null, "Marta Quell's families are living in the long barn. The granary is not full any more."] : null,
-    fate('b6') === 'sent' ? [null, '"We shut the gate once," the reeve says. "Once is enough to live with. Ask me next winter whether we were right."'] : null,
-    s >= 2 && fate('b6') !== 'sent' ? ['maud', 'They shut their gate on the Ashby families the fever winter. Full granary, and they shut it.'] : null,
-    s >= 2 ? ['wren', 'Would a king have opened it?'] : null,
-    s >= 2 ? ['maud', "A king would have made someone else decide. That's most of what kings are for."] : null,
+    s >= 2 && fate('b6') !== 'sent' ? ['maud', "They shut their gate on the Ashby families the fever winter, with a full granary. A king would have made someone else decide. That's most of what kings are for."] : null,
   ],
   // Architecture older than Avarre, and the Hollow Folk, who count what the census doesn't. (Chapter 4; the Empire.)
   hand: ({ fate, found }) => [
-    [null, 'The Sunken Hand. A stone hand as tall as a house rises out of the forest floor, palm up, the fingers a little open.'],
-    [null, 'Where the stone has cracked it is seamed with gold. It is older than any wall in Avarre.'],
+    [null, 'The Sunken Hand: a stone hand as tall as a house, older than any wall in Avarre, rising palm up out of the forest floor.'],
     ['garran', "There's one like it at Saltmere, half in the harbour. In twenty years I never once wondered what it was holding."],
     ['wren', "Nothing. It's waiting to be given something."],
     [null, 'Below the wrist, a woman of the Hollow Folk is cutting reeds. She looks at Wren for a long time.'],
@@ -173,13 +167,10 @@ const PLACES = {
   // A right that was painted over: the Crown once granted free passage here, and a self-made king sold it back as a
   // toll. Institutional memory (docs/DIRECTION.md, second pass): what the realm forgot it had. Proposed; for review.
   checkpoint: ({ s, w }) => [
-    [null, "The Spine checkpoint. A toll-house, a chain across the road, and no one at the winch. Vantry's men left the day Greywater fell, and took the brazier with them."],
-    [null, 'The chain runs through an iron eye in a block of squared stone, worn far deeper than twelve years could wear it. Somebody has been stopping people here for a very long time.'],
+    [null, "The Spine checkpoint, empty since Greywater fell. The chain runs through an iron eye in squared stone, worn far deeper than twelve years could wear it."],
     [null, 'A board by the door gives the toll in fresh paint: a copper a head, two for a cart, four for a coffin. Soldiers: nothing.'],
     ['maud', 'Four for a coffin. He charged the dead to go home.'],
     w.has('tamsin') ? ['tamsin', "There's an older board under the paint. 'By leave of the Crown, free passage to all who walk.' Somebody painted over a right and called it a toll."] : null,
-    w.has('tamsin') ? ['wren', 'Can you get it back?'] : null,
-    w.has('tamsin') ? ['tamsin', 'The words, with a knife and an afternoon. Whether anyone honours them after is a different trade.'] : null,
     s >= 3 ? [null, 'The chain is down now. Someone from Ashby has hung it across their pig pen.'] : null,
   ],
 
@@ -190,10 +181,7 @@ const PLACES = {
   ] : s === 2 ? [
     // Veyrian authority answers for itself: whoever orders a sentence signs it, and what was taken is paid back
     [null, "A gibbet on the rise over the road. The man on it wears Veyrian blue. The board round his neck is in Veyrian and then, carefully, in Avarran: FOR THREE HENS TAKEN AT ASHBY. VEYR HAS PAID. S."],
-    ['garran', "Signed. In Veyr, whoever gives the order puts her own name to the sentence. If it's the wrong man, it's her name on the board."],
-    ['maud', "Odo never hanged anybody for taking hens. He just took the hens."],
-    ['wren', "And 'Veyr has paid'?"],
-    ['garran', "Ask in Ashby. I'd wager somebody was counted out two silver for three birds. That's how they hold a country: they make it cheaper to obey them than to hate them."],
+    ['garran', "Signed. In Veyr, whoever gives the order puts her name to the sentence, and pays for what was taken. They make it cheaper to obey them than to hate them."],
   ] : [
     [null, 'The gibbet on the rise is empty. Someone from Ashby has buried the Veyrian at its foot, and put up a stone, and not written anything on it.'],
   ],
@@ -214,7 +202,6 @@ const PLACES = {
     s >= 3 && found.valeFarms === 4 ? [null, "Every farm in the vale is standing. Somebody has hung a Mist pennant over the alehouse door, and the old soldiers are arguing about whose idea it was."] : null,
     [null, "The alehouse hearth is laid on three blue stones, worn hollow. They came up when Ashby dug its pond, and nobody would use them for less than the fire."],
     [null, "Across the lane a widow hangs her husband's good coat on the door, the vale way, for whoever needs it."],
-    s >= 2 ? ['ansel', 'Ashby holds a cheese fair at midsummer. The prize is a cheese. It has been the same cheese for six years, and nobody will say how.'] : null,
   ],
 };
 PLACES['hamlet-east'].counts = true; // Wennick hears about the bands

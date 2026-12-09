@@ -224,7 +224,22 @@ Every beat fired: the map was bought (60 coin), the cog was shown, Tansy joined,
 
 **What the run shows:**
 - **The adventure costs about 65 pages for 4 choices.** The join alone is 13–14 pages: the wheel scene, the join, her crew's promise. That is the scene most worth cutting.
-  - **Cut (2026-12-09):** the join is now 5 pages before the level-ups: the wheel in 2 (or Maud in 2), the card and muster note in 2, and one combined note for the Boathook, the water-road and the crew. Before, it was about 11. The meeting before the choice is still 8 pages.
+  - **Cut (2026-12-09):** the join is now 5 pages before the level-ups: the wheel in 2 (or Maud in 2), the card and muster note in 2, and one combined note for the Boathook, the water-road and the crew. Before, it was about 11. The meeting before the choice went from 8 pages to 5 with Maud, or 3 without her. Cut: the lineage of lock-keepers (her grandmother's story now lives only in the camp talk) and the 'married my cousin's man's brother' joke.
+  - The lock-house intro went from 7 pages to 3: the door, the stair that's deeper than the cliff, the water running uphill, and Garran. Cut: the counted steps, the mortarless joints (still visible in the painting), and Wren's oiled lamp-hook (the boot-prints in the silt still say somebody has been here).
+  - **Every other scene was cut too:**
+
+    | Scene | Pages before | Pages after | Cut |
+    |---|---|---|---|
+    | Pedlar | 6 | 3 | the inventory on the barrel; the ink joke |
+    | Buying the map | 5 | 2 | Wren and Maud's exchange about the cliff |
+    | Dav's wheel | 6 | 3 | the mill guess; "heavier than bronze should be" |
+    | Oswy's bell | 6 | 2 | the smugglers' better road |
+    | Maud reads the prints | 2+ | 1 | |
+    | Sealed room (with the lantern) | 5 | 2 | Wren's lamp-hook line |
+    | Second lock (with the key) | 9 | 4 | "my grandmother would have given her other leg" |
+    | Second lock (no key) | 4 | 3 | |
+
+    Every scene is now 1–4 pages, except the 5-page meeting. The map marks, the item notes and the forty-one teeth are all kept.
 - **The crew don't make Greywater faster.** The battle ran 15 turns against 12. They're company, not a shortcut. Whether that feels like a reward is a question for a person.
 - **Tansy is fielded only twice.** The muster keeps choosing the same six people.
 - **Fixed:** going back into the lock-house repeated its 7-page intro, because the intro was read before the visit was counted.

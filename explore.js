@@ -112,8 +112,6 @@ export function visit(id, save, fate) {
 /** the hill shrine has a goat on its roof, until somebody follows it */
 export const goatLines = (c) => (c.found.goat ? [] : [
   [null, 'A goat with a brass bell is standing on the shrine roof. It looks at the company the way the reeve of Wennick looks at a tax.'],
-  ['wren', 'Whose goat is that?'],
-  ['maud', "Nobody's. There's been a goat on this shrine since before my mother. Might be the same one."],
   [null, 'The goat jumps down, walks straight at the mountain, and up it, by a track nobody can see until it is standing on it.'],
   ['garran', "...I've walked past this shrine forty times."],
   ['wren', 'Then the goat thinks less of you than it does of me.'],
@@ -171,10 +169,9 @@ const HIDDEN = {
     [null, "The Hill of Lost Hats. Wren's hood has gone already. Somebody else needed it. The black cap at the top is still there. Its ribbon has been changed."],
   ] : [
     [null, "A bare hill where the wind turns round twice before it goes anywhere. Caught in the heather all over it are hats: straw hats, felt hats, a bishop's mitre, a helmet with a plume, a baby's bonnet."],
-    [null, "One hat isn't lost: at the very top, the hill has grown round a cap of black copper with a crest like a pole, and a red ribbon tied on it. The hill is too round to be a hill. The old paved road bends all the way round it rather than cut into it."],
+    [null, "At the very top the hill has grown round a cap of black copper with a crest like a pole. The hill is too round to be a hill; the old road bends all the way round it."],
     ['maud', "Every hat the wind ever took in the march ends up here. My father's is up there somewhere. Brown, with a hole in it."],
-    ['ansel', 'There is a rule. You may take one, if you leave one.'],
-    [null, 'Garran thinks about it, and leaves nothing and takes nothing. Wren leaves her hood and takes a straw hat with a blue ribbon. It fits as if it had been waiting for her.'],
+    [null, 'The rule is, you take one if you leave one. Wren leaves her hood and takes a straw hat with a blue ribbon. It fits as if it had been waiting for her.'],
     w.has('corlis') ? ['corlis', "I know a man in Greywater who'd sell this whole hill back to the march, one hat at a time."] : null,
   ]),
   // the lantern's treasure: a lamp-crowned staff in a cave nobody without the lantern could find. (The staff itself is

@@ -191,8 +191,7 @@ export const GIFTS = [
     [null, 'Tamsin takes a rubbing of both boards, one over the other, on the same sheet.']] },
   { id: 'cloak', place: 'hamlet-vale', when: (c) => c.s >= 2 && c.w.has('tamsin'), record: 'cloak', lines: [
     [null, 'On the alehouse wall hangs a cloak nobody wears: dark blue, very fine, worn through at one shoulder as if something heavy had been carried in it.'],
-    [null, '"Eleven winters back," says the widow, "an old man in court shoes took my Tam\'s coat off the door in the snow, and left that. Fair trade, I call it."'],
-    [null, 'The two old soldiers at once disagree. A priest. A pedlar. "A ghost," says the widow. They were all there.'],
+    [null, '"Eleven winters back," says the widow, "an old man in court shoes took my Tam\'s coat off the door in the snow, and left that."'],
     ['tamsin', "That's royal weave. Made for a queen, and carried a long way by someone who wasn't one."]] },
   { id: 'sovereign', place: 'hamlet-coast', when: (c) => c.s >= 2 && c.w.has('tamsin'), item: 'sovereign', lines: [
     ['tamsin', "The name on that blue boat. It isn't a name nobody can read. It's Mornish: a moneychanger's script. 'The Honest Weight'."],
@@ -201,10 +200,7 @@ export const GIFTS = [
     ['maud', "Eleven years it's lain there. The Point repaints that boat every spring."]] },
   { id: 'mercy', place: 'gibbet', when: (c) => c.s >= 2, item: 'mercy', lines: [
     [null, "At the foot of the post, as Veyrian law requires, the hanged man's sword is driven into the ground, so nobody may say Veyr kept it."],
-    ['wren', "It's blunt at the point."],
-    ['garran', "It's meant to be. A Veyrian mercy. Old law: a man who turns his back has lost his honour, not his life. It wounds. It never kills."],
-    ['wren', 'And they hang their looters over it.'],
-    ['garran', 'Laws change. Smiths don\'t.'],
+    ['garran', "Blunt at the point. A Veyrian mercy: it wounds, it never kills. And they hang their looters over it. Laws change. Smiths don't."],
     [null, '(A blade that never strikes the killing blow: a foe it would kill is left at 1 HP instead.)']] },
   // the Lamplighter's Lantern's treasure (explore.js): a staff that heals from three tiles away
   { id: 'longlight', place: 'lampcave', when: () => true, item: 'longlight', lines: [] },
@@ -217,11 +213,8 @@ export const GIFTS = [
   // the twelfth pass: discoveries that change the battle. The Imperial Survey changes where the company can begin one
   // (game.js SURVEY); the Old Marching Horn calls whoever the company was kind to on the road (game.js FRIENDS)
   { id: 'survey', place: 'hand', when: (c) => c.s >= 1, record: 'survey', lines: [
-    [null, "In the palm of the stone hand, under the leaves, a bronze tube, capped and sealed, as if the hand had been holding it out all along."],
-    [null, 'Inside, a map on vellum: roads, fortresses and mile-stones, all of the march, none of it in any shape the march has now.'],
-    ['garran', "An imperial survey. The old army drew these for marching, not for lords. Look: a road along the sea under Greywater's cliff. And one up to the watchtower over Crownfall."],
-    ['wren', "Nobody uses them?"],
-    ['garran', "Nobody remembers them. Which is the next best thing to a road of your own."],
+    [null, "In the palm of the stone hand, under the leaves, a sealed bronze tube. Inside, a map on vellum of the whole march, none of it in any shape the march has now."],
+    ['garran', "An imperial survey. A road along the sea under Greywater's cliff; one up to the watchtower over Crownfall. Nobody remembers them, which is the next best thing to a road of your own."],
     [null, '(Where a battle has a surveyed road, the company can march in by it: some of them start somewhere the enemy is not watching.)'],
   ] },
   { id: 'horn', place: 'hollowmarch', item: 'horn', when: (c) => c.s >= 1 && (c.fate('b1') === 'fed' || c.fate('b3') === 'spared' || (c.fate('b5') === 'beaten' && !c.found.cartLost) || c.fate('b6') === 'sent'), lines: [

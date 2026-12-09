@@ -14,7 +14,7 @@ export const VALE = {
   goal: "Hold out until the King's Star sets (survive 14 turns), or fell Princess Seraphine, or wound her: once she is losing she will come to meet Wren, and Wren can talk to her from two tiles away. If any Veyrian holds your castle through a whole phase, the vale is lost. Villages pay for your own reinforcements.",
   intro: [
     [null, "Crownfall Vale, the old border between Avarre and Veyr. The King's Star is bright enough now to cast shadows at noon."],
-    [null, "Under a flag of truce, at the fallen head of Crownfall, the princess of Veyr comes to meet the captain of Hollowmarch. She brings two guards. Wren brings Garran and Tamsin."],
+    [null, "Under a flag of truce, at the fallen head of Crownfall, the princess of Veyr comes to meet the captain of Hollowmarch."],
     ['seraphine', "You're the one the march calls Wren. You broke Odo Brask, and took Greywater with farmers. I wanted to see you."],
     ['wren', "You've seen me. Take your army home."],
     ['seraphine', "In twelve years without a king, Avarran lords have crossed this border forty-one times. I have the name of every Veyrian village they burned. You have one march."],
@@ -23,14 +23,12 @@ export const VALE = {
     ['seraphine', "My father's Chancellor taught me to keep that list. Morvane. He says a realm that cannot stop burning should be asked, once, what it wants, and then held to the answer."],
     ['wren', 'Held by whom?'],
     ['seraphine', "...Keep your march, then. Veyr will hold this vale while the King's Star is up, so that no Avarran with a crown reaches the capital under it. We pay for what we take."],
-    ['garran', 'The shepherds say so. It frightens them.'],
     ['seraphine', "...Who cuts your hair?"],
     ['wren', "Maud. With the shears she uses on the sheep."],
     ['seraphine', 'Of course she does.'],
     ['tamsin', 'Wren. Look at her hand.'],
     [null, "A silver mark on the back of the princess's left hand. The same as the one on Wren's."],
     ['seraphine', "Whatever you think you see, don't. Not here, in front of my soldiers. Hold the vale if you can."],
-    [null, 'She pulls her glove on and walks back to her lines without looking round.'],
     ['garran', "We hold till the Star sets. Their mages draw on it, and when it goes down they go home. Hold the villages: they pay for soldiers."],
     ['tamsin', "Or thin her guard and go and talk to her. She came to talk once. People who do that usually mean to again."],
   ],
@@ -145,24 +143,19 @@ export const VALE = {
 export const RIDERS = {
   warn: [
     [null, 'On the castle road, Corlis catches Garran by the stirrup.'],
-    ['corlis', "Vantry's household horse never came back through the gate. Twenty riders. They went up the shepherds' road, into Crownfall."],
-    ['garran', "Riders without a lord go home. We march together, on the vale road."],
-    ['corlis', "I rode with Brask. I know where riders without a lord go."],
-    ['garran', "You rode with Brask. That's why I'll not split the company on your word."],
+    ['corlis', "Vantry's household horse never came back through the gate. Twenty riders, up the shepherds' road into Crownfall. I rode with Brask. I know where riders without a lord go."],
+    ['garran', "Riders without a lord go home. And you rode with Brask: that's why I'll not split the company on your word."],
   ],
   // the morning of the parley: nobody on the company's side says anything about it
   smoke: [
     [null, "At the head of the vale, where the shepherds' road comes over, a thin smoke stands straight up in the still air."],
     ['corlis', '...The upper folds.'],
-    [null, 'Garran looks at it for a long time, and says nothing.'],
   ],
   // the road home, straight after the battle: he goes up to see, and comes back, and owns it
   own: [
     [null, 'The road off the vale, the morning after. Garran rode up to the upper folds alone at first light. He has only just caught up.'],
     ['garran', "Corlis. Nine of them. Vantry's horse, the night before the parley, as you said. They took the flock and fired the folds with the shepherds inside."],
     ['corlis', "...You didn't have to go and count."],
-    ['garran', "I did. I never doubted your report. I doubted the rag you used to wear. Thirty years I've known a soldier by his colours. It was the one rule the old king left me that still worked."],
-    ['corlis', "It worked on me. I'd have said the same."],
-    ['garran', "Then it's a bad rule, and nine shepherds paid for it, not me. Take the first watch. When you say riders, this company rides."],
+    ['garran', "I did. I never doubted your report; I doubted the rag you used to wear. It's a bad rule, and nine shepherds paid for it, not me. When you say riders, this company rides."],
   ],
 };

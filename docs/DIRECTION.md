@@ -1544,3 +1544,14 @@ The director accepted the recommendations in docs/ADVENTURE_REVIEW.md:
 
 The lock-keepers' fight, re-simulated at level 2, was won 36 of 36. Only the tactician style lost anyone (0.9 on average). That is accepted as easy for an optional fight that players can avoid by talking.
 
+
+### Cutting excessive scenes (2026-12-09)
+
+The director asked for excessive scenes to be cut across the game, after the same was done for Lock-Keeper's Key. One pass was made over every scene of 10 or more pages in a full `mixed` campaign, cutting exchanges that repeat a beat. Level-up and reward panels were not touched.
+- **Kept:** every plot beat, item and record note, battle hint, and canon fact.
+- **Scenes cut:** the hearing, the Greywater and Crownfall parleys, Garran's revelation, the farewell, Wennick and Odile, the hat hill and Kit, the Sunken Hand and the survey, Ashby and the cloak, the gibbet and the Veyrian Mercy, the Spine checkpoint, the goat, Dunmore's join, Corlis's riders and Garran's apology.
+- **Removed outright:** Garran's "Lord Aubric would have fined them both" exchange at the hearing; the Ashby cheese fair; Kit's "we pay in stew and wounds".
+
+**Result** (seed 1, with the adventure): 1,025 → 977 pages. The campaign still completes with 0 forced wins and no errors.
+
+The longest stretch without a choice is still 103 pages. That stretch is the simulated player examining all 12 things in the city with no name, which a player opts into one at a time; it is not a scene.

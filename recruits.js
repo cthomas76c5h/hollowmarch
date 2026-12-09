@@ -58,21 +58,17 @@ export const MEETINGS = {
     ['Kit Sallow', "Don't mind me. Salvage. People tuck a coin in the hatband for luck, then the wind takes the hat, and then I take the luck. It's a whole economy."],
     c.w.has('maud') ? ['maud', "The third one down. Brown, with a hole in it. That's my father's."] : ['wren', "Those aren't yours."],
     c.w.has('maud') ? ['Kit Sallow', "...Is it? (He takes it off and holds it out to her, brim first, very properly.) Then the hole's from a heron. I'd put money on a heron."] : ['Kit Sallow', "Nothing on this hill is anybody's. That's the beauty of it."],
-    ['Kit Sallow', "You're the Hollowmarch lot. The ones who feed deserters. I heard you pay in stew."],
-    c.w.has('garran') ? ['garran', 'We pay in stew and wounds.'] : ['wren', 'And wounds.'],
-    ['Kit Sallow', "I've had both. The stew's better. Kit Sallow: I find things. Locks, mostly. I'd like to see what's past Greywater, and not on my own."],
+    ['Kit Sallow', "Kit Sallow. I find things: locks, mostly. I'd like to see what's past Greywater, and not on my own."],
     [null, 'Kit Sallow comes down the hill with the company. He keeps three of the hats.'],
   ],
   odile: (c) => [
     [null, "Behind the reeve's house a woman in a hat stuck all over with dried flowers is lying on her front in the road, looking at a wall through a lens."],
     ['Odile Pennywort', "Don't step there. No. There. That's crottle. It's been growing on that stone since before your grandmother's grandmother, a finger's width every fifty years. It's the only honest calendar in the march."],
-    c.w.has('ansel') ? ['ansel', 'You are the herbalist the reeve spoke of.'] : ['wren', "You're the herbalist."],
-    ['Odile Pennywort', "Herbs are what I do for money. Lichen is what I do for love. Hold this jar. Don't open it."],
+    ['Odile Pennywort', "Herbs are what I do for money. Lichen is what I do for love. Hold this jar."],
     ['wren', "We're going to Greywater. There'll be fighting."],
     ['Odile Pennywort', "There's a lichen on the Greywater wall that grows in rings round the arrow-slits, from three hundred years of archers' breath. Get me to that wall and I'll keep your people breathing."],
     c.w.has('garran') ? ['garran', 'And if the wall comes down?'] : ['wren', 'And if the wall comes down?'],
     ['Odile Pennywort', 'Then I shall draw very quickly.'],
-    [null, 'She mends people the way she looks at walls: slowly, closely, and with great interest.'],
   ],
   /** if the company never went to Wennick while she was there: what Wennick says after */
   odileGone: () => [
@@ -80,7 +76,6 @@ export const MEETINGS = {
   ],
   dunmore: () => [
     [null, "In Greywater's yard, Captain Dunmore is unbuckling Vantry's colours from her shoulder. She folds them in three, very neatly, and leaves them on the mounting block."],
-    ['Captain Edda Dunmore', "Eleven years I drew Greywater's pay. Vantry's money ran out the day he put that crown on. After that it was only his."],
     ['tamsin', "You lowered the bridge before I'd finished the argument."],
     ['Captain Edda Dunmore', "You'd made it well enough. I'd been making it to myself since spring. I'm a soldier, Hale. I want somebody to soldier for who isn't lying to me about why."],
     ['garran', 'We may lie to you yet. Not about why.'],
@@ -90,8 +85,7 @@ export const MEETINGS = {
   dunmoreLate: () => [
     [null, "In Greywater's yard, Captain Dunmore is unbuckling Vantry's colours from her shoulder. She folds them in three, very neatly, and leaves them on the mounting block."],
     ['tamsin', "The gate was already open when I asked you. You could have walked away with your pay."],
-    ['Captain Edda Dunmore', "That's why it counts, Hale. Nobody's ever asked me when it didn't matter what I said."],
-    ['Captain Edda Dunmore', "I'm a soldier. I want somebody to soldier for who isn't lying to me about why."],
+    ['Captain Edda Dunmore', "That's why it counts, Hale. I'm a soldier. I want somebody to soldier for who isn't lying to me about why."],
     ['garran', 'We may lie to you yet. Not about why.'],
     ['Captain Edda Dunmore', "That's better terms than I had."],
   ],
