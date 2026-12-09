@@ -47,7 +47,8 @@ export function join(save, name) {
   if (save.joined[name] || !BY_NAME[name]) return [];
   save.joined[name] = Object.keys(save.joined).length + 1;
   const { spec } = BY_NAME[name];
-  return [{ joined: { name, cls: spec.cls, level: spec.level, art: ART[name] } }, [null, '(Who goes into each battle is chosen before it.)']];
+  // the muster tip, once: with the first recruit
+  return [{ joined: { name, cls: spec.cls, level: spec.level, art: ART[name] } }, ...(save.joined[name] === 1 ? [[null, '(Who goes into each battle is chosen before it.)']] : [])];
 }
 
 // ---------------------------------------------------------------- how each one joins
@@ -75,7 +76,7 @@ export const MEETINGS = {
     [null, 'The reeve says the lichen woman went south with a carter the week Greywater fell. "To see a wall," he says. "She said you\'d know which."'],
   ],
   dunmore: () => [
-    [null, "In Greywater's yard, Captain Dunmore is unbuckling Vantry's colours from her shoulder. She folds them in three, very neatly, and leaves them on the mounting block."],
+    [null, "In Greywater's yard, Captain Dunmore folds Vantry's colours in three and leaves them on the mounting block."],
     ['tamsin', "You lowered the bridge before I'd finished the argument."],
     ['Captain Edda Dunmore', "You'd made it well enough. I'd been making it to myself since spring. I'm a soldier, Hale. I want somebody to soldier for who isn't lying to me about why."],
     ['garran', 'We may lie to you yet. Not about why.'],
@@ -83,7 +84,7 @@ export const MEETINGS = {
   ],
   /** won over after the castle was already open (the sluice, or Vantry's sortie): she changed sides when it cost her nothing to stay put */
   dunmoreLate: () => [
-    [null, "In Greywater's yard, Captain Dunmore is unbuckling Vantry's colours from her shoulder. She folds them in three, very neatly, and leaves them on the mounting block."],
+    [null, "In Greywater's yard, Captain Dunmore folds Vantry's colours in three and leaves them on the mounting block."],
     ['tamsin', "The gate was already open when I asked you. You could have walked away with your pay."],
     ['Captain Edda Dunmore', "That's why it counts, Hale. I'm a soldier. I want somebody to soldier for who isn't lying to me about why."],
     ['garran', 'We may lie to you yet. Not about why.'],

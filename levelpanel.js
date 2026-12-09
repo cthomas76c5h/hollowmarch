@@ -24,9 +24,12 @@ function rowsOf(pg) {
   return rows;
 }
 
-/** how many rises have ticked in by time t (ms), and whether the page is finished animating */
+/** the most people one shared page lists: the rest go on the next */
+export const GROUP = 6;
+/** how many rises have ticked in by time t (ms), and whether the page is finished animating (on a shared page, a
+ *  rise is a person: each row lands on its own beat) */
 export function progress(pg, t) {
-  const ups = rowsOf(pg).filter((r) => r.to > r.from).length;
+  const ups = pg.levels ? pg.levels.length : rowsOf(pg).filter((r) => r.to > r.from).length;
   const n = Math.max(0, Math.min(ups, Math.floor((t - LEAD) / TICK) + 1));
   return { n, ups, settled: t >= LEAD + ups * TICK + 300 };
 }
@@ -36,7 +39,7 @@ export function sound(pg, t0, t1) {
   const { ups } = progress(pg, t1), before = progress(pg, t0).n, now = progress(pg, t1).n;
   for (let k = before; k < now; k++) sfx.play('stat-up', { pitch: 1 + k * 0.12 });
   const end = LEAD + ups * TICK;
-  if (t0 < end && t1 >= end) sfx.play(pg.promotion ? 'promote' : greatLevel(pg.levelup.gains) ? 'great-level' : 'level');
+  if (t0 < end && t1 >= end) sfx.play(pg.promotion ? 'promote' : (pg.levels ? pg.levels.some((L) => greatLevel(L.gains)) : greatLevel(pg.levelup.gains)) ? 'great-level' : 'level');
 }
 
 /** words broken into lines no wider than w pixels */
@@ -56,12 +59,14 @@ export function describe(pg) {
 
 /** draw a page at time t (ms since it opened) */
 export function drawPanel(ctx, pg, t, now) {
+  if (pg.levels) { drawGroup(ctx, pg, t, now); return; }
   const promo = !!pg.promotion, rows = rowsOf(pg), { n, settled } = progress(pg, t);
   const p = new HM.Pix(320, 180);
   ctx.fillStyle = HM.P.K; ctx.globalAlpha = 0.55; ctx.fillRect(0, 0, 320, 180); ctx.globalAlpha = 1;
   // the panel rises into place
   const rise = Math.max(0, 1 - t / 220), X = promo ? 30 : 40, Y = (promo ? 26 : 38) + Math.round(rise * 24), W = promo ? 260 : 240, H = promo ? 128 : 100;
   HM.panel(p, X, Y, W, H, { seal: promo });
+  if (pg.title) { const tw = HM.textWidth(pg.title), tx = Math.max(4, 160 - (tw >> 1)); p.rect(tx - 4, Y - 15, tw + 8, 12, 'K'); HM.text(p, pg.title, tx, Y - 13, 'w'); } // the experience that brought it
   const name = promo ? pg.promotion.name : pg.levelup.name;
   HM.text(p, SHORT(name), X + 10, Y + 8, 'K');
   if (promo) {
@@ -131,4 +136,39 @@ function drawHero(ctx, P, t, now, x, y, ring) {
     ctx.globalAlpha = 1 - k; ctx.fillStyle = HM.P.F; ctx.fillRect(Math.round(mx), Math.round(my), 1, 1);
   }
   ctx.globalAlpha = 1;
+}
+
+/** the company's level-ups on one page: a row each, landing in turn, each with its figure, its new level and its gains */
+function drawGroup(ctx, pg, t, now) {
+  const { n, settled } = progress(pg, t), L = pg.levels, ROW = 24;
+  const p = new HM.Pix(320, 180);
+  ctx.fillStyle = HM.P.K; ctx.globalAlpha = 0.55; ctx.fillRect(0, 0, 320, 180); ctx.globalAlpha = 1;
+  const W = 260, H = 24 + L.length * ROW, X = 30, Y = Math.max(4, ((180 - H) >> 1) + Math.round(Math.max(0, 1 - t / 220) * 24));
+  HM.panel(p, X, Y, W, H);
+  const head = [pg.title, pg.title && pg.title.replace(/ each\.?$/, ''), 'The company grows'].find((h) => h && HM.textWidth(h) <= W - 20);
+  HM.text(p, head, X + 10, Y + 7, 'K');
+  p.hline(X + 8, X + W - 9, Y + 17, 'x');
+  const at = [];
+  L.forEach((u, j) => {
+    const y = Y + 22 + j * ROW, landed = j < n, fresh = landed && t - LEAD - j * TICK < 260;
+    at.push([u, y, landed]);
+    const great = landed && greatLevel(u.gains), ty = y + 9;
+    if (j) p.hline(X + 28, X + W - 12, y, 'v');
+    HM.text(p, SHORT(u.name), X + 30, ty, landed ? 'K' : 'k');
+    HM.text(p, landed ? `level ${u.level}${great ? '!' : ''}` : `level ${u.level - 1}`, X + 92, ty - (fresh ? 1 : 0), great ? (Math.floor(now / 160) % 2 ? 'Y' : 'F') : landed ? 'K' : 'x', great ? 'K' : undefined);
+    if (landed) {
+      const gs = Object.entries(u.gains || {}).filter(([, v]) => v > 0), room = X + W - 10 - (X + 146);
+      const g = [gs.map(([k, v]) => `${LABEL[k]} +${v}`).join('  '), gs.map(([k, v]) => `${LABEL[k]} +${v}`).join(' '), gs.map(([k, v]) => `${LABEL[k]}+${v}`).join(' ')].find((x) => HM.textWidth(x) <= room) || gs.map(([k]) => LABEL[k]).join(' ');
+      HM.text(p, g, X + 146, ty, 'Y', 'K');
+    }
+  });
+  if (settled && Math.floor(now / 350) % 2) p.stamp(['KKKKK', '.KwK.', '..K..'], X + W - 16, Y + H - 11);
+  p.draw(ctx, 0, 0);
+  // each one's figure at the head of their row, lit as their level lands
+  for (const [u, y, landed] of at) {
+    const { frames } = spriteOf({ name: u.name, side: 'blue', cls: u.cls, look: u.look }); if (!frames) continue;
+    const f = frames[landed ? Math.floor(now / 420) % frames.length : 0], w = f[0].length, h = f.length, q = new HM.Pix(w, h); q.stamp(f, 0, 0);
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h; q.draw(cv.getContext('2d'), 0, 0);
+    ctx.globalAlpha = landed ? 1 : 0.45; ctx.imageSmoothingEnabled = false; ctx.drawImage(cv, X + 6, y + ROW - h); ctx.globalAlpha = 1;
+  }
 }

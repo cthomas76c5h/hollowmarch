@@ -215,7 +215,7 @@ const LINES = {
 const BATTLES = {
   smoke: { field: 'ford', march: 'march on the fords', after: [[null, 'The fords are held. The road south is open.'], [null, "Odo's strongbox is full of bright new coin, still sharp at the edges. Greywater coin: Vantry has been paying the Pennants to hold the fords."], [null, 'The company turns for home at dusk, carrying its wounded.']] },
   greywater: { field: 'greywater', march: 'lay siege to greywater', after: [[null, 'Greywater has fallen. The Spine checkpoint stands unguarded, and beyond it, Crownfall vale.']] },
-  crownfall: { field: 'crownfall', march: 'hold the vale', after: [[null, "Crownfall is held. The violet banners are gone over the border, and the King's Star stands a little higher every night."], [null, 'The company has one more night in Hollowmarch before the road to the capital.']] },
+  crownfall: { field: 'crownfall', march: 'hold the vale', after: [[null, "Crownfall is held. The violet banners are gone over the border, and the King's Star stands a little higher every night. One more night in Hollowmarch, then the road to the capital."]] },
 };
 const places = {
   band: (b) => startBand(b),
@@ -390,7 +390,8 @@ const statsOf = (sp) => (sp.maxhp != null ? { ...Object.fromEntries(E.STATS.map(
 const sharers = (list) => list.filter((sp) => sp.name && !sp.guest && !lost(save, sp.name)).map((sp) => ({ name: sp.name, cls: sp.cls, look: sp.look, level: sp.level, stats: statsOf(sp) }));
 /** coin: what a victory pays (the quartermaster's only currency; nothing repeatable pays it) */
 const CHAPTER_COIN = { hollowwood: [300, "the torch-captain's purse"], smoke: [400, "Odo's strongbox"], greywater: [800, "Vantry's treasury, in the old coin"], crownfall: [500, "the Veyrian paymaster's chest"] };
-function earn(n, from) { save.coin = (save.coin || 0) + n; return [[null, `(+${n} coin, from ${from}. The quartermaster in Hollowmarch will take it.)`]]; }
+/** coin won; where to spend it is said once, with the first purse */
+function earn(n, from) { save.coin = (save.coin || 0) + n; const f = (save.found = save.found || {}), first = !f.qmHint; f.qmHint = 1; return [[null, `(+${n} coin, from ${from}.${first ? ' The quartermaster in Hollowmarch will take it.' : ''})`]]; }
 const chapterCoin = (id) => (CHAPTER_COIN[id] ? earn(...CHAPTER_COIN[id]) : []);
 const CHAPTER_SHARE = { cassiel: 'Everyone who went up to the vault', harbour: 'Everyone who held the harbour chain', hollowway: 'Everyone who walked the way west', hollowwood: 'Everyone who stood with the village', smoke: 'Everyone who held the fords', greywater: 'Everyone who took Greywater', crownfall: 'Everyone who held the vale' };
 /** a chapter won: everyone it deployed shares in it, fallen or not (after remember(), which writes their levels) */

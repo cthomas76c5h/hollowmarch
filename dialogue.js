@@ -3,7 +3,7 @@
 import { CAST } from './rules/campaign.js';
 import * as E from './rules/engine.js';
 import { NAMED } from './sprites.js';
-import { drawPanel, progress, sound, describe } from './levelpanel.js';
+import { drawPanel, progress, sound, describe, GROUP } from './levelpanel.js';
 
 const HM = window.HM;
 const COL = { blue: 'T', red: 'R' };
@@ -37,6 +37,8 @@ export const ABSENT = new Set();
 export function setAbsent(keys) { ABSENT.clear(); for (const k of keys) ABSENT.add(k); }
 
 /** a reward notice: narration in brackets, or what went into the packs */
+/** an experience line, alone on its page: it can title the level-ups that follow it */
+const EXP = /^\([^()]*: \+\d+ experience each\.\)$/;
 const RECEIVED = /^Received: (.*)\. \(In the packs\.\)$/;
 const isNotice = (l) => Array.isArray(l) && !l[0] && (/^\(.*\)$/.test(l[1]) || RECEIVED.test(l[1]) || /, into the packs\.$/.test(l[1]));
 /** Consecutive notices share pages instead of taking one each, and what was received is one list
@@ -61,22 +63,35 @@ export class Dialogue {
   /** scene: the narration sits low, in a band under the picture, so the people in the scene stay in view */
   constructor(lines, { dim = 0.45, scene = false } = {}) {
     this.pages = [];
-    for (const line of packNotices(lines)) {
+    const all = packNotices(lines);
+    let last = null; // the text page(s) just pushed: { text, start, end }
+    for (let j = 0; j < all.length; j++) {
+      const line = all[j];
       if (!Array.isArray(line)) {
-        if (line && (line.levelup || line.promotion)) this.pages.push({ ...line, who: null, lines: [describe(line)] });
+        // two or more level-ups in a row (the whole company, after a battle) share one page: a row each (levelpanel.js GROUP)
+        if (line && line.levelup && all[j + 1] && all[j + 1].levelup) {
+          const run = []; while (all[j] && all[j].levelup) run.push(all[j++].levelup); j--;
+          // the experience line just before ("(Everyone who took Greywater: +50 experience each.)") becomes the page's title
+          let title = null;
+          if (last && last.end === this.pages.length && EXP.test(last.text)) { title = last.text.slice(1, -1); this.pages.length = last.start; }
+          for (let k = 0; k < run.length; k += GROUP) { const levels = run.slice(k, k + GROUP); this.pages.push({ levels, title, who: null, lines: [[title, ...levels.map((L) => describe({ levelup: L }))].filter(Boolean).join(' ')] }); }
+        } else if (line && line.levelup && last && last.end === this.pages.length && EXP.test(last.text)) { // one level-up: the experience line rides on its panel
+          const title = last.text.slice(1, -1); this.pages.length = last.start; this.pages.push({ ...line, title, who: null, lines: [`${title} ${describe(line)}`] });
+        } else if (line && (line.levelup || line.promotion)) this.pages.push({ ...line, who: null, lines: [describe(line)] });
         else if (line && line.joined) this.pages.push({ ...line, who: null, lines: [`${line.joined.name} joins the company.`] });
         continue;
       }
       const [who, text] = line;
       if (who && ABSENT.has(who)) continue;
-      const ls = wrap(text, who ? 286 : 280);
+      const ls = wrap(text, who ? 286 : 280), start = this.pages.length;
       for (let i = 0; i < ls.length; i += 2) this.pages.push({ who, lines: ls.slice(i, i + 2) });
+      last = { text, start, end: this.pages.length };
     }
     this.i = 0; this.t = 0; this.done = !this.pages.length; this.dim = dim; this.scene = scene;
   }
   get page() { return this.pages[this.i]; }
   get chars() { return this.page.lines.join('').length; }
-  get panel() { const pg = this.page; return pg && (pg.levelup || pg.promotion) ? pg : null; }
+  get panel() { const pg = this.page; return pg && (pg.levelup || pg.promotion || pg.levels) ? pg : null; }
   update(dt) { const t0 = this.t; this.t += dt; if (this.panel && !this.done) sound(this.panel, t0, this.t); }
   confirm() {
     if (this.done) return;

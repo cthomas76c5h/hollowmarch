@@ -19,7 +19,7 @@ export const SIEGE = {
   turnLimit: 30, // a shut gate costs time: six more turns than the open-field chapter had
   goal: "Fell Lord Mercer Vantry, or hold his keep through a whole enemy phase. The drawbridge is up: open the sluice by the sea, win over the captain at the bridge foot (Tamsin), or wait for Vantry to come out. Within 2 tiles of Vantry his soldiers are paid, and fight harder (a coin over their heads): draw them off him. From the third turn it rains: the low fields south of the road go to mud, and bows hit less often, theirs and yours.",
   intro: [
-    [null, 'Greywater, in the rain. The drawbridge is up, and the moat is the width of a river.'],
+    [null, 'It is raining. The drawbridge is up, and the moat is the width of a river.'],
     ['maud', "There's an old sluice on the sea wall. My cousin's man says the moat used to drain out through it."],
     ['tamsin', "And the captain at the bridge foot is Edda Dunmore, Old Guard, paid in Vantry's coin. I wonder if she's ever turned one over."],
     ['garran', "His men crowd round him like gulls round a herring boat. Near him, they're paid. Away from him, they're men in the rain."],
@@ -44,7 +44,7 @@ export const SIEGE = {
   ],
   countingAfter: {
     saved: [[null, "Pim Asher hands Tamsin the rolls of Greywater, every tenant's name and every coin taken. The tenants come up to the counting-house all evening, to hear their own names read out."]],
-    burned: [[null, "The counting-house is a shell. The tenants stand around it in the rain. What Vantry took from whom is ash now, and every one of them is sure it was more."]],
+    burned: [[null, "The counting-house is a shell. What Vantry took from whom is ash now, and every tenant is sure it was more."]],
   },
   // the captain at the bridge foot (the red army's ninth, campaign.js): Old Guard, paid in melted kings
   turncoat: { cls: 'duelist', name: 'Captain Edda Dunmore', look: 'vantry', items: ['sword', 'javelin'], boost: { hp: 3, skl: 2 },
@@ -71,7 +71,7 @@ export const SIEGE = {
   /** how the company got in, from the battle's shifts (first one wins): 'sluice' | 'turncoat' | 'sortie' */
   how: (shifts) => shifts.find((id) => ['sluice', 'turncoat', 'postern', 'sortie'].includes(id)) || 'sortie',
   after: {
-    sluice: [[null, "They'll tell it in the march as the day Hollowmarch walked through Vantry's moat. Most of the company is still getting the mud out of its boots."]],
+    sluice: [[null, "They'll tell it in the march as the day Hollowmarch walked through Vantry's moat."]],
     turncoat: [[null, "Captain Dunmore stands apart from both armies with Vantry's coin in her open hand. Neither army is sure yet what to call her."]],
     postern: [[null, "Greywater cannot work out how Hollowmarch got into the courtyard. Vantry's steward swears the postern was bricked up in his grandfather's time. It was. Badly."]],
     sortie: [[null, 'Vantry opened his own gate in the end. Garran says most sieges end that way: somebody inside gets tired of waiting.']],

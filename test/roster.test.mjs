@@ -77,7 +77,8 @@ test('recruits join once, in order, and are playable specs', () => {
   const save = {};
   const card = join(save, 'Odile Pennywort');
   assert.deepEqual(card[0], { joined: { name: 'Odile Pennywort', cls: 'mender', level: 2, art: 'odile' } }, 'a card with her figure');
-  assert.equal(join(save, 'Kit Sallow').length, 2);
+  assert.equal(card.length, 2, 'the first recruit brings the muster tip');
+  assert.equal(join(save, 'Kit Sallow').length, 1, 'later recruits: the card alone');
   assert.equal(join(save, 'Kit Sallow').length, 0, 'once');
   assert.equal(join(save, 'Nobody').length, 0);
   assert.ok(hasJoined(save, 'Kit Sallow') && !hasJoined(save, 'Captain Edda Dunmore'));

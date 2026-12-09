@@ -176,8 +176,6 @@ const BATTLE = [
     [null, 'After the fight. Wren is cleaning her blade more carefully than it needs.'],
     ['wren', "I had him. You didn't need to ride in."],
     ['garran', 'You had him the way a fish has the hook.'],
-    ['wren', "I'm not five, Garran."],
-    ['garran', 'No. At five you did as you were told.'],
     ['wren', '...Thank you.'],
     ['garran', "Don't. Next time I'll be slower, and you can save yourself."],
   ] },

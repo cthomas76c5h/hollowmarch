@@ -1555,3 +1555,10 @@ The director asked for excessive scenes to be cut across the game, after the sam
 **Result** (seed 1, with the adventure): 1,025 → 977 pages. The campaign still completes with 0 forced wins and no errors.
 
 The longest stretch without a choice is still 103 pages. That stretch is the simulated player examining all 12 things in the city with no name, which a player opts into one at a time; it is not a scene.
+
+**Follow-ups, same day:**
+- **Level-ups:** two or more in a row share one page, a row each (levelpanel.js `drawGroup`). The experience line before them becomes that page's title. A single level-up keeps its full panel.
+- **The muster tip** ("Who goes into each battle…") now shows only with the first recruit.
+- **The Greywater and Crownfall intros** were cut from 23 to 17 pages and from 24 to 18. Every battle hint is kept.
+- **The after-Greywater sequence** went from 31 to 23 pages.
+- **The campaign total** (mixed, seed 1, with the adventure) is now 926 pages, down from 1,025.

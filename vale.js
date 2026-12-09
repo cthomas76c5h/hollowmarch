@@ -13,18 +13,14 @@
 export const VALE = {
   goal: "Hold out until the King's Star sets (survive 14 turns), or fell Princess Seraphine, or wound her: once she is losing she will come to meet Wren, and Wren can talk to her from two tiles away. If any Veyrian holds your castle through a whole phase, the vale is lost. Villages pay for your own reinforcements.",
   intro: [
-    [null, "Crownfall Vale, the old border between Avarre and Veyr. The King's Star is bright enough now to cast shadows at noon."],
+    [null, "Crownfall Vale, the old border with Veyr. The King's Star casts shadows at noon."],
     [null, "Under a flag of truce, at the fallen head of Crownfall, the princess of Veyr comes to meet the captain of Hollowmarch."],
-    ['seraphine', "You're the one the march calls Wren. You broke Odo Brask, and took Greywater with farmers. I wanted to see you."],
-    ['wren', "You've seen me. Take your army home."],
-    ['seraphine', "In twelve years without a king, Avarran lords have crossed this border forty-one times. I have the name of every Veyrian village they burned. You have one march."],
-    ['wren', "And I keep it. Nobody else ever has."],
+    ['wren', "Take your army home."],
     // Morvane, first named: sincere, and wrong about what a desperate yes is worth (DIRECTION.md, second pass)
-    ['seraphine', "My father's Chancellor taught me to keep that list. Morvane. He says a realm that cannot stop burning should be asked, once, what it wants, and then held to the answer."],
+    ['seraphine', "Avarran lords have crossed this border forty-one times since your king died. Our Chancellor, Morvane, says a realm that cannot stop burning should be asked once what it wants, and held to it."],
     ['wren', 'Held by whom?'],
-    ['seraphine', "...Keep your march, then. Veyr will hold this vale while the King's Star is up, so that no Avarran with a crown reaches the capital under it. We pay for what we take."],
-    ['seraphine', "...Who cuts your hair?"],
-    ['wren', "Maud. With the shears she uses on the sheep."],
+    ['seraphine', "...Veyr holds this vale while the Star is up, so that no Avarran with a crown reaches the capital under it. ...Who cuts your hair?"],
+    ['wren', "Maud. With the sheep shears."],
     ['seraphine', 'Of course she does.'],
     ['tamsin', 'Wren. Look at her hand.'],
     [null, "A silver mark on the back of the princess's left hand. The same as the one on Wren's."],
@@ -83,7 +79,7 @@ export const VALE = {
       ['seraphine', "Then let me make one. Veyr withdraws to the pass. Not because you've beaten me. Because you came through my guard to talk instead of to kill."],
     ],
     held: [
-      [null, "The King's Star touches the western hills. The Veyrian mages draw their fire from it, and with it gone their fire gutters. The horns sound the withdrawal. Seraphine will not spend another night of the Star on this vale."],
+      [null, "The King's Star touches the western hills, and the Veyrian fire gutters with it. The horns sound the withdrawal."],
       ['seraphine', 'You held. That is all you did, and it was enough. Fall back!'],
     ],
     fell: [
@@ -91,34 +87,26 @@ export const VALE = {
       ['seraphine', '(through her teeth) Fall back. All of you. Fall back!'],
     ],
   },
-  winTail: [
-    [null, 'The vanguard withdraws under violet banners. Above the vale, the King\'s Star burns, a little closer every night.'],
-  ],
+  winTail: [], // said by the march's own line after (game.js BATTLES.crownfall)
   /** the sisters, after: at the fallen head of Crownfall (a scene on the field, like a camp) */
   after: {
     parley: [
       [null, "Evening, at the fallen head of Crownfall. Seraphine comes alone, without her glove."],
-      ['seraphine', "What does a march eat in the winter? Nobody in Veyr could tell me. They looked at me as if I'd asked what colour the wind is."],
-      ['wren', 'Oats. Whatever the snares bring. Turnips, until you hate them.'],
-      ['seraphine', "What's a snare?"],
-      ['wren', '...I could show you. It takes a morning.'],
-      ['seraphine', "I've never had a morning. Every day in Veyr, forty people tell me what I want before I want it."],
+      ['seraphine', "What does a march eat in the winter? Nobody in Veyr could tell me."],
+      ['wren', 'Oats. Whatever the snares bring. I could show you a snare. It takes a morning.'],
+      ['seraphine', "I've never had a morning."],
       ['seraphine', "The woman who carried me to Veyr was named Mirren Fane. She had been our mother's lady at your court. She died when I was nine. She never told me there were two of us."],
-      ['garran', '(from the dark) ...Mirren Fane.'],
-      ['garran', "I saw her on the back stair that night with something wrapped in a cloak over her shoulder. I thought she'd taken the silver. I let her go."],
+      ['garran', "(from the dark) ...Mirren Fane. I saw her on the back stair that night with something wrapped in a cloak. I thought she'd taken the silver. I let her go."],
       ['seraphine', 'Then you let me go. Thank you, Sir Garran.'],
       ['wren', 'What does your Chancellor want with you?'],
       ['seraphine', "Morvane has always known what I am. He told me when I was twelve: a princess with two kingdoms' blood is a door that opens both ways. He wants me in the Throne when the Star stands over it."],
       ['wren', "Then we want the same thing. The Throne kept from the wrong people."],
-      ['seraphine', "No. You want it kept from the wrong people. I want it kept from everyone. Including you."],
-      ['wren', '...Including you?'],
-      ['seraphine', 'Especially me. Find the regalia before he does, sister. Or before I must.'],
+      ['seraphine', "No. You want it kept from the wrong people. I want it kept from everyone. Especially me. Find the regalia before he does, sister. Or before I must."],
       ['seraphine', "And tell Maud the sheep shears are a crime."],
     ],
     held: [
-      [null, 'Night, at the fallen head of Crownfall. A Veyrian rider comes up the valley road under a white cloth, leaves a letter on the stone, and goes.'],
-      ['tamsin', '(reading) "You held. That is all you did, and it was enough. Veyr\'s generals would like to know who taught a march to hold a line. I would like to know who cuts your hair, and I already do."'],
-      ['tamsin', '"The woman who carried me to Veyr was Mirren Fane, our mother\'s lady. She never told me there were two of us. My father\'s Chancellor did. He wants me in the Throne Below when the Star is over it."'],
+      [null, 'That night a Veyrian rider leaves a letter on the stone at the head of Crownfall.'],
+      ['tamsin', '(reading) "The woman who carried me to Veyr was Mirren Fane, our mother\'s lady. She never told me there were two of us. My father\'s Chancellor did. He wants me in the Throne Below when the Star is over it."'],
       ['tamsin', '"Find the regalia before he does, sister. Or before I must. S."'],
       ['garran', '...Mirren Fane. I saw her on the back stair that night with something wrapped in a cloak over her shoulder. I thought it was the silver.'],
       ['wren', 'It was the rest of the family silver, Garran.'],
@@ -142,7 +130,6 @@ export const VALE = {
 // turncoat's word. The upper folds burn the night before the parley. Played only if both of them walked out of Greywater.
 export const RIDERS = {
   warn: [
-    [null, 'On the castle road, Corlis catches Garran by the stirrup.'],
     ['corlis', "Vantry's household horse never came back through the gate. Twenty riders, up the shepherds' road into Crownfall. I rode with Brask. I know where riders without a lord go."],
     ['garran', "Riders without a lord go home. And you rode with Brask: that's why I'll not split the company on your word."],
   ],
@@ -153,7 +140,7 @@ export const RIDERS = {
   ],
   // the road home, straight after the battle: he goes up to see, and comes back, and owns it
   own: [
-    [null, 'The road off the vale, the morning after. Garran rode up to the upper folds alone at first light. He has only just caught up.'],
+    [null, 'The morning after, Garran rides up to the upper folds alone, and catches the company up on the road.'],
     ['garran', "Corlis. Nine of them. Vantry's horse, the night before the parley, as you said. They took the flock and fired the folds with the shepherds inside."],
     ['corlis', "...You didn't have to go and count."],
     ['garran', "I did. I never doubted your report; I doubted the rag you used to wear. It's a bad rule, and nine shepherds paid for it, not me. When you say riders, this company rides."],
