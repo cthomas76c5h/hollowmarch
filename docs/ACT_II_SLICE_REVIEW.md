@@ -156,3 +156,73 @@ The styles produce different villages, which is what the plan asked for. The ris
 **Decision asked of the director:**
 - (a), (b) and (c);
 - then whether the Hollowwood pattern (a walkable hub painted from the battle map, finds as terrain changes, an optional band with one companion's scene) is the template for Cassiel and the other regions.
+
+## Addendum: the director's decisions a, b and c, built (2026-12-09)
+
+The director: "accept your recommendations for a, b and c".
+
+### What was built
+
+**(a) A loss condition.** The village battle is lost if every house and the counting-house burn, or are torched, before anyone has brought their people out (`scenario.village`, engine reason `village`). A house whose people came out doesn't count, even if it later burns.
+
+**(c) The fire burns on.** Killing the torch-captain (or every Ashen soldier) still wins. The fire he lit then plays on to turn 10 with nobody on the field (`fire.burnsOn`, `engine.js burnOut`), and any house it reaches is lost. The goal panel says so.
+
+**(b) Rook's battle, *Chapter 5 · The Way Under the Leaves*.** It follows straight on from the village battle, and Rook joins between the two. This builds the plan's "evacuate" half of the region's identity.
+- **Who walks out depends on the first battle.**
+  - The elders always walk.
+  - So does one household for every house the company got its people out of, and the counters if their count was saved.
+  - Each party is a unit of Hollow Folk: unarmed, moved by the player, gone from the map when it reaches the steadings path on the west edge.
+- **Rook is the answer.**
+  - Three ways through the wood look like forest until Rook comes within two tiles. Then each opens as a path anyone can walk, and the fire can't burn it.
+  - An old bridge stands alone in the wood as the hint. The only other crossing is a slow ford.
+  - If Rook falls, the ways not yet opened stay shut. Rook's death doesn't lose the battle.
+- **The pressure.**
+  - The wood is fired from the north on turn 2 and burns south.
+  - Hunters are already in the wood. Riders come out of the village behind on turn 4, a party cuts across to the steadings path on turn 5, and a second column arrives on turn 6.
+- **Winning and losing.** It is won when the last party is out of the wood (killing every enemy, once no more are due, also lets the rest walk out). It is lost if none get out, or if Wren falls.
+- **The consequence.** If the counters fall on the way, the forest way for Cassiel is lost (`save.leverage.forestWay`). The after-battle text and the letter home say who got out.
+
+**Supporting work.**
+- New engine rules: `scenario.escort`, `scenario.ways`, `scenario.village`, `fire.burnsOn`, and a non-combat `folk` class (no weapon, not recruitable, not in random armies).
+- New tests in `test/fire.test.mjs`. 108 tests pass.
+- The painted field (`FIELDS.hollowway`: the stream, the old bridge, the ford, paths drawn as they open), and an animation for a party leaving the map.
+
+### What it measured
+
+**The village battle, from a snapshot (12 seeds per policy).**
+- **(c) works.** Without the ditch, killing the captain early no longer saves the houses: under aggressive play, houses standing fell from 3.3 to 2.2. With the ditch nothing changes, because the ditch stops the fire. The ditch is now the answer to the fire, and speed isn't.
+- **(a) never triggered,** in any campaign or snapshot run. Every play style brings some people out of some house. It punishes only total neglect, which is what was intended.
+
+**Rook's battle, from a snapshot (10 seeds per policy), by who walks.**
+
+| Walking | Cautious | Tactician | Aggressive |
+|---|---|---|---|
+| 6 parties (every house and the counters) | won 10/10, 5.7 out | won 10/10, 5.5 out | won 10/10, 5.1 out |
+| 2 parties | won 10/10 | won 10/10 | won 7/10 |
+| The elders alone | won 9/10 | won 10/10 | won 4/10 |
+
+Rook opened all three ways in nearly every run. A company that neglected the village and then plays recklessly can lose the second battle.
+
+**Full campaigns (40, four styles).** Every campaign that reached the Hollowwood won both battles at the first attempt. The two aggressive campaigns that fail in Act I are not counted.
+
+| Style | Village: houses came / stood | Way: how won | Folk out | Counters lost on the way | Region time |
+|---|---|---|---|---|---|
+| Aggressive | 3.9 / 4.0 | escape 7, rout 1 | 33/40 | 0 | ~39 min |
+| Mixed | 1.1 / 1.1 | escape 9, rout 1 | 19/22 | 0 | ~34 min |
+| Peaceful | 1.0 / 1.0 | escape 10 | 23/26 | 0 | ~34 min |
+| Restrained | 1.0 / 1.0 | escape 6, rout 4 | 19/20 | 0 | ~36 min |
+
+- **Time:** the region now runs about 34–39 minutes, up from about 21. It is still under the plan's 45–60.
+- **Pages:** about 111–115, against the budget of 250.
+- **Nan:** she appears in no Act II text in any run.
+
+**Two changes to the harness, not the game.**
+- The harness's play styles hold their posts for the first turns. In an escort that sent the Folk out alone, and three mixed campaigns gave up after five attempts. Holding is now off in escort battles; no player would hold.
+- The harness moves the Folk decisively, whatever its style. A player simply walks them to the exit.
+
+Before those two changes, mixed and peaceful campaigns needed 2–5 attempts. That shows how a player who doesn't guard the Folk fares: badly, which is the battle working.
+
+### What's still open
+- **Patient play still loses most of the village**, because it holds by the long-house. It now walks fewer people out, so a decision in the first battle carries into the second. But it's still the play style the slice rewards least.
+- **Region length:** about 35 minutes against 45–60. The next steps, if wanted, are hub content after the battles or Rook's own camp scene. Neither was asked for.
+- **Not yet felt:** cross-region leverage (until Cassiel exists), and Ashen Hand art.

@@ -4,7 +4,9 @@
 //   - the hub (ROOM): walked before the fire; three of its people each change the battle (FINDS)
 //   - the optional encounter (OUTRIDERS, bands.js b8): the Ashen riders on the forest road; dealt with, they never come
 //   - the battle (rules/campaign.js hollowwood; dress() adds what was found): a defence against fire
-//   - after (after()): what stood, who came out, Rook, the ring, and a letter home
+//   - after (afterLines()): what stood, who came out, Rook, the ring
+//   - Rook's battle (rules/campaign.js hollowway; wayDress() adds the people): whoever came out of the village is taken
+//     west through the burning wood, by ways only Rook knows. Then a letter home (letter()).
 // The region's belief to test: that a community needs recognition to exist. Its Answerer strand (evidence only, never a
 // reveal): the Hollow Folk count everything they have, and refuse to count the answers.
 import { rows as FIELD, DITCH, SLUICE, picture } from './hollowwood.js';
@@ -169,7 +171,8 @@ export function outcome(B, log, save) {
   const standing = HOUSE_AT.filter((p) => tileAt(p) === 'v' && !(B.razedAt || []).includes(p[1] * w + p[0])).length;
   const counted = log.visits.some(([v]) => v === 'The counting-house') ? 'saved' : 'burned';
   const ditch = log.visits.some(([v]) => v === 'The fire-ditch sluice');
-  const hw = { came, standing, counted, ditch, how: B.reason, turn: B.turn };
+  const cameFrom = HOUSES.filter((t) => log.visits.some(([v]) => v === t));
+  const hw = { came, cameFrom, standing, counted, ditch, how: B.reason, turn: B.turn };
   save.found = save.found || {}; save.found.hw = hw;
   // leverage (docs/ACT_II_PLAN.md, section 3): what this region gives the company for the others
   save.leverage = { ...(save.leverage || {}), scout: 'Rook', ...(counted === 'saved' ? { forestWay: 1 } : {}) };
@@ -192,11 +195,48 @@ export function afterLines(hw) {
   ];
 }
 
+// ---------------------------------------------------------------- Rook's battle: the way under the leaves
+// who walks west: the elders from the long-house always; a household from every house the company got its people out
+// of; the counters, if their count came out. Each is one unit of Hollow Folk (engine.js CLASSES.folk) for the player to move.
+const HOUSEHOLD = { "The weaver's house": "The weaver's household", "The smith's house": "The smith's household", 'A house on the green': 'The household from the green', "The bee-keeper's house": "The bee-keeper's household" };
+export const COUNTERS = 'The counters';
+export function walkers(hw = {}) {
+  return ['The elders', ...(hw.cameFrom || []).map((t) => HOUSEHOLD[t]), ...(hw.counted === 'saved' ? [COUNTERS] : [])];
+}
+export function wayDress(ch, save) {
+  const hw = (save.found || {}).hw || {}, names = walkers(hw);
+  const units = names.map((name) => ({ cls: 'folk', name, look: 'folk' }));
+  const sc = ch.scenario;
+  const who = names.length === 1 ? 'Only the elders walk with the company: nobody else came out of the village.'
+    : `${names.length} parties of the Hollow Folk walk with the company: ${names.slice(0, -1).join(', ').toLowerCase()} and ${names[names.length - 1].toLowerCase()}.`;
+  return { ...ch, intro: [...ch.intro, [null, who], ...(names.includes(COUNTERS) ? [['rook', 'The counters carry the cords. If the white coats get to them, the count burns after all.']] : [])],
+    scenario: { ...sc, escort: { ...sc.escort, units, outNote: (u) => `${u.name}: out of the wood, onto the steadings path.` } } };
+}
+/** who got out (found.hwWay), and what that changes: the counters lost on the way take the forest way with them */
+export function wayOutcome(B, save) {
+  const folk = B.units.filter((u) => u.tag === 'folk');
+  const out = folk.filter((u) => u.out).map((u) => u.name), fell = folk.filter((u) => u.dead && !u.out).map((u) => u.name);
+  const way = { out, fell, of: folk.length, turn: B.turn };
+  save.found = save.found || {}; save.found.hwWay = way;
+  if (fell.includes(COUNTERS) || (!out.includes(COUNTERS) && folk.some((u) => u.name === COUNTERS))) { const { forestWay, ...rest } = save.leverage || {}; save.leverage = rest; way.countLost = true; }
+  return way;
+}
+export function wayAfter(way) {
+  const n = way.out.length;
+  return [
+    [null, `${n === way.of ? 'Every one of the Hollow Folk who left the village' : `${n} of the ${way.of} parties who left the village`} ${n === 1 ? 'comes' : 'come'} out onto the steadings path, black to the knees with ash.`],
+    ...(way.fell.length ? [[null, `${way.fell.join(', ')} ${way.fell.length === 1 ? 'does' : 'do'} not. The Hollow Folk tie a black knot for ${way.fell.length === 1 ? 'them' : 'each'}, and walk on.`]] : []),
+    ...(way.countLost ? [['rook', 'The cords went with the counters. There\'ll be no forest way now. Nobody left knows the knots for it.']] : []),
+    ['rook', 'The steadings will take them in. They always have. Now you: where are we going?'],
+  ];
+}
+
 /** home, written to (docs/ACT_II_PLAN.md, the region's loop, step 5): Wren's letter, and what came back */
-export function letter(hw) {
+export function letter(hw, way = null) {
+  const counted = hw.counted === 'saved' && !(way && way.countLost);
   return [
     [null, 'That night Wren writes to Hollowmarch, on the back of a page of the counters\' spare cord-paper.'],
-    ['wren', `Hessa. We found the forty-seventh village. It was there all along: they just asked not to be counted. The Inquisitor's men burned ${4 - hw.standing ? `${4 - hw.standing} of their houses` : 'their wood but not their houses'}. ${hw.counted === 'saved' ? 'Their count came out whole.' : 'Their count burned. They are starting again.'}`],
+    ['wren', `Hessa. We found the forty-seventh village. It was there all along: they just asked not to be counted. The Inquisitor's men burned ${4 - hw.standing ? `${4 - hw.standing} of their houses` : 'their wood but not their houses'}${way ? `, and we walked ${way.out.length === way.of ? 'all of them' : `${way.out.length} parties of them`} out through the fire to their steadings` : ''}. ${counted ? 'Their count came out whole.' : 'Their count is gone. They are starting again.'}`],
     ['wren', 'Tell Maud\'s mother where her washing tune comes from. Tell Dav the stone is by the hawthorn. Leave the gate on the latch.'],
     [null, 'The carrier who takes it is a Hollow Folk boy. He says he will be at Hollowmarch by the hearing. He does not say how.'],
   ];

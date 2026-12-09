@@ -5,7 +5,7 @@ import { drawFord, OX as FORD_X, OY as FORD_Y, rows as FORD_ROWS } from './ford.
 import { drawGreywater, OY as GREY_Y, rows as GREY_ROWS } from './greywater.js';
 import { drawCamp, OY as CAMP_Y, rows as CAMP_ROWS, DEPLOY as CAMP_DEPLOY, KEEP as CAMP_KEEP } from './camp.js';
 import { drawCrownfall, OY as CROWN_Y, rows as CROWN_ROWS, ENTRIES as CROWN_ENTRIES } from './crownfall.js';
-import { drawHollowwood, OY as HW_Y, rows as HW_ROWS, DEPLOY as HW_DEPLOY, KEEP as HW_KEEP } from './hollowwood.js';
+import { drawHollowwood, drawHollowway, OY as HW_Y, rows as HW_ROWS, DEPLOY as HW_DEPLOY, KEEP as HW_KEEP, WAY_ROWS, WAY_DEPLOY, WAY_KEEP } from './hollowwood.js';
 import { drawLamphouse, OX as LAMP_X, OY as LAMP_Y, rows as LAMP_ROWS, DEPLOY as LAMP_DEPLOY, KEEP as LAMP_KEEP, LEVELS as DEEP } from './lamphouse.js';
 
 const HM = window.HM;
@@ -100,6 +100,17 @@ FIELDS.hollowwood = {
     '6,1': "The weaver's house", '10,3': "The smith's house", '7,6': 'A house on the green', '10,8': "The bee-keeper's house", '2,5': 'The brook ford' },
   visitAt: {},
   caches: [{ at: [8, 0], title: 'A cache under the hazel', item: 'elixir', text: 'Wrapped in oiled bark at the foot of the hazel: a flask, and a knot of grey wool tied round its neck. Somebody counted it, and left it for whoever came next.' }],
+};
+
+// the way under the leaves: the old wood west of the village (Rook's battle); Rook's ways are drawn as they open
+FIELDS.hollowway = {
+  name: 'The Way Under the Leaves', rows: WAY_ROWS, y0: HW_Y,
+  draw: (c, t, B) => drawHollowway(c, t, B), front: () => {},
+  ambience: { weather: ['embers'], smoke: [[5 * 16, HW_Y], [14 * 16, HW_Y]], wind: 0.5, fireflies: 4 },
+  deploy: WAY_DEPLOY, keep: WAY_KEEP,
+  places: { '8,5': 'The old bridge', '6,8': 'The stream ford', '0,4': 'The steadings path', '0,5': 'The steadings path', '0,6': 'The steadings path', '18,5': "The village's west edge" },
+  visitAt: {},
+  caches: [],
 };
 
 // the wick-room under the lamp-house, in the city with no name (the Zelda slice's guardian)

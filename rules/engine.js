@@ -96,6 +96,7 @@ export const WEAPONS = {
   bow: { name: 'Longbow', kind: 'bow', mt: 6, hit: 85, crit: 0, rng: [2, 2], note: 'Range 2 only.' },
   tome: { name: 'Ember Tome', kind: 'tome', elem: 'ember', mt: 5, hit: 85, crit: 0, rng: [1, 2], magic: true, note: 'Fire. Beats Gale.' },
   staff: { name: 'Mend Staff', kind: 'staff', heal: true, rng: [1, 1], note: 'Heals an adjacent ally.' },
+  bare: { name: 'Nothing', kind: 'bare', mt: 0, hit: 0, crit: 0, rng: [1, 0], note: 'Carries what they could carry, and no weapon.' },
   armorslayer: { name: 'Armorslayer', kind: 'sword', mt: 4, hit: 75, crit: 0, rng: [1, 1], eff: 'armor', note: 'Triple might against armour.' },
   killing: { name: 'Killing Edge', kind: 'sword', mt: 5, hit: 80, crit: 30, rng: [1, 1], note: '+30 critical.' },
   javelin: { name: 'Javelin', kind: 'lance', mt: 5, hit: 65, crit: 0, rng: [1, 2], note: 'Thrown: range 1-2.' },
@@ -222,6 +223,7 @@ export const isWeapon = (id) => !!WEAPONS[id];
 export const WIELD = {
   duelist: ['sword'], warden: ['lance'], reaver: ['axe'], archer: ['bow'], arcanist: ['tome'], rider: ['lance', 'sword'], mender: ['staff'],
   // promoted classes
+  folk: ['bare'], // nothing to strike with
   blademaster: ['sword'], bastion: ['lance', 'axe'], ravager: ['axe', 'sword'], marksman: ['bow'], magister: ['tome'], paladin: ['lance', 'sword', 'axe'], hierarch: ['staff'],
 };
 /** Starting kits: `basic` is the standard weapon alone; `full` adds a situational weapon and a vulnerary; `scout` is `full` plus a torch, flare or spyglass, for fog. */
@@ -238,6 +240,8 @@ export const CLASSES = {
   arcanist: { name: 'Arcanist', w: 'tome', move: 'foot', mov: 5, hp: 18, str: 0, mag: 9, skl: 6, spd: 7, def: 2, res: 8, crit: 0, value: 11, cost: 400 },
   rider: { name: 'Rider', w: 'lance', move: 'horse', mov: 7, hp: 24, str: 8, mag: 0, skl: 6, spd: 8, def: 6, res: 2, crit: 0, value: 10, cost: 400 },
   mender: { name: 'Mender', w: 'staff', move: 'foot', mov: 5, hp: 18, str: 0, mag: 7, skl: 5, spd: 6, def: 2, res: 8, crit: 0, value: 14, cost: 350 },
+  // people, not soldiers: the Hollow Folk going west (scenario.escort). They fight nobody and are never recruited.
+  folk: { name: 'Hollow Folk', npc: true, w: 'bare', move: 'foot', mov: 4, hp: 24, str: 0, mag: 0, skl: 4, spd: 6, def: 4, res: 4, crit: 0, value: 16, cost: 0 },
   // promoted classes (tier 2): reached at level 10, never recruited. Their numbers are the base class's plus the promotion's gains.
   blademaster: { name: 'Blademaster', tier: 2, feat: 'Critical hits come far more often.', w: 'sword', move: 'foot', mov: 6, hp: 24, str: 8, mag: 0, skl: 14, spd: 14, def: 6, res: 4, crit: 25, value: 14, cost: 900 },
   bastion: { name: 'Bastion', tier: 2, feat: 'Takes up axes as well as lances.', w: 'lance', move: 'armor', mov: 5, hp: 31, str: 10, mag: 0, skl: 7, spd: 3, def: 14, res: 4, crit: 0, value: 14, cost: 900 },
@@ -250,7 +254,7 @@ export const CLASSES = {
 /** Each base class's promotion. */
 export const PROMOTE = { duelist: 'blademaster', warden: 'bastion', reaver: 'ravager', archer: 'marksman', arcanist: 'magister', rider: 'paladin', mender: 'hierarch' };
 /** The classes an army can field or recruit: the base ones. */
-export const CLASS_IDS = Object.keys(CLASSES).filter((c) => !CLASSES[c].tier);
+export const CLASS_IDS = Object.keys(CLASSES).filter((c) => !CLASSES[c].tier && !CLASSES[c].npc);
 /** The promoted classes, in the same order as their base classes. */
 export const PROMOTED_IDS = CLASS_IDS.map((c) => PROMOTE[c]);
 /** Which classes a random army or a lab run draws from: 'base' (the default), 'promoted', or 'mixed' (all fourteen). */
@@ -267,6 +271,7 @@ export const GROWTH = {
   rider: { hp: 65, str: 45, mag: 5, skl: 40, spd: 40, def: 30, res: 20 },
   mender: { hp: 50, str: 0, mag: 55, skl: 30, spd: 40, def: 15, res: 50 },
 };
+GROWTH.folk = { hp: 0, str: 0, mag: 0, skl: 0, spd: 0, def: 0, res: 0 };
 for (const [b, p] of Object.entries(PROMOTE)) GROWTH[p] = GROWTH[b]; // a promoted unit keeps its growth rates
 export const STATS = ['hp', 'str', 'mag', 'skl', 'spd', 'def', 'res'];
 /** 100 experience is a level; levels stop at 20; at level 10 a unit promotes. */
@@ -533,6 +538,12 @@ MAPS.hollowwood = { // the forty-seventh village (rules/hwmap.js; painted by hol
   rows: HW.ROWS, deploy: HW.DEPLOY, keep: HW.KEEP,
   armies: { blue: ['duelist', 'archer', 'rider', 'arcanist', 'archer', 'mender', 'reaver', 'rider', 'mender'], red: ['reaver', 'warden', 'reaver', 'archer', 'reaver', 'duelist', 'archer', 'arcanist', 'reaver', 'duelist'] },
 };
+MAPS.hollowway = { // the way under the leaves, west of the village (rules/hwmap.js; painted by hollowwood.js)
+  name: 'The Way Under the Leaves',
+  note: 'A scenario: take the Hollow Folk west through a burning wood, by ways only one of the company knows.',
+  rows: HW.WAY_ROWS, deploy: HW.WAY_DEPLOY, keep: HW.WAY_KEEP,
+  armies: { blue: ['duelist', 'archer', 'rider', 'arcanist', 'archer', 'mender', 'reaver', 'rider'], red: ['archer', 'reaver', 'duelist', 'reaver', 'archer'] },
+};
 MAPS.avel = {
   name: "Ruins of Avel",
   note: "A scenario: the burned scholars' city. Hold the library in the middle; enemies come from every side.",
@@ -730,7 +741,7 @@ export function newBattle({ map = 'ford', blue, red, rules = {}, seed = 1, first
   const M = buildMap(map);
   const R = { ...RULES, ...rules };
   if (R.economy === 'map') R.economy = !!MAPS[map].economy;
-  const B = { R, M, units: [], side: first, first, turn: 1, rng: makeRng(seed), dice: null, over: null, reason: null, cover: 0, ends: 0, cache: new Map(), threat: null, kf: {}, seizers: scenario.seizers || ['blue', 'red'], anySeize: scenario.anySeize || [], reinforce: scenario.reinforce || [], raze: scenario.raze === true ? 1 : scenario.raze || 0, razeLook: [].concat(scenario.razeLook || []), horn: scenario.horn && scenario.horn.units && scenario.horn.units.length ? scenario.horn : null, hornBlown: false, protect: scenario.protect || [], shifts: scenario.shifts || [], star: scenario.star || null, depth: scenario.depth || 0, fog: !!scenario.fog, memo: { blue: {}, red: {} }, levels: !!scenario.levels, foeLevel: scenario.foeLevel || 0, foeGrowth: scenario.foeGrowth || 0, lvRng: makeRng((seed ^ 0x5bd1e995) >>> 0), timeWin: scenario.timeWin || null, promoteAt: scenario.promoteAt ?? LEVEL.promote, visits: {}, gold: { blue: ECON.start, red: ECON.start }, own: {}, cap: {}, recruits: { blue: 0, red: 0 } };
+  const B = { R, M, units: [], side: first, first, turn: 1, rng: makeRng(seed), dice: null, over: null, reason: null, cover: 0, ends: 0, cache: new Map(), threat: null, kf: {}, seizers: scenario.seizers || ['blue', 'red'], anySeize: scenario.anySeize || [], reinforce: scenario.reinforce || [], raze: scenario.raze === true ? 1 : scenario.raze || 0, razeLook: [].concat(scenario.razeLook || []), horn: scenario.horn && scenario.horn.units && scenario.horn.units.length ? scenario.horn : null, hornBlown: false, protect: scenario.protect || [], shifts: scenario.shifts || [], star: scenario.star || null, depth: scenario.depth || 0, fog: !!scenario.fog, memo: { blue: {}, red: {} }, levels: !!scenario.levels, foeLevel: scenario.foeLevel || 0, foeGrowth: scenario.foeGrowth || 0, lvRng: makeRng((seed ^ 0x5bd1e995) >>> 0), timeWin: scenario.timeWin || null, escort: scenario.escort || null, ways: scenario.ways ? scenario.ways.map((wy) => ({ ...wy, open: false })) : null, village: scenario.village || null, gone: [], promoteAt: scenario.promoteAt ?? LEVEL.promote, visits: {}, gold: { blue: ECON.start, red: ECON.start }, own: {}, cap: {}, recruits: { blue: 0, red: 0 } };
   Object.assign(B.gold, scenario.gold || {});
   // homes: people who stay put all battle (a visit doesn't take them away); a raider who stops on one burns it
   B.homes = {}; for (const h of scenario.homes || []) B.homes[h.at[1] * M.w + h.at[0]] = { title: h.title, cry: true };
@@ -742,6 +753,9 @@ export function newBattle({ map = 'ford', blue, red, rules = {}, seed = 1, first
     army.slice(0, slots.length).forEach((c, i) => { const u = fromSpec(B, B.units.length, side, c, slots[i][0], slots[i][1]); u.post = [slots[i][0], slots[i][1]]; u.lead = i === 0 && !(scenario.leaderless || []).includes(side); if (u.lead && B.R.commander) { u.hp += 6; u.maxhp += 6; u.def += 2; u.res += 2; } B.units.push(u); });
   }
   B.fire = scenario.fire ? { ...scenario.fire, age: {} } : null; // the Hollowwood: a fire lit on a turn, spreading through the trees
+  // people the company is taking somewhere (the Hollow Folk going west): blue, unarmed, theirs to move, and gone off the map at an exit
+  if (B.escort) (B.escort.units || []).forEach((sp, k) => { const at = B.escort.at[k]; if (!at) return; const u = fromSpec(B, B.units.length, 'blue', { ...sp, cls: sp.cls || 'folk', tag: 'folk' }, at[0], at[1]); u.post = [at[0], at[1]]; u.lead = false; B.units.push(u); });
+  if (B.ways) wayfind(B); // whoever knows the ways may already be standing by one
   B.lampAtStart = lampReveal(B); // what the lantern shows from where the company stands
   return B;
 }
@@ -1264,7 +1278,7 @@ export function apply(B, act) {
   if ((visit || home) && !(visit && visit.barred) && !u.dead && u.side === 'red' && B.raze && B.turn >= B.raze && B.M.t[here] === 'v' && razes(B, u)) {
     delete B.visits[here]; delete B.homes[here]; delete B.own[here]; // a burned village pays nobody
     (B.razedAt = B.razedAt || []).push(here); // the ruin stays on the field
-    ev.push({ type: 'raze', uid: u.id, at: here, title: (visit || home).title });
+    ev.push({ type: 'raze', uid: u.id, at: here, title: (visit || home).title }); lose(B, (visit || home).title);
     if (B.fire && B.turn >= B.fire.turn) ignite(B, [here]); // where a fire is already loose, a torched house catches and spreads it
   }
   if (visit && !u.dead && u.side === 'blue' && !visit.hidden && mayVisit(visit, u)) {
@@ -1275,19 +1289,62 @@ export function apply(B, act) {
     ev.push({ type: 'visit', uid: u.id, at: here, item: visit.item, text: visit.text, title: visit.title, full, ev: visit.ev || null });
     if (visit.shift) ev.push(shift(B, visit.shift)); // a door that changes the ground: a sluice, a lever, a gate
   }
+  if (B.escort && !u.dead && u.tag === 'folk' && (B.escort.exit || []).some(([x, y]) => y * w + x === here)) { // out of the wood
+    u.dead = true; u.out = true; B.threat = null; B.cache.clear();
+    ev.push({ type: 'escape', uid: u.id, note: B.escort.outNote ? B.escort.outNote(u) : null });
+  }
+  if (B.ways && !u.dead) ev.push(...wayfind(B));
   B.ends++;
   if (!u.dead && TERRAIN[tileAt(B, u.x, u.y)].cover) B.cover++;
   const alive = (s) => B.units.some((v) => v.side === s && !v.dead);
   const fallen = B.R.commander ? B.units.find((v) => v.lead && v.dead && ev.some((e) => e.type === 'die' && e.uid === v.id)) : null;
-  if (!alive('red')) { B.over = 'blue'; B.reason = 'rout'; }
+  if (!alive('red') && !(B.escort && B.reinforce.some((r) => r.side === 'red' && r.turn > B.turn))) { B.over = 'blue'; B.reason = 'rout'; } // more are coming: the way isn't clear yet
   else if (!alive('blue')) { B.over = 'red'; B.reason = 'rout'; }
   else if (fallen) { B.over = other(fallen.side); B.reason = 'commander'; }
   else if (talkedDown) { B.over = u.side; B.reason = 'talk'; }
   else if (B.kindled) { B.over = 'blue'; B.reason = 'kindle'; } // every wick lit: the guardians stand down
   else if (B.protect.length && B.units.some((v) => v.dead && B.protect.includes(v.name) && ev.some((e) => e.type === 'die' && e.uid === v.id))) { B.over = 'red'; B.reason = 'protect'; }
   else if (B.R.seize === 1 && !u.dead && canSeize(B, u) && u.y * w + u.x === keepOf(B, other(u.side))) { B.over = u.side; B.reason = 'seize'; ev.push({ type: 'seize', uid: u.id }); }
+  scenarioEnds(B);
+  if (B.over === 'blue' && B.fire && B.fire.burnsOn) ev.push(...burnOut(B)); // won by a blow, not by holding: the fire hasn't finished
   return ev;
 }
+/**
+ * scenario.ways = [{ by, tiles: [[x, y]...], r = 2, to = '-', note }]: a path through the wood that only one of the company
+ * knows (Rook, in the Hollowwood). It looks like wood until they come within r of it; then the whole of it opens, as
+ * trodden ground everyone can walk. Not burnable once open: a path is a firebreak.
+ */
+function wayfind(B) {
+  const ev = [], w = B.M.w;
+  for (const wy of B.ways || []) {
+    if (wy.open) continue;
+    const by = B.units.find((v) => !v.dead && v.name === wy.by);
+    if (!by || !wy.tiles.some(([x, y]) => manhattan(x, y, by.x, by.y) <= (wy.r ?? 2))) continue;
+    wy.open = true;
+    const t = B.M.t.split(''), done = [];
+    for (const [x, y] of wy.tiles) { const i = y * w + x; if (t[i] !== 'b' && t[i] !== '~') { t[i] = wy.to || '-'; done.push([x, y]); } if (B.fire) delete B.fire.age[i]; }
+    B.M = { ...B.M, t: t.join('') }; B.kf = {}; B.threat = null; B.cache.clear();
+    ev.push({ type: 'shift', tiles: done, to: wy.to || '-', note: wy.note || null, id: wy.id || 'way', uid: by.id });
+  }
+  return ev;
+}
+/** a visit nobody reached in time: burned, torched or run out of clock. Kept for scenario.village. */
+function lose(B, title) { if (title) B.gone.push(title); }
+/**
+ * The ends a scenario adds. escort: everyone the company was taking is off the map (out, or fallen): won if any got out.
+ * village (scenario.village = { titles }): every one of those places lost before anyone came out of it, and the battle with them.
+ */
+function scenarioEnds(B) {
+  if (B.over === 'blue' && B.reason === 'rout' && B.escort) for (const v of B.units) if (v.tag === 'folk' && !v.dead) { v.dead = true; v.out = true; } // nobody left to stop them
+  if (B.over) return;
+  if (B.village && B.village.titles.every((t) => B.gone.includes(t))) { B.over = 'red'; B.reason = 'village'; return; }
+  if (B.escort) {
+    const folk = B.units.filter((v) => v.tag === 'folk'), out = folk.filter((v) => v.out).length;
+    if (folk.length && !folk.some((v) => !v.dead)) { B.over = out ? 'blue' : 'red'; B.reason = out ? 'escape' : 'village'; }
+  }
+}
+/** how many of the people the company was taking got out, and how many fell (scenario.escort) */
+export const escorted = (B) => { const folk = B.units.filter((v) => v.tag === 'folk'); return { out: folk.filter((v) => v.out).length, fell: folk.filter((v) => v.dead && !v.out).length, left: folk.filter((v) => !v.dead).length, of: folk.length }; };
 /** some people will only come out for certain of the company (visit.only: a list of names) */
 const mayVisit = (v, u) => !v.only || v.only.includes(u.name);
 /** the visit u is sent for, if any (a harness's stand-in for a player who read the goal): one that only certain of the
@@ -1295,6 +1352,9 @@ const mayVisit = (v, u) => !v.only || v.only.includes(u.name);
  *  one leading, the woodwise first, else the nearest */
 export function errandOf(B, u) {
   if (u.side !== 'blue') return null;
+  const near = (list) => list.reduce((a, [x, y]) => (!a || manhattan(x, y, u.x, u.y) < manhattan(a.x, a.y, u.x, u.y) ? { x, y } : a), null);
+  if (B.escort && u.tag === 'folk') return near(B.escort.exit || []);
+  if (B.ways) { const wy = B.ways.find((o) => !o.open && o.by === u.name); if (wy) return near(wy.tiles); } // the ways open in order
   for (const [k, v] of Object.entries(B.visits || {})) {
     if (v.hidden || !(v.only || v.errand) || (v.only && !v.only.includes(u.name))) continue;
     const x = +k % B.M.w, y = (+k / B.M.w) | 0;
@@ -1364,6 +1424,7 @@ export function endPhase(B) {
     return [{ type: 'seize', uid: raider.id }];
   }
   if (B.turn > B.R.turnLimit) {
+    if (B.escort) { const out = escorted(B).out; B.over = out ? 'blue' : 'red'; B.reason = out ? 'escape' : 'village'; return []; } // whoever is still in the wood scatters into it
     B.over = B.timeWin || 'draw';
     B.reason = B.timeWin ? 'survive' : 'time';
     return [];
@@ -1374,9 +1435,10 @@ export function endPhase(B) {
   // a place on a clock (until: a turn): if nobody of the company has reached it by the enemy's phase that turn, it's gone
   if (B.side === 'red') for (const [k, v] of Object.entries(B.visits || {})) if (v.until && B.turn >= v.until) {
     delete B.visits[k]; (B.razedAt = B.razedAt || []).push(+k);
-    ev.push({ type: 'lost', at: +k, title: v.title, note: v.lost });
+    ev.push({ type: 'lost', at: +k, title: v.title, note: v.lost }); lose(B, v.title);
   }
   if (B.fire && B.side === 'red') ev.push(...burn(B)); // the fire moves at the start of the enemy's phase, before anyone else
+  scenarioEnds(B); if (B.over) return ev;
   if (B.star) {
     // the Star's light: whoever carries the regalia is heard; whoever carries none is burned
     for (const v of B.units) {
@@ -1433,7 +1495,7 @@ function ignite(B, tiles) {
  * Anyone standing in fire is scorched, never below 1 HP: it drives people out, it doesn't execute them. The woodwise
  * are not scorched. Played at the start of the enemy's phase (endPhase), so the company always sees where it is going.
  */
-export function burn(B) {
+export function burn(B, quiet = false) {
   const F = B.fire, { w, h } = B.M, ev = [];
   if (!F || B.turn < F.turn) return ev;
   let lit = [];
@@ -1456,14 +1518,30 @@ export function burn(B) {
     if (v || hm) {
       delete B.visits[i]; if (B.homes) delete B.homes[i];
       (B.razedAt = B.razedAt || []).push(i);
-      ev.push({ type: 'lost', at: i, title: (v || hm).title, note: (v && v.lost) || `The fire reaches ${(v || hm).title.replace(/^The /, 'the ')}.`, by: 'fire' });
+      ev.push({ type: 'lost', at: i, title: (v || hm).title, note: (v && v.lost) || `The fire reaches ${(v || hm).title.replace(/^The /, 'the ')}.`, by: 'fire' }); lose(B, (v || hm).title);
     }
   }
-  for (const u of B.units) {
+  if (!quiet) for (const u of B.units) {
     if (u.dead || u.woodwise || B.M.t[u.y * w + u.x] !== 'b') continue;
     const n = Math.min(F.dmg || 5, u.hp - 1);
     if (n > 0) { u.hp -= n; ev.push({ type: 'scorch', uid: u.id, amt: n, hp: u.hp, by: 'fire' }); }
   }
+  return ev;
+}
+
+/**
+ * fire.burnsOn: felling the one who lit it doesn't put it out. When a battle is won by a blow, the fire plays on to the
+ * turn limit (or until nothing is left alight), with nobody on the field to stop it: whatever it reaches is lost.
+ */
+export function burnOut(B) {
+  const F = B.fire, ev = [], now = B.turn;
+  if (!F) return ev;
+  for (let t = B.side === 'blue' ? B.turn : B.turn + 1; t <= B.R.turnLimit; t++) {
+    if (F.started && !Object.keys(F.age).length) break;
+    B.turn = t;
+    for (const e of burn(B, true)) ev.push({ ...e, after: true });
+  }
+  B.turn = now;
   return ev;
 }
 
@@ -1598,6 +1676,7 @@ function cachedOdds(B, u, ch, e, d) {
   return o;
 }
 function planUnit(B, u, P, foes, maps) {
+  if (u.tag === 'folk') P = { ...P, risk: Math.min(P.risk ?? 1, 0.5), advance: Math.max(P.advance ?? 1, 1.4) }; // the Folk are told to go, and they go
   const w = B.M.w, r = reach(B, u), cls = CLASSES[u.cls], healer = weaponOf(u).heal;
   // a foe whose talk "comes": once it will listen, it lowers its weapon and walks to meet the one it would listen to
   // (Seraphine at Crownfall, coming to talk once she is losing). Its army fights on.
@@ -1620,6 +1699,9 @@ function planUnit(B, u, P, foes, maps) {
     // Sanctuary: Ansel goes where the wounded are, since his heal reaches everyone near him
     const hurt = artOf(u) === 'sanctuary' ? friends.filter((v) => v.hp < v.maxhp) : [];
     goal = field(B, u, hurt.length ? hurt : friends);
+  } else if ((B.escort && u.tag === 'folk') || (B.ways && B.ways.some((wy) => !wy.open && wy.by === u.name))) {
+    // people being taken out go for the way out; whoever knows the ways goes to open the next one (errandOf)
+    const to = errandOf(B, u); goal = to ? field(B, u, [to]) : field(B, u, foes);
   } else if (P.errands && errandOf(B, u)) {
     // a player's errand (the harness's stand-in for someone who read the goal): people who will come out only for
     // certain of the company are fetched by one of them, not the one leading

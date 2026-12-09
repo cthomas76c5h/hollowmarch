@@ -6,7 +6,7 @@
 // Dialogue lines are [speaker, text]; a speaker is a CAST key, or null for the narrator.
 
 /** Who speaks: name, class and palette for the portrait. */
-import { FIRE_LINE as HW_FIRE } from './hwmap.js'; // where the Ashen Hand fire the wood behind them
+import { FIRE_LINE as HW_FIRE, WAY_FIRE, WAY_FOLK, WAY_EXIT, WAYS } from './hwmap.js'; // where the Ashen Hand fire the wood; Rook's ways west
 export const CAST = {
   garran: { name: 'Sir Garran Vale', cls: 'rider', look: 'garran', side: 'blue' },
   ysolde: { name: 'Dame Ysolde Marr', cls: 'warden', look: 'ysolde', side: 'blue' },
@@ -349,7 +349,10 @@ export const CHAPTERS = [
       foeGrowth: 6, // a season of war on from Crownfall: the Ashen Hand are veterans (engine.js fromSpec)
       raze: 2, // the torch-bearers burn the houses they stop at from the second turn; a torched house spreads the fire
       timeWin: 'blue', // hold the village until the wood has burned itself out
-      fire: { turn: 1, at: HW_FIRE, burn: 2, dmg: 5, note: 'The Ashen Hand fire the wood behind them. The fire comes west through the trees, a tile a turn: nothing burns past open ground or water.' },
+      // burnsOn: felling the torch-captain doesn't put the fire out (engine.js burnOut): it burns on to turn 10 regardless
+      fire: { turn: 1, at: HW_FIRE, burn: 2, dmg: 5, burnsOn: true, note: 'The Ashen Hand fire the wood behind them. The fire comes west through the trees, a tile a turn: nothing burns past open ground or water.' },
+      // the battle is lost if nobody comes out of anywhere: every house, and the counting-house, burned with its people in it
+      village: { titles: ["The weaver's house", "The smith's house", 'A house on the green', "The bee-keeper's house", 'The counting-house'] },
       reinforce: [{ turn: 4, side: 'red', at: [18, 5], note: 'Ashen riders, up the road through the smoke!', units: [{ cls: 'rider', look: 'ashen' }, { cls: 'rider', look: 'ashen', items: ['lance', 'javelin'] }], tag: 'outriders' },
         // the second line: round by the brook-head, behind the village, for whoever thought holding the long-house was enough
         { turn: 5, side: 'red', at: [1, 0], note: 'White coats at the brook-head, behind the village! They came round through the old wood.', units: [{ cls: 'reaver', look: 'ashen' }, { cls: 'duelist', look: 'ashen' }, { cls: 'archer', look: 'ashen' }] }],
@@ -369,7 +372,7 @@ export const CHAPTERS = [
           text: 'A star carved over a low door, like the ones at Saltmere and Crownfall. Inside, scratched into the stone in an old hand: THE THRONE DOES NOT CROWN. IT ASKS. Under it, in a newer hand: WE DID NOT.' },
       ],
     },
-    goal: 'Hold the village until the wood burns out (the end of turn 10), or fell the torch-captain on the road behind the fire. The fire comes west a tile a turn and stops at open ground and water: whoever stands in it is scorched. Reach the houses before the torches or the fire do. The counters in the counting-house will come out only for Wren or Rook. Rook walks the wood as if it were a road, and knows the ways under the fire.',
+    goal: 'Hold the village until the wood burns out (the end of turn 10), or fell the torch-captain on the road behind the fire: the fire he lit burns on without him. If every house burns with nobody brought out of it, the village is lost, and the battle with it. The fire comes west a tile a turn and stops at open ground and water: whoever stands in it is scorched. Reach the houses before the torches or the fire do. The counters in the counting-house will come out only for Wren or Rook. Rook walks the wood as if it were a road, and knows the ways under the fire.',
     blue: [WREN2, ROOK, GARRAN2, TAMSIN2, MAUD2, ANSEL2, CORLIS2, MILITIA('rider', 'Tobin the Drover', ['lance', 'javelin'])],
     red: [
       { ...who('torchCaptain'), items: ['axe', 'handaxe', 'vulnerary'], boost: { hp: 8, str: 2, skl: 3, def: 3 }, stay: true, boss: true, quote: 'The Inquisitor wants the wood clean. Clean is what fire does.' },
@@ -398,6 +401,54 @@ export const CHAPTERS = [
     ],
     rewards: [{ to: 'Wren', item: 'ring' }],
     lose: [[null, 'The forty-seventh village burns, and its count with it. (Try again: hold the brook, reach the houses before the torches do, and send Rook where the fire is.)']],
+  },
+  {
+    // Rook's battle (docs/ACT_II_PLAN.md, the recruit's battle; the second half of the Hollowwood's identity: evacuate).
+    // The Hollow Folk who came out of the village go west through the old wood to the summer steadings, with the Ashen
+    // Hand's second column behind and the wood fired from the north. Only Rook knows the ways; the company opens them by
+    // following. Who walks out depends on who came out of the village (hollowfolk.js wayDress adds them, as escort.units).
+    title: 'Chapter 5 · The Way Under the Leaves',
+    id: 'hollowway',
+    place: 'The old wood, west of the forty-seventh village',
+    map: 'hollowway',
+    rules: { seize: 0, commander: true, economy: false, turnLimit: 12 },
+    scenario: {
+      foeGrowth: 3, // the second column: hunters sent after stragglers, not the torch-captain's veterans
+      leaderless: ['red'], // hunters in the wood, not an army: felling one ends nothing
+      // Rook may fall (in casual, to come back after): the ways not yet opened then stay shut, and the wood is only a wood
+      fire: { turn: 2, at: WAY_FIRE, burn: 2, dmg: 4, note: 'Smoke along the north of the wood. They have fired it from the ridge, and the wind is bringing it down across the way.' },
+      escort: { at: WAY_FOLK, exit: WAY_EXIT, units: [] },
+      ways: WAYS.map((tiles, k) => ({ id: `way${k + 1}`, by: 'Rook', tiles, r: 2,
+        note: ['Rook turns off the road into the trees, and there is a path there: deer-trodden, under the leaves, where nobody would look.',
+          'Another way opens where Rook goes, straight through the holly to the old bridge.',
+          'Over the bridge Rook finds the last way, running west under the yews to the steadings path.'][k] })),
+      reinforce: [
+        { turn: 4, side: 'red', at: [19, 4], note: 'Ashen riders, out of the village behind you!', units: [{ cls: 'rider', look: 'ashen' }, { cls: 'rider', look: 'ashen', items: ['lance', 'javelin'] }] },
+        { turn: 5, side: 'red', at: [1, 8], note: 'White coats in the south wood, cutting across to the steadings path!', units: [{ cls: 'reaver', look: 'ashen' }, { cls: 'duelist', look: 'ashen' }] },
+        { turn: 6, side: 'red', at: [19, 5], note: 'The second column comes through the village, on foot and in no hurry.', units: [{ cls: 'warden', look: 'ashen' }, { cls: 'reaver', look: 'ashen' }, { cls: 'archer', look: 'ashen' }] },
+      ],
+      visits: [],
+    },
+    goal: 'Take the Hollow Folk west through the wood to the steadings path (the west edge of the wood). Move them yourself; they carry no weapons, and the Ashen Hand will go for them. Only Rook knows the ways: where Rook goes near, a path opens that anyone can walk, and that will not burn. The wood is fired from the north on turn 2 and burns south a tile a turn. If Rook falls, the ways not yet opened stay shut. Wren must live. Won when the last of the Folk is out of the wood; lost if none get out.',
+    blue: [WREN2, ROOK, GARRAN2, TAMSIN2, MAUD2, ANSEL2, CORLIS2, MILITIA('rider', 'Tobin the Drover', ['lance', 'javelin'])],
+    red: [
+      { cls: 'archer', look: 'ashen' },
+      { cls: 'reaver', look: 'ashen' },
+      { cls: 'duelist', look: 'ashen' },
+      { cls: 'reaver', look: 'ashen', extra: ['handaxe'] },
+      { cls: 'archer', look: 'ashen' },
+    ],
+    intro: [
+      [null, 'Noon, and the forty-seventh village is ash and turf. A boy comes running down the east road: more white coats, on foot this time, and the Inquisitor with them.'],
+      ['rook', 'We don\'t stay to be counted twice. The summer steadings are west, three days in. There\'s a way.'],
+      ['wren', 'Through that? It\'s all holly and yew.'],
+      ['rook', 'That\'s why it\'s a way. Stay close to me, and it\'ll open. Stray, and it\'s just a wood.'],
+      [null, 'The Hollow Folk shoulder what they carried out of the fire, and wait for the company to go first.'],
+    ],
+    win: [
+      ['rook', 'That\'s the steadings path. They won\'t follow us down it. Nobody ever finds it twice.'],
+    ],
+    lose: [[null, 'The wood closes behind the company, and the Hollow Folk are not with them. (Try again: keep Rook ahead, so the ways open, and keep the company between the Folk and the white coats.)']],
   },
   {
     act: 2,

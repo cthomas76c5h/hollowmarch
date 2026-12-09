@@ -1394,3 +1394,11 @@ The director signed off Act I after review 6 and its blocking fixes. **The suspe
   - (b) Rook's own evacuation battle, to reach the time budget;
   - (c) the fire going on after the captain falls;
   - then whether this slice is the template for the other regions.
+
+**Slice review decisions a, b, c (2026-12-09, the director: "accept your recommendations for a, b and c"):**
+- **(a)** The village battle is lost if every house and the count burn with nobody brought out.
+- **(c)** The fire burns on after the torch-captain falls.
+- **(b)** Rook's battle, *The Way Under the Leaves*, is built. It is an escort of the Hollow Folk who came out of the village, along ways that open only where Rook goes.
+- **Measured:** every campaign wins both battles first try. The region runs about 34–39 minutes (budget 45–60). Neglecting the village means fewer people walk, and reckless play can then lose the second battle.
+- See ACT_II_SLICE_REVIEW.md, addendum.
+- **Still awaiting the director:** whether this slice is the template for Cassiel and the other regions.

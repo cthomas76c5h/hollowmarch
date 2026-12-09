@@ -25,6 +25,8 @@ function makeSprite(u) {
   const named = NAMED[u.name];
   // the promoted form, where one has been drawn ('<name>+'); otherwise the same figure as before rank
   if (named) return { frames: (BASE[u.cls] && units[named + '+']) || units[named] || null, map: null };
+  // the Hollow Folk being taken west (engine.js scenario.escort): villagers in undyed grey, not soldiers
+  if (u.cls === 'folk') return { frames: (troops.militia && troops.militia.mender) || null, map: { r: 'L', R: 'l', s: 'k' } };
   // a look drawn for itself (art/guardians.js: the bronze keepers of the city with no name)
   if (HM.looks && HM.looks[u.look]) return { frames: HM.looks[u.look], map: null };
   // anyone else: the faction their look belongs to, or (for looks of the later acts) the side's default company

@@ -94,3 +94,59 @@ test('Old Nan leaves the company when the story says she dies (after Crownfall),
   assert.ok(fieldable({ flags: { greywater: true }, roster: {} })(nan));
   assert.ok(!fieldable({ flags: { crownfall: true }, roster: {} })(nan));
 });
+
+// ---------------------------------------------------------------- the slice review's changes (a, b, c)
+test('a village lost with nobody brought out of it loses the battle', () => {
+  const B = field(['vv'], ['duelist'], ['duelist'], [[0, 5], [10, 5]], {
+    fire: { turn: 1, at: [[0, 0]] }, visits: [{ at: [0, 0], title: 'A' }, { at: [1, 0], title: 'B' }], village: { titles: ['A', 'B'] } });
+  E.endPhase(B); // red, turn 1: A burns
+  assert.ok(!B.over, 'one house left');
+  E.endPhase(B); E.endPhase(B); // red, turn 2: B burns
+  assert.equal(B.over, 'red'); assert.equal(B.reason, 'village');
+});
+
+test('a house whose people came out does not count towards losing the village', () => {
+  const B = field(['vv'], ['duelist'], ['duelist'], [[1, 1], [10, 5]], {
+    fire: { turn: 2, at: [[0, 0]] }, visits: [{ at: [0, 0], title: 'A' }, { at: [1, 0], title: 'B' }], village: { titles: ['A', 'B'] } });
+  const d = B.units[0];
+  E.apply(B, { type: 'move', uid: d.id, to: 1 }); // into B: its people come out
+  toRed(B, 3);
+  assert.ok(!B.over, 'A burned, but B was reached');
+});
+
+test('felling the commander does not put the fire out: it burns on to the turn limit', () => {
+  const B = field(['ffffffffff'], ['duelist', 'duelist'], ['reaver', 'reaver'], [[3, 3], [9, 9], [4, 3], [12, 9]], {
+    fire: { turn: 1, at: [[0, 0]], burnsOn: true }, visits: [{ at: [6, 0], title: 'Far house' }] });
+  B.R.turnLimit = 10;
+  const t = B.M.t.split(''); t[6] = 'v'; B.M = { ...B.M, t: t.join('') };
+  toRed(B, 2); E.endPhase(B); // blue, turn 3: the fire is at x = 1
+  const foe = B.units[2]; foe.hp = 1; B.units[0].str = 30;
+  const ev = E.apply(B, { type: 'move', uid: 0, to: B.units[0].y * B.M.w + B.units[0].x, kind: 'attack', target: foe.id });
+  assert.equal(B.over, 'blue'); assert.equal(B.reason, 'commander');
+  assert.ok(ev.some((e) => e.type === 'lost' && e.title === 'Far house' && e.after), 'the house the fire reaches afterwards is lost');
+  assert.equal(B.turn, 3, 'the clock is put back');
+});
+
+test('the Folk leave at the exit; the battle is won when the last is out, lost if none get out', () => {
+  const B = field(['.....'], ['duelist'], ['duelist'], [[2, 2], [10, 9], [3, 0], [4, 0]], { escort: { at: [[3, 0], [4, 0]], exit: [[0, 0]], units: [{ name: 'P' }, { name: 'Q' }] } });
+  const [p, q] = B.units.filter((u) => u.tag === 'folk');
+  assert.equal(p.cls, 'folk'); assert.equal(E.weaponOf(p).rng[1], 0, 'no reach: they strike nobody');
+  E.apply(B, { type: 'move', uid: p.id, to: 0 });
+  assert.ok(p.out && p.dead && !B.over, 'one out, one to go');
+  q.hp = 0; q.dead = true; E.endPhase(B);
+  assert.equal(B.over, 'blue'); assert.equal(B.reason, 'escape');
+  assert.deepEqual(E.escorted(B), { out: 1, fell: 1, left: 0, of: 2 });
+  const C = field(['.....'], ['duelist'], ['duelist'], [[2, 2], [10, 9], [3, 0]], { escort: { at: [[3, 0]], exit: [[0, 0]], units: [{ name: 'P' }] } });
+  C.units.find((u) => u.tag === 'folk').dead = true; E.endPhase(C);
+  assert.equal(C.over, 'red');
+});
+
+test("Rook's ways open when Rook comes near, in order, as paths anyone can walk and fire can't take", () => {
+  const B = field(['fffff', 'fffff', 'fffff'], [{ cls: 'archer', name: 'Rook', woodwise: true }], ['duelist'], [[9, 0], [10, 9]],
+    { ways: [{ by: 'Rook', tiles: [[4, 1], [3, 1]] }, { by: 'Rook', tiles: [[1, 2], [0, 2]] }] });
+  assert.equal(tile(B, 4, 1), 'f');
+  const r = B.units[0];
+  E.apply(B, { type: 'move', uid: r.id, to: 5 }); // (5, 0): two from the first way's end
+  assert.equal(tile(B, 4, 1), '-'); assert.equal(tile(B, 3, 1), '-'); assert.equal(tile(B, 1, 2), 'f', 'the next way is still wood');
+  assert.ok(!E.FLAMMABLE.has('-'));
+});

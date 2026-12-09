@@ -70,7 +70,7 @@ window.H = (() => {
     const notes = [];
     const rule = s.rule.bind(s);
     s.rule = (evs) => { for (const e of evs) { if (e.type === 'visit') notes.push(['visit', `${e.title}. ${e.text}`]); if (e.type === 'talk') notes.push(['talk', (e.lines || []).map((l) => l.join(': ')).join(' / ')]); if (e.type === 'raze') notes.push(['raze', e.title]); if (e.type === 'shift' && e.note) notes.push(['shift', e.note]); if (e.type === 'arrive' && e.note) notes.push(['arrive', e.note]); } return rule(evs); };
-    let n = 0; const blue0 = B.units.filter((u) => u.side === 'blue').map((u) => u.name || u.cls);
+    let n = 0; const blue0 = B.units.filter((u) => u.side === 'blue' && u.tag !== 'folk').map((u) => u.name || u.cls);
     const tries = (autoBattle.tries[name] = (autoBattle.tries[name] || 0) + 1);
     if (D.snapshot === name && tries === 1) snapshot = JSON.parse(JSON.stringify(G.save));
     // the prologue is Garran's night, not the company's: every kind of player plays it the same way, until it is won
@@ -89,8 +89,8 @@ window.H = (() => {
     snap(`${title}: the field`, 'battle');
     while (!B.over && n++ < 20000) {
       // holding: everyone keeps their post for the first turns, except whoever the player has sent on an errand (engine.js errandOf)
-      const sent = (u) => D.errands && !!E.errandOf(B, u);
-      if (B.side === 'blue') for (const u of B.units) if (u.side === 'blue') u.stay = u._stay || (B.turn <= hold && !sent(u));
+      const sent = (u) => (D.errands || !!B.escort) && !!E.errandOf(B, u); // in an escort, the Folk and the wayfinder always go
+      if (B.side === 'blue') for (const u of B.units) if (u.side === 'blue') u.stay = u._stay || (B.turn <= hold && !B.escort && !sent(u)); // nobody holds a post in an escort: the post is the Folk
       let a = E.aiAction(B, B.side === 'blue' ? { ...E.POLICIES[pol], errands: !!D.errands } : s.policy); // errands: sends whoever the goal names (engine.js errandOf)
       if (a && spare != null && B.side === 'blue' && a.kind === 'attack' && B.units[a.target].talk && killChance(B, a) > spare) a = { ...a, kind: 'wait' }; // hold back
       if (a && B.side === 'blue') acts++; // one of the player's own moves: a decision
@@ -107,7 +107,7 @@ window.H = (() => {
       }
       s.rule(evs);
     }
-    const blue = B.units.filter((u) => u.side === 'blue'), red = B.units.filter((u) => u.side === 'red');
+    const blue = B.units.filter((u) => u.side === 'blue' && u.tag !== 'folk'), red = B.units.filter((u) => u.side === 'red');
     ev('battle', { name, attempt: tries, policy: pol, goal: s.ch.goal, result: B.over, reason: B.reason, turns: B.turn, limit: B.R.turnLimit,
       blueStart: blue0.length, blueDown: blue.filter((u) => u.dead).map((u) => u.name || u.cls), redTotal: red.length, redDown: red.filter((u) => u.dead).length,
       lowHp: blue.filter((u) => !u.dead && u.hp * 3 <= u.maxhp).map((u) => u.name || u.cls), notes, redKilled: kills.red,
@@ -281,7 +281,7 @@ window.H = (() => {
     const carried = Object.values(R).flatMap((r) => (r.items || []).map((i) => i.id));
     const KEY = ['unsaid', 'saved', 'close', 'hew', 'guard', 'wheel', 'cards', 'cards-again', 'start', 'first', 'street', 'forty', 'jory', 'tolley', 'carrow', 'carrow-broken', 'ferrier', 'carts', 'carts-sent', 'dunmore', 'sluice', 'waited', 'odile', 'folds', 'veyr'];
     return {
-      doctrine: D.name, seed: D.seed, failed, arts: { ...arts }, artActs: { ...artActs }, completed: !!(sv.flags || {}).crownfall, act2: !!(sv.flags || {}).hollowwood, hw: (sv.found || {}).hw || null, b8: ((sv.bands || {}).b8 || {}).fate || null, stage: stageOf(), steps: sv.steps,
+      doctrine: D.name, seed: D.seed, failed, arts: { ...arts }, artActs: { ...artActs }, completed: !!(sv.flags || {}).crownfall, act2: !!(sv.flags || {}).hollowwood, way: (sv.found || {}).hwWay || null, hw: (sv.found || {}).hw || null, b8: ((sv.bands || {}).b8 || {}).fate || null, stage: stageOf(), steps: sv.steps,
       attempts: battles.length, won: battles.filter((b) => b.result === 'blue').length, lost: battles.filter((b) => b.result !== 'blue').length,
       forced: battles.filter((b) => b.reason === 'forced-by-harness').length,
       perBattle: Object.fromEntries(Object.entries(autoBattle.tries)),

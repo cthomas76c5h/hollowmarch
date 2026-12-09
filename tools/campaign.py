@@ -76,7 +76,7 @@ with sync_playwright() as p:
         pg.add_script_tag(path=str(HERE / 'playthrough-harness.js')); pg.evaluate('H.init()')
         pg.evaluate('(d) => H.setDoctrine(d)', {**DOCTRINES[name], 'name': name, 'seed': seed, 'tries': 5, 'bandTries': 3, 'force': False, 'mode': MODE, 'shots': SHOTS, 'snapshot': SNAP})
         pg.evaluate('H.start()')
-        NEEDS = {'stage1': 'flags.greywater', 'stage2': 'flags.crownfall', 'stage3': 'found?.departed', 'hollowwood': 'flags.hollowwood'}  # what each segment must reach (a band met on the way can turn it back)  # the chapter each segment ends by marching on
+        NEEDS = {'stage1': 'flags.greywater', 'stage2': 'flags.crownfall', 'stage3': 'found?.departed', 'hollowwood': 'flags.hollowway'}  # what each segment must reach (a band met on the way can turn it back)  # the chapter each segment ends by marching on
         for seg, steps in ROUTE:
             if pg.evaluate('H.failed()'): break
             pg.evaluate('(s) => H.seg(s)', seg)

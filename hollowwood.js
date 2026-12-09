@@ -3,13 +3,13 @@
 // the elders' long-house beyond; the road comes in from the east through the trees. The Ashen Hand fire the wood behind
 // themselves (engine.js burn): what burns and what is ash is drawn each frame from the battle's own ground.
 // The rules grid is 20×11 tiles and fills the screen, set 2px down like the camp's.
-import { ROWS } from './rules/hwmap.js';
+import { ROWS, WAY_ROWS } from './rules/hwmap.js';
 const HM = window.HM;
 const { Pix, SHADE } = HM;
 
 export const OX = 0, OY = 2;
 const T = 16;
-export { DEPLOY, KEEP, FIRE_LINE, DITCH, SLUICE } from './rules/hwmap.js';
+export { DEPLOY, KEEP, FIRE_LINE, DITCH, SLUICE, WAY_ROWS, WAY_DEPLOY, WAY_KEEP } from './rules/hwmap.js';
 export const rows = ROWS;
 export const W = 20, H = 11;
 const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? null : rows[y][x]);
@@ -106,15 +106,69 @@ function paint() {
 let PIC = null, CACHE = null;
 /** the village as painted, before any fire (the hub walks it: hollowfolk.js) */
 export const picture = () => (PIC = PIC || paint());
+const canvasOf = (p) => { const cv = document.createElement('canvas'); cv.width = 320; cv.height = 180; p.draw(cv.getContext('2d')); return cv; };
 /** the village, and whatever of it is burning or burned (from the battle's ground, B.M.t) */
 export function drawHollowwood(c, now, B) {
-  if (!CACHE) { const p = picture(), cv = document.createElement('canvas'); cv.width = 320; cv.height = 180; p.draw(cv.getContext('2d')); CACHE = cv; }
+  if (!CACHE) CACHE = canvasOf(picture());
   c.drawImage(CACHE, 0, 0);
+  overlay(c, now, B, rows);
+}
+
+// ---------------------------------------------------------------- the way under the leaves: the old wood west of the village
+// Holly and yew, close-set; a stream across it with an old bridge and a ford; glades. Rook's ways are drawn as wood until
+// they open (the battle's ground says '-'), then as a deer-path under the leaves.
+function paintWay() {
+  const p = new Pix(320, 180), R0 = WAY_ROWS, wat = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? null : R0[y][x]);
+  const fieldOf = (test) => { const g = (x, y) => (test(wat(Math.max(0, Math.min(W - 1, x)), Math.max(0, Math.min(H - 1, y)))) ? 1 : 0);
+    return (X, Y) => { const fx = (X - OX + Math.sin(Y / 6) * 3) / T - 0.5, fy = (Y - OY) / T - 0.5, x0 = Math.floor(fx), y0 = Math.floor(fy), u = ss(fx - x0), v = ss(fy - y0);
+      const a = g(x0, y0), b = g(x0 + 1, y0), cc = g(x0, y0 + 1), d = g(x0 + 1, y0 + 1); return a + (b - a) * u + (cc - a) * v + (a - b - cc + d) * u * v; }; };
+  p.rect(0, 0, 320, 180, 'g');
+  const wood = fieldOf((ch) => ch === 'f' || ch === 'h');
+  for (let y = 0; y < 180; y++) for (let x = 0; x < 320; x++) { const f = wood(x, y); p.set(x, y, f > 0.7 ? 'h' : f > 0.35 ? 'g' : 'G'); }
+  // the village's west edge, east: trodden, ash-dusted
+  for (let y = py(3); y < py(8); y++) for (let x = px(17); x < 320; x++) if (h2(x, y) % 9 === 0) p.set(x, y, 'V');
+  // the stream
+  const wet = fieldOf((ch) => ch === '~' || ch === '=' || ch === 's');
+  for (let y = 0; y < 180; y++) for (let x = 0; x < 320; x++) { const f = wet(x, y); if (f > 0.55) p.set(x, y, f > 0.8 ? 't' : 'T'); else if (f > 0.45) p.set(x, y, 'v'); }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const ch = wat(x, y), X = px(x), Y = py(y);
+    if (ch === 's') { p.rect(X + 2, Y + 3, 12, 10, 'U'); for (let k = 0; k < 4; k++) p.set(X + 3 + k * 3, Y + 6 + (k % 2) * 3, 'V'); }
+    if (ch === '=') { for (let k = 0; k < 16; k++) p.vline(X + k, Y + 5, Y + 10, k % 4 ? 'R' : 'S'); p.hline(X, X + 15, Y + 4, 's'); p.hline(X, X + 15, Y + 11, 'k'); } // a fallen oak, adzed flat
+    if (ch === '.' && x === 0) for (let k = 0; k < T; k += 3) p.set(X + 4 + (k % 7), Y + k, 'V'); // the steadings path
+  }
+  const tree = (X, Y, r, yew) => {
+    p.rect(X, Y + r - 2, 2, 4, 's');
+    if (yew) { p.ellipse(X + 1, Y, r - 1, r + 1, 'k'); p.ellipse(X, Y - 1, r - 2, r, 'h'); p.set(X - 1, Y - r + 1, 'g'); return; }
+    p.ellipse(X + 1, Y + 1, r, r - 1, 'h'); p.ellipse(X, Y, r, r - 1, 'g'); p.ellipse(X - 1, Y - 1, r - 2, r - 3, 'G'); p.set(X - 2, Y - 3, 'H');
+  };
+  const SPOTS = [[[4, 5, 6], [11, 9, 5], [5, 13, 4]], [[10, 4, 6], [4, 10, 5], [12, 13, 4]], [[7, 6, 7], [3, 13, 4], [13, 12, 4]]];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const ch = wat(x, y);
+    if (ch === 'f') SPOTS[(x * 5 + y) % 3].forEach(([dx, dy, r], k) => tree(px(x) + dx, py(y) + dy, r, (x + y + k) % 2 === 0)); // more yew than the village's wood
+    if (ch === 'h') { p.ellipse(px(x) + 8, py(y) + 10, 8, 5, 'H'); p.ellipse(px(x) + 7, py(y) + 9, 5, 3, 'G'); tree(px(x) + 10, py(y) + 4, 4, true); }
+  }
+  return p;
+}
+let WAY_PIC = null;
+export function drawHollowway(c, now, B) {
+  if (!WAY_PIC) WAY_PIC = canvasOf(paintWay());
+  c.drawImage(WAY_PIC, 0, 0);
+  overlay(c, now, B, WAY_ROWS);
+}
+
+/** what the battle has done to the ground: Rook's ways opened, the ditch flooded, the fire and its ash */
+function overlay(c, now, B, rows) {
   const t = B && B.M ? B.M.t : null, w = B && B.M ? B.M.w : W;
   const q = new Pix(320, 180), f = Math.floor(now / 110);
   if (t) for (let i = 0; i < t.length; i++) {
-    const ch = t[i]; if (ch !== 'b' && ch !== 'a' && ch !== 's') continue;
+    const ch = t[i]; if (ch !== 'b' && ch !== 'a' && ch !== 's' && ch !== '-') continue;
     const x = i % w, y = (i / w) | 0, X = px(x), Y = py(y);
+    if (ch === '-') { // a way opened under the trees: the canopy stays, the ground under it is trodden
+      if (rows[y][x] !== 'f') continue;
+      q.rect(X, Y + 3, 16, 10, 'G'); for (let k = 0; k < 16; k++) { q.set(X + k, Y + 6 + ((k >> 2) % 2), 'v'); q.set(X + k, Y + 8 + ((k >> 1) % 2), 'V'); if (h2(X + k, Y) % 5 === 0) q.set(X + k, Y + 4, 'g'); }
+      q.ellipse(X + 3, Y + 1, 4, 2, 'h'); q.ellipse(X + 12, Y + 14, 4, 2, 'h'); // the leaves close over it
+      continue;
+    }
     if (ch === 's') { // the fire-ditch, flooded: a line of water under the trees (the brook's own ford is in the picture)
       if (rows[y][x] === 'f') { q.rect(X + 2, Y + 1, 12, 14, 'T'); q.rect(X + 4, Y + 1, 8, 14, 't'); if ((f + y) % 6 < 3) q.hline(X + 5, X + 8, Y + 4 + (y % 3) * 3, 'L'); }
       continue;
