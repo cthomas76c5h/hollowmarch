@@ -1375,3 +1375,7 @@ From [ACT_I_REVIEW_5.md](ACT_I_REVIEW_5.md); the measurements are in its addendu
 - **The march menu** lists what the company has found for that battle.
 - **Measured:** every style finishes in about 2 to 2½ hours; 38 of 40 runs finish. See ACT_I_REVIEW_6.md, addendum.
 - **Rejected:** putting the militia last of all. It made Crownfall and Greywater much harder.
+
+## Act I signed off (2026-12-09, the director: "Sign off; plan Act II")
+
+The director signed off Act I after review 6 and its blocking fixes. **The suspension on Act II is lifted, for planning first.** Act II begins with [ACT_II_PLAN.md](ACT_II_PLAN.md), a design for the director's approval. Nothing is built until it's approved.
