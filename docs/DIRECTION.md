@@ -1534,3 +1534,13 @@ The Hollowwood repaint keeps its wisteria. That is its own place, and the neares
 - **Cassiel is parked where it stands.** It is playable and tested by unit tests, with its balance simulations unfinished.
 - **No further chapters for now.**
 - The review is docs/ADVENTURE_REVIEW.md.
+
+### Lock-Keeper's Key: director decisions (2026-12-09)
+
+The director accepted the recommendations in docs/ADVENTURE_REVIEW.md:
+1. **Canon:** the Saltmere ship put Garran and Wren ashore at the water-stair, and Tansy's grandmother, a lock-keeper, led them up the cliff in the rain.
+2. **The forty-one teeth** stay as unexplained evidence beside the Hollow Ring's forty-one years. Nobody in the game explains them.
+3. **The second lock stays lantern-gated.** A player without the lantern sees the Tide-Pike through a slot and has a reason to come back.
+
+The lock-keepers' fight, re-simulated at level 2, was won 36 of 36. Only the tactician style lost anyone (0.9 on average). That is accepted as easy for an optional fight that players can avoid by talking.
+

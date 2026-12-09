@@ -159,7 +159,11 @@ Its hub was already built the DM's way (the moneychanger, the unpaid watch and P
 - `lk1-lock2.png`: the second lock-house on the overworld.
 
 **Fight and Greywater, simulated** (a company at level 4 before Greywater, 12 seeds × 3 styles):
-- The smugglers' fight was won 36 of 36. Its level was then raised one step, but not re-simulated.
+- At level 2 (the band arrives at level 5 against a company at 4), the smugglers' fight was won 36 of 36:
+  - cautious: 6.0 turns, nobody down;
+  - tactician: 5.7 turns, 0.9 of the company down on average;
+  - aggressive: 4.0 turns, nobody down.
+- The AI never talks Tansy down; it has no policy for Maud's talk. Fighting is the costly way to meet her, and the cost is real only for a player who spreads out.
 - Tansy's crew arrive at Greywater's sluice on turn 2.
 
 **Tests:** 116 pass. New: the Tide-Pike drags over water at range 2.
@@ -189,6 +193,8 @@ Its hub was already built the DM's way (the moneychanger, the unpaid watch and P
 | Without the main story? | Yes: none of it needs the story to make sense. The story is there for whoever stays: the forty-one teeth, and the Hollow Ring kept for forty-one years. |
 
 ### For the director
+
+**Decided (2026-12-09):** the director accepted the recommendations on 1–3: the canon stays, the teeth stay unexplained, the lantern gate stays. Item 4 stands.
 
 1. **Proposed canon in Tansy's camp talk:** the ship from Saltmere put Garran and Wren ashore at the water-stair, and a lock-keeper led them up the cliff. STORY.md doesn't say where the ship landed; this fills the gap. **Keep it, or cut it?**
 2. **The forty-one teeth** echo the Hollow Folk keeping the ring for forty-one years. It's left as evidence, never explained. **Is that a thread to keep, or a coincidence to remove?**
