@@ -1211,6 +1211,8 @@ Two problems:
 
 Nothing in the game changes either way until story expansion resumes.
 
+**Decided (2026-12-09, the user: "3"):** it stays parked until Act II work begins, and the choice between the two forms is made then. Until that point, nothing in the game commits to either reading. In particular, don't add finds that name the answerer, or that rule it out.
+
 ## Story review fixes (2026-12-09, the user: "fix the lore holes and the missing end beats")
 
 From [STORY_REVIEW.md](STORY_REVIEW.md), sections 4 and 8. The rest of the review (the one-sided argument, Wren's private scene, Vantry, the tics, the charm-to-grief ratio) is not yet acted on.
