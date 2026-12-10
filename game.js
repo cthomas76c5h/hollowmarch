@@ -850,7 +850,10 @@ function fightChapter(id, fieldId, specs, way = null) {
     }
     if (who === 'blue' && id === 'shaft') { // the floor of the shaft, the Star overhead, and Morvane
       const res = shOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [28, 1];
-      enterRoom('starnight', afterBattle([...shAfter(res, save), ...gone, ...chapterShare(id, B, specs)])); return; // up into the square, under the Star
+      // the experience is earned now, but its pages wait: straight from the floor to the council, and the level-ups are
+      // read when the company leaves the square (or never, if Wren answers first: the spring is no place for them)
+      save.found.councilShare = chapterShare(id, B, specs);
+      enterRoom('starnight', afterBattle([...shAfter(res, save), ...gone])); return; // up into the square, under the Star
     }
     if (who === 'blue' && id === 'processional') { // down the way between the kings, and what the company did to them
       const res = pwOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [28, 1];
@@ -896,7 +899,7 @@ function enterRoom(id, before = null) {
   initKit(save); writeSave();
   const ctx = { ...marchCtx(), fate, found: save.found, flags: save.flags, save, before, place: () => placeLines('hollowmarch', save), guardian: () => wickRoom(), descent: () => descentChoices(), deepDone, go: (to) => enterRoom(to),
     choose: (lines, items) => { const s = screen; s.say(lines, () => { s.menu = { i: 0, items }; }); }, // a choice of more than two (the endings)
-    ending: (key) => { const e = endingOf(key), s = screen; save.flags.ending = key; writeSave(); s.say(e.lines(save), () => enterRoom('spring')); },
+    ending: (key) => { const e = endingOf(key), s = screen; save.flags.ending = key; delete save.found.councilShare; writeSave(); s.say(e.lines(save), () => enterRoom('spring')); },
     shop: () => { const back = screen; screen = new Shop({ save, stage: stageOf(save.flags), members: company, done: () => { writeSave(); screen = back; } }); } };
   screen = new Interior({ room: ROOMS[id], ctx, onExit: (lines, how) => {
     if (id === 'hollowmarch' && !save.flags.smoke) { startChapter('smoke', 'ford'); return; } // the hearing is over: the smoke
@@ -918,7 +921,9 @@ function enterRoom(id, before = null) {
       if (save.flags.citythatleft && !save.flags.processional && how !== 'away') { startChapter('processional', 'processional'); return; }
       startWorld(lines); return;
     }
-    if (id === 'starnight') { save.at = [28, 1]; startWorld(lines); return; } // the Star stands all its season: there is time
+    if (id === 'starnight') { // the Star stands all its season: there is time. The shaft's level-ups, held till now
+      const held = save.found.councilShare || []; delete save.found.councilShare;
+      save.at = [28, 1]; startWorld([...(lines || []), ...held].length ? [...(lines || []), ...held] : lines); return; }
     if (id === 'spring') { writeSave(); screen = new EndCard({ ending: endingOf(save.flags.ending), done: () => { screen = title; } }); return; }
     if (id === 'beforethecrown') { // down the shaft to the floor, or back up every stair and out into the square
       save.at = [28, 1];

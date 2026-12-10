@@ -77,11 +77,24 @@ The rest was real and is fixed:
 
 ### 4.1 Left for the director
 
-1. **The unbroken shaft is a three-turn walk.** A company that never breaks a king meets a final battle that is over by turn 3 (all 8 order-A runs). That is the earned help, but it is also the climax. *Recommend:* leave the stone folk aside, but let the Hand's turn-3 wave come from the seat side, so Wren has to cross a fight rather than an empty floor. This is not built; it is a tuning change, not a new system.
+1. **The unbroken shaft was a three-turn walk.** Built (2026-12-10): with the stone folk aside, the Hand's first wave comes up on turn 2 at [10, 5], in front of the west gap, between the company and the seat. Before, it came up on turn 3 behind the ring.
+   - **Probe** (16 seeds × 3 policies; the shaft won every time):
+     - unbroken shaft: 4.1–4.4 turns, up from 3.4–3.8;
+     - company units lost per battle: 1.3–2.8;
+     - the broken-king shaft is unchanged at 5.8–7.6 turns.
+   - **Campaign:** order A restrained went from a turn-3 seize to a turn-4 talk-down.
+   - **Tried and dropped:** the wave at the seat, split into the open gaps, on turn 1, or with the turn-6 wave brought forward. None went past about 4 turns. The bots fell Morvane once one strong unit reaches the ring. Only the stone folk blocking all four gaps held the broken shaft to 6–8 turns.
+   - So the unbroken shaft stays shorter by design. To lengthen it further, the lever is Morvane's guard in the `shaftaside` field, which is a balance call for the tactical-depth pass.
 2. **Act III is easy for the bots.** All 16 runs won all four Act III battles at the first try. Act II's capital still sometimes took 3–5 tries. The note says tactical depth needs evaluation, so this belongs with that work rather than a quick foe bump.
 3. **The Buried Question is never chosen by a sim style.** It is covered by tests: availability, lines, the spring. A doctrine could prefer it, but every style already has an ending that fits it better.
 4. **Two long look-walks back to back.** Both readers flagged the city that left and the barrows (Before the Crown) as rich but long, about 60 look-lines in one register with no plot movement between them. Both are optional per thing; the shortest path reads far fewer. *Recommend:* leave them; this is density, which the note asks for.
-5. **XP and level-up blocks interrupt story beats,** including straight after the shaft. This is engine-wide. *Recommend:* defer the level-ups after the last battle until after the council. Not built.
+5. **XP and level-up blocks interrupt story beats.** For the shaft, built (2026-12-10): its experience is earned at once, but the pages (the level-ups and "Those who kept the camp") are held in `save.found.councilShare`.
+   - **When they play:** after the climb into the square, once the company walks back out of the council to the road.
+   - **If Wren answers at the well first,** they are dropped. The ending and the spring stay clear, and the levels are already on the roster.
+   - **Checked:**
+     - a full campaign (mixed, order A) now goes from the floor of the shaft straight into "The square, the same night.";
+     - in the browser, the held level-up panel plays on the map after leaving the square, with no errors.
+   - Level-ups after the other chapters are unchanged.
 6. **Human playtest.** The note asks for a first-time player, told nothing beforehand, asked what happened, whom they remember, and why they chose their ending. There are no playtesters on this project, so this is yours to arrange if you can. The two blind reads are the nearest substitute, and their findings are in section 3.
 
 ## 5. Checks

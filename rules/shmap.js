@@ -32,4 +32,7 @@ export const FOLK_IN = [GAPS.w, GAPS.n, GAPS.s, GAPS.e];
 export const FOLK_ASIDE = [[11, 3], [11, 7], [17, 3], [17, 7]];
 // with the people in stone stood aside, Morvane's wardens hold the west and east gaps themselves
 export const DEPLOY_ASIDE = [[15, 5], [12, 5], [16, 5], [13, 4], [13, 6], ...DEPLOY.red.slice(5)];
+// with the people in stone stood aside, the Hand doesn't wait behind the ring: its first wave comes up through the old
+// square's drain in front of the west gap, between the company and the seat, on turn 2 (shaft.js dress)
+export const HAND_SEATSIDE = [10, 5], HAND_SEATSIDE_TURN = 2;
 export const KEEP = { blue: [1, 5], red: SEAT };

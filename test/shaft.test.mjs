@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../rules/engine.js';
 import { CHAPTERS } from '../rules/campaign.js';
-import { GAPS } from '../rules/shmap.js';
+import { GAPS, SEAT, HAND_SEATSIDE } from '../rules/shmap.js';
 globalThis.window = globalThis.window || {};
 window.HM = window.HM || { units: {} };
 const SH = await import('../shaft.js');
@@ -34,6 +34,17 @@ test('the people in stone stand aside, and wake for nobody passing, if the way a
   const B = E.newBattle({ map: 'shaft', blue: ch.blue, red: ch.red, rules: ch.rules, scenario: ch.scenario });
   const gaps = Object.values(GAPS).map(([x, y]) => `${x},${y}`);
   assert.equal(B.units.filter((u) => u.tag === 'king' && gaps.includes(`${u.x},${u.y}`)).length, 4);
+});
+
+test('with the people in stone aside, the Hand\'s first wave comes up on the seat side of the ring, a turn early', () => {
+  const first = (c) => c.scenario.reinforce.filter((r) => r.tag === 'hand').sort((a, b) => a.turn - b.turn)[0];
+  const broken = SH.dress(ch, base({ found: { processional: { broken: 2, captain: 'fell' } } }));
+  assert.deepEqual([first(broken).turn, first(broken).at], [3, [19, 5]], 'behind the ring, as written');
+  const clean = SH.dress(ch, base({ record: { unbroken: 1 }, found: { processional: { broken: 0, captain: 'fell' } } }));
+  assert.equal(first(clean).turn, 2); assert.deepEqual(first(clean).at, HAND_SEATSIDE);
+  assert.ok(first(clean).at[0] < SEAT[0] && first(clean).at[0] > 1, 'between the stair and the seat');
+  assert.equal(clean.scenario.reinforce.filter((r) => r.tag === 'hand').length, 2, 'the same waves, only the first moved');
+  assert.ok(first(clean).note.length <= 115);
 });
 
 test('Seraphine needs Morvane wounded, unless the company read his page', () => {

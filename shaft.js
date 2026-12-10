@@ -12,6 +12,7 @@
 // Every line after names only what the company did and saw.
 import { lost } from './classic.js';
 import { note, levelTo } from './progress.js';
+import * as SH from './rules/shmap.js';
 
 const SERA = 'Princess Seraphine', MORVANE = 'Chancellor Aurel Morvane';
 const REGIONS = ['hollowway', 'harbour', 'lamps', 'exile'];
@@ -45,6 +46,9 @@ export function dress(ch, save) {
   if (k.seat) intro.splice(2, 0, ['seraphine', 'Like the one under the banners. Facing out.']);
   if (k.unbroken) {
     map = 'shaftaside'; scenario.leave = true;
+    // nothing in the gaps but Morvane's own wardens: the Hand comes to meet the company on the seat side of the ring
+    scenario.reinforce = (scenario.reinforce || []).map((r) => (r.tag === 'hand' && r.turn === 3
+      ? { ...r, turn: SH.HAND_SEATSIDE_TURN, at: SH.HAND_SEATSIDE, note: 'White coats climb out of the old square\'s drain, between the company and the seat.' } : r));
     intro.push([null, 'Round the benches stand people in stone, with baskets and tools. They are not in the gaps. They have stood aside.']);
     goal = goal.replace(' The people in stone in the gaps sleep: strike one, or stop beside one, and it wakes.', '');
   } else {

@@ -2160,3 +2160,11 @@ Built as listed in ACT_III_REVIEW.md, section 4. Tests: 171 pass. Regression cam
 - the back-to-back look-walks;
 - level-up blocks interrupting beats;
 - the human playtest.
+
+**The seat-side wave (built 2026-12-10, on the director's instruction).** With the stone folk standing aside, the Hand's first wave comes up through the old square's drain, between the company and the seat (rules/shmap.js `HAND_SEATSIDE`). It arrives on turn 2, not on turn 3 behind the ring.
+- The unbroken shaft now takes 4.1–4.4 turns, up from 3.4–3.8. It is still won every time, and still shorter than the broken-king shaft (5.8–7.6). The earned help stays a reward.
+- Details and the variants tried are in ACT_III_REVIEW.md, section 4.1.
+
+**The shaft's level-ups wait for the council (built 2026-12-10, on the director's instruction).** The experience is applied when the shaft is won. Its pages are held (`save.found.councilShare`) and play when the company leaves the square for the road.
+- If an ending is chosen first, the pages are dropped: nothing comes between the climax, the council, the ending and Garran's step.
+- Other chapters are unchanged.
