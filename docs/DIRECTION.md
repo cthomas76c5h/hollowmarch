@@ -2431,3 +2431,44 @@ The priorities, in order:
    - Forty-one stays as unexplained evidence where the Dec 9 decision put it: the wheel's teeth, the Hollow Ring's years and Avel's carved figures. The border crossings, which shared it by accident, become thirty-three (thirty-eight is Tamsin's "Two of them were cooks"). Avel's scholars become nineteen, and Bryony no longer says "Forty-one" when she counts the teeth.
    - The cloak: Wren was five. Bryony's grandmother saw "a big man, with a girl asleep on his shoulder under his cloak". Garran's three tellings of Agnet Fane on the back stair now say "a child wrapped in her cloak. I thought it was her own." Wren's old silver joke became "Then you were both carrying one."
    - Corlis: the two lines changed after the third read stay until the exchange is reviewed whole.
+
+**Reach check and sweep (fourth pass).**
+- **A/B sweep, with and without the sceptre** (4 doctrines × 2 seeds, plus 2 order-b routes): balance is the same (216 attempts, 102 late tries, 487 vs 486 casualties, 10 of 10 complete). Bots never hand the sceptre to a unit; in the shaft, Wren bears it.
+- **tools/invariants.py:** 0 findings over 23 routes, including 3 classic-mode routes in which up to 11 of the cast died.
+- **The reach check found three problems:**
+  - The umbrella could never play: it was gated on the square, and no camp follows the square. It is now gated on s ≥ 2.
+  - The new joy talks took camp slots from Merrin's readings (gameplay leverage: 0 of 10 routes), the Tolley scene and the Ferrier scene.
+  - The fix: joy waits for the major talks (pri 6.9 and 6.8), and the haircut moved out of the camp queue into the capital's arrival, where it reaches 10 of 10 routes. Merrin's readings are back to 10 of 10.
+  - The cost: the pot drum and knucklebones play only for a player who rests more than the bots do (0 of 10 bot routes).
+  - Bryony's dice (the cloak line) are back at pri 7 and reach 5 of 10.
+
+**Fourth blind read (Dec 10), Act III in context.** Three readers, one route each (unasked, queen, sister endings). Each read the whole act from the capital arrival to the spring, with the stair and the light.
+- **Morvane's opening** (1–5 for same writer / effect / clarity): 4/4/2, 4/3/2, 5/4/2. Nobody now calls it a different hand, and all three say he speaks "as someone who lived it". Best lines: the good loaves in the window, "Which ones?", "So am I." What still fails is clarity: nobody can say what "let the seat ask through one of you" means, or which twin "Highness" is. All three name "I have been ready for this a long time" as villain boilerplate, against the tired man just drawn.
+- **Seraphine has a middle.** Every reader listed the well game, the boots ("wrong about Maud") and the cheese. Two called the cheese kind without thanks; one nearly missed it. All would feel losing her. All three say she thins to a plot function after the gate.
+- **Joy:** the tonsure was the top moment for all three readers. The haircut, the boots and the bread are named. But the descent, from the barrows to the council, is still uniformly grave: the company stops enjoying each other there.
+- **Remembered a year later:** Garran ("He sat down", "Pass the bread"), Maud (the boots, the sixth bowl, the haircut), Seraphine (the cheese, the ugly laugh), Morvane (the bad baker's son). Tamsin, Merrin, Rook and Corlis read as "positions, not people".
+- **Real slips:**
+  - Rook "has climbed a tree" after an underground battle (recruits.js 153: an after-fight talk not gated on being above ground).
+  - The Star's deadline drifts ("over the well" / "over the palace" / "all its season").
+  - Morvane says the same thing twice: "answer afraid" / "answer frightened".
+  - "Twelve years" appears five or six times.
+  - Advice-round farewells read "like a panel".
+  - Lecture lines: Edric / "Write him out" / Varo, payoffs for documents a route never saw; Merrin's "The Well-Cities asked out loud…"; "the whole of" twice.
+- **Harness artefacts, not the game:** split record lines and run-on level-up text, scenes shown twice where the bot left and re-entered a room, and "End of Act II" at the top of the packet.
+
+**Acted on after the fourth read (Dec 10):**
+1. **Morvane's ask, said plainly.**
+   - "Sit in that seat, Highness. You, or your sister. I do not mind which." / "Whoever sits, the seat asks the whole realm through them, tonight. Let it ask one thing. Peace. Only that."
+   - "I have been ready for this a long time" became "...I am not good at this. I will do it anyway."
+   - The talked-down aftermath no longer repeats the council's "frightened": "Then you will ask them out loud. Well. I will be listening."
+2. **One more ordinary beat for Seraphine, in the descent** (beforecrown.js, the benches). She puts her boots up on the bench in front, "Nobody in Veyr ever let her", and Wren sits beside her and does the same.
+3. **Warmth in the descent, and a home for the pot drum.**
+   - The descent (beforecrown.js): Tamsin won't go near the well's edge, "for scholarly reasons" ("What reasons?" / "Falling in.").
+   - The pot drum left the camp queue for Thale's ferry-house night before the dawn fight (exile.js farewell), where every route passes. It is Thale's pot, and by midnight he is playing it. "For a whole evening, the morning doesn't come up."
+4. **Slips.**
+   - Rook climbs "the highest thing in reach", not a tree underground.
+   - The Star has two deadlines, on two nights: over the palace for the square (unchanged, as the chapter's goal says), and its light reaching the bottom of the well for the descent. Thale now says that ("Until the Star's light reaches the bottom of the well"), and the shaft's aftermath says "There is time now" before "all its season".
+5. **A human moment each for Tamsin, Merrin and Corlis** (beforecrown.js).
+   - Tamsin: the well's edge (above).
+   - Corlis at the moulds: "My mother cast pots in Greywater. She said moulds were for people who couldn't make a thing twice." / "...She'd have stolen these."
+   - Merrin at the stone tree: he ties a strip of his cuff under a free nail. "For the lamp-men at Avel. They would have liked a tree."

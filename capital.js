@@ -113,7 +113,7 @@ export const ROOM = {
   }),
   npcs: [
     { id: 'thale', name: 'Thale', npc: true, at: [11, 6], draw: thaleFigure, when: (c) => !!c.flags.exile && !done(c), lines: (c) => (c.found.tbHour ? [
-      ['oswin', 'Until the Star is over the well. Not a minute after.'],
+      ['oswin', 'Until the Star\'s light reaches the bottom of the well. Not a minute after.'],
     ] : [
       [null, 'Thale is sitting on the well-head with his stick across his knees, as if he had never left.'],
       ['oswin', 'I sealed the crown into the seat of the Throne myself, twelve years ago. They have found it.'],

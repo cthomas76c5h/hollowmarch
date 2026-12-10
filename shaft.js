@@ -52,7 +52,7 @@ export function dress(ch, save) {
     scenario.reinforce = (scenario.reinforce || []).map((r) => (r.tag === 'hand' && r.turn === 3
       ? { ...r, turn: SH.HAND_SEATSIDE_TURN, at: SH.HAND_SEATSIDE, note: 'White coats climb out of the old square\'s drain, between the company and the seat.' } : r));
     intro.push([null, 'Round the benches stand people in stone, with baskets and tools. They are not in the gaps. They have stood aside.']);
-    intro.push(['chancellor', 'They stood aside for you. Nobody will stand aside for me. I have been ready for this a long time.']);
+    intro.push(['chancellor', 'They stood aside for you. Nobody will stand aside for me. ...I am not good at this. I will do it anyway.']);
     goal = goal.replace(' The people in stone in the gaps sleep: strike one, or stop beside one, and it wakes.', '');
   } else {
     scenario.leave = k.leave;
@@ -86,7 +86,7 @@ export function outcome(B, log, save) {
 /** after: the floor of the shaft, with the Star over it */
 export function afterLines(res, save) {
   const out = [], k = knowledge(save), n = res.broken;
-  if (res.morvane === 'talked') out.push([null, 'Morvane lowers his hands. He looks at the seat a long time, and then at Seraphine.'], ['chancellor', 'You will ask them out loud. And they will answer afraid.'], ['seraphine', 'Then they will be afraid together, and heard. Sit down, Chancellor. On the floor, like the rest of us.']);
+  if (res.morvane === 'talked') out.push([null, 'Morvane lowers his hands. He looks at the seat a long time, and then at Seraphine.'], ['chancellor', 'Then you will ask them out loud. Well. I will be listening.'], ['seraphine', 'Then they will be afraid together, and heard. Sit down, Chancellor. On the floor, like the rest of us.']);
   else if (res.morvane === 'fell') out.push([null, 'Morvane is down by the seat, and breathing.'], ['seraphine', 'He lives. He hears whatever they answer, like everyone.']);
   else out.push([null, 'Wren puts her hand on the seat and does not sit. Morvane looks at her, and lowers his hands.']);
   if (k.unbroken && !res.woken) out.push([null, 'The people in stone round the well stood aside for the company. They have not moved again.']);
@@ -94,7 +94,7 @@ export function afterLines(res, save) {
   if (res.read.includes('weanswer')) out.push(['tamsin', 'WE ARE THE ANSWER. Not the seat. Not the king. Them.']);
   if (res.read.includes('copyistletter')) out.push(['wren', 'The letter. "Ask the realm first, out loud." He had it twenty years.']);
   if (res.read.includes('fifthpage')) out.push(['merrin', 'The page said whoever sits with all three is the one it asks through. Not crowned. Asked.']);
-  out.push([null, 'Far up, the Star stands over the mouth of the shaft. It will stand there all its season.']);
+  out.push([null, 'The light has reached the floor. Far up, the Star will stand over the shaft all its season. There is time now.']);
   out.push(['wren', 'Then there\'s time. Up, first. I want to hear from everyone before anyone answers anything.']);
   for (const id of res.read) { const l = note(save, id); if (l) out.push(l); }
   if (k.unbroken && !n) { const l = note(save, 'stoodaside'); if (l) out.push(l); }

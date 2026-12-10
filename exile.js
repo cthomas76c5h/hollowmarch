@@ -105,7 +105,17 @@ export const ROOM = {
   },
   farewell: (c) => (done(c) ? null : {
     yes: 'stay the night at the ferry-house', no: 'go back down the river road first', away: true,
-    lines: [[null, 'The company sleeps in the ferry-house in its boots. Before dawn, the rope begins to creak.']],
+    lines: [
+      // the pot drum (DIRECTION.md, the fourth pass): the night before the fight, where every route passes, not a camp slot
+      [null, 'It rains on the ferry-house roof all evening. Somebody finds that the bottom of a cooking pot makes a fair drum.'],
+      ['oswin', 'That is my pot.'],
+      [null, 'By midnight Thale has it between his knees, and is the one playing it.'],
+      [null, 'Who started the singing, no one could say later. It is about a farmer whose goat comes into a fortune.'],
+      ...(c.w.has('garran') ? [['garran', 'The goat would never sell the mill.']] : []),
+      ...(c.w.has('garran') && c.w.has('maud') ? [['maud', "The goat sells the mill in the second verse, Garran. That's the whole song."]] : []),
+      [null, 'The last verse is lost. Every try at one ends in an argument. For a whole evening, the morning doesn\'t come up.'],
+      [null, 'The company sleeps in the ferry-house in its boots. Before dawn, the rope begins to creak.'],
+    ],
   }),
   npcs: [
     { id: 'thale', name: 'the ferryman', npc: true, at: [16, 4], draw: thaleFigure, when: (c) => !done(c), lines: () => [

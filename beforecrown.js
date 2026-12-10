@@ -12,11 +12,14 @@
 //   - a meeting tree gone to stone, studded with nails (`meetingtree`; Rook knows the oak at home)
 // The well goes on down: the shaft (depth 6). Every line names only what the company has seen or carries.
 // Cut hard after the Act III review (ACT_III_REVIEW 4.1): the first two barrow-stones are one stop; every record-bearer kept.
-import { lost } from './classic.js';
+import { lost, absent } from './classic.js';
 import { note } from './progress.js';
 import * as K from './paintkit.js';
 const T = 16, h2 = K.h2;
 const rec = (c, id) => [note(c.save, id)].filter(Boolean);
+// the fourth blind read: the descent was grave from the barrows to the council, and Seraphine, Tamsin, Merrin and
+// Corlis read as positions. One ordinary moment each, nothing to tell (DIRECTION.md, the fourth pass)
+const sera = (c) => !!c.flags.square && !absent(c.save).has('Princess Seraphine');
 const joined = (save, name) => !!(save.joined || {})[name] && !lost(save, name);
 const carries = (save, id) => (save.packs || []).some((i) => i.id === id) || Object.values(save.roster || {}).some((r) => (r.items || []).some((i) => i.id === id));
 
@@ -129,6 +132,10 @@ export const ROOM = {
     { id: 'benches', name: 'the blue benches', at: tiles('R'), lines: (c) => [
       [null, 'Benches of blue stone in a ring round the well. Every one faces in. They are worn smooth where people sat close.'],
       ...(c.w.has('ansel') ? [['ansel', 'Like the green at home, on a hearing day. Everyone where they can see everyone.']] : []),
+      ...(sera(c) ? [
+        [null, 'Seraphine sits down on a bench and puts her boots up on the one in front. Nobody in Veyr ever let her.'],
+        [null, 'Wren sits beside her and does the same. For a minute they sit like that, and say nothing.'],
+      ] : []),
       ...rec(c, 'benchesin'),
     ] },
     { id: 'seat', name: 'a high seat', at: tiles('Q'), lines: (c) => [
@@ -139,6 +146,8 @@ export const ROOM = {
     { id: 'well', name: 'the well', at: tiles('W'), lines: (c) => [
       [null, 'The well, its lip gold-jointed stone, older than anything round it. Far down, small: the expedition\'s lamps.'],
       ...(done(c) ? [] : [['garran', 'That\'s the bottom of everything. And he\'s nearly there.']]),
+      ...(c.w.has('tamsin') ? [[null, 'Tamsin will not go near the edge. She says it is for scholarly reasons.'],
+        ...(c.w.has('maud') ? [['maud', 'What reasons?'], ['tamsin', 'Falling in.']] : [])] : []),
     ], after: (c) => { c.flags.beforethecrown = true; } },
     // the barrows: the first two stones read as one stop
     { id: 'sonmound', name: 'the barrows', at: [...MOUNDS.first, ...MOUNDS.son], lines: (c) => [
@@ -154,6 +163,8 @@ export const ROOM = {
     { id: 'moulds', name: 'the moulds', at: tiles('M'), lines: (c) => [
       [null, 'By an anvil, three moulds of fired clay: a crown, a rod, and a plain ring.'],
       ...(carries(c.save, 'crown') ? [[null, 'They set the Crown of Avarre in the first mould. It fits.']] : []),
+      ...(c.w.has('corlis') ? [['corlis', 'My mother cast pots in Greywater. She said moulds were for people who couldn\'t make a thing twice.'],
+        ['corlis', '...She\'d have stolen these.']] : []),
     ] },
     { id: 'discs', name: 'a heap of discs', at: tiles('D'), lines: (c) => [
       [null, 'A heap of sun-discs, blank on the back. Every one has had its middle punched out.'],
@@ -170,6 +181,8 @@ export const ROOM = {
     { id: 'tree', name: 'a tree of stone', at: tiles('N'), lines: (c) => [
       [null, 'The stump of a great tree, turned to stone. Iron nails all over it, some with a rag of cloth still under the head.'],
       ...(joined(c.save, 'Rook') ? [['rook', 'Our oak has nails like these. Nobody pulls them. Nobody knows why they\'re there.']] : []),
+      ...(joined(c.save, 'Master Merrin Lisle') ? [[null, 'Merrin tears a strip from his cuff and ties it under a free nail.'],
+        ['merrin', 'For the lamp-men at Avel. They would have liked a tree.']] : []),
       ...rec(c, 'meetingtree'),
     ] },
   ],

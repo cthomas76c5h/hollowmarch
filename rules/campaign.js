@@ -847,7 +847,7 @@ export const CHAPTERS = [
     intro: [
       [null, 'The next night. The square is full of Veyr\'s violet, and the crowd stands well back from it.'],
       [null, 'In the palace gateway, in chains, between two of Veyr\'s guard: Seraphine.'],
-      ['chancellor', 'When the Star is over the palace, the princess goes in. Bring me the regalia before then, and she need not.'],
+      ['chancellor', 'When the Star stands over the palace, the princess goes in. Bring me the regalia before then, and she need not.'],
       ['wren', 'He\'s selling her to us. In chains. ...No.'],
       ['garran', 'Then we take her. Not trade for her.'],
     ],
@@ -1039,7 +1039,9 @@ export const CHAPTERS = [
       ['wren', 'And the ones who say no to your peace? What happens to them?'],
       ['chancellor', 'What happens to them now?'],
       [null, 'Wren has no answer ready.'],
-      ['chancellor', 'Let the seat ask through one of you, and let it ask one small thing. Peace. Only that.'],
+      // fourth blind read: say plainly who sits and what is asked
+      ['chancellor', 'Sit in that seat, Highness. You, or your sister. I do not mind which.'],
+      ['chancellor', 'Whoever sits, the seat asks the whole realm through them, tonight. Let it ask one thing. Peace. Only that.'],
       ['garran', 'And if they say no?'],
       ['chancellor', 'They won\'t. They\'re too tired. ...So am I.'],
       ['wren', 'And when they\'re rested?'],

@@ -126,7 +126,7 @@ test('the sixth bowl, and Maud says leave it', () => {
   assert.ok(check(laid.lines(room(camp(), ['wren', 'maud']))).some(([, l]) => l === 'Leave it.'));
 });
 
-test("Morvane's argument at the floor of the shaft: he wins a part of it, and puts his coat back on", () => {
+test("Morvane's argument at the floor of the shaft: he wins a part of it, and puts his coat back on", async () => {
   const ch = CHAPTERS.find((c) => c.id === 'shaft');
   const d = SH.dress(ch, { flags: { hollowway: 1, harbour: 1 }, found: {}, joined: {}, roster: {}, bands: {}, leverage: {}, record: {}, packs: [] });
   check(d.intro);
@@ -137,6 +137,25 @@ test("Morvane's argument at the floor of the shaft: he wins a part of it, and pu
   assert.ok(d.intro.some(([, l]) => /baker/.test(l)) && d.intro.some(([, l]) => l === 'Which ones?'));
   assert.ok(!d.intro.some(([, l]) => /tenderly about freedom|nothing burns/.test(l)), 'the aphorisms stay cut');
   assert.ok(d.intro.some(([, l]) => /puts it on/.test(l)));
+  // the fourth blind read: what he wants, said plainly; no villain boilerplate; one "frightened", at the council
+  assert.ok(d.intro.some(([, l]) => /You, or your sister/.test(l)) && d.intro.some(([, l]) => /Let it ask one thing\. Peace/.test(l)));
+  const src = (await import('node:fs')).readFileSync(new URL('../shaft.js', import.meta.url), 'utf8');
+  assert.ok(!/ready for this a long time|answer afraid/.test(src + JSON.stringify(d.intro)));
+});
+
+test('the descent: one ordinary moment each for Seraphine, Tamsin, Corlis and Merrin, only if they are there', async () => {
+  const BC = (await import('../beforecrown.js')).ROOM;
+  const ctx = (flags, joined, w = ['wren', 'garran', 'maud', 'ansel', 'tamsin', 'corlis']) => { const save = { flags, found: {}, joined, roster: {}, record: {}, packs: [] };
+    return { w: new Set(w), save, found: save.found, flags: save.flags }; };
+  const say = (c, id) => BC.things.find((t) => t.id === id).lines(c).filter(Boolean);
+  const full = ctx({ square: 1 }, { Rook: 1, 'Master Merrin Lisle': 1 });
+  assert.ok(say(full, 'benches').some(([, l]) => /boots up/.test(l)), 'Seraphine');
+  assert.ok(say(full, 'well').some(([, l]) => l === 'Falling in.'), 'Tamsin');
+  assert.ok(say(full, 'moulds').some(([w]) => w === 'corlis'), 'Corlis');
+  assert.ok(say(full, 'tree').some(([w]) => w === 'merrin'), 'Merrin');
+  for (const id of ['benches', 'well', 'moulds', 'tree']) check(say(full, id));
+  const thin = ctx({}, {}, ['wren', 'garran']);
+  assert.ok(!['benches', 'well', 'moulds', 'tree'].some((id) => say(thin, id).some(([w, l]) => ['seraphine', 'tamsin', 'corlis', 'merrin'].includes(w) || /Seraphine|Tamsin|Merrin/.test(l))));
 });
 
 test("Seraphine's middle: three small moments in the City That Left, only with her there", async () => {
@@ -156,14 +175,12 @@ test("Seraphine's middle: three small moments in the City That Left, only with h
 });
 
 test('more joy in Acts II and III: the pot drum, knucklebones, the haircut', async () => {
-  check(talk(camp(), 'pot-drum').lines);
-  assert.ok(!talk(camp({ flags: { smoke: 1 } }), 'pot-drum'), 'not before Greywater');
-  const odile = talk(camp({ joined: { 'Odile Pennywort': 1 } }), 'pot-drum').lines;
-  assert.ok(odile.some(([w]) => w === 'Odile Pennywort'), 'her pot, if she has joined');
-  assert.ok(!talk(camp(), 'pot-drum').lines.some(([w]) => w === 'Odile Pennywort'), 'nobody speaks who has not joined');
+  const night = EX.ROOM.farewell({ w: new Set(['wren', 'garran', 'maud']), save: { flags: {}, found: {} }, flags: {}, found: {} });
+  check(night.lines); assert.ok(night.lines.some(([w]) => w === 'oswin') && night.lines.some(([, l]) => /goat/.test(l)), 'the pot drum, at the ferry-house');
+  assert.ok(!talk(camp(), 'pot-drum'), 'no longer a camp talk');
   check(talk(camp({ flags: { smoke: 1, greywater: 1, crownfall: 1 } }), 'knucklebones').lines);
   const order = CO.available(camp({ flags: { smoke: 1, greywater: 1, crownfall: 1 }, chron: { firsts: {}, healedLow: {}, fell: {}, streak: 0, battles: 1, last: LAST } })).map((t) => t.id);
-  for (const id of ['pot-drum', 'knucklebones']) assert.ok(order.indexOf(id) > order.indexOf('heir'), `${id} waits for the major talks`);
+  for (const id of ['knucklebones']) assert.ok(order.indexOf(id) > order.indexOf('heir'), `${id} waits for the major talks`);
   const CAP = (await import('../capital.js')).ROOM, arrive = (w) => CAP.intro({ w: new Set(w), found: {}, flags: {}, save: {} });
   const cut = check(arrive(['wren', 'garran', 'maud', 'ansel', 'tamsin']));
   assert.ok(cut.some(([, l]) => /cut everybody's hair/.test(l)) && cut.some(([, l]) => /tonsure/.test(l)), 'the haircut, on arrival');

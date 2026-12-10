@@ -150,9 +150,9 @@ export const FELL = {
     ['merrin', 'In a moment. It smokes if you don\'t.'],
   ],
   Rook: () => [
-    [null, 'After the fight. Rook has climbed a tree to get away from being looked after, and is bleeding on it.'],
+    [null, 'After the fight. Rook has climbed the highest thing in reach to get away from being looked after, and is bleeding on it.'],
     ['ansel', 'Come down.'],
-    ['rook', 'Trees are where we go when we\'re hurt. Nobody counts you up a tree.'],
+    ['rook', 'Up is where we go when we\'re hurt. Nobody counts you up a tree.'],
     ['ansel', 'I am counting you. Come down.'],
   ],
   'Captain Edda Dunmore': () => [
