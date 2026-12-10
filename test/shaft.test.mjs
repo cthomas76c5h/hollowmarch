@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../rules/engine.js';
 import { CHAPTERS } from '../rules/campaign.js';
-import { GAPS, SEAT, HAND_SEATSIDE } from '../rules/shmap.js';
+import { GAPS, SEAT, HAND_SEATSIDE, MORVANE_ASIDE } from '../rules/shmap.js';
 globalThis.window = globalThis.window || {};
 window.HM = window.HM || { units: {} };
 const SH = await import('../shaft.js');
@@ -45,6 +45,11 @@ test('with the people in stone aside, the Hand\'s first wave comes up on the sea
   assert.ok(first(clean).at[0] < SEAT[0] && first(clean).at[0] > 1, 'between the stair and the seat');
   assert.equal(clean.scenario.reinforce.filter((r) => r.tag === 'hand').length, 2, 'the same waves, only the first moved');
   assert.ok(first(clean).note.length <= 115);
+  const m0 = morvane(broken), m1 = morvane(clean);
+  assert.deepEqual([m1.boost.hp - m0.boost.hp, m1.boost.def - m0.boost.def], [MORVANE_ASIDE.hp, MORVANE_ASIDE.def], 'nobody in stone at the gaps: Morvane stands ready himself');
+  assert.equal(m1.boost.res, m0.boost.res); assert.equal(clean.red.length, broken.red.length, 'no extra guard: it made no difference');
+  const said = clean.intro.map(([, l]) => l), aside = said.findIndex((l) => /stood aside\./.test(l));
+  assert.ok(aside >= 0 && /Nobody will stand aside for me/.test(said[aside + 1]), 'his line follows the folk standing aside');
 });
 
 test('Seraphine needs Morvane wounded, unless the company read his page', () => {

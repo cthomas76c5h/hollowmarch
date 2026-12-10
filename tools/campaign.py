@@ -35,6 +35,17 @@ DOCTRINES = {
     'peaceful': dict(policy='aggressive', hold=5, talk=True, errands=True, spare=None, pref=['^give the regalia to Seraphine', '^let the College', 'give them food', 'leave them', 'Garran speaks', 'Ansel speaks', 'Corlis talks', 'Tamsin talks', '^change', 'pay the watch', *COMMON, 'slip away', 'walk on']),
 }
 
+# the five endings, as the well-head menu labels them (endings.js). Each style has its own; peaceful has two (it would rather
+# give the burden to someone willing than decide), and takes Seraphine's on odd seeds and the College's on even ones, so a
+# two-seed sweep reaches all five. --ending=<key> makes any style choose that one instead.
+ENDING_PREF = {'queen': '^sit, and answer', 'unasked': '^break the regalia', 'sister': '^give the regalia to Seraphine', 'buried': '^let the College', 'realm': '^ask everyone first'}
+FORCE_ENDING = next((a.split('=', 1)[1] for a in sys.argv if a.startswith('--ending=')), None)
+def ending_pref(name, seed, pref):
+    rest = [p for p in pref if p not in ENDING_PREF.values()]
+    if FORCE_ENDING: return [ENDING_PREF[FORCE_ENDING], *rest]
+    if name == 'peaceful': return [ENDING_PREF['sister' if seed % 2 else 'buried'], *rest]
+    return pref
+
 out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
 args = [a for a in sys.argv[3:] if not a.startswith('--')]; MODE = 'classic' if '--classic' in sys.argv else 'casual'
 name, seeds = sys.argv[2], [int(s) for s in args]
@@ -79,7 +90,8 @@ with sync_playwright() as p:
         pg.goto(URL); pg.wait_for_function('window.ready === true', timeout=10000)
         pg.evaluate('localStorage.clear()'); pg.reload(); pg.wait_for_function('window.ready === true', timeout=10000)
         pg.add_script_tag(path=str(HERE / 'playthrough-harness.js')); pg.evaluate('H.init()')
-        pg.evaluate('(d) => H.setDoctrine(d)', {**DOCTRINES[name], **({'pref': ADVENTURE_PREF + DOCTRINES[name]['pref']} if ADVENTURE else {}), 'name': name, 'seed': seed, 'tries': 5, 'bandTries': 3, 'force': False, 'mode': MODE, 'shots': SHOTS, 'snapshot': SNAP})
+        pref = ending_pref(name, seed, DOCTRINES[name]['pref'])
+        pg.evaluate('(d) => H.setDoctrine(d)', {**DOCTRINES[name], 'pref': (ADVENTURE_PREF + pref) if ADVENTURE else pref, 'name': name, 'seed': seed, 'tries': 5, 'bandTries': 3, 'force': False, 'mode': MODE, 'shots': SHOTS, 'snapshot': SNAP})
         pg.evaluate('H.start()')
         NEEDS = {'stage1': 'flags.greywater', 'stage2': 'flags.crownfall', 'stage3': 'found?.departed', 'hollowwood': 'flags.hollowway', 'cassiel': 'flags.harbour', 'avel': 'flags.lamps', 'exile': 'flags.exile', 'capital': 'flags.throne', 'square': 'flags.square', 'genealogist': 'flags.genealogist', 'citythatleft': 'flags.citythatleft'}  # what each segment must reach (a band met on the way can turn it back)  # the chapter each segment ends by marching on
         for seg, steps in ROUTE:

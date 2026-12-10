@@ -31,7 +31,7 @@ Each style reached its ending in both orders:
 | peaceful | The Sister's Answer |
 | restrained | The Realm Answers |
 
-The Buried Question is reached only by the tests (see 4.3).
+At the time of the sweep, the Buried Question was reached only by the tests. It is now reached in a sim (see 4.1, item 3).
 
 ## 2. The two orders differ where they should
 
@@ -84,10 +84,37 @@ The rest was real and is fixed:
      - the broken-king shaft is unchanged at 5.8–7.6 turns.
    - **Campaign:** order A restrained went from a turn-3 seize to a turn-4 talk-down.
    - **Tried and dropped:** the wave at the seat, split into the open gaps, on turn 1, or with the turn-6 wave brought forward. None went past about 4 turns. The bots fell Morvane once one strong unit reaches the ring. Only the stone folk blocking all four gaps held the broken shaft to 6–8 turns.
-   - So the unbroken shaft stays shorter by design. To lengthen it further, the lever is Morvane's guard in the `shaftaside` field, which is a balance call for the tactical-depth pass.
+   - **Morvane's guard (built later the same day, on the director's instruction).**
+     - **Guards made no difference.** Two Veyr wardens (`stay`, plain or boosted to +10 HP, +4 defence, +3 resistance, with lance or javelin) were tried in the open north and south gaps, at his flanks [15,4]/[15,6], and in all four places. They gave 3.9–4.4 turns, the same as with no guard: the company cuts through wardens in a turn.
+     - **What lengthens it is Morvane himself.** In the unbroken shaft only, he gets +20 HP and +5 defence (`MORVANE_ASIDE`), and a line after the folk stand aside: "They stood aside for you. Nobody will stand aside for me. I have been ready for this a long time."
+     - **Probe** (24 seeds × 3 policies):
+
+       | Save | Unbroken shaft, turns | Losses | Broken shaft, turns |
+       |---|---|---|---|
+       | All regions | 4.9–5.2 | 0 of 72 | 6.3–7.0 |
+       | Two regions | 4.7–5.1 | 1 of 72 (aggressive) | – |
+
+     - **Page read:** when Seraphine has read Morvane's page, she can still talk him down unwounded in 3.4–3.9 turns. That reward is kept.
+     - **Rejected:** +30 HP starts losing battles and reaches the broken shaft's length.
+     - **Campaigns,** order A, mixed and aggressive: both shafts went from turn 3 to turn 5, and both reached the end card.
 2. **Act III is easy for the bots.** All 16 runs won all four Act III battles at the first try. Act II's capital still sometimes took 3–5 tries. The note says tactical depth needs evaluation, so this belongs with that work rather than a quick foe bump.
-3. **The Buried Question is never chosen by a sim style.** It is covered by tests: availability, lines, the spring. A doctrine could prefer it, but every style already has an ending that fits it better.
-4. **Two long look-walks back to back.** Both readers flagged the city that left and the barrows (Before the Crown) as rich but long, about 60 look-lines in one register with no plot movement between them. Both are optional per thing; the shortest path reads far fewer. *Recommend:* leave them; this is density, which the note asks for.
+3. **The Buried Question was never chosen by a sim play style.** Built (2026-12-10). tools/campaign.py now gives the peaceful style the Sister's Answer on odd seeds and the Buried Question on even seeds (it has both in its preferences), so a two-seed sweep reaches all five endings. `--ending=<key>` makes any style choose that ending.
+   - **Peaceful, order A, seed 2:** complete, the Buried Question. Every line of the ending and the spring played, including Rook, the forty-seventh village, and Garran's "He has a step."
+   - **Aggressive, order B, `--ending=buried`:** complete. Rook and the forty-seventh village are correctly absent, since that company never went to the Hollowwood.
+   - Wren says *Father, then* in both.
+   - **Sweep comparison:** earlier sweeps of peaceful seed 2 (r3A, r3B) chose the Sister's Answer, so peaceful seed 2 results from before this change aren't comparable on the ending.
+4. **Two long look-walks back to back.** Cut (2026-12-10, on the director's instruction). One stop per idea. Every thing that carries a clue record is kept, as are the gate and the well that move the story on.
+   - **Count** (with everyone present): the two rooms went from 28 stops and 61 lines to 21 stops and 43 lines.
+   - **The city that left:** 15 stops and 36 lines became 12 and 25.
+     - Cut: the packed house (its raked fire went into the laid table), the one-cloak house, the capped shaft (it also contradicted the grille later), Corlis at the bench, Tamsin at the lintels, Ansel in the child's room, and Merrin at the lamp.
+     - Shortened: the chisels are folded into the mason's yard, and Rook's two cord lines are one.
+     - The water-road now shows only to a company that came by it with Rook.
+     - The lamp stays, trimmed to its line and Wren's question. It is the answerer strand: evidence only, never explained. The readers' "never paid off" is the design.
+   - **Before the Crown:** 13 stops and 25 lines became 9 and 18.
+     - Merged: the first two barrow-stones are one stop ("HE SAT AT THE WELL. The next: HE SAT. HIS SON SITS.").
+     - Cut: the opened barrow, the folded banner, the anvil (it went into the moulds' line), and Tamsin at the seat.
+     - Shortened: the seat and the well are one line each.
+   - **Campaign** (restrained, order A): all ten records in the two rooms were still found. Act III read 196 pages, against 208 for the same run before the cut. Complete, with no errors.
 5. **XP and level-up blocks interrupt story beats.** For the shaft, built (2026-12-10): its experience is earned at once, but the pages (the level-ups and "Those who kept the camp") are held in `save.found.councilShare`.
    - **When they play:** after the climb into the square, once the company walks back out of the council to the road.
    - **If Wren answers at the well first,** they are dropped. The ending and the spring stay clear, and the levels are already on the roster.

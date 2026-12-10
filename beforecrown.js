@@ -11,6 +11,7 @@
 //   - the oath-stone: WHERE HE SITS, WE STAND (`bannersoath`; Garran knows the Guard's first challenge)
 //   - a meeting tree gone to stone, studded with nails (`meetingtree`; Rook knows the oak at home)
 // The well goes on down: the shaft (depth 6). Every line names only what the company has seen or carries.
+// Cut hard after the Act III review (ACT_III_REVIEW 4.1): the first two barrow-stones are one stop; every record-bearer kept.
 import { lost } from './classic.js';
 import { note } from './progress.js';
 import * as K from './paintkit.js';
@@ -124,49 +125,34 @@ export const ROOM = {
   } : null),
   npcs: [],
   things: [
-    // the ring, and what was put in it
+    // the ring, and what was put in it (cut hard after the Act III review: the record-bearers kept, one stop per idea)
     { id: 'benches', name: 'the blue benches', at: tiles('R'), lines: (c) => [
       [null, 'Benches of blue stone in a ring round the well. Every one faces in. They are worn smooth where people sat close.'],
       ...(c.w.has('ansel') ? [['ansel', 'Like the green at home, on a hearing day. Everyone where they can see everyone.']] : []),
       ...rec(c, 'benchesin'),
     ] },
     { id: 'seat', name: 'a high seat', at: tiles('Q'), lines: (c) => [
-      [null, 'Where one bench was, a high seat of iron-bound timber, wedged in between the bench-ends at the well\'s lip.'],
-      [null, 'It faces out. Away from the well, toward where everyone else sat.'],
-      ...(c.w.has('tamsin') ? [['tamsin', 'Everyone else faced the well. He faced them.']] : []),
+      [null, 'Where one bench was, a high seat of iron-bound timber. It faces out: away from the well, toward everyone else.'],
       ...(c.flags.square && c.flags.genealogist ? [['seraphine', 'Morvane wants me in a seat like that. Or you, if you bring him those.']] : []),
       ...rec(c, 'theseat'),
     ] },
     { id: 'well', name: 'the well', at: tiles('W'), lines: (c) => [
-      [null, 'The well. Its lip is gold-jointed stone, older than anything round it. It goes down further than a lamp can show.'],
-      [null, 'Far down, small: the expedition\'s lamps, still going down.'],
+      [null, 'The well, its lip gold-jointed stone, older than anything round it. Far down, small: the expedition\'s lamps.'],
       ...(done(c) ? [] : [['garran', 'That\'s the bottom of everything. And he\'s nearly there.']]),
     ], after: (c) => { c.flags.beforethecrown = true; } },
-    // the barrows
-    { id: 'firstmound', name: 'a barrow', at: MOUNDS.first, lines: () => [
-      [null, 'A barrow under a banner-pole. At its foot a stone, the letters cut deep and badly: HE SAT AT THE WELL.'],
-    ] },
-    { id: 'sonmound', name: 'a barrow', at: MOUNDS.son, lines: (c) => [
-      [null, 'A bigger barrow, newer. Its stone says: HE SAT. HIS SON SITS.'],
+    // the barrows: the first two stones read as one stop
+    { id: 'sonmound', name: 'the barrows', at: [...MOUNDS.first, ...MOUNDS.son], lines: (c) => [
+      [null, 'Barrows under banner-poles. The oldest stone says HE SAT AT THE WELL. The next: HE SAT. HIS SON SITS.'],
       ...(c.w.has('garran') ? [['garran', 'And his son after him, I suppose. That\'s how it starts.']] : []),
       ...rec(c, 'hissonsits'),
-    ] },
-    { id: 'childmound', name: 'an opened barrow', at: MOUNDS.child, lines: () => [
-      [null, 'A barrow opened long ago. Inside, small bones, and a gold band too narrow for a grown man\'s head.'],
-    ] },
-    { id: 'pulledmound', name: 'a barrow, its banner down', at: MOUNDS.pulled, lines: () => [
-      [null, 'The last barrow\'s pole is bare. Its banner lies at the foot, folded, with a stone on it to keep it there.'],
     ] },
     { id: 'banners', name: 'a banner-pole', at: tiles('B'), lines: (c) => [
       [null, 'Rotted cloth on an iron pole. On what is left of it, stitched in pale thread: a seat.'],
       ...(c.w.has('maud') ? [['maud', 'Not a beast, not a tree. A chair. That was the whole of what he wanted known.']] : []),
     ] },
     // the forge
-    { id: 'anvil', name: 'an anvil', at: tiles('F'), lines: () => [
-      [null, 'An anvil cut from the wells\' gold-jointed stone, pried out of something older and turned to this.'],
-    ] },
     { id: 'moulds', name: 'the moulds', at: tiles('M'), lines: (c) => [
-      [null, 'Three moulds of fired clay on a bench: a crown, a rod, and a plain ring.'],
+      [null, 'By an anvil, three moulds of fired clay: a crown, a rod, and a plain ring.'],
       ...(carries(c.save, 'crown') ? [[null, 'They set the Crown of Avarre in the first mould. It fits.']] : []),
     ] },
     { id: 'discs', name: 'a heap of discs', at: tiles('D'), lines: (c) => [

@@ -2168,3 +2168,25 @@ Built as listed in ACT_III_REVIEW.md, section 4. Tests: 171 pass. Regression cam
 **The shaft's level-ups wait for the council (built 2026-12-10, on the director's instruction).** The experience is applied when the shaft is won. Its pages are held (`save.found.councilShare`) and play when the company leaves the square for the road.
 - If an ending is chosen first, the pages are dropped: nothing comes between the climax, the council, the ending and Garran's step.
 - Other chapters are unchanged.
+
+**Morvane's guard in the unbroken shaft (built 2026-12-10, on the director's instruction).** A guard of Veyr wardens was tried in the gaps and at his flanks, and made no difference, so it is not built. What is built:
+- In the unbroken shaft, Morvane himself is harder to bring down: +20 HP and +5 defence (rules/shmap.js `MORVANE_ASIDE`).
+- He has one new line: "They stood aside for you. Nobody will stand aside for me."
+
+Results:
+- The unbroken shaft now takes about 5 turns: 4.7–5.2, against 6.3–7.0 broken. It is still the shorter, earned shaft.
+- One loss in 144 probe battles.
+- Reading his page still lets Seraphine end it early.
+
+Details are in ACT_III_REVIEW.md, section 4.1.
+
+**The Buried Question in the sims (built 2026-12-10, on the director's instruction).** In tools/campaign.py, peaceful takes the Sister's Answer on odd seeds and the Buried Question on even seeds, and `--ending=<key>` makes any style choose a given ending. A standard two-seed sweep now reaches all five endings. Both test runs reached the Buried Question and the father scene:
+- peaceful, order A, seed 2;
+- aggressive, order B, `--ending=buried`.
+
+**The look-walks cut (2026-12-10, on the director's instruction).** The city that left and Before the Crown are cut to one stop per idea, from 28 stops and 61 lines to 21 stops and 43 lines.
+- Every record-bearer is kept, and all ten records still play in a campaign.
+- The city's lamp stays (the answerer strand).
+- The water-road shows only to a company that came by it.
+
+Details are in ACT_III_REVIEW.md, section 4.1, item 4.

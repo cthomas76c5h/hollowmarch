@@ -35,4 +35,7 @@ export const DEPLOY_ASIDE = [[15, 5], [12, 5], [16, 5], [13, 4], [13, 6], ...DEP
 // with the people in stone stood aside, the Hand doesn't wait behind the ring: its first wave comes up through the old
 // square's drain in front of the west gap, between the company and the seat, on turn 2 (shaft.js dress)
 export const HAND_SEATSIDE = [10, 5], HAND_SEATSIDE_TURN = 2;
+// with nobody in stone at the gaps, Morvane is harder to bring down (a guard in the gaps or at his side made no difference:
+// the company cuts through wardens in a turn; ACT_III_REVIEW 4.1)
+export const MORVANE_ASIDE = { hp: 20, def: 5 };
 export const KEEP = { blue: [1, 5], red: SEAT };

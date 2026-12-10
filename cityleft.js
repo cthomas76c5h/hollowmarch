@@ -3,13 +3,15 @@
 // Night of the Answer, five hundred years ago. Its people did one of two things. Most carved themselves in stone round
 // the well, sealed the shaft and stayed; some packed what they could carry and left by the water-road, west. Nothing
 // here says so. The company walks the streets and sees it in pairs:
-//   - houses: one packed bare (left), one with the table still laid (stayed), a child's room, a house with one cloak
+//   - houses: the table still laid, the fire raked flat (meant to come back); a child's chalk ring round a well
 //   - the lintels: every name over every door cut out, neatly (record `namesgone`)
 //   - the mason's yard: chisels worn to stubs, the same pale stone as the figures (record `stonechisel`)
 //   - the figures round the shaft, every one with its back to it (record `facingout`; Garran, if he knows Pell's custom)
 //   - the quay: empty boat-rings, and a knotted cord on the last ring (record `firstcord`; Rook reads it as a count)
 //   - the Chancellor's expedition went through ahead: one figure knocked down, white-coat boot prints going east
 //   - a lamp in the square, burning, its wick trimmed (the answerer strand: evidence only, never explained)
+//   - the water-road west, shown only to a company that came by it with Rook (the counters' road)
+// Cut hard after the Act III review (ACT_III_REVIEW 4.1): one stop per idea; every record-bearer kept.
 // The gate at the east end opens onto the processional way (depth 4). Every line names only what the company has seen.
 import { lost } from './classic.js';
 import { note } from './progress.js';
@@ -144,51 +146,35 @@ export const ROOM = {
   } : null),
   npcs: [],
   things: [
-    // the north street
-    { id: 'packed', name: 'a house, packed', at: [[8, 3]], lines: (c) => [
-      [null, 'Bare shelves, bare pegs. The ash in the grate raked flat. Whoever lived here took all they could carry.'],
-      ...(c.w.has('maud') ? [['maud', 'They had time. You don\'t rake the fire if you\'re running.']] : []),
-    ] },
-    { id: 'child', name: 'a child\'s room', at: [[17, 3]], lines: (c) => [
-      [null, 'A cot, and a wooden horse with one wheel. On the wall in chalk: a well, and stick people round it, holding hands.'],
-      [null, 'Somebody coloured the ring round the well blue.'],
-      ...(c.w.has('ansel') ? [['ansel', 'Five of them. Then four more, smaller, added later. The whole street, I think.']] : []),
+    // the north street (cut hard after the Act III review: one stop per idea, the record-bearers kept)
+    { id: 'child', name: 'a child\'s room', at: [[17, 3]], lines: () => [
+      [null, 'A child\'s room. On the wall in chalk: a well, and stick people round it holding hands. The ring is coloured blue.'],
     ] },
     { id: 'lintels', name: 'the doors along the street', at: [[9, 3], [10, 3], [13, 3], [14, 3]], lines: (c) => [
       [null, 'Over every door a name was cut, and then cut out. Neat work, all the way down the street. Nobody hurried.'],
-      ...(c.w.has('tamsin') ? [['tamsin', 'Not looters. Looters take the door. Somebody with a chisel and a whole day.']] : []),
       ...rec(c, 'namesgone'),
     ] },
     { id: 'laid', name: 'a house, the table laid', at: [[16, 5]], lines: (c) => [
-      [null, 'Five bowls on the table. Bread gone hard as the stone. One chair pushed back, and never pushed in.'],
+      [null, 'Five bowls on the table, the bread gone hard as stone. The fire raked flat. They took all they could carry.'],
       ...(c.w.has('garran') ? [['garran', 'They meant to come back to it. Or they meant whoever came to see they hadn\'t run.']] : []),
     ] },
-    { id: 'cloak', name: 'a house, one cloak', at: [[26, 5]], lines: () => [
-      [null, 'Two pegs by the door. One cloak. Two cups on the shelf, and a ring in the dust where a third stood.'],
-    ] },
-    { id: 'bench', name: 'a figure on a bench', at: [[32, 6]], lines: (c) => [
+    { id: 'bench', name: 'a figure on a bench', at: [[32, 6]], lines: () => [
       [null, 'A stone figure on the bench outside, a man in a long coat. A mason\'s chisel lies in his lap.'],
       [null, 'The figure is stone. The chisel is iron.'],
-      ...(c.w.has('corlis') ? [['corlis', '...I don\'t like this one.']] : []),
     ] },
     // the square
     { id: 'yard', name: 'the mason\'s yard', at: tiles('M'), lines: (c) => [
-      [null, 'A mason\'s yard. Blocks of the pale stone the figures are cut from. Chips swept into heaps.'],
-      [null, 'On a bench, a hundred chisels in rows, every one worn down to a stub.'],
+      [null, 'A mason\'s yard: blocks of the figures\' pale stone, and a hundred chisels in rows, every one worn to a stub.'],
       ...rec(c, 'stonechisel'),
     ] },
     { id: 'ring', name: 'the figures round the shaft', at: RING, lines: (c) => [
-      [null, 'Stone figures round the capped shaft, life-size. A woman with a basket. An old man. A boy, holding a hand.'],
+      [null, 'Stone figures round the capped shaft: a woman with a basket, an old man, a boy holding a hand.'],
       [null, 'Every one of them stands with its back to the shaft.'],
       ...(c.w.has('garran') && (c.save.record || {}).backtodoor ? [['garran', 'Backs to a door. Pell said it at Cassiel: you never face what you\'re keeping.']] : []),
       ...rec(c, 'facingout'),
     ] },
-    { id: 'shaft', name: 'the capped shaft', at: tiles('O'), lines: () => [
-      [null, 'One stone caps the shaft. A ring of blue tile round it, and in the middle, cut deep, a circle with nothing in it.'],
-    ] },
-    { id: 'lamp', name: 'a lamp', at: tiles('L'), lines: (c) => [
+    { id: 'lamp', name: 'a lamp', at: tiles('L'), lines: (c) => [ // the answerer strand: evidence only, never explained
       [null, 'A lamp on a post at the edge of the square, burning low. Its wick has been trimmed.'],
-      ...(joined(c.save, MERRIN) ? [['merrin', 'Lamplighters\' marks on the post. The same as the Spine road, and Avel.']] : []),
       ...(c.w.has('wren') ? [['wren', 'Who trims a lamp in a city nobody lives in?']] : []),
     ] },
     { id: 'fallen', name: 'a figure knocked down', at: tiles('X'), lines: (c) => [
@@ -206,13 +192,14 @@ export const ROOM = {
     ], after: (c) => { if (c.flags.square && c.flags.genealogist) c.found.askmeatbottom = 1; } }, // answered at the council (endings.js)
     { id: 'cord', name: 'a cord on the last ring', at: tiles('r'), lines: (c) => [
       [null, 'A cord tied to the last ring, knotted all along its length, gone grey. Nobody untied it to take it.'],
-      ...(joined(c.save, ROOK) ? [['rook', '...That\'s a count. Somebody counted heads, and left the count here.'], ['rook', 'We tie them like that.']]
+      ...(joined(c.save, ROOK) ? [['rook', '...That\'s a count. Somebody counted heads, and left it here. We tie them like that.']]
         : [['wren', 'Somebody was counting something. And left the count for whoever came.']]),
       ...rec(c, 'firstcord'),
     ] },
-    { id: 'waterroad', name: 'the water-road', at: [[1, 16], [2, 16], [1, 17], [2, 17]], lines: (c) => [
+    // only for a company that came by the counters' road: it is the way the Hollow Folk came up under the capital
+    { id: 'waterroad', name: 'the water-road', at: [[1, 16], [2, 16], [1, 17], [2, 17]], when: (c) => !!(c.save.leverage || {}).forestWay && joined(c.save, ROOK), lines: () => [
       [null, 'The water goes west under the rock, wide enough for boats, and black.'],
-      ...((c.save.leverage || {}).forestWay && joined(c.save, ROOK) ? [['rook', 'The counters\' road. Follow it far enough and you come up under the Hollowwood.']] : []),
+      ['rook', 'The counters\' road. Follow it far enough and you come up under the Hollowwood.'],
     ] },
     // the way on down
     { id: 'gate', name: 'the gate east', floor: true, at: tiles('P'), lines: (c) => [
