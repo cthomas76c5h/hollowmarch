@@ -171,7 +171,7 @@ export class Stage {
     const [fx, fy] = this.feet(a);
     // whose side it is, at a glance (the way Fire Emblem colours a whole army): a ring of the side's colour on the
     // ground where the shadow was, and a one-pixel line of it round the figure. Spent units go grey, rings and all.
-    const spent = !!(mapFor(u, a)) && a.flash <= 0, team = spent ? TEAM.spent : TEAM[u.side] || TEAM.red;
+    const spent = !!(mapFor(u, a)) && a.flash <= 0, team = u.stone ? TEAM.stone : spent ? TEAM.spent : TEAM[u.side] || TEAM.red; // a king in stone, asleep, is nobody's side yet
     const sw = Math.max(6, 14 - Math.round(a.lift)), sy = this.y0 + a.y + 13 + a.oy, cx = Math.round(this.x0 + a.x + 8 + a.ox);
     if (!wade && a.fade < 1) {
       ctx.globalAlpha = (1 - a.fade) * 0.9;
@@ -237,7 +237,7 @@ function bigText(p, text, x, y, col) {
 }
 
 /** the sides' colours: the company in lapis, its enemies in ember red, the spent in grey (art/pal.js) */
-const TEAM = { blue: { ring: 'b', line: 'b' }, red: { ring: 'D', line: 'D' }, spent: { ring: 'i', line: 'i' } };
+const TEAM = { blue: { ring: 'b', line: 'b' }, red: { ring: 'D', line: 'D' }, spent: { ring: 'i', line: 'i' }, stone: { ring: 'x', line: 'k' } };
 /** a one-pixel line of colour c round a sprite's silhouette, on a canvas one pixel bigger all round */
 const LINES = new Map();
 function outlineOf(rows, flip, c) {

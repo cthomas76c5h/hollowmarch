@@ -10,6 +10,7 @@ import * as TH from './thmap.js';
 import * as TB from './tbmap.js';
 import * as SQ from './sqmap.js'; // the square above them
 import * as CE from './cemap.js'; // the royal cellars under it
+import * as KG from './kgmap.js'; // the processional way, further down
 export const RULES = {
   doubleAt: 4, // strike twice when your speed beats the foe's by this much (99 = never)
   triangle: true, // sword beats axe, axe beats lance, lance beats sword
@@ -605,6 +606,12 @@ MAPS.square = { // the capital's square by day (rules/sqmap.js; painted by thron
   armies: { blue: ['warden', 'duelist', 'archer', 'rider', 'arcanist', 'mender', 'reaver', 'archer', 'duelist'], red: ['warden', 'duelist', 'duelist', 'warden', 'warden', 'archer', 'archer', 'duelist', 'duelist', 'reaver', 'arcanist', 'archer'] },
 };
 MAPS.squarewell = { ...MAPS.square, keep: SQ.KEEP_WELL }; // the same square, with the water-road under the well-head
+MAPS.processional = { // the processional way (rules/kgmap.js; painted by throne.js drawWay): Act III, depth 4
+  name: 'The Processional Way',
+  note: 'A scenario: a road between sleeping statues. Strike one, or stop beside one, and it wakes.',
+  rows: KG.ROWS, deploy: KG.DEPLOY, keep: KG.KEEP,
+  armies: { blue: ['warden', 'duelist', 'archer', 'rider', 'arcanist', 'mender', 'reaver', 'archer', 'duelist'], red: ['warden', 'duelist', 'archer', 'archer', 'reaver', 'duelist', 'duelist', 'arcanist'] },
+};
 MAPS.genealogist = { // the royal cellars and the charter halls (rules/cemap.js; painted by throne.js drawCellars): Act III, depth 2
   name: 'The Royal Cellars',
   note: 'A scenario: an archive on fire. Reach the records before the fire does, or take the desk at the far end.',
@@ -685,7 +692,7 @@ function fromSpec(B, id, side, spec, x, y) {
   const o = typeof spec === 'string' ? { cls: spec } : spec;
   const u = makeUnit(id, side, o.cls, x, y, o.extra || KITS[B.R.kits]?.[o.cls] || KITS[B.R.kits]?.[baseClass(o.cls)] || [], o.items || null); // a promoted class takes its base class's kit
   for (const [k, v] of Object.entries(o.boost || {})) { u[k] += v; if (k === 'hp') u.maxhp += v; }
-  for (const k of ['name', 'look', 'boss', 'quote', 'tag', 'stay', 'talk', 'guest', 'bound', 'pays', 'woodwise', 'price', 'holds', 'lamp', 'rooted']) if (o[k] != null) u[k] = o[k];
+  for (const k of ['name', 'look', 'boss', 'quote', 'tag', 'stay', 'talk', 'guest', 'bound', 'pays', 'woodwise', 'price', 'holds', 'lamp', 'rooted', 'stone', 'wakeLook']) if (o[k] != null) u[k] = o[k];
   if (u.bound) u.moved = true; // in chains: can't act until an ally reaches them
   if (o.level != null) u.level = o.level;
   else if (side === 'red' && B.foeLevel) u.level = B.foeLevel + (o.boss ? 3 : 0);
@@ -743,7 +750,7 @@ export function newBattle({ map = 'ford', blue, red, rules = {}, seed = 1, first
   const M = buildMap(map);
   const R = { ...RULES, ...rules };
   if (R.economy === 'map') R.economy = !!MAPS[map].economy;
-  const B = { R, M, units: [], side: first, first, turn: 1, rng: makeRng(seed), dice: null, over: null, reason: null, cover: 0, ends: 0, cache: new Map(), threat: null, kf: {}, seizers: scenario.seizers || ['blue', 'red'], seizeBy: scenario.seizeBy || null, anySeize: scenario.anySeize || [], reinforce: scenario.reinforce || [], raze: scenario.raze === true ? 1 : scenario.raze || 0, razeLook: [].concat(scenario.razeLook || []), horn: scenario.horn && scenario.horn.units && scenario.horn.units.length ? scenario.horn : null, hornBlown: false, protect: scenario.protect || [], shifts: scenario.shifts || [], star: scenario.star || null, depth: scenario.depth || 0, fog: !!scenario.fog, clear: scenario.clear || [], memo: { blue: {}, red: {} }, levels: !!scenario.levels, foeLevel: scenario.foeLevel || 0, foeGrowth: scenario.foeGrowth || 0, lvRng: makeRng((seed ^ 0x5bd1e995) >>> 0), timeWin: scenario.timeWin || null, escort: scenario.escort || null, ways: scenario.ways ? scenario.ways.map((wy) => ({ ...wy, open: false })) : null, village: scenario.village || null, gone: [], hireGrowth: scenario.hireGrowth || 0, hireLevel: scenario.hireLevel || 0, hireLook: scenario.hireLook || null, winch: scenario.winch ? { ...scenario.winch, n: 0 } : null, waves: !!scenario.waves, bribed: 0, promoteAt: scenario.promoteAt ?? LEVEL.promote, visits: {}, gold: { blue: ECON.start, red: ECON.start }, own: {}, cap: {}, recruits: { blue: 0, red: 0 } };
+  const B = { R, M, units: [], side: first, first, turn: 1, rng: makeRng(seed), dice: null, over: null, reason: null, cover: 0, ends: 0, cache: new Map(), threat: null, kf: {}, seizers: scenario.seizers || ['blue', 'red'], seizeBy: scenario.seizeBy || null, anySeize: scenario.anySeize || [], reinforce: scenario.reinforce || [], raze: scenario.raze === true ? 1 : scenario.raze || 0, razeLook: [].concat(scenario.razeLook || []), horn: scenario.horn && scenario.horn.units && scenario.horn.units.length ? scenario.horn : null, hornBlown: false, protect: scenario.protect || [], shifts: scenario.shifts || [], star: scenario.star || null, depth: scenario.depth || 0, fog: !!scenario.fog, clear: scenario.clear || [], memo: { blue: {}, red: {} }, levels: !!scenario.levels, foeLevel: scenario.foeLevel || 0, foeGrowth: scenario.foeGrowth || 0, lvRng: makeRng((seed ^ 0x5bd1e995) >>> 0), timeWin: scenario.timeWin || null, escort: scenario.escort || null, ways: scenario.ways ? scenario.ways.map((wy) => ({ ...wy, open: false })) : null, village: scenario.village || null, gone: [], hireGrowth: scenario.hireGrowth || 0, hireLevel: scenario.hireLevel || 0, hireLook: scenario.hireLook || null, winch: scenario.winch ? { ...scenario.winch, n: 0 } : null, waves: !!scenario.waves, leave: !!scenario.leave, bribed: 0, promoteAt: scenario.promoteAt ?? LEVEL.promote, visits: {}, gold: { blue: ECON.start, red: ECON.start }, own: {}, cap: {}, recruits: { blue: 0, red: 0 } };
   Object.assign(B.gold, scenario.gold || {});
   // ground already held when the battle opens (scenario.own: [[x, y, side]]): Bain's counting houses, a watch post paid for
   for (const [x, y, side] of scenario.own || []) B.own[y * B.M.w + x] = side;
@@ -1278,6 +1285,7 @@ export function apply(B, act) {
   u.moved = true;
   u.canto = null;
   if (breach && !u.dead && u.mov - spent > 0 && ev.some((e) => e.type === 'strike' && e.src === u.id)) { u.moved = false; u.canto = u.mov - spent; ev.push({ type: 'breach', uid: u.id, left: u.canto }); }
+  ev.push(...wake(B, u, act)); // the kings in stone: struck, or passed close by someone who never asked leave
   const here = u.y * w + u.x;
   if (!u.dead) for (const v of B.units) {
     if (!v.bound || v.dead || v.side !== u.side || manhattan(u.x, u.y, v.x, v.y) !== 1) continue;
@@ -1351,6 +1359,20 @@ function wayfind(B) {
 }
 /** a visit nobody reached in time: burned, torched or run out of clock. Kept for scenario.village. */
 function lose(B, title) { if (title) B.gone.push(title); }
+/**
+ * The kings in stone (the processional way: processional.js). A unit with `stone` sleeps: it takes no turn, and nobody's AI
+ * goes for it. It wakes when it is struck (and so do the stone ones within 2 of it), or when one of the company ends a
+ * move beside it, unless the scenario's `leave` says the company asked the stones' leave first. Awake, it is an
+ * ordinary rooted foe: it strikes whoever stands beside it, and can be broken.
+ */
+function wake(B, u, act) {
+  const ev = [], up = (v) => { if (!v.stone || v.dead) return; v.stone = false; v.woke = B.turn; if (v.wakeLook) v.look = v.wakeLook; ev.push({ type: 'wake', uid: v.id }); };
+  const t = act.kind === 'attack' ? B.units[act.target] : null;
+  if (t && t.stone) { up(t); for (const v of B.units) if (v.stone && manhattan(v.x, v.y, t.x, t.y) <= 2) up(v); }
+  if (!u.dead && u.side === 'blue' && !B.leave) for (const v of B.units) if (v.stone && manhattan(v.x, v.y, u.x, u.y) === 1) up(v);
+  if (ev.length) { B.threat = null; B.cache.clear(); }
+  return ev;
+}
 /**
  * The ends a scenario adds. escort: everyone the company was taking is off the map (out, or fallen): won if any got out.
  * village (scenario.village = { titles }): every one of those places lost before anyone came out of it, and the battle with them.
@@ -1591,16 +1613,17 @@ export function burnOut(B) {
 // ---------------------------------------------------------------- AI players
 export const POLICIES = {
   // dark: in fog, how much unseen ground nearby is feared (0 = not at all; then it marches blind)
-  tactician: { label: 'Tactician', risk: 1, kill: 12, death: 14, terrain: 1, advance: 0.8, seize: 1, econ: 1, dark: 1 },
-  aggressive: { label: 'Aggressive', risk: 0.35, kill: 12, death: 6, terrain: 0.4, advance: 1.2, seize: 1.3, econ: 0.6, dark: 0.5 },
-  cautious: { label: 'Cautious', risk: 1.4, kill: 10, death: 20, terrain: 1.6, advance: 0.6, seize: 0.7, econ: 1.2, dark: 1.2 },
+  // restraint: how much it minds waking the kings in stone (and, above 4, it won't strike one that's awake either)
+  tactician: { label: 'Tactician', risk: 1, kill: 12, death: 14, terrain: 1, advance: 0.8, seize: 1, econ: 1, dark: 1, restraint: 8 },
+  aggressive: { label: 'Aggressive', risk: 0.35, kill: 12, death: 6, terrain: 0.4, advance: 1.2, seize: 1.3, econ: 0.6, dark: 0.5, restraint: 2 },
+  cautious: { label: 'Cautious', risk: 1.4, kill: 10, death: 20, terrain: 1.6, advance: 0.6, seize: 0.7, econ: 1.2, dark: 1.2, restraint: 12 },
   random: { label: 'Random', random: true },
 };
 
 /** Per foe of the side to move: the tiles it could strike next phase. Cached for the phase. */
 function threatMaps(B) {
   if (B.threat) return B.threat;
-  B.threat = foesOf(B, B.side).filter((e) => !weaponOf(e).heal).map((e) => ({ e, mask: attackCover(B, e) }));
+  B.threat = foesOf(B, B.side).filter((e) => !weaponOf(e).heal && !e.stone).map((e) => ({ e, mask: attackCover(B, e) }));
   // in fog: a foe seen lately and since lost is still out there, about where it was
   for (const r of B.rumors || []) {
     if (B.turn - r.turn > 2) continue;
@@ -1787,6 +1810,7 @@ function planUnit(B, u, P, foes, maps) {
     if (B.visits && B.visits[i] && !B.visits[i].hidden && u.side === 'blue' && mayVisit(B.visits[i], u)) s += (B.visits[i].kindle ? 30 : 12) * (lead ? 0.5 : 1) * (P.visit ?? 1); // someone is waiting to talk (or a wick to light)
     else if (B.visits && B.visits[i] && B.visits[i].kindle && u.side === 'blue') s -= 30; // don't stand on a wick only someone else can light
     if (B.units.some((v) => v.bound && !v.dead && v.side === u.side && manhattan(v.x, v.y, i % w, (i / w) | 0) === 1)) s += 40; // strike off the chains
+    if (u.side === 'blue' && !B.leave && B.units.some((v) => v.stone && !v.dead && manhattan(v.x, v.y, i % w, (i / w) | 0) === 1)) s -= P.restraint ?? 8; // don't stop beside a king in stone
     if (B.star && !regaliaOf(u) && u.tag !== 'throne' && inStar(B, i % w, (i / w) | 0)) s -= 2; // the light burns
     if (B.raze && B.turn >= B.raze && B.visits && ((B.visits[i] && !B.visits[i].barred) || (B.homes && B.homes[i])) && u.side === 'red' && B.M.t[i] === 'v' && !holding && razes(B, u)) s += B.razeLook.length ? 30 : 8; // the hunters' orders: burn it all (raiders named for it want little else)
     // ground that pays: villages bring gold every turn, forts and castles let you recruit
@@ -1816,6 +1840,8 @@ function planUnit(B, u, P, foes, maps) {
       if (!mayStrike(B, u, x, y, e)) continue; // Ysolde holds the line: beside her, she is the only one to strike
       if (e.talk && !e.talk.wounded && B.units.some((v) => !v.dead && v.side === u.side && v.name === e.talk.by)) continue; // someone is coming to talk to it
       if (e.bound) continue; // a prisoner in chains is worth more alive
+      if (e.stone) continue; // a king in stone, asleep: nobody's business to wake
+      if (e.tag === 'king' && u.side === 'blue' && (P.restraint ?? 8) > 4) continue; // awake, and still a king: only the reckless break one
       const d = manhattan(e.x, e.y, x, y);
       for (const k of armsFor(B, u, d)) {
       const eq0 = u.eq;
@@ -1965,12 +1991,12 @@ export function aiAction(B, P) {
 function aiPlan(B, P) {
   if (B.over) return null;
   if (B.R.economy && !P.random) { const r = planRecruit(B.real || B, P); if (r) return r; } // a castle's own tile is never in doubt
-  const mine = B.units.filter((v) => !v.dead && v.side === B.side && !v.moved);
+  const mine = B.units.filter((v) => !v.dead && v.side === B.side && !v.moved && !v.stone); // the kings in stone sleep
   if (!mine.length) return null;
   if (P.random) return randomAction(B, mine[Math.floor(rand(B) * mine.length)]);
   // the marching horn: the AI calls its friends once the fighting has started (its second phase on)
   if (B.turn >= 2) { const h = mine.find((u) => canHorn(B, u)); if (h) return { uid: h.id, to: h.y * B.M.w + h.x, kind: 'horn' }; }
-  const foes = foesOf(B, B.side), maps = threatMaps(B);
+  const foes = foesOf(B, B.side).filter((v) => !v.stone), maps = threatMaps(B);
   let best = null;
   for (const u of mine) {
     const plan = planUnit(B, u, P, foes, maps);

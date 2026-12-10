@@ -125,7 +125,7 @@ function paint(p) {
 // ---------------------------------------------------------------- the room
 export const ROOM = {
   id: 'citythatleft', name: 'the city that left', grid: GRID, start: [1, 2], leave: 'go back up the stair',
-  solid: '#HDSOMLXr~P', exits: 'g',
+  solid: '#HDSOMLXr~', exits: 'gP',
   paint: (p) => paint(p),
   anim: (q, now, cx, cy) => { // the lamp's flame; light moving on the water-road
     const [lx, ly] = tiles('L')[0]; if (((now / 300) | 0) % 5) q.set(lx * T + 8 - cx, ly * T - 3 - cy, 'W');
@@ -137,6 +137,11 @@ export const ROOM = {
     ['wren', '...It\'s a whole city.'],
   ]),
   onEnter: (c) => { c.found.cityIn = (c.found.cityIn || 0) + 1; },
+  // leaving, by the gate or the stair: on down the processional way (depth 4), once the gate has been looked at
+  farewell: (c) => (c.flags.citythatleft && !c.flags.processional ? {
+    yes: 'go on down the processional way', no: 'go back up the stair', away: true,
+    lines: [[null, 'Through the gate, the road goes down between the figures. Their eyes are shut.']],
+  } : null),
   npcs: [],
   things: [
     // the north street
@@ -210,7 +215,7 @@ export const ROOM = {
       ...((c.save.leverage || {}).forestWay && joined(c.save, ROOK) ? [['rook', 'The counters\' road. Follow it far enough and you come up under the Hollowwood.']] : []),
     ] },
     // the way on down
-    { id: 'gate', name: 'the gate east', at: tiles('P'), lines: (c) => [
+    { id: 'gate', name: 'the gate east', floor: true, at: tiles('P'), lines: (c) => [
       [null, 'A gate twice a man\'s height, standing open. Beyond it a wide road goes down between tall figures.'],
       [null, 'Far down it, small and moving: the expedition\'s lamps.'],
       ...(done(c) ? [] : [['garran', 'The emperors\' road. We go down that, we go down past every one of them.']]),

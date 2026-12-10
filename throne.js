@@ -8,6 +8,7 @@
 import { ROWS } from './rules/tbmap.js';
 import { ROWS as SQ_ROWS } from './rules/sqmap.js';
 import { ROWS as CE_ROWS, DESK as CE_DESK } from './rules/cemap.js';
+import { ROWS as KG_ROWS, KINGS as KG_KINGS, VARO as KG_VARO, STAIR as KG_STAIR } from './rules/kgmap.js';
 import * as K from './paintkit.js';
 const HM = window.HM;
 const { Pix } = HM;
@@ -194,3 +195,37 @@ function paintCellars(rows) {
   return p;
 }
 export function drawCellars(c) { c.drawImage(canvasOf('cellars', () => paintCellars(CE_ROWS)), 0, 0); }
+
+// ---------------------------------------------------------------- the processional way (processional.js)
+// The Empire's own stone: big squared blocks, cut true, gone the colour of old bone in the dark. Imperial gold only in
+// the line inlaid down the middle of the road and on the plinths. Colonnades either side; the kings and queens are
+// units (art/kings.js), standing on plinths painted here. Varo's plinth, the last on the south file, is bare.
+function paintWay(rows) {
+  const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? '#' : rows[y][x]);
+  const p = new Pix(320, 180);
+  for (let Y = 0; Y < 180; Y++) for (let X = 0; X < 320; X++) {
+    const x = Math.floor((X - OX) / T), y = Math.min(H - 1, Math.floor((Math.max(OY, Y) - OY) / T)), c = at(x, y);
+    const n = K.vnoise(X, Y, 9) * 0.6 + K.vnoise(X, Y, 3, 6) * 0.4;
+    if (c === '#') { const face = at(x, y + 1) !== '#';
+      const joint = (Y % 10 === 0) || ((X + ((Y / 10 | 0) % 2) * 10) % 20 === 0);
+      p.set(X, Y, face ? (joint ? 'k' : K.ramp(X, Y, 0.4 + (n - 0.5) * 0.3, ['I', 'i', 'x'])) : K.ramp(X, Y, 0.12 + (n - 0.5) * 0.3, ['K', 'K', 'k']));
+      continue; }
+    const road = y >= 4 && y <= 6, edge = (X - OX) % 32 === 0 || (Y - OY) % 16 === 0;
+    p.set(X, Y, edge ? 'k' : K.ramp(X, Y, (road ? 0.42 : 0.3) + (n - 0.5) * 0.3, road ? ['I', 'i', 'x', 'x'] : ['k', 'I', 'i', 'i']));
+  }
+  // the gold line inlaid down the middle of the road, worn where it was walked
+  for (let X = 0; X < 19 * T; X++) { const Y = OY + 5 * T + 8; if (h2(X, 3) % 9) p.set(X, Y, (X >> 2) % 3 ? 'y' : 'Y'); }
+  // the colonnades: a column in every wall tile of rows 2 and 8, capitals catching the light
+  for (const y of [2, 8]) for (let x = 0; x < W; x++) if (at(x, y) === '#') { const X = OX + x * T, Y = OY + y * T;
+    p.rect(X + 4, Y - 4, 8, 20, 'i'); p.vline(X + 4, Y - 4, Y + 15, 'I'); p.vline(X + 11, Y - 4, Y + 15, 'x'); p.rect(X + 2, Y - 6, 12, 3, 'x'); p.hline(X + 2, X + 13, Y - 6, 'v'); p.rect(X + 2, Y + 14, 12, 2, 'k'); }
+  // the plinths: one under every figure, gold-edged; Varo's bare
+  for (const [x, y] of [...KG_KINGS, KG_VARO]) { const X = OX + x * T, Y = OY + y * T; p.rect(X + 1, Y + 9, 14, 7, 'x'); p.hline(X + 1, X + 14, Y + 9, 'v'); p.hline(X + 1, X + 14, Y + 15, 'y'); }
+  { const [x, y] = KG_VARO, X = OX + x * T, Y = OY + y * T; p.rect(X + 2, Y + 3, 12, 7, 'x'); p.hline(X + 2, X + 13, Y + 3, 'v'); for (let k = 0; k < 6; k++) p.set(X + 4 + k * 2, Y + 6, 'k'); } // the bare block, a line of letters
+  // the stair down at the east end, into the dark
+  { const [x, y] = KG_STAIR, X = OX + x * T, Y = OY + y * T; for (let k = 0; k < 5; k++) p.rect(X + k * 3, Y - 8 + k, 16 - k * 3, 32 - k * 2, k % 2 ? 'k' : 'K'); }
+  // the west gate from the city, a little paler
+  for (let y = 4; y <= 6; y++) { const Y = OY + y * T; for (let k = 0; k < 4; k++) p.hline(0, 10 - k * 3, Y + k * 4, 'i'); }
+  K.vignette(p, 24);
+  return p;
+}
+export function drawWay(c) { c.drawImage(canvasOf('way', () => paintWay(KG_ROWS)), 0, 0); }

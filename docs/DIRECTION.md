@@ -1921,3 +1921,58 @@ The palette is the Night of the Answer's own: a pale limestone city gone grey in
 Tests: test/cityleft.test.mjs (5): everything reachable on foot from the stair; every line ≤ 115 characters with everyone present; the gate marks the city found; Garran and Rook speak only to what they have seen; each record comes once.
 
 **For depth 4 (not built):** the records here should change the processional way. A company that has read `facingout` or `stonechisel` knows the guardians are people, and can cross without breaking one.
+
+## Act III, depth 4: *The Kings Who Were Asked* (built 2026-12-10)
+
+The imperial processional way (processional.js; map rules/kgmap.js; painted by throne.js `drawWay`; stone sprites art/kings.js). You reach it from the city that left: leaving the city now asks "go on down the processional way" or "go back up the stair", and the city's gate east is an exit too. The chapter id is `processional`, because the archived old chapter is already called `kings`.
+
+**Identity: restraint and passage.** A straight road runs from the city's gate to the stair down. Nine kings and queens in stone stand in two files across it; the last place on the south file is an empty plinth (Varo). Colonnades and side aisles run either side. The expedition's rearguard holds the stair (Captain Orsa Penn, Veyr), and the Ashen Hand hold the aisles. The company wins by reaching the stair, or by dealing with the captain.
+
+**Engine: `stone`.**
+- A stone unit sleeps: it takes no turn, it is not in the threat maps, and neither side's AI goes for it.
+- It wakes when it is struck (and so do the stone ones within 2), or when one of the company ends a move beside it.
+- `scenario.leave` turns off the second rule.
+- Awake, it is an ordinary rooted foe, with its `wakeLook`: eyes lit.
+- Battle choreography shows it waking.
+- A sleeping stone gets a neutral outline, not the enemy red.
+- AI policies gain `restraint`:
+  - it weighs ending a move beside a sleeper;
+  - above 4, the AI won't strike an awake king either. Tactician 8, cautious 12, aggressive 2.
+
+**Knowledge unlocks actions:**
+
+| What the company knows | What it opens |
+|---|---|
+| The stone that faces the wood (`facing`, Hollowwood) | the company says its names to the first figure, as the Hollow Folk do before crossing a stone's line. The figures don't wake for anyone passing close; only a blow wakes one |
+| The city's people (`facingout` or `stonechisel`) | Garran can talk the rearguard's captain off the road ("These were people. Look at their hands."). He saw the white coats break one in the city |
+
+**The way remembers.** `found.processional` holds `woken`, `broken`, the plinths read and the captain's fate. The after-lines differ for each case:
+- none woken: "Nobody woke one." Garran: "Good."
+- some woken, none broken;
+- some broken: Garran: "We did what the white coats did up there."
+
+Crossing with none broken adds the record `unbroken`. Plinth records: `askedkings`, `varo`, `morvanepage`.
+
+**Probe (real saves, 4 seeds × 3 policies, knowledge stripped or added):**
+
+| Variant | Wins | Kings woken / run | Kings broken / run |
+|---|---|---|---|
+| nothing known | all | 1.3–2.8 | 1.0–2.0 (counter-blows when a woken king strikes) |
+| the stone's leave (`facing`) | all | 0 | 0 |
+| the city's people | all, by talking the captain round | 1.0–2.5 | 1.0–2.0 |
+| both | all | 0 | 0 |
+
+Turns 3–7, under one of the company down per run.
+- A careful player can cross clean without the Hollow Folk's custom, by never stopping beside a figure. The bots don't plan their stops that carefully.
+- The two campaign snapshot runs: first try both times, captain talked round. Mixed (knowing both) woke none; restrained (before the restraint rule) broke one.
+
+**For depth 6:** `found.processional.broken` and `unbroken` are there to be answered at the shaft.
+
+**Sweeps through depth 4 (identical code, adventure on; 4 doctrines × 2 seeds each):** 16 of 16 completed, none forced. The Square, the cellars and the processional way were all won first try; the city was walked in every run.
+
+| Set | Processional way |
+|---|---|
+| Order A (Hollowwood done, so `facing` is known) | none woken, none broken in all 8. Captain talked round in 6; killed in the 2 aggressive runs |
+| Order B (short campaign: no Hollowwood, no `facing`) | 1–2 woken and usually 1 broken (restrained: 1 woken, 0 broken). Captain talked round in 6; killed in the 2 aggressive runs |
+
+So the Hollowwood's custom is what lets a company pass the kings without waking them; the city's evidence is what lets Garran end the battle without a fight.

@@ -9,7 +9,8 @@ import { drawCassiel, drawHarbour, OY as CS_Y } from './cassiel.js';
 import { drawAvel, drawLamps, OY as AV_Y } from './avel.js';
 import { drawFerry, OY as TH_Y } from './ferry.js';
 import { ROWS as TH_ROWS, DEPLOY as TH_DEPLOY, KEEP as TH_KEEP } from './rules/thmap.js';
-import { drawThrone, drawSquare, drawCellars, OY as TB_Y } from './throne.js';
+import { drawThrone, drawSquare, drawCellars, drawWay, OY as TB_Y } from './throne.js';
+import { ROWS as KG_ROWS, DEPLOY as KG_DEPLOY, KEEP as KG_KEEP } from './rules/kgmap.js';
 import { ROWS as CE_ROWS, DEPLOY as CE_DEPLOY, KEEP as CE_KEEP, DESK as CE_DESK } from './rules/cemap.js';
 import { ROWS as SQ_ROWS, DEPLOY as SQ_DEPLOY, KEEP as SQ_KEEP, KEEP_WELL as SQ_KEEP_WELL } from './rules/sqmap.js';
 import { ROWS as TB_ROWS, DEPLOY as TB_DEPLOY, KEEP as TB_KEEP } from './rules/tbmap.js';
@@ -195,6 +196,16 @@ FIELDS.square = {
 };
 // the same square, when the Hollow Folk have shown the company the water-road under the well-head
 FIELDS.squarewell = { ...FIELDS.square, keep: SQ_KEEP_WELL };
+
+// the processional way under the city that left (Act III, depth 4: processional.js; painted by throne.js)
+FIELDS.processional = {
+  name: 'The Processional Way', rows: KG_ROWS, y0: TB_Y,
+  draw: (c) => drawWay(c), front: () => {},
+  ambience: { wind: 0 },
+  deploy: KG_DEPLOY, keep: KG_KEEP, visitAt: {},
+  places: { '0,5': 'The gate from the city', '19,5': 'The stair down', '15,6': 'An empty plinth', '9,1': 'The north aisle', '9,9': 'The south aisle' },
+  caches: [],
+};
 
 // the royal cellars and the charter halls under the palace (Act III, depth 2: genealogist.js; painted by throne.js)
 FIELDS.genealogist = {

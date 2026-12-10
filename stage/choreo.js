@@ -76,6 +76,8 @@ export function choreograph(S, e, opts = {}) {
     case 'escape': { const a = S.actor(e.uid); return [{ dur: 650, start: () => { S.popup(a, 'out', 'U', 900); S.sfx.play('coin', { pan: S.pan(a) }); if (e.note) S.hooks.note && S.hooks.note(e.note, 2000); }, tick: (k) => { a.fade = ease.inCubic(k); a.ox = -Math.round(k * 6); }, end: () => { a.fade = 1; a.ox = 0; } }]; } // the Folk, off the map (engine.js scenario.escort)
     case 'lost': return [{ dur: 900, start: () => { S.cam.shake(0.4); S.sfx.play('hit-ember'); if (e.note) S.hooks.note && S.hooks.note(e.note, 2600); } }]; // a place on a clock, gone (engine.js until)
     case 'free': return [{ dur: 500, start: () => S.popup(S.actor(e.dst), 'freed', 'U', 800) }];
+    // a king in stone opens its eyes (engine.js wake; processional.js): two small lights, and the stone grinds
+    case 'wake': { const a = S.actor(e.uid); return [{ dur: 560, start: () => { const [x, y] = S.chest(a); S.lights.flash(x, y - 10, 18, 'F', 900); S.cam.shake(0.2); S.sfx.play('hit-blunt', { pan: S.pan(a) }); S.popup(a, 'wakes', 'F', 1000); a.flash = 80; } }]; }
     // the company's arts (engine.js ARTS): each says its name as it happens, so the player learns what changed
     case 'rally': {
       const a = S.actor(e.src), d = S.actor(e.dst);

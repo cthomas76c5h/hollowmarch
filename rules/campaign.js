@@ -11,8 +11,9 @@ import { LEDGERS, HOARD, COUNTING as CS_COUNTING, HILL_POST, HARBOUR_POST, WINCH
 import * as AV from './avmap.js'; // Avel: the College's halls, the fire, the lamps
 import * as TH from './thmap.js'; // the upper ferry
 import * as TB from './tbmap.js'; // the halls under the capital
-import * as SQ from './sqmap.js';
-import * as CE from './cemap.js'; // the square above them (Act III's first chapter)
+import * as SQ from './sqmap.js'; // the square above them (Act III's first chapter)
+import * as CE from './cemap.js'; // the royal cellars under it (Act III, depth 2)
+import * as KG from './kgmap.js'; // the processional way (Act III, depth 4)
 export const CAST = {
   garran: { name: 'Sir Garran Vale', cls: 'rider', look: 'garran', side: 'blue' },
   ysolde: { name: 'Dame Ysolde Marr', cls: 'warden', look: 'ysolde', side: 'blue' },
@@ -49,6 +50,7 @@ export const CAST = {
   guardcaptain: { name: 'Captain of the Palace Guard', cls: 'warden', look: 'pennant', side: 'red' }, // the Square (square.js): Garran's first challenge
   squarewarden: { name: 'Warden of the Square', cls: 'duelist', look: 'pennant', side: 'red' }, // the Square: Merrin's Avel account
   steyne: { name: 'Marshal Ivo Steyne', cls: 'warden', look: 'veyr', side: 'red' },
+  rearcaptain: { name: 'Captain Orsa Penn', cls: 'warden', look: 'veyr', side: 'red' }, // the processional way (processional.js)
   crewe: { name: 'Hollin Crewe, Royal Genealogist', cls: 'arcanist', look: 'thale', side: 'red' },
   corve: { name: 'Lady Ines Corve', cls: 'rider', look: 'ashen', side: 'red' },
   calderB: { name: 'Inquisitor Calder', cls: 'arcanist', look: 'ashen', side: 'blue' },
@@ -912,6 +914,53 @@ export const CHAPTERS = [
     ],
     rewards: [],
     lose: [[null, 'The archive burns to the old wall. Whatever Crewe kept, he keeps.'], [null, '(Try again: the fire takes the east end of the stacks first. Crewe\'s desk is at the far end of the halls.)']],
+  },
+  {
+    // Act III, depth 4 (processional.js; docs/DIRECTION.md "Act III: the descent"): the imperial processional way. The
+    // kings and queens who were asked stand in two files across the road, asleep in stone. The company has to get past
+    // them to the stair down, through what is left of the expedition. Strike a figure, or stop beside one, and it wakes;
+    // it can be broken, and the game remembers how many were. The road between them is short; the aisles are long.
+    act: 3,
+    id: 'processional',
+    foeLevel: 17,
+    title: 'The Kings Who Were Asked',
+    place: 'The processional way, under the city that left',
+    map: 'processional',
+    mood: 'night',
+    rules: { seize: 1, commander: true, economy: false, turnLimit: 14 },
+    scenario: {
+      foeGrowth: 3, seizers: ['blue'],
+      reinforce: [
+        { turn: 4, side: 'red', tag: 'hand', at: KG.STAIR, note: 'White coats, back up the stair from the expedition.', units: [{ cls: 'reaver', look: 'ashen' }, { cls: 'duelist', look: 'ashen' }] },
+      ],
+      visits: [
+        { at: [3, 3], title: 'The first plinth', text: 'Under the first figure: ILSE. ASKED AT THE STAR, AND ANSWERED. Every plinth down the way says the same.' },
+        { at: [10, 9], title: 'A page, dropped', item: 'vulnerary', text: 'In a neat hand: "Every one of them was asked, and the realm answered, and there was peace. It can answer again."' },
+        { at: KG.VARO, title: 'The empty plinth', text: 'The last plinth on the south file has no figure. VARO. ASKED OUT OF SEASON. Nothing else.' },
+      ],
+    },
+    goal: 'Reach the stair at the far end of the way, or deal with the rearguard\'s captain before it. The figures sleep: strike one, or stop beside one, and it wakes, and those near it. Wren must live.',
+    blue: [WREN2, GARRAN2, TAMSIN2, MAUD2, ANSEL2, CORLIS2, ROOK, SERA],
+    red: [
+      { cls: 'warden', name: 'Captain Orsa Penn', look: 'veyr', items: ['lance', 'javelin', 'vulnerary'], boost: { hp: 10, def: 4, res: 3 }, stay: true, boss: true, quote: 'My orders are to hold the road. Nobody said what for.' },
+      { cls: 'warden', look: 'veyr', items: ['lance'], boost: { hp: 4, def: 2 }, stay: true },
+      { cls: 'archer', look: 'veyr', stay: true },
+      { cls: 'archer', look: 'veyr', stay: true },
+      { cls: 'reaver', look: 'ashen' },
+      { cls: 'duelist', look: 'ashen' },
+      { cls: 'duelist', look: 'ashen' },
+      { cls: 'arcanist', look: 'ashen' },
+      ...KG.KINGS.map(([x, y], k) => ({ cls: 'warden', name: k === 0 ? 'Ilse, in stone' : k % 2 ? 'A queen in stone' : 'A king in stone', look: k % 2 ? 'stonequeen' : 'stoneking', wakeLook: k % 2 ? 'stonequeenawake' : 'stonekingawake',
+        tag: 'king', stone: true, rooted: true, stay: true, items: ['lance'], boost: { hp: 18, str: 5, def: 8, res: 8, spd: -2 } })),
+    ],
+    intro: [
+      [null, 'Past the city\'s gate a road goes down, wide and straight. Kings and queens in stone stand along it in two files.'],
+      [null, 'Their eyes are shut. At the far end, by the stair down, the expedition has left a rearguard.'],
+      ['garran', 'The emperors\' road. ...Mind where you stop.'],
+    ],
+    win: [[null, 'The stair at the end of the way goes down into the dark. Behind the company, the road is quiet again.']],
+    rewards: [],
+    lose: [[null, 'The way goes quiet.'], [null, '(Try again: the road between the figures is short, but stop beside one and it wakes.)']],
   },
   // ---------------------------------------------------------------- Act III: The King's Star (the descent)
   {

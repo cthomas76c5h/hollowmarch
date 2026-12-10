@@ -62,6 +62,11 @@ export const RECORD = {
   stonechisel: { name: 'the mason\'s yard', lore: 'In the city under the charter halls: blocks of the figures\' pale stone, and a hundred chisels worn to stubs. One figure has an iron chisel in its lap.' },
   facingout: { name: 'the figures round the shaft', lore: 'Round the capped shaft in the city under the charter halls: ordinary people in stone, life-size. Every one has its back to the shaft.' },
   firstcord: { name: 'the cord on the last ring', lore: 'On the quay of the water-road under the capital: a knotted cord on the last boat-ring, gone grey. Every other ring is empty.' },
+  // Act III, the processional way (processional.js)
+  askedkings: { name: 'the first plinth', lore: 'On the processional way under the capital: ILSE. ASKED AT THE STAR, AND ANSWERED. Every plinth down the way says the same, with another name.' },
+  morvanepage: { name: 'a page of the Chancellor\'s', lore: 'Dropped on the processional way, in a neat hand: "Every one of them was asked, and the realm answered, and there was peace. It can answer again."' },
+  varo: { name: 'the empty plinth', lore: 'The last plinth on the processional way has no figure on it. VARO. ASKED OUT OF SEASON. Nothing else.' },
+  unbroken: { name: 'the way, unbroken', lore: 'The company went down the processional way between the kings and queens who were asked, and broke none of them.' },
   reed: { name: 'a twist of reed', lore: 'From the child the company carried home from the Ferrier\'s cart. It does not do anything. Wren keeps it in her sleeve.' },
 };
 
