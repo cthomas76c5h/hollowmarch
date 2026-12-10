@@ -32,7 +32,7 @@ export const MARKS = {
     ['merrin', 'Lamplighters don\'t write that. Somebody else has been keeping these lamps.'],
   ],
 };
-export const ACCOUNTS = { 'The Royal Chronicle': 'chronicle', 'The Starward Scripture': 'scripture', 'A Veyrian history': 'veyrian', "A survivor's letter": 'letter', 'The scorch lines': 'floor' };
+export const ACCOUNTS = { 'The census roll': 'census', 'The Royal Chronicle': 'chronicle', 'The Starward Scripture': 'scripture', 'A Veyrian history': 'veyrian', "A survivor's letter": 'letter', 'The scorch lines': 'floor' };
 
 // ---------------------------------------------------------------- the hub: the College at dusk, the evening before
 // the field's own ground, walked: halls, walls, birch and plinths are solid; the Avel road west is the way out
@@ -52,6 +52,8 @@ const INK = { r: 'u', R: 't', s: 'k' }, IVORY = { r: 'L', R: 'm', s: 'k' }, VIOL
 const done = (c) => !!c.flags.avel;
 const av = (c) => c.found.av || {};
 const has = (c, who) => c.w.has(who);
+const ysolde = (c) => !!(c.save.joined || {})['Dame Ysolde Marr'] && !((c.save.roster || {})['Dame Ysolde Marr'] || {}).fallen;
+const rook = (c) => !!(c.save.joined || {}).Rook && !((c.save.roster || {}).Rook || {}).fallen;
 
 export const ROOM = {
   id: 'avel', name: 'the College of Avel', grid: GRID, start: [1, 4], leave: 'go back to the Avel road',
@@ -100,7 +102,12 @@ export const ROOM = {
         [null, 'The two captains look at each other for a long moment. "The east road," says Tull. "Nobody comes up it tonight." Daune nods.'],
         [null, '(In the battle, the Ashen Hand\'s riders never come up the east road.)'],
       ] : [[null, '"Whatever is about to happen," says Daune, "is not our affair. That is also the charter."']]),
-    ]), after: (c) => { if (has(c, 'garran') || has(c, 'tamsin')) c.found.avTruce = 1; } },
+      ...(ysolde(c) && !c.found.avTull ? [ // Cassiel first: an old comrade from Saltmere, who otherwise keeps out of it
+        ['ysolde', 'Brannoc Tull. You were on the middle pier at Saltmere, with a broken arm, holding a pike in the other one.'],
+        [null, 'Tull puts his cards down. "Marr." A long pause. "My lads will stand with the College tonight. Charter be damned."'],
+        [null, '(In the battle, Captain Tull\'s men come in by the west gate on the company\'s side.)'],
+      ] : []),
+    ]), after: (c) => { if (has(c, 'garran') || has(c, 'tamsin')) c.found.avTruce = 1; if (ysolde(c)) c.found.avTull = 1; } },
     { id: 'wenna', name: 'an old woman', npc: true, at: [1, 2], draw: person('mender', INK), when: (c) => !done(c), lines: () => [
       [null, 'An old woman selling ink by the west gate, from a tray round her neck. Her hands are scarred to the wrist.'],
       [null, '"Wenna Tarle. I was here, the first time. I wrote it down, after. My letter is in the east hall, if they haven\'t burned it already."'],
@@ -117,10 +124,15 @@ export const ROOM = {
     ]) },
   ],
   things: [
-    { id: 'press', name: 'the reading-room press', at: [[11, 4]], lines: (c) => [
+    { id: 'press', name: 'the reading-room press', at: [[11, 4]], after: (c) => { if (rook(c)) c.found.avKnot = 1; }, lines: (c) => [
       [null, 'In the reading room, behind glass: two copies of one charter law, forty years apart, open side by side.'],
       [null, 'The older: "A question the Throne\'s counsel advised against may still be put, and the realm may still refuse." In the newer, that line is ruled through, so neatly it looks like a margin.'],
       ...(c.save.record && c.save.record.charterlaw ? [] : [note(c.save, 'charterlaw')].filter(Boolean)),
+      ...(rook(c) && !c.found.avKnot ? [ // the Hollowwood first: a hidden history only a counter can read
+        [null, 'On the shelf below: the College\'s census roll of the march. Forty-six villages. Rook goes very still.'],
+        ['rook', 'There\'s a counter\'s knot-mark in the margin. One of ours worked here once. It says: forty-seven, and struck out.'],
+        [null, '(In the battle, Rook can carry the census roll out of the reading room.)'],
+      ] : []),
     ] },
     { id: 'stairhouse', name: 'the stair-house', at: [[19, 4]], lines: (c) => [[null, done(c) ? 'The stair-house: old stone, unscorched. Its door opens downward, onto a seal with three hollows in it.' : 'The stair-house: old stone, unscorched by any fire. Calder\'s white coats are on its steps.']] },
     { id: 'halls', name: 'a hall door', at: [[5, 2], [14, 2], [5, 6], [14, 6]], lines: (c) => [[null, done(c) ? 'Ash, and the old stone floor under it, clean.' : 'A timber hall, twenty years old, built on stone a thousand. Shelves to the roof.']] },
@@ -172,6 +184,11 @@ export function dress(ch, save) {
     goal += ' The cistern wheel is by the reading-room door: turn it, and the east walk floods.';
   }
   if (f.avTruce) { reinforce = reinforce.filter((r) => r.tag !== 'riders'); intro.push(['garran', 'Daune and Tull hold the east road. Whatever comes, it won\'t come that way.']); }
+  if (f.avTull) { reinforce.push({ turn: 2, side: 'blue', tag: 'tull', at: [0, 4], note: 'Captain Tull\'s men in at the west gate, on the College\'s side!', units: [
+    { cls: 'warden', name: 'Captain Brannoc Tull', look: 'pennant', guest: true, level: 9, items: ['lance', 'javelin'] },
+    { cls: 'duelist', name: 'One of Tull\'s lads', look: 'pennant', guest: true, level: 8, items: ['sword'] }] }); }
+  if (f.avKnot) visits.push({ at: [10, 4], title: 'The census roll', only: ['Rook'], ev: { event: 'The Forty-Seventh Village', source: 'The College census, with a counter\'s mark' },
+    text: 'Rook takes the census roll off its shelf and puts it inside his coat. "Forty-seven," he says. "Somebody wrote it down once."' });
   if (guidesGone(save)) { reinforce = reinforce.filter((r) => r.tag !== 'guides'); intro.push(['tamsin', 'Nobody will show them the old gates tonight.']); }
   else if (f.avBar) { reinforce = reinforce.filter((r) => !(r.tag === 'guides' && r.at[1] === 0)); const k = reinforce.findIndex((r) => r.tag === 'guides'); if (k >= 0) reinforce[k] = { ...reinforce[k], note: 'Torch-bearers at the south-west gate, behind you! Wenna\'s bar held the other.' }; }
   if (lev.ledgers) { // Bain paid the Ashen Hand's paymaster for years: whoever knows it can talk him out of the fight
@@ -185,10 +202,11 @@ export function dress(ch, save) {
 /** what the battle left (found.av): the accounts carried out and burned, the Inquisitor, the cistern */
 export function outcome(B, log, save) {
   const carried = log.visits.map(([v]) => ACCOUNTS[v]).filter(Boolean);
-  const burned = Object.entries(ACCOUNTS).filter(([t, k]) => k !== 'floor' && !carried.includes(k) && !Object.values(B.visits).some((v) => v.title === t)).map(([, k]) => k);
+  const burned = Object.entries(ACCOUNTS).filter(([t, k]) => k !== 'floor' && k !== 'census' && !carried.includes(k) && !Object.values(B.visits).some((v) => v.title === t)).map(([, k]) => k);
   const calder = B.units.find((u) => u.name === 'Inquisitor Calder');
   const res = { carried, burned, calder: calder && calder.dead ? 'fell' : 'fled', how: B.reason, turn: B.turn, arden: log.talked.includes('Paymaster Joss Arden') };
   save.found = save.found || {}; save.found.av = res;
+  if (carried.includes('census')) { const lev = (save.leverage = save.leverage || {}); lev.accounts = [...new Set([...(lev.accounts || []), 'census'])]; } // Rook reads it there and then
   // leverage (docs/ACT_II_PLAN.md, section 3): each account names a different officer in the capital who lied about Avel,
   // but only once Merrin has read it at camp (READINGS, recruits.js CAMP): carried and unread, it's a book in a pack
   return res;

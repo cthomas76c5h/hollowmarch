@@ -27,6 +27,23 @@ export const open = (save) => regionsDone(save) >= 2;
 const joined = (save, name) => !!(save.joined || {})[name] && !lost(save, name);
 const done = (c) => !!c.flags.throne;
 
+// ---------------------------------------------------------------- Merrin finishes his reading (director, Act II design pass)
+// The accounts carried out of Avel become leverage once read: one a rest at camp (recruits.js READINGS), and at the
+// Rolls-house, against the Rolls' own copies, whatever he hasn't read yet.
+const FINISH = {
+  chronicle: 'The Royal Chronicle: the Keeper of the Rolls wrote the fire-page and the fever-page, both before the fact.',
+  scripture: 'The Starward Scripture: the Precentor sealed his page a week before the fire.',
+  veyrian: 'The Veyrian history: Veyr\'s envoy left Avel an hour before the gates were barred.',
+  letter: 'Wenna Tarle\'s letter: the Captain of the Walls ordered that no water be thrown.',
+};
+const unread = (save) => (joined(save, MERRIN) ? (((save.found || {}).av || {}).carried || []).filter((k) => FINISH[k] && !((save.leverage || {}).accounts || []).includes(k)) : []);
+const finishLines = (save) => [
+  ['merrin', 'And while the Rolls are open: their own copies. Give me an hour, and I\'ll finish what we carried out of Avel.'],
+  ...unread(save).map((k) => [null, FINISH[k]]),
+  [null, '(Merrin marks the pages for the hearing. Each names someone still in office.)'],
+];
+function finish(save) { const lev = (save.leverage = save.leverage || {}); lev.accounts = [...new Set([...(lev.accounts || []), ...unread(save)])]; }
+
 // ---------------------------------------------------------------- the hub: the square above, the night before
 const GRID = HUB_ROWS.map((r, y) => [...r].map((c, x) => (x === HUB.exit[0] && y === HUB.exit[1] ? 'g' : c)).join(''));
 function person(cls, map) {
@@ -85,7 +102,7 @@ export const ROOM = {
         [null, 'The clerk brings it out on a board, and holds the lamp while Wren copies it.'],
         [null, '(In the battle, the company can see the whole of the halls.)'],
       ] : [[null, '"No seal, no roll. Come back with a master of the College."']]),
-    ]), after: (c) => { if (joined(c.save, MERRIN)) c.found.tbSurvey = 1; } },
+    ]).concat(unread(c.save).length ? finishLines(c.save) : []), after: (c) => { if (joined(c.save, MERRIN)) { c.found.tbSurvey = 1; finish(c.save); } } },
     { id: 'novice', name: 'a Starward novice', npc: true, at: HUB.chapel, draw: person('mender', STAR), when: (c) => !done(c), lines: (c) => (c.found.tbChapel ? [
       [null, 'The novice is praying, very fast, with her eyes open.'],
     ] : [
@@ -114,10 +131,12 @@ const OFFICERS = {
   letter: ['The Captain of the Walls', [['wren', 'Captain. Wenna Tarle saw you on the wall at Avel. She says you wept.'], ['The Captain of the Walls', 'I did. I\'m done weeping. Which way?']]],
   scripture: ['The Precentor of Starward', [['ansel', 'Precentor. Your page is dated a week before the fire. The Star didn\'t tell you that.'], ['The Precentor of Starward', '...No. A man in grey did.']]],
 };
+/** Rook, with the census roll from Avel and no chronicle */
+const CENSUS = [['rook', 'Keeper. Your census has forty-six villages. We counted forty-seven, and your hand struck one out.'], ['The Keeper of the Rolls', '...I only wrote what I was given.']];
 /** Ansel, with only the novice's house-word and no page */
 const CHAPEL = [['ansel', 'Precentor. Your novice gave me the house-word: "Light kept." Is this how you keep it?'], ['The Precentor of Starward', '...No. Not with hammers.']];
 /** who carries the pages: Merrin if he's here, else Tamsin */
-const VOICE = { [MERRIN]: 'merrin', 'Tamsin Hale': 'tamsin', 'Brother Ansel': 'ansel' };
+const VOICE = { Rook: 'rook', [MERRIN]: 'merrin', 'Tamsin Hale': 'tamsin', 'Brother Ansel': 'ansel' };
 const reader = (save) => (joined(save, MERRIN) ? MERRIN : 'Tamsin Hale');
 
 /** the chapter as written, plus every region's leverage and the hub's finds */
@@ -143,13 +162,14 @@ export function dress(ch, save) {
   // Avel: each officer named by an account that has been read can be talked over (and the Precentor by Ansel, from the chapel)
   const talkers = [];
   for (const [k, [name, lines]] of Object.entries(OFFICERS)) {
-    const by = read.includes(k) ? reader(save) : k === 'scripture' && f.tbChapel ? 'Brother Ansel' : null;
+    const census = k === 'chronicle' && read.includes('census') && joined(save, 'Rook'); // the Hollowwood's count, from Avel's shelf
+    const by = read.includes(k) ? reader(save) : census ? 'Rook' : k === 'scripture' && f.tbChapel ? 'Brother Ansel' : null;
     if (!by) continue;
-    const said = k === 'scripture' && !read.includes(k) ? CHAPEL : [[VOICE[by], lines[0][1]], lines[1]]; // whoever carries the page says it
+    const said = census && !read.includes(k) ? CENSUS : k === 'scripture' && !read.includes(k) ? CHAPEL : [[VOICE[by], lines[0][1]], lines[1]]; // whoever carries the page says it
     red = red.map((u) => (u.name === name ? { ...u, talk: { by, reach: 2, comes: true, lines: said } } : u));
     talkers.push(name.replace('The ', 'the '));
   }
-  if (talkers.length) { intro.push(read.some((k) => OFFICERS[k]) ? [VOICE[reader(save)], talkers.length - (f.tbChapel && !read.includes('scripture') ? 1 : 0) === 1 ? 'I sent him his page tonight, and one line: come and hear the rest.' : 'I sent each of them their page tonight, and one line: come and hear the rest.'] : ['ansel', 'The novice took the house-word down to the Precentor. He\'ll come to hear it.']);
+  if (talkers.length) { intro.push(read.some((k) => OFFICERS[k]) || read.includes('census') ? [VOICE[reader(save)], talkers.length - (f.tbChapel && !read.includes('scripture') ? 1 : 0) === 1 ? 'I sent him his page tonight, and one line: come and hear the rest.' : 'I sent each of them their page tonight, and one line: come and hear the rest.'] : ['ansel', 'The novice took the house-word down to the Precentor. He\'ll come to hear it.']);
     intro.push([null, `(${talkers.join(', ')}: they will come to the company to listen. Talk them over.)`]); goal += ` ${talkers.length === 1 ? 'One officer' : 'Some officers'} can be talked over.`; }
   // going early is harder, not hopeless: the Hand's strength is set for a company that has been everywhere (four regions:
   // the chapter's level, 14), and a level lighter for each region still to do (docs/ACT_II_REVIEW.md: one level lighter

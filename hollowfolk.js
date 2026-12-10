@@ -159,7 +159,22 @@ export function dress(ch, save) {
     reinforce = reinforce.filter((r) => r.tag !== 'outriders');
     intro.push(['rook', 'No riders on the east road. Whatever you did on the forest road, it kept them off it.']);
   }
-  return { ...ch, intro, goal, scenario: { ...sc, visits, reinforce, shifts } };
+  // other regions first (director's Act II design pass): what the company brings changes what it can do here
+  let red = ch.red;
+  const joined = (n) => !!(save.joined || {})[n] && !((save.roster || {})[n] || {}).fallen;
+  if (joined('Master Merrin Lisle')) { // Avel: documentary evidence, a peaceful way out
+    red = red.map((u) => (u.name === 'Torch-Captain Abel Sarn' ? { ...u, talk: { by: 'Master Merrin Lisle', wounded: true, lines: [
+      ['merrin', 'Captain. The College census drafts count forty-seven villages. The Keeper of the Rolls struck one out by hand.'],
+      ['Torch-Captain Abel Sarn', '...Then it was on the census. And I was told it never was.'] ] } } : u));
+    goal += ' Merrin knows the census was forged: once the Torch-Captain is losing, Merrin can talk him down.';
+  }
+  if (((save.bands || {}).b9 || {}).fate === 'hired') { // Cassiel: Corlis's old company, still on the company's coin
+    reinforce = [...reinforce, { turn: 3, side: 'blue', tag: 'ulla', at: [0, 5], note: 'Ulla Hask\'s sellswords up the forest road, with buckets, on the company\'s side!', units: [
+      { cls: 'reaver', name: 'Ulla Hask', look: 'pennant', guest: true, level: 9, items: ['axe', 'vulnerary'] },
+      { cls: 'warden', name: 'Ulla\'s shield', look: 'pennant', guest: true, level: 8, items: ['lance'] }] }];
+    intro.push(['corlis', 'Ulla\'s lot are still on our coin. I sent word from the strand. They\'ll come.']);
+  }
+  return { ...ch, red, intro, goal, scenario: { ...sc, visits, reinforce, shifts } };
 }
 
 const HOUSES = ["The weaver's house", "The smith's house", 'A house on the green', "The bee-keeper's house"];

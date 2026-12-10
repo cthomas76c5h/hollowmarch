@@ -43,3 +43,12 @@ test('the Throne Below loads, and felling Calder alone does not end it', () => {
   assert.equal(B.M.w, 20); assert.equal(B.M.h, 11);
   assert.deepEqual(ch.scenario.leaderless, ['red']);
 });
+
+test('Merrin finishes his reading at the Rolls-house', () => {
+  const s = save({ joined: { 'Master Merrin Lisle': 1 }, found: { av: { carried: ['chronicle', 'veyrian', 'floor'] } }, leverage: { accounts: ['chronicle'] } });
+  const clerk = C.ROOM.npcs.find((n) => n.id === 'clerk'), c = { save: s, found: s.found, flags: s.flags, w: new Set(['wren']) };
+  assert.ok(clerk.lines(c).some(([, t]) => /Veyr's envoy/.test(t)));
+  clerk.after(c);
+  assert.deepEqual(s.leverage.accounts, ['chronicle', 'veyrian']);
+  assert.ok(s.found.tbSurvey);
+});

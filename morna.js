@@ -223,6 +223,13 @@ export function dress(ch, save) {
     goal += ' Rook watched the east quay: Bain\'s day-hire will come up from it on turn 6.';
   }
   if (lev.forestWay) { reinforce.push(FOREST); intro.push(['rook', 'The counters\' knot opens a way through the wood behind the town. Two of ours will come out of it.']); }
+  // Avel first (director's Act II design pass): Merrin knows the Uncrowned Sovereign's die from the College mint-rolls
+  if ((save.joined || {})['Master Merrin Lisle'] && !((save.roster || {})['Master Merrin Lisle'] || {}).fallen) {
+    red = red.map((u) => (u.name === 'Magister Orsolo Bain' ? { ...u, talk: { by: 'Master Merrin Lisle', wounded: true, lines: [
+      ['merrin', 'Magister. Your hoard is Edric\'s coin: the College has the mint-roll. It isn\'t wealth. It\'s evidence.'],
+      ['Magister Orsolo Bain', '...Evidence is worth nothing. ...Take it, then. Take all of it, and get off my hill.'] ] } } : u));
+    goal += ' Merrin knows the hoard for what it is: once Bain is losing, Merrin can talk him down.';
+  }
   return { ...ch, intro, goal, red, scenario: { ...sc, gold, own, reinforce } };
 }
 

@@ -1733,3 +1733,72 @@ Full report: docs/ACT_II_REVIEW.md.
   2. Merrin reads one account before the capital. Proposed: he finishes his reading at the Rolls-house.
   3. Accept the lighter early capital.
   4. Then Act III.
+
+## Act II design pass: the director's note (2026-12-10)
+
+**The guiding principle for Hollowmarch:** *the order in which you discover the world changes what you understand about it. What you understand changes what you can do. What you do changes the world you return to.*
+
+Supporting non-linear progression is not the same as making it meaningful. Act II does the first; the design pass is for the second.
+
+1. **Region order changes opportunities, not just rewards.** Not a better sword: an opportunity that wouldn't otherwise exist. Each region gives a different kind of power to use elsewhere:
+   - **the Hollowwood:** recognition, hidden histories, other dialogue, concealed places;
+   - **Cassiel:** military contacts, equipment, allied soldiers, other deployments;
+   - **Avel:** documentary evidence, political leverage, peaceful resolutions.
+
+   For example, Avel's accounts read before Cassiel let the company understand something in the strongroom; Cassiel first gives access to someone at Avel who otherwise won't speak. Route-dependent equipment is optional (P2).
+2. **Companions matter beyond combat.** The specialties, subject to established characterisation:
+   - Wren: tracking, hidden paths, natural places.
+   - Garran: military customs, old allegiances.
+   - Merrin: records, evidence, political contradictions.
+   - Rook: local contacts, unconventional routes.
+   - Ysolde: regional knowledge, social relationships.
+
+   Recruiting someone should change how you experience the world. **Merrin finishes his reading at the Rolls-house** (P0, approved): one account a rest was a mechanical limit with no story behind it.
+3. **The early-capital discount is approved provisionally.** The capital's difficulty should come mainly from the political and military state of the world, not the number of regions done. Revisit it in the final balancing pass. The full route must never be punished for doing optional content.
+4. **Measure progression,** not only completion:
+   - Fire Emblem: promotions, builds, roster decisions, equipment;
+   - Zelda: returning to places with new capabilities;
+   - Dark Souls: discoveries that recontextualise earlier events;
+   - Final Fantasy: attachment to the company and its places.
+5. **Act III: what belonging obliges you to do.** It opens in the square, with Seraphine's rescue as the culmination of Act II:
+   - the Hollowwood's legacy: people recognise the company, shelter it, show passages;
+   - Cassiel's allegiance: soldiers refuse orders, defect, let the company through;
+   - Avel's revelations: evidence undermines the legitimacy of her imprisonment;
+   - the company alone: rescue by tactics.
+
+   The same objective, and how it's done becomes the story of that campaign.
+
+**Priorities:**
+
+| Priority | Task |
+|---|---|
+| P0 | Merrin finishes his reading at the Rolls-house |
+| P0 | The early-capital adjustment (provisional) |
+| P1 | Cross-region knowledge and opportunities |
+| P1 | All six orders of the three regions |
+| P1 | Full and short campaigns on identical final code |
+| P1 | Seraphine's rescue reflects Act II |
+| P2 | Route-dependent equipment |
+| P2 | Final difficulty and progression balancing |
+
+## Investigative history: the director's second note (2026-12-10)
+
+The note: build the world round one historical contradiction; history is vertical layers; each region holds an incomplete truth in its own kind of record (Hollowwood oral, Cassiel military and veterans, Avel accounts and money, the capital official history); recurring symbols; knowledge as exploration (Explore, Investigate, Mobilize, Return); Seraphine a mystery before she is a prisoner. Before Act III, write a private, authoritative history and distribute it as fragments, not exposition.
+
+**Mystery-writing rules (binding):**
+1. The writer knows the actual history: [HISTORY.md](HISTORY.md), private, never quoted whole.
+2. Every faction holds an incomplete truth, in its own kind of record.
+3. A major revelation needs at least three independent clues, from different kinds of record.
+4. Evidence exists whether or not the main quest sends you to it.
+5. Knowledge unlocks actions (a talk, a way, an ally), not just text.
+6. Some mysteries stay unresolved.
+7. Returning to a place reveals new meaning.
+8. Deliberate ambiguity, not unfinished writing: the writer can say what is true even where the game never does.
+
+**Built (Claude):** [HISTORY.md](HISTORY.md). The contradiction: *the first king was answered, and he chose who would be asked* (he paid the East to leave the Throne's hearing before the Star; the "Rebellion of the East" never happened). Every later crime (the forty-seventh village, Avel, Aldren, Morvane's one question) is the same act made smaller. It contains the five things asked for, the private meaning of each recurring sign, a fragment map by region, a three-clue audit, Seraphine's five competing accounts, and the mysteries kept open.
+
+**Mapping note.** As built, Cassiel holds the money (Bain's ledgers, coin) and the veterans; Avel holds the written accounts. The note's mapping is followed in spirit, by kind of record, not by the letter.
+
+**Audit result:** two revelations meet the rule (the forty-seventh village; Avel's burning). Aldren's death is thin; Edric is one clue short; the founding and the Guard's oath have none yet. HISTORY.md proposes the missing fragments, one per region.
+
+**For the director:** the answerer's nature. The rules say the writer must know; DIRECTION (2026-12-09) keeps it open. HISTORY.md fits either answer and recommends deciding it privately as "one mechanism, not two".
