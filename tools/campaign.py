@@ -20,7 +20,7 @@ sys.path.insert(0, str(HERE))
 from route import ROUTE, ADVENTURE_PREF, with_adventure, in_order, ORDERS
 
 URL = 'http://127.0.0.1:8091/index.html'
-COMMON = ['walk into the city', 'go down the stair', 'walk into hollowmarch', 'walk into the hollowwood', 'take the packet to cassiel', 'walk into the college', 'knock at the ferry-house', 'walk into the capital', 'go down the well-stair tonight', 'go into the square for Seraphine', 'go down into the royal cellars', 'go down past the cellars', 'go on down the processional way', 'stay the night at the ferry-house', 'march on the fords', 'lay siege', 'hold the vale']
+COMMON = ['walk into the city', 'go down the stair', 'walk into hollowmarch', 'walk into the hollowwood', 'take the packet to cassiel', 'walk into the college', 'knock at the ferry-house', 'walk into the capital', 'go down the well-stair tonight', 'go into the square for Seraphine', 'go down into the royal cellars', 'go down past the cellars', 'go on down the processional way', 'go down past the processional way', 'stay the night at the ferry-house', 'march on the fords', 'lay siege', 'hold the vale']
 DOCTRINES = {
     # kills what is in front of it, never talks, takes every fight on the road
     'aggressive': dict(policy='aggressive', hold=0, talk=False, spare=None, pref=['^fight$', 'order them off', *COMMON]),

@@ -1976,3 +1976,34 @@ Turns 3–7, under one of the company down per run.
 | Order B (short campaign: no Hollowwood, no `facing`) | 1–2 woken and usually 1 broken (restrained: 1 woken, 0 broken). Captain talked round in 6; killed in the 2 aggressive runs |
 
 So the Hollowwood's custom is what lets a company pass the kings without waking them; the city's evidence is what lets Garran end the battle without a fight.
+
+## Act III, depth 5: *Before the Crown* (built 2026-12-10)
+
+The Age of Banners (beforecrown.js, room `beforethecrown`). It is a 32×18 walkable room with no battle and no boss. Winning the processional way takes the company straight down into it: the battle's after-lines open the room. The stair up ('g') returns to the square. If the company leaves first, the capital's farewell offers "go down past the processional way". It also now offers "go on down the processional way" if the company left the city before fighting there, which the old chain couldn't.
+
+**Identity: authority, made.** Under the squared imperial stone there is rough rock, trodden earth, timber, iron and rotted banner-cloth.
+- Palette: earth (Q/q/s), rock (K/k/I), clay-red banner cloth, sage dust on the barrows.
+- Lapis appears only in the Well-City's benches. Gold appears only on the well's lip and in the things made from the wells' stone: the anvil and the discs.
+
+What the room shows, in order of the walk:
+
+| Thing | What it says | Record | Who adds what |
+|---|---|---|---|
+| barrows, NW → S → NE → SE | HE SAT AT THE WELL; HE SAT. HIS SON SITS.; a child's barrow with a narrow gold band; the last barrow, its banner taken down and weighted | `hissonsits` | Garran: "That's how it starts." |
+| banner-poles | a seat stitched on every banner | — | Maud: "A chair. That was the whole of what he wanted known." |
+| the forge | an anvil of the wells' stone; moulds for a crown, a rod, a plain ring; sun-discs with their middles punched out | `punchedsuns` | carrying the Crown: it fits its mould. Carrying the Ring: Wren sees it is one of the discs |
+| the blue benches | a ring round the well, every one facing in | `benchesin` | Ansel: the green at home on a hearing day |
+| the high seat | wedged in where a bench was, facing out | `theseat` | Tamsin: "Everyone else faced the well. He faced them." Seraphine (if with the company): Morvane wants one of us in a seat like that |
+| the oath-stone | WHERE HE SITS, WE STAND | `bannersoath` | Garran, if he read the Guard's memorial (`firstoath`): "Somebody had to turn this one round first." |
+| the stone tree | nails all over it | `meetingtree` | Rook: "Our oak has nails like these." |
+| the well | gold-jointed, very deep; the expedition's lamps far down | — | sets `flags.beforethecrown`; leads to depth 6 |
+
+**What it deliberately doesn't do:** nobody explains the concentration of authority. The bench ring facing in and the one seat facing out carry it. The room adds no mechanics. Its only rewards are the six records and the line of sight to the shaft.
+
+Tests: test/beforecrown.test.mjs (reachability, one page per line, the well's flag, gated lines, records once).
+
+**Campaign runs (adventure on, no forced wins):** mixed seeds 1–2 (order A) and restrained seeds 1–2 (order B), 4 of 4 completed.
+- Each run won the processional way by talking the captain round, then went straight down into the room, found all six records and reached the well.
+- Order A woke no figures; order B woke one per run and broke none.
+- The Crown's "It fits" and Garran's turned oath both played. Rook's oak line played in order B.
+- The Ring line never played, because no run carried the Hollow Ring.

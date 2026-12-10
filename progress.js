@@ -67,6 +67,12 @@ export const RECORD = {
   morvanepage: { name: 'a page of the Chancellor\'s', lore: 'Dropped on the processional way, in a neat hand: "Every one of them was asked, and the realm answered, and there was peace. It can answer again."' },
   varo: { name: 'the empty plinth', lore: 'The last plinth on the processional way has no figure on it. VARO. ASKED OUT OF SEASON. Nothing else.' },
   unbroken: { name: 'the way, unbroken', lore: 'The company went down the processional way between the kings and queens who were asked, and broke none of them.' },
+  benchesin: { name: 'the benches', lore: 'Below the processional way, round the well, a ring of blue stone benches. Every one faces in, toward the well.' },
+  theseat: { name: 'the high seat', lore: 'Where one bench was, a high timber seat wedged in at the well\'s lip. It faces out, toward everyone else.' },
+  hissonsits: { name: 'his son sits', lore: 'A barrow under a banner-pole, its stone cut badly: HE SAT. HIS SON SITS.' },
+  punchedsuns: { name: 'the punched discs', lore: 'Beside moulds for a crown, a rod and a plain ring: a heap of sun-discs, every one with its middle punched out.' },
+  bannersoath: { name: 'the banners\' oath', lore: 'A standing stone with a hand cut in it: WHERE HE SITS, WE STAND.' },
+  meetingtree: { name: 'the nailed tree', lore: 'Under the banners, the stump of a great tree gone to stone, studded with iron nails.' },
   reed: { name: 'a twist of reed', lore: 'From the child the company carried home from the Ferrier\'s cart. It does not do anything. Wren keeps it in her sleeve.' },
 };
 

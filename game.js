@@ -44,9 +44,11 @@ import { ROOM as CAP_ROOM, open as capitalOpen, dress as capDress, outcome as ca
 import { dress as sqDress, outcome as sqOutcome, afterLines as sqAfter, fieldFor as sqField } from './square.js'; // Act III opens in the square
 import { ROOM as CITY_LEFT } from './cityleft.js'; // Act III, depth 3: no battle
 import { dress as pwDress, outcome as pwOutcome, afterLines as pwAfter } from './processional.js'; // depth 4: the kings in stone
+import { ROOM as BEFORE_CROWN } from './beforecrown.js'; // depth 5: the Age of Banners, no battle
 import { dress as ceDress, outcome as ceOutcome, afterLines as ceAfter } from './genealogist.js'; // and goes down into the cellars
 ROOMS.capital = CAP_ROOM;
 ROOMS.citythatleft = CITY_LEFT;
+ROOMS.beforethecrown = BEFORE_CROWN;
 import { ROOM as EX_ROOM, BOUNTY, dress as exDress, outcome as exOutcome, meeting as exMeeting, letter as exLetter, clue } from './exile.js';
 // Act II's fourth region: Thale's exile at the upper ferry, and the bounty men on the bank road
 ROOMS.exile = EX_ROOM;
@@ -843,7 +845,7 @@ function fightChapter(id, fieldId, specs, way = null) {
     }
     if (who === 'blue' && id === 'processional') { // down the way between the kings, and what the company did to them
       const res = pwOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [28, 1];
-      startWorld(afterBattle([...pwAfter(res, save), ...gone, ...chapterShare(id, B, specs)])); return;
+      enterRoom('beforethecrown', afterBattle([...pwAfter(res, save), ...gone, ...chapterShare(id, B, specs)])); return; // straight on down
     }
     if (who === 'blue' && id === 'genealogist') { // out of the cellars, with whatever the fire didn't take
       const res = ceOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [28, 1];
@@ -905,12 +907,15 @@ function enterRoom(id, before = null) {
       if (save.flags.citythatleft && !save.flags.processional && how !== 'away') { startChapter('processional', 'processional'); return; }
       startWorld(lines); return;
     }
+    if (id === 'beforethecrown') { save.at = [28, 1]; startWorld(lines); return; } // back up every stair, out into the square
     if (id === 'capital') { // the square: go down tonight, or back out to the road first
       save.at = [28, 1];
       if (!save.flags.throne && how !== 'away') { startChapter('throne', 'throne'); return; }
       if (save.flags.throne && !save.flags.square && how !== 'away') { startChapter('square', sqField(save)); return; } // Seraphine, on the palace steps
       if (save.flags.square && !save.flags.genealogist && how !== 'away') { startChapter('genealogist', 'genealogist'); return; } // down into the cellars
       if (save.flags.genealogist && how !== 'away' && !save.flags.citythatleft) { enterRoom('citythatleft'); return; } // on down, into the city that left
+      if (save.flags.citythatleft && how !== 'away' && !save.flags.processional) { startChapter('processional', 'processional'); return; } // the kings in stone
+      if (save.flags.processional && how !== 'away' && !save.flags.beforethecrown) { enterRoom('beforethecrown'); return; } // before the crown
       startWorld(lines); return;
     }
     if (id === 'exile') { // the ferry-house: walk him down the river tonight, or back out first
