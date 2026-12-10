@@ -203,7 +203,7 @@ export const ROOM = {
         ['wren', 'Which?'],
         ['seraphine', 'Ask me at the bottom.'],
       ] : []),
-    ] },
+    ], after: (c) => { if (c.flags.square && c.flags.genealogist) c.found.askmeatbottom = 1; } }, // answered at the council (endings.js)
     { id: 'cord', name: 'a cord on the last ring', at: tiles('r'), lines: (c) => [
       [null, 'A cord tied to the last ring, knotted all along its length, gone grey. Nobody untied it to take it.'],
       ...(joined(c.save, ROOK) ? [['rook', '...That\'s a count. Somebody counted heads, and left the count here.'], ['rook', 'We tie them like that.']]

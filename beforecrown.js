@@ -134,7 +134,7 @@ export const ROOM = {
       [null, 'Where one bench was, a high seat of iron-bound timber, wedged in between the bench-ends at the well\'s lip.'],
       [null, 'It faces out. Away from the well, toward where everyone else sat.'],
       ...(c.w.has('tamsin') ? [['tamsin', 'Everyone else faced the well. He faced them.']] : []),
-      ...(c.flags.square && c.flags.genealogist ? [['seraphine', 'Morvane wants one of us in a seat like that. He hasn\'t said which.']] : []),
+      ...(c.flags.square && c.flags.genealogist ? [['seraphine', 'Morvane wants me in a seat like that. Or you, if you bring him those.']] : []),
       ...rec(c, 'theseat'),
     ] },
     { id: 'well', name: 'the well', at: tiles('W'), lines: (c) => [

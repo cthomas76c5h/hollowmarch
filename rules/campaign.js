@@ -994,7 +994,7 @@ export const CHAPTERS = [
     blue: [WREN2, GARRAN2, TAMSIN2, MAUD2, ANSEL2, CORLIS2, ROOK, SERA],
     red: [
       { ...who('chancellor'), items: ['thunder', 'lamplight', 'elixir'], boost: { hp: 28, mag: 5, skl: 5, spd: 2, def: 7, res: 10 }, stay: true, rooted: true, boss: true,
-        quote: 'Asked out loud tonight, it answers with the fire. Asked once, through one of you, it can answer peace.',
+        quote: 'Ask the realm out loud tonight and it answers with its fire. Ask it through one of you, and it can answer peace.',
         talk: { by: 'Princess Seraphine', reach: 2, wounded: true, lines: [
           ['seraphine', 'You raised me for that seat. You never once asked me if I wanted it.'],
           ['chancellor', 'No. I asked the realm instead, in my head, every night for twenty years. It always wanted peace.'],
@@ -1019,10 +1019,10 @@ export const CHAPTERS = [
       [null, 'The stair ends. The floor of the shaft was a square once, under open sky. Far up, a white point: the Star.'],
       [null, 'In the middle, blue benches round the well-head. On it, a high seat, facing out. Morvane stands beside it.'],
       ['chancellor', 'Highness. You came down. And you brought them.'],
-      ['chancellor', 'The realm is burning. Asked tonight, out loud, it answers with the fire.'],
+      ['chancellor', 'The realm is burning. Ask it out loud tonight, and it will answer with its fire.'],
       ['chancellor', 'Asked once, through one of you, with one question, it can say yes to a peace. Only one of you has to sit.'],
       ['wren', 'Which question?'],
-      ['chancellor', '"Will you accept one peace?" Nothing else. I have had twenty years to make it small enough.'],
+      ['chancellor', 'Not the old one, "Who answers for us?" Mine: "Will you accept one peace?" Twenty years to make it small.'],
       ['garran', 'And if they say no?'],
       ['chancellor', 'They will not say no, Sir Garran. That is the mercy of it.'],
       [null, 'The Star\'s light touches the foot of the stair, and starts across the floor.'],

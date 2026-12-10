@@ -2135,3 +2135,28 @@ The run stops at the end card (`ending`, `father` metrics).
 | B restrained | the seat | The Realm Answers | yes |
 
 The Buried Question is covered by the tests and not by these runs. Peaceful takes the Sister's Answer first whenever Seraphine is there.
+
+## Act III review, and the director's note on the endings (2026-12-10)
+
+The full review is in docs/ACT_III_REVIEW.md: 16 full campaigns (4 styles × 2 seeds × 2 orders), all complete, no errors, and Wren calls Garran *father* in all 16. Two blind reads of Act III; their real breaks are fixed.
+
+**The director's note (decisions, as given):**
+- **The narrative structure is frozen.** No new kingdom, ancient civilisation, major antagonist or sixth ending. The work now is density and quality: roster and promotions, exploratory freedom, environmental storytelling, attachment to places, presentation and atmosphere.
+- **Protect the ending at Garran's step.** Don't make it more elaborate. The scale contracts from civilisation to family. Don't lose that in pursuit of the epic.
+- **Morvane stays unguarded on the palace steps.** He has lost his power, and his argument still stands.
+- **The Realm Answers must not become the secret good ending.** Its cost is shown in the spring:
+  - neighbours who stopped speaking;
+  - a man whose steward told him how to answer;
+  - Maud's eleven.
+- **Every ending has a visible good and a visible cost.**
+- **Companion epilogues:** one line each, from this campaign's history. Garran's line is chosen by ending, or else by the Guard's first oath. If he fell, his step is mended and nobody sits on it.
+- **A plain end card.** The village tune, on fewer instruments.
+- **A human first-time playtest before calling the campaign complete.** The director's to arrange; the project has no testers.
+
+Built as listed in ACT_III_REVIEW.md, section 4. Tests: 171 pass. Regression campaigns on the edited build both reached the end card: peaceful order A (Sister) and restrained order B (Realm). Open items are listed in ACT_III_REVIEW.md, section 4.1:
+- the three-turn unbroken shaft;
+- Act III is easy for bots;
+- Buried is unexercised by sims;
+- the back-to-back look-walks;
+- level-up blocks interrupting beats;
+- the human playtest.

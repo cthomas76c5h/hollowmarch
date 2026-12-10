@@ -52,7 +52,7 @@ export function dress(ch, save) {
     intro.push([null, 'Round the benches stand people in stone, with baskets and tools. One stands in each gap, eyes shut.']);
     if (k.leave) goal = goal.replace('strike one, or stop beside one, and it wakes', 'the company has asked their leave, so only a blow wakes one');
   }
-  if (k.penn) { scenario.reinforce = (scenario.reinforce || []).filter((r) => r.tag !== 'rearguard'); intro.push(['garran', 'Nobody on the stair behind us. Penn kept his word.']); }
+  if (k.penn) { scenario.reinforce = (scenario.reinforce || []).filter((r) => r.tag !== 'rearguard'); intro.push(['garran', 'Nobody on the stair behind us. Penn is holding the road, like he said.']); }
   if (!lost(save, SERA)) {
     const open = k.page ? [['seraphine', 'I read your page. "It can answer again." You believe that.'], ['chancellor', 'With all my heart, Highness.']] : [];
     red = red.map((u) => (u.name === MORVANE ? { ...u, talk: { ...u.talk, wounded: !k.page, lines: [...open, ...u.talk.lines] } } : u));
@@ -61,7 +61,7 @@ export function dress(ch, save) {
   const done = REGIONS.filter((f) => (save.flags || {})[f]).length, foeLevel = ch.foeLevel - (REGIONS.length - Math.max(2, done));
   const blue = ch.blue.map((sp) => (sp.name === SERA ? levelTo(sp, foeLevel - 1) : sp.name === 'Wren' && packed.length ? { ...sp, bears: packed } : sp));
   if (packed.length) { const names = packed.map((id) => `the ${id}`), list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
-    intro.push([null, `Wren carries ${list}. In the light they hum.`]); }
+    intro.push([null, `Wren carries ${list}. In the light ${names.length > 1 ? 'they hum' : 'it hums'}.`]); }
   return { ...ch, map, foeLevel, red, blue, intro, goal, scenario };
 }
 

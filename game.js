@@ -1019,11 +1019,12 @@ cv.addEventListener('contextmenu', (e) => e.preventDefault());
 let stung = null;
 function scoreFor(s) {
   const st = stageOf(save.flags || {}), grown = { v1: st >= 1, v2: st >= 2, v3: st >= 3 };
-  if (s === title || s.modes) return ['camp', {}];
+  if (s === title || s.modes || s instanceof EndCard) return ['camp', {}]; // the end card: the home tune on a lone harp
   if (s.B) {
     if (s.B.over) { if (stung !== s.B) { stung = s.B; music.sting(s.B.over === 'blue' ? 'victory' : 'defeat'); } return null; }
     return ['battle', { player: s.B.side === 'blue', enemy: s.B.side !== 'blue' }];
   }
+  if (s.room && s.room.id === 'spring') return ['home', { v1: true, v2: true, v3: true }]; // home, the next spring
   if (s.room) return s.room.id === 'hollowmarch' ? [st >= 3 ? 'night' : 'home', grown] : ['city', {}];
   if (s.seat) return ['camp', {}];
   if (s.fog) return ['road', grown];
@@ -1041,5 +1042,5 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.hollowmarch = { get screen() { return screen; }, set screen(v) { screen = v; }, enterRoom, wickRoom, goDown, startChapter, siege, vale, HEAD_SEATS, HEAD_VIEW, startWorld, startBand, joryAmbush, company, save, writeSave, SAVE_KEY, camp, Campfire, CompanyView };
+window.hollowmarch = { get screen() { return screen; }, set screen(v) { screen = v; }, enterRoom, wickRoom, goDown, startChapter, siege, vale, HEAD_SEATS, HEAD_VIEW, startWorld, startBand, joryAmbush, company, save, writeSave, SAVE_KEY, camp, Campfire, CompanyView, music };
 window.ready = true;

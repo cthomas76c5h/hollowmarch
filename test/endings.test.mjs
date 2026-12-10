@@ -19,8 +19,7 @@ test('every ending, the council and the spring fit one page a line, for a full c
     const c = ctx(sv);
     for (const n of EN.COUNCIL.npcs) every(n.lines(c));
     every(EN.COUNCIL.intro(c));
-    for (const k of EN.ENDINGS.map((e) => e.key)) { sv.flags.ending = k; every(EN.springIntro(sv)); }
-    for (const n of EN.SPRING.npcs) every(n.lines(ctx(sv)));
+    for (const k of EN.ENDINGS.map((e) => e.key)) { sv.flags.ending = k; every(EN.springIntro(sv)); for (const n of EN.SPRING.npcs) every(n.lines(ctx(sv))); }
   }
 });
 
@@ -67,4 +66,33 @@ test('whatever the ending, Wren calls Garran father', () => {
   const step = EN.SPRING.things.find((t) => t.id === 'step');
   assert.ok(step.when(ctx(gone))); assert.match(JSON.stringify(step.lines(ctx(gone))), /Father/);
   const c = ctx(save()); g.after(c, null); assert.equal(c.found.father, 1);
+});
+
+test('the spring remembers this campaign: Garran\'s line differs by ending and oath, and the father scene is whole in all', () => {
+  const g = EN.SPRING.npcs.find((n) => n.id === 'garran-spring'), seen = new Set();
+  for (const k of [...EN.ENDINGS.map((e) => e.key)]) for (const record of [{}, { firstoath: 1 }]) {
+    const lines = g.lines(ctx(save({ flags: { shaft: 1, ending: k }, record })));
+    assert.deepEqual(lines.slice(-2), [['wren', 'Father, then. Pass the bread.'], [null, 'He passes the bread.']], k);
+    seen.add(JSON.stringify(lines[1]));
+  }
+  assert.ok(seen.size >= 5, 'one Garran line per ending, and the oath where the ending has none');
+});
+
+test('every ending shows a good and a cost; the realm\'s spring shows the old problem in a new form', () => {
+  const sv = structuredClone(FULL), text = (k) => JSON.stringify(EN.endingOf(k).lines(sv));
+  assert.match(text('queen'), /never see a fire/); assert.match(text('unasked'), /forbids crossings/);
+  assert.match(text('sister'), /whose agreeing/); assert.match(text('buried'), /quarrel over fences/);
+  assert.match(text('realm'), /eleven/); assert.equal(EN.endingOf('realm').lines(sv).slice(-1)[0][0], 'chancellor', 'Morvane has the last word');
+  sv.flags.ending = 'realm'; assert.match(JSON.stringify(EN.springIntro(sv)), /haven't spoken/);
+});
+
+test('the rite\'s question is stated, so "I am" and "No one" both answer it; the regalia left behind are on the seat', () => {
+  const sv = structuredClone(FULL);
+  for (const k of ['queen', 'sister']) assert.match(JSON.stringify(EN.endingOf(k).lines(sv)), /Who answers for us\?/);
+  const two = save({ packs: [{ id: 'crown' }, { id: 'ring' }] });
+  assert.match(JSON.stringify(EN.COUNCIL.intro(ctx(two))), /The sceptre I found myself\. It is on the seat/);
+  assert.ok(!/found myself/.test(JSON.stringify(EN.COUNCIL.intro(ctx(structuredClone(FULL))))));
+  const sq = structuredClone(FULL), seraphine = EN.COUNCIL.npcs.find((n) => n.id === 'seraphine');
+  assert.ok(!/at the quay/.test(JSON.stringify(seraphine.lines(ctx(sq)))));
+  sq.found.askmeatbottom = 1; assert.match(JSON.stringify(seraphine.lines(ctx(sq))), /at the quay/);
 });

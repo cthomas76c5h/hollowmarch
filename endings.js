@@ -35,18 +35,23 @@ const said = (save, lines) => lines.filter((l) => l && here(save, l[0]));
 const rec = (save) => save.record || {};
 /** the regalia the company carried down, in the order they are named */
 export const regalia = (save) => ['crown', 'sceptre', 'ring'].filter((id) => (save.packs || []).some((i) => i.id === id) || Object.values(save.roster || {}).some((r) => (r.items || []).some((i) => i.id === id)));
-const named = (save) => { const n = regalia(save).map((id) => ({ crown: 'the crown', sceptre: 'the sceptre', ring: 'the ring' })[id]); return n.length > 1 ? `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}` : n[0] || 'the regalia'; };
+const NAME = { crown: 'the crown', sceptre: 'the sceptre', ring: 'the ring' };
+const list = (ids) => { const n = ids.map((id) => NAME[id]); return n.length > 1 ? `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}` : n[0] || ''; };
+/** whatever the company didn't bring down, Morvane had already set on the seat: there are always all three at the end */
+const named = () => list(['crown', 'sceptre', 'ring']);
+const missing = (save) => ['crown', 'sceptre', 'ring'].filter((id) => !regalia(save).includes(id));
 
 // ---------------------------------------------------------------- the five endings
 export const ENDINGS = [
   { key: 'queen', title: 'The Asked Queen', label: 'sit, and answer "I am"', open: () => true,
     lines: (save) => said(save, [
       [null, `They go down. Wren sits in Morvane's seat with ${named(save)}. The Star's light lies on her.`],
-      [null, 'The rite\'s question goes out through her, to everyone inside the old line at once.'],
+      [null, 'The rite\'s old question goes out through her, to everyone inside the old line at once: "Who answers for us?"'],
       ['wren', 'I am.'],
       [null, 'In fields and ferry-houses, people hear a young woman\'s voice and know it for the answer. Most of them say yes.'],
       [null, 'Most is enough. The seat goes still.'],
       [null, 'Queen Wren comes back up the stair nine days later. That summer, no lord crosses the border. The roads are kept.'],
+      [null, 'Nobody burns at the fords that year, or the next. Children are born in the march who will never see a fire.'],
       ['seraphine', 'Forty-one crossings, and none since. I hope it\'s worth what it costs you, sister.'],
       ['chancellor', 'You did what I would have done, Highness. You asked who, not whether. ...It is better than I hoped.'],
       [null, 'Whoever sits is asked through for life. Once a year she goes down alone, and never says what she hears.'],
@@ -60,6 +65,7 @@ export const ENDINGS = [
         [null, 'They don\'t break so much as stop. The light lies on an empty seat, and nothing goes out through it.'],
         [null, 'Avarre has no king that year, or the next. Three lords forge crowns. None can be asked, so none of them is real.'],
         [null, 'Some villages burn. Then the march sends somebody to a council in the capital. So does Greywater. Slowly, everyone.'],
+      [null, 'In the third year the council forbids crossings. The lords obey it, grumbling. None of them can be made king.'],
         ['seraphine', 'You\'ve left them nothing to stop the burning but each other.'],
         ['wren', 'They had each other at the fords.'],
         ['chancellor', 'And the next time a war comes up the road, who will they ask?'],
@@ -67,11 +73,12 @@ export const ENDINGS = [
   { key: 'sister', title: 'The Sister\'s Answer', label: 'give the regalia to Seraphine', open: (save) => here(save, 'seraphine'),
     lines: (save) => said(save, [
       ['seraphine', 'Give them to me, sister. Veyr raised me for that seat. Let me use it once, for something nobody wanted.'],
-      [null, 'She takes the regalia out of Wren\'s hands, gently, and goes down. Wren goes with her as far as the light.'],
-      [null, 'Seraphine sits. The rite\'s question goes out through her, to everyone inside the old line.'],
+      [null, 'Wren holds them out. Seraphine takes them, gently, and goes down. Wren goes with her as far as the light.'],
+      [null, 'Seraphine sits. The rite\'s old question goes out through her, to everyone inside the line: "Who answers for us?"'],
       ['seraphine', 'No one.'],
-      [null, 'Across Avarre, everyone hears it, and finds they agree. Nobody will be answered. Nobody will rule by it.'],
+      [null, 'Across Avarre, everyone hears it, and finds they agree. Afterwards, some of them wonder whose agreeing it was.'],
       [null, 'Veyr\'s princess is under Avarre, holding its regalia. Neither kingdom has anything left to cross the border for.'],
+      [null, 'The fords are quiet that summer. Nobody is asked anything again. Nobody is quite sure they said no.'],
       ['seraphine', 'Go home, sister. Go up and live in the daylight. Don\'t come down here for me.'],
       ['chancellor', 'I raised her for that seat. ...I never once thought she would choose it.'],
       [null, 'Seraphine does not come back up. Once a year Wren goes down with a lamp and talks to her. Sometimes she answers.'],
@@ -83,6 +90,7 @@ export const ENDINGS = [
         [null, 'They leave the regalia on the seat and climb. Behind them, the College brings the stair down, stratum by stratum.'],
         [null, 'The banners. The emperors\' road. The city that left. The cellars. Under all that stone, the seat waits for no one.'],
         [null, 'The Star stands over a sealed well all its season, and goes. Avarre goes on as it was: lords, crossings, fires.'],
+      [null, 'And nobody is asked through. In the march people plant, marry, and quarrel over fences, and never hear the Star.'],
         ['chancellor', 'You have left them burning so that nobody need answer. That is an answer too.'],
         ['rook', 'The counters will remember where it is. We remember everything nobody wrote down.'],
         [null, 'In the College a page waits for the next Star. It begins: "We were asked, and did not answer."'],
@@ -96,8 +104,9 @@ export const ENDINGS = [
       [null, 'Some answer with their lord standing behind them. Some answer hungry. Avel answers afraid.'],
       [null, 'On the season\'s last night the regalia lie on the empty seat. The question goes out to a realm that has spoken.'],
       [null, 'The answer is not a name. It is a council, by a margin nobody likes. It is not what Wren would have chosen.'],
-      ['chancellor', 'They answered frightened, and you let them. ...I hope you were right. I was not wrong.'],
+      ['maud', 'I counted who wasn\'t free to say no. In the march alone, eleven. I wrote their names down.'],
       ['merrin', 'The Well-Cities asked out loud too, once. Then they stopped bothering. Don\'t stop.'],
+      ['chancellor', 'They answered frightened, and you let them. ...I hope you were right. I was not wrong.'],
     ]) },
 ];
 export const endingOf = (key) => ENDINGS.find((e) => e.key === key);
@@ -119,6 +128,7 @@ export const COUNCIL = {
   intro: (c) => [...(c.before || []), ...(c.found.councilIn > 1 ? [[null, 'The Star is still over the square. The company is still round the well-head.']] : [
     [null, 'The square, the same night. The Star stands over it, small and white, and its light goes straight down the well.'],
     [null, 'The company stands round the well-head, and waits for Wren. Morvane sits on the palace steps. Nobody guards him.'],
+    ...(missing(c.save).length ? [['chancellor', `${list(missing(c.save)).replace(/^t/, 'T')} I found myself. ${missing(c.save).length > 1 ? 'They are' : 'It is'} on the seat. The rest I needed you for.`]] : []),
     ['wren', 'Everyone. One at a time. Then I\'ll go to the well.'],
   ])],
   npcs: [
@@ -130,10 +140,11 @@ export const COUNCIL = {
       ['corlis', 'Break them. All of it. A crown, a stick and a ring, and look how many people they\'ve killed.'],
       ['corlis', 'Greywater never had a king worth the name. We managed. Badly. But we managed.'],
     ], { name: 'Corlis', flip: true }),
-    voice('seraphine', 'seraphine', [11, 5], () => [
+    voice('seraphine', 'seraphine', [11, 5], (c) => [
       ['seraphine', 'Forty-one crossings since your king died. A realm with nobody to answer for it burns. I\'ve watched it.'],
       ['seraphine', 'Let me sit. I was raised for it. I\'d answer "No one", and mean it, and both kingdoms would have to live with it.'],
       ['seraphine', 'I wouldn\'t come back up. Don\'t pretend that isn\'t the price.'],
+      ...((c.found || {}).askmeatbottom ? [['seraphine', 'You asked me which I\'d have been, at the quay. The ones in stone. The ones who stayed.']] : []),
     ], { name: 'Seraphine', flip: true }),
     voice('tamsin', 'tamsin', [7, 5], () => [
       ['tamsin', 'The College would seal it. Every stair, every stratum. And write all of it down, this time.'],
@@ -177,26 +188,53 @@ const SPRING_LINE = {
   unasked: 'The march sent Hessa Mott to the council in the capital. Nobody else wanted to go. She has opinions.',
   sister: 'Wren keeps a lamp lit in her window. Nobody asks her why.',
   buried: 'A toll-man in a new lord\'s colours came up the road last week. The march held a hearing about him.',
-  realm: 'The council\'s first letter came. The march held a hearing about it, and disagreed.',
+  realm: 'The march sent Hessa Mott to the council. The Coles answered against her, and haven\'t spoken to the Motts since.',
+};
+/** a line each for the two who aren't in Hollowmarch, as the ending left them */
+const SERA_SPRING = {
+  queen: 'A letter from Veyr every month, in Seraphine\'s hand. Every one of them argues.',
+  unasked: 'Seraphine went home to Veyr, to a king nobody can ask anything either. She writes that he hates it.',
+  buried: 'Seraphine is at the College, learning to read the pages they buried. She says she\'ll be ready by the next Star.',
+  realm: 'Seraphine went home to ask Veyr out loud too. Her letters say it is going badly, and she isn\'t stopping.',
+};
+const MORVANE_SPRING = {
+  queen: 'Morvane keeps a room over a bakery in the capital. Once a month the Queen asks his advice. He gives it.',
+  unasked: 'Morvane keeps a room over a bakery in the capital. He writes to the council every week. It doesn\'t answer.',
+  sister: 'Morvane goes down to the seat once a year as well. Not on the same day as Wren.',
+  buried: 'Morvane is in the College too, under guard, writing it all down. He writes faster than anyone.',
+  realm: 'Morvane keeps a room over a bakery in the capital. The council reads his letters. Some of them, it follows.',
 };
 export function springIntro(save) {
   const k = (save.flags || {}).ending;
   return [
     [null, 'Hollowmarch, the next spring. The wisteria is out.'],
     [null, SPRING_LINE[k] || ''],
+    ...(k === 'realm' ? [[null, 'Old Abner Rusk says the steward told him how to answer. He says it to anyone who\'ll listen.']] : []),
+    [null, here(save, 'seraphine') ? SERA_SPRING[k] || '' : ''],
+    [null, MORVANE_SPRING[k] || ''],
     [null, (save.flags || {}).hollowwood ? 'The mill is rebuilt. The forty-seventh village has been added to the census, at its own request.' : 'The mill is rebuilt.'],
   ].filter((l) => l[1]);
 }
-const FATHER = [
+/** one line for Garran, from what this campaign was: the ending first, then the Guard's first oath */
+const GARRAN_SPRING = {
+  queen: 'He goes up to the capital whenever the Queen may have visitors. This spring she came to him.',
+  unasked: 'For the first time in his life, there is no king anywhere who can call him away.',
+  sister: 'He went down with Wren once, as far as the light. He came back up and has not said a word about it.',
+  buried: 'The College asked him to keep the last watch on the sealed stair. He said no. He has a step.',
+};
+const garranLine = (save) => GARRAN_SPRING[(save.flags || {}).ending] || (rec(save).firstoath ? 'He kept the Guard\'s first oath, the one that was never to a king. He never taught the new one.' : '');
+const father = (save) => [
   [null, 'Garran is on his step, facing the road. There is nothing on the road.'],
+  ...(garranLine(save) ? [[null, garranLine(save)]] : []),
   ['garran', 'Wren. When you were small you wanted to call me something, and I never let you.'],
   ['wren', 'I know.'],
   ['garran', 'I was afraid it would put a crown on you. The wrong one. It\'s too late for that now, one way or another.'],
   ['wren', 'Father, then. Pass the bread.'],
   [null, 'He passes the bread.'],
 ];
+export const FATHER = father({});
 const GRAVE = [ // Garran fell on the road (classic): the step is empty, and she says it anyway
-  [null, 'Garran\'s step. His whetstone is still on it, and somebody has put a sprig of wisteria by it.'],
+  [null, 'Garran\'s step was mended this spring. Nobody sits on it. His whetstone is still there, and a sprig of wisteria.'],
   ['wren', '...Father. I should have said it on the road.'],
 ];
 const home = (key, at, lines, o = {}) => ({ id: `${key}-spring`, name: o.name, npc: true, at, flip: !!o.flip, draw: figure(key), when: (c) => here(c.save, key), lines });
@@ -208,12 +246,17 @@ export const SPRING = {
   stay: (c) => (c.found.father ? null : [[null, 'Not yet. Garran is on his step.']]),
   farewell: null,
   npcs: [
-    home('garran', [4, 12], () => FATHER, { name: 'Garran' }),
-    home('maud', [19, 7], (c) => [['maud', c.flags.ending === 'queen' ? 'I still count the spoons. Even the Queen\'s.' : 'I still count the spoons. Somebody has to.']], { name: 'Maud', flip: true }),
-    home('ansel', [11, 5], () => [['ansel', 'Peas again. The seal on the hall door has fallen off. Nobody has put it back.']], { name: 'Ansel' }),
-    home('tamsin', [7, 6], () => [['tamsin', 'I\'m writing it all down. Everything. Nobody is tearing these pages out.']], { name: 'Tamsin' }),
-    home('corlis', [10, 15], () => [['corlis', 'Fence is mended. Old Nan would have said it leans. It leans.']], { name: 'Corlis' }),
-    home('rook', [14, 9], () => [['rook', 'The counters sent me to watch how you do a hearing. You do it loud.']], { name: 'Rook', flip: true }),
+    home('garran', [4, 12], (c) => father(c.save), { name: 'Garran' }),
+    home('maud', [19, 7], (c) => [['maud', c.flags.ending === 'queen' ? 'I still count the spoons. Even the Queen\'s.'
+      : c.flags.ending === 'realm' ? 'I still have the eleven names. I go and see one of them every week. Somebody has to.' : 'I still count the spoons. Somebody has to.']], { name: 'Maud', flip: true }),
+    home('ansel', [11, 5], (c) => [['ansel', rec(c.save).copyistletter ? 'I pinned the Avel letter up in the hall. "Out loud." The children read it to each other.'
+      : 'Peas again. The seal on the hall door has fallen off. Nobody has put it back.']], { name: 'Ansel' }),
+    home('tamsin', [7, 6], (c) => [['tamsin', c.flags.ending === 'buried' ? 'I wrote the page the College buried. It begins with your name. Don\'t ask what it says after.'
+      : 'I\'m writing it all down. Everything. Nobody is tearing these pages out.']], { name: 'Tamsin' }),
+    home('corlis', [10, 15], (c) => [['corlis', c.flags.ending === 'unasked' ? 'I swung that hammer. I sleep fine. Fence is mended, and it leans.'
+      : 'Fence is mended. Old Nan would have said it leans. It leans.']], { name: 'Corlis' }),
+    home('rook', [14, 9], (c) => [['rook', c.flags.ending === 'buried' ? 'The counters know where it\'s buried. When the next Star comes, we\'ll say so. Out loud.'
+      : 'The counters sent me to watch how you do a hearing. You do it loud.']], { name: 'Rook', flip: true }),
   ].map((n) => (n.id === 'garran-spring' ? { ...n, after: (c, I) => { c.found.father = 1; if (I) I.leave(); } } : n)),
   things: [
     { id: 'step', name: 'Garran\'s step', at: [[4, 12]], when: (c) => !here(c.save, 'garran'), lines: () => GRAVE, after: (c, I) => { c.found.father = 1; if (I) I.leave(); } },
