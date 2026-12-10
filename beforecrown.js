@@ -118,6 +118,10 @@ export const ROOM = {
     ['wren', '...This is older than the emperors.'],
   ])],
   onEnter: (c) => { c.found.bannersIn = (c.found.bannersIn || 0) + 1; },
+  farewell: (c) => (done(c) && !c.flags.shaft ? {
+    yes: 'go down the shaft', no: 'go back up the stair', away: true,
+    lines: [[null, 'The well\'s stair goes on down, round and round the shaft, toward the lamps. Far up, the Star.']],
+  } : null),
   npcs: [],
   things: [
     // the ring, and what was put in it

@@ -9,7 +9,8 @@ import { drawCassiel, drawHarbour, OY as CS_Y } from './cassiel.js';
 import { drawAvel, drawLamps, OY as AV_Y } from './avel.js';
 import { drawFerry, OY as TH_Y } from './ferry.js';
 import { ROWS as TH_ROWS, DEPLOY as TH_DEPLOY, KEEP as TH_KEEP } from './rules/thmap.js';
-import { drawThrone, drawSquare, drawCellars, drawWay, OY as TB_Y } from './throne.js';
+import { drawThrone, drawSquare, drawCellars, drawWay, drawShaft, OY as TB_Y } from './throne.js';
+import { ROWS as SH_ROWS, DEPLOY as SH_DEPLOY, DEPLOY_ASIDE as SH_ASIDE, FOLK_IN as SH_FOLK_IN, FOLK_ASIDE as SH_FOLK_ASIDE, KEEP as SH_KEEP } from './rules/shmap.js';
 import { ROWS as KG_ROWS, DEPLOY as KG_DEPLOY, KEEP as KG_KEEP } from './rules/kgmap.js';
 import { ROWS as CE_ROWS, DEPLOY as CE_DEPLOY, KEEP as CE_KEEP, DESK as CE_DESK } from './rules/cemap.js';
 import { ROWS as SQ_ROWS, DEPLOY as SQ_DEPLOY, KEEP as SQ_KEEP, KEEP_WELL as SQ_KEEP_WELL } from './rules/sqmap.js';
@@ -206,6 +207,19 @@ FIELDS.processional = {
   places: { '0,5': 'The gate from the city', '19,5': 'The stair down', '15,6': 'An empty plinth', '9,1': 'The north aisle', '9,9': 'The south aisle' },
   caches: [],
 };
+
+// the floor of the shaft, the Well-City's square (Act III, depth 6: shaft.js; painted by throne.js)
+FIELDS.shaft = {
+  name: 'The Floor of the Shaft', rows: SH_ROWS, y0: TB_Y,
+  draw: (c) => drawShaft(c), front: () => {},
+  ambience: { wind: 0 },
+  deploy: { blue: SH_DEPLOY.blue, red: [...SH_DEPLOY.red, ...SH_FOLK_IN] }, keep: SH_KEEP, visitAt: {}, // the city's people in stone in the four gaps
+  places: { '0,5': 'The stair down', '14,5': 'The seat on the well-head', '12,5': 'The west gap', '16,5': 'The east gap', '14,2': 'The north gap', '14,8': 'The south gap' },
+  caches: [],
+};
+
+// the same floor when the company crossed the way above unbroken: the people in stone stood aside, Morvane's wardens in the gaps
+FIELDS.shaftaside = { ...FIELDS.shaft, deploy: { blue: SH_DEPLOY.blue, red: [...SH_ASIDE, ...SH_FOLK_ASIDE] } };
 
 // the royal cellars and the charter halls under the palace (Act III, depth 2: genealogist.js; painted by throne.js)
 FIELDS.genealogist = {

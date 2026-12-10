@@ -64,4 +64,34 @@
   HM.looks.stonequeen = [queen, queen];
   HM.looks.stonekingawake = [open(king), bob(open(king), 9)];
   HM.looks.stonequeenawake = [open(queen), bob(open(queen), 9)];
+  // the Well-City's own people (the shaft, depth 6: shaft.js): bareheaded, a basket held at the waist; no crown, no book
+  const folk = pad([
+    '........................',
+    '........................',
+    '........................',
+    '.........KKKK...........',
+    '........KVVVVK..........',
+    '........KVwVVxK.........',
+    '........KVKVKxK.........',
+    '........KVVVVxK.........',
+    '.........KvVxK..........',
+    '........KKvvvKK.........',
+    '.......KVVVVVVxK........',
+    '......KVwVVVVVxxK.......',
+    '......KVVVVVVVxxK.......',
+    '.....KVVKKKKKKKxxK......',
+    '.....KVKvxvxvxvKxK......',
+    '.....KVKxvxvxvxKxK......',
+    '......KKKKKKKKKKxK......',
+    '......KVVVVVVVvxK.......',
+    '......KVVVVVVvvxK.......',
+    '......KVVVVVVvvxK.......',
+    '.....KVVVVVVVvvxxK......',
+    '....KVVVVVVVvvvxxxK.....',
+    '...KxxxxxxxxxxxxxxxK....',
+    '...KKKKKKKKKKKKKKKKK....',
+  ]);
+  const look = (g) => g.map((r, j) => (j === 6 ? r.replace('KVKVK', 'KFKFK') : r));
+  HM.looks.stonefolk = [folk, folk];
+  HM.looks.stonefolkawake = [look(folk), bob(look(folk), 9)];
 })();

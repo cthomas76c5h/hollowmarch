@@ -14,6 +14,7 @@ import * as TB from './tbmap.js'; // the halls under the capital
 import * as SQ from './sqmap.js'; // the square above them (Act III's first chapter)
 import * as CE from './cemap.js'; // the royal cellars under it (Act III, depth 2)
 import * as KG from './kgmap.js'; // the processional way (Act III, depth 4)
+import * as SH from './shmap.js'; // the floor of the shaft (Act III, depth 6)
 export const CAST = {
   garran: { name: 'Sir Garran Vale', cls: 'rider', look: 'garran', side: 'blue' },
   ysolde: { name: 'Dame Ysolde Marr', cls: 'warden', look: 'ysolde', side: 'blue' },
@@ -961,6 +962,74 @@ export const CHAPTERS = [
     win: [[null, 'The stair at the end of the way goes down into the dark. Behind the company, the road is quiet again.']],
     rewards: [],
     lose: [[null, 'The way goes quiet.'], [null, '(Try again: the road between the figures is short, but stop beside one and it wakes.)']],
+  },
+  {
+    // The King's Star (Act III, depth 6: shaft.js; the map rules/shmap.js, painted by throne.js drawShaft). The floor of
+    // the shaft, which was the Well-City's square. Morvane has set a high seat on the well-head, facing out, and means to
+    // seat a sister in it with the regalia when the Star's light lies on it. The company brought the regalia down. The
+    // light crosses the floor a little each turn: it heals whoever bears the regalia and burns everyone else.
+    act: 3,
+    id: 'shaft',
+    foeLevel: 18,
+    title: 'The King\'s Star',
+    place: 'The floor of the shaft, under the Star',
+    map: 'shaft',
+    mood: 'deep',
+    rules: { seize: 1, commander: true, economy: false, turnLimit: 10 },
+    scenario: {
+      foeGrowth: 3, seizers: ['blue'], timeWin: 'red', depth: 4,
+      star: { axis: 'x', from: 0, to: SH.SEAT[0], width: 3 },
+      reinforce: [
+        { turn: 4, side: 'red', tag: 'rearguard', at: [0, 5], note: 'Veyr\'s rearguard, down the stair behind the company.', units: [{ cls: 'warden', look: 'veyr' }, { cls: 'archer', look: 'veyr' }] },
+        { turn: 3, side: 'red', tag: 'hand', at: [19, 5], note: 'White coats, up the well-stair from below.', units: [{ cls: 'reaver', look: 'ashen' }, { cls: 'duelist', look: 'ashen' }, { cls: 'archer', look: 'ashen' }] },
+        { turn: 6, side: 'red', tag: 'hand', at: [19, 5], note: 'More of the Hand, up from below.', units: [{ cls: 'duelist', look: 'ashen' }, { cls: 'arcanist', look: 'ashen' }] },
+      ],
+      visits: [
+        { at: SH.PAGE, title: 'A torn page', text: '"...whoever holds none, its light burns. Whoever holds all three and sits is not crowned. They are asked through."' },
+        { at: SH.SATCHEL, title: 'Morvane\'s satchel', item: 'elixir', text: 'A letter from Avel, twenty years folded: "If he must ask, ask with the Star, and ask the realm first. Out loud."' },
+        { at: SH.RIM, title: 'The rim of the old square', text: 'Round the rim of the old square, cut small and worn smooth: WE ARE THE ANSWER. WE STAY SO THAT NO ONE HAS TO.' },
+      ],
+    },
+    goal: 'Reach the seat on the well-head, or deal with Morvane, before the Star\'s light lies on the seat at the end of turn 10. The light heals whoever bears the regalia and burns everyone else. The people in stone in the gaps sleep: strike one, or stop beside one, and it wakes. Wren must live.',
+    blue: [WREN2, GARRAN2, TAMSIN2, MAUD2, ANSEL2, CORLIS2, ROOK, SERA],
+    red: [
+      { ...who('chancellor'), items: ['thunder', 'lamplight', 'elixir'], boost: { hp: 28, mag: 5, skl: 5, spd: 2, def: 7, res: 10 }, stay: true, rooted: true, boss: true,
+        quote: 'Asked out loud tonight, it answers with the fire. Asked once, through one of you, it can answer peace.',
+        talk: { by: 'Princess Seraphine', reach: 2, wounded: true, lines: [
+          ['seraphine', 'You raised me for that seat. You never once asked me if I wanted it.'],
+          ['chancellor', 'No. I asked the realm instead, in my head, every night for twenty years. It always wanted peace.'],
+          ['seraphine', 'Then ask it out loud. Up there. All of it, and not through me.'],
+          ['chancellor', 'Out loud it answers with its fear. I stood in Avel and heard what a frightened city answers.'],
+          ['seraphine', 'Then let it be afraid, and let it be heard. Put your hands down, Chancellor.'],
+        ] } },
+      { cls: 'warden', look: 'veyr', items: ['lance'], boost: { hp: 4, def: 2 }, stay: true },
+      { cls: 'warden', look: 'veyr', items: ['lance'], boost: { hp: 4, def: 2 }, stay: true },
+      { cls: 'archer', look: 'veyr', stay: true },
+      { cls: 'arcanist', look: 'veyr', stay: true },
+      { cls: 'reaver', look: 'ashen' },
+      { cls: 'duelist', look: 'ashen' },
+      { cls: 'duelist', look: 'ashen' },
+      { cls: 'archer', look: 'ashen' },
+      { cls: 'reaver', look: 'ashen' },
+      { cls: 'arcanist', look: 'ashen' },
+      ...[0, 1, 2, 3].map(() => ({ cls: 'warden', name: 'One of the city, in stone', look: 'stonefolk', wakeLook: 'stonefolkawake',
+        tag: 'king', stone: true, rooted: true, stay: true, items: ['lance'], boost: { hp: 18, str: 5, def: 8, res: 8, spd: -2 } })),
+    ],
+    intro: [
+      [null, 'The stair ends. The floor of the shaft was a square once, under open sky. Far up, a white point: the Star.'],
+      [null, 'In the middle, blue benches round the well-head. On it, a high seat, facing out. Morvane stands beside it.'],
+      ['chancellor', 'Highness. You came down. And you brought them.'],
+      ['chancellor', 'The realm is burning. Asked tonight, out loud, it answers with the fire.'],
+      ['chancellor', 'Asked once, through one of you, with one question, it can say yes to a peace. Only one of you has to sit.'],
+      ['wren', 'Which question?'],
+      ['chancellor', '"Will you accept one peace?" Nothing else. I have had twenty years to make it small enough.'],
+      ['garran', 'And if they say no?'],
+      ['chancellor', 'They will not say no, Sir Garran. That is the mercy of it.'],
+      [null, 'The Star\'s light touches the foot of the stair, and starts across the floor.'],
+    ],
+    win: [[null, 'The light goes on across the floor toward the seat. Nobody is in it.']],
+    rewards: [],
+    lose: [[null, 'The light lies across the seat.'], [null, '(Try again: reach the seat, or Morvane, before the light does. Whoever bears the regalia is healed by it.)']],
   },
   // ---------------------------------------------------------------- Act III: The King's Star (the descent)
   {

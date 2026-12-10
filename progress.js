@@ -73,6 +73,10 @@ export const RECORD = {
   punchedsuns: { name: 'the punched discs', lore: 'Beside moulds for a crown, a rod and a plain ring: a heap of sun-discs, every one with its middle punched out.' },
   bannersoath: { name: 'the banners\' oath', lore: 'A standing stone with a hand cut in it: WHERE HE SITS, WE STAND.' },
   meetingtree: { name: 'the nailed tree', lore: 'Under the banners, the stump of a great tree gone to stone, studded with iron nails.' },
+  fifthpage: { name: 'the torn page', lore: 'At the foot of the shaft: "...whoever holds none, its light burns. Whoever holds all three and sits is not crowned. They are asked through."' },
+  copyistletter: { name: 'the letter from Avel', lore: 'In Morvane\'s satchel, twenty years folded: "If he must ask, ask with the Star, and ask the realm first. Out loud."' },
+  weanswer: { name: 'the rim of the square', lore: 'Round the rim of the Well-City\'s square at the bottom of the shaft: WE ARE THE ANSWER. WE STAY SO THAT NO ONE HAS TO.' },
+  stoodaside: { name: 'the ring, open', lore: 'The people in stone round the well stood aside for the company, which had broken none of the kings above.' },
   reed: { name: 'a twist of reed', lore: 'From the child the company carried home from the Ferrier\'s cart. It does not do anything. Wren keeps it in her sleeve.' },
 };
 

@@ -45,6 +45,7 @@ import { dress as sqDress, outcome as sqOutcome, afterLines as sqAfter, fieldFor
 import { ROOM as CITY_LEFT } from './cityleft.js'; // Act III, depth 3: no battle
 import { dress as pwDress, outcome as pwOutcome, afterLines as pwAfter } from './processional.js'; // depth 4: the kings in stone
 import { ROOM as BEFORE_CROWN } from './beforecrown.js'; // depth 5: the Age of Banners, no battle
+import { dress as shDress, outcome as shOutcome, afterLines as shAfter, fieldFor as shField } from './shaft.js'; // depth 6: the King's Star
 import { dress as ceDress, outcome as ceOutcome, afterLines as ceAfter } from './genealogist.js'; // and goes down into the cellars
 ROOMS.capital = CAP_ROOM;
 ROOMS.citythatleft = CITY_LEFT;
@@ -423,7 +424,7 @@ const CHAPTER_COIN = { hollowwood: [300, "the torch-captain's purse"], smoke: [4
 /** coin won; where to spend it is said once, with the first purse */
 function earn(n, from) { save.coin = (save.coin || 0) + n; const f = (save.found = save.found || {}), first = !f.qmHint; f.qmHint = 1; return [[null, `(+${n} coin, from ${from}.${first ? ' The quartermaster in Hollowmarch will take it.' : ''})`]]; }
 const chapterCoin = (id) => (CHAPTER_COIN[id] ? earn(...CHAPTER_COIN[id]) : []);
-const CHAPTER_SHARE = { processional: 'Everyone who went down the processional way', genealogist: 'Everyone who went down into the cellars', square: 'Everyone who went into the square', throne: 'Everyone who went down under the capital', exile: 'Everyone who walked Thale down the river', avel: 'Everyone who stood with the College', lamps: 'Everyone who lit the lamps', cassiel: 'Everyone who went up to the vault', harbour: 'Everyone who held the harbour chain', hollowway: 'Everyone who walked the way west', hollowwood: 'Everyone who stood with the village', smoke: 'Everyone who held the fords', greywater: 'Everyone who took Greywater', crownfall: 'Everyone who held the vale' };
+const CHAPTER_SHARE = { shaft: 'Everyone who went down to the floor of the shaft', processional: 'Everyone who went down the processional way', genealogist: 'Everyone who went down into the cellars', square: 'Everyone who went into the square', throne: 'Everyone who went down under the capital', exile: 'Everyone who walked Thale down the river', avel: 'Everyone who stood with the College', lamps: 'Everyone who lit the lamps', cassiel: 'Everyone who went up to the vault', harbour: 'Everyone who held the harbour chain', hollowway: 'Everyone who walked the way west', hollowwood: 'Everyone who stood with the village', smoke: 'Everyone who held the fords', greywater: 'Everyone who took Greywater', crownfall: 'Everyone who held the vale' };
 /** a chapter won: everyone it deployed shares in it, fallen or not (after remember(), which writes their levels) */
 function chapterShare(id, B, specs) {
   if (!CHAPTER_SHARE[id]) return [];
@@ -775,6 +776,7 @@ function fightChapter(id, fieldId, specs, way = null) {
   if (id === 'cassiel') chapter = csDress(chapter, save); // coin changed, the watch paid, Pell's word, the Hollowwood's leverage (morna.js)
   if (id === 'harbour') chapter = chainDress(chapter, save); // the purse, the strongroom and Ysolde, from the vault
   if (id === 'avel') chapter = avDress(chapter, save); // the cistern, the charter table, Wenna's bar, the guides, Bain's ledgers (charter.js)
+  if (id === 'shaft') chapter = shDress(chapter, save); // the way unbroken, Morvane's page, Penn's word, the regalia Wren bears (shaft.js)
   if (id === 'processional') chapter = pwDress(chapter, save); // the Hollow Folk's custom, the city's people (processional.js)
   if (id === 'genealogist') chapter = ceDress(chapter, save); // the lamps, the water-road, Edric's knots, Avel's shelves (genealogist.js)
   if (id === 'square') chapter = sqDress(chapter, save); // what Act II taught: the water-road, Saltmere, the oath, the founding, Avel (square.js)
@@ -843,6 +845,10 @@ function fightChapter(id, fieldId, specs, way = null) {
       const res = sqOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [28, 1];
       startWorld(afterBattle([...sqAfter(res), ...gone, ...chapterShare(id, B, specs)])); return;
     }
+    if (who === 'blue' && id === 'shaft') { // the floor of the shaft, the Star overhead, and Morvane
+      const res = shOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [28, 1];
+      startWorld(afterBattle([...shAfter(res, save), ...gone, ...chapterShare(id, B, specs)])); return;
+    }
     if (who === 'blue' && id === 'processional') { // down the way between the kings, and what the company did to them
       const res = pwOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [28, 1];
       enterRoom('beforethecrown', afterBattle([...pwAfter(res, save), ...gone, ...chapterShare(id, B, specs)])); return; // straight on down
@@ -907,7 +913,11 @@ function enterRoom(id, before = null) {
       if (save.flags.citythatleft && !save.flags.processional && how !== 'away') { startChapter('processional', 'processional'); return; }
       startWorld(lines); return;
     }
-    if (id === 'beforethecrown') { save.at = [28, 1]; startWorld(lines); return; } // back up every stair, out into the square
+    if (id === 'beforethecrown') { // down the shaft to the floor, or back up every stair and out into the square
+      save.at = [28, 1];
+      if (save.flags.beforethecrown && !save.flags.shaft && how !== 'away') { startChapter('shaft', shField(save)); return; }
+      startWorld(lines); return;
+    }
     if (id === 'capital') { // the square: go down tonight, or back out to the road first
       save.at = [28, 1];
       if (!save.flags.throne && how !== 'away') { startChapter('throne', 'throne'); return; }
@@ -916,6 +926,7 @@ function enterRoom(id, before = null) {
       if (save.flags.genealogist && how !== 'away' && !save.flags.citythatleft) { enterRoom('citythatleft'); return; } // on down, into the city that left
       if (save.flags.citythatleft && how !== 'away' && !save.flags.processional) { startChapter('processional', 'processional'); return; } // the kings in stone
       if (save.flags.processional && how !== 'away' && !save.flags.beforethecrown) { enterRoom('beforethecrown'); return; } // before the crown
+      if (save.flags.beforethecrown && how !== 'away' && !save.flags.shaft) { startChapter('shaft', shField(save)); return; } // the King's Star
       startWorld(lines); return;
     }
     if (id === 'exile') { // the ferry-house: walk him down the river tonight, or back out first

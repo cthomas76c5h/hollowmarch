@@ -9,6 +9,7 @@ import { ROWS } from './rules/tbmap.js';
 import { ROWS as SQ_ROWS } from './rules/sqmap.js';
 import { ROWS as CE_ROWS, DESK as CE_DESK } from './rules/cemap.js';
 import { ROWS as KG_ROWS, KINGS as KG_KINGS, VARO as KG_VARO, STAIR as KG_STAIR } from './rules/kgmap.js';
+import { ROWS as SH_ROWS, SEAT as SH_SEAT, BENCHES as SH_BENCHES, GAPS as SH_GAPS } from './rules/shmap.js';
 import * as K from './paintkit.js';
 const HM = window.HM;
 const { Pix } = HM;
@@ -229,3 +230,44 @@ function paintWay(rows) {
   return p;
 }
 export function drawWay(c) { c.drawImage(canvasOf('way', () => paintWay(KG_ROWS)), 0, 0); }
+
+// ---------------------------------------------------------------- the floor of the shaft (shaft.js)
+// The Well-City's own square, the oldest stone in the game: pale flagstones worn hollow, every joint run with gold. The
+// shaft's rock rises round it into the dark. Lapis only in the benches; the one thing here that is not the city's is
+// Morvane's seat on the well-head, dark wood and Veyr's violet cloth, facing out. The light from far above falls on
+// the middle of the floor and leaves the edges in the dark. The Star's moving band is drawn over this by the battle.
+function paintShaft(rows) {
+  const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? '#' : rows[y][x]);
+  const bench = new Set(SH_BENCHES.map(([x, y]) => `${x},${y}`));
+  const p = new Pix(320, 180), cx = OX + SH_SEAT[0] * T + 8, cy = OY + SH_SEAT[1] * T + 8;
+  for (let Y = 0; Y < 180; Y++) for (let X = 0; X < 320; X++) {
+    const x = Math.floor((X - OX) / T), y = Math.min(H - 1, Math.floor((Math.max(OY, Y) - OY) / T)), c = at(x, y);
+    const n = K.vnoise(X, Y, 9) * 0.6 + K.vnoise(X, Y, 3, 4) * 0.4;
+    if (c === '#' && !bench.has(`${x},${y}`)) { const face = at(x, y + 1) !== '#' || bench.has(`${x},${y + 1}`);
+      p.set(X, Y, face ? K.ramp(X, Y, 0.35 - ((Y - OY) % T) / T * 0.2 + (n - 0.5) * 0.35, ['K', 'k', 'u', 't']) : K.ramp(X, Y, 0.15 + (n - 0.5) * 0.3, ['K', 'K', 'k', 'u'])); // the shaft's rock
+      continue; }
+    // flagstones, irregular, each joint gold; lighter toward the middle where the light from above falls
+    const lx = X - OX, ly = Y - OY, cell = ((lx / 12) | 0) + ((ly / 9) | 0) * 31, off = h2(cell, 5) % 4;
+    const joint = (lx + off) % 12 === 0 || (ly + ((lx / 12) | 0) % 3) % 9 === 0;
+    const lit = 1 - Math.min(1, Math.hypot(X - 160, Y - 92) / 190);
+    p.set(X, Y, joint ? (h2(X, Y) % 5 ? 'y' : 'Y') : K.ramp(X, Y, 0.25 + lit * 0.45 + (n - 0.5) * 0.25, ['k', 'x', 'v', 'V']));
+  }
+  // the benches: blue stone, ring round the well-head, worn on the inside where people sat
+  for (const [x, y] of SH_BENCHES) { const X = OX + x * T, Y = OY + y * T;
+    p.rect(X + 1, Y + 3, 14, 11, 'B'); p.hline(X + 1, X + 14, Y + 3, 'b'); p.hline(X + 1, X + 14, Y + 13, 'k'); for (let k = 0; k < 3; k++) p.set(X + 3 + k * 4, Y + 8, 'b'); }
+  // the well-head: a gold-jointed lip, and the dark going down
+  for (let yy = -12; yy <= 12; yy++) for (let xx = -12; xx <= 12; xx++) { const d = Math.hypot(xx, yy);
+    if (d < 12.5) p.set(cx + xx, cy + yy, d > 9.5 ? ((Math.atan2(yy, xx) * 7 | 0) % 2 ? 'Y' : 'v') : d > 8.5 ? 'k' : 'K'); }
+  // Morvane's seat on the well-head, facing out (east, away from the ring): dark wood, violet cloth, too high
+  { const X = cx - 6, Y = cy - 18; K.shadowBlob(p, cx, cy + 8, 7, 2);
+    p.rect(X + 6, Y, 4, 22, 'Q'); p.vline(X + 9, Y, Y + 21, 's'); p.rect(X + 6, Y, 4, 2, 'q'); // the tall back, on the west side
+    p.rect(X + 2, Y + 13, 12, 4, 'Q'); p.hline(X + 2, X + 13, Y + 13, 'q'); p.rect(X + 3, Y + 14, 9, 2, 'A'); p.hline(X + 3, X + 11, Y + 14, 'a'); // the seat, violet-covered
+    p.vline(X + 3, Y + 17, Y + 24, 'Q'); p.vline(X + 12, Y + 17, Y + 24, 'Q'); }
+  // the stair at the west, coming down from the dark
+  for (let y = 4; y <= 6; y++) { const Y = OY + y * T; for (let k = 0; k < 4; k++) p.rect(0, Y + k * 4, 12 - k * 3, 3, k % 2 ? 'x' : 'v'); }
+  // the rim of the old square: a line of small letters south of the ring
+  { const X = OX + SH_GAPS.s[0] * T - 12, Y = OY + 9 * T + 12; for (let k = 0; k < 20; k++) if (h2(k, 7) % 4) p.set(X + k * 2, Y, 'y'); }
+  K.vignette(p, 22);
+  return p;
+}
+export function drawShaft(c) { c.drawImage(canvasOf('shaft', () => paintShaft(SH_ROWS)), 0, 0); }

@@ -11,6 +11,7 @@ import * as TB from './tbmap.js';
 import * as SQ from './sqmap.js'; // the square above them
 import * as CE from './cemap.js'; // the royal cellars under it
 import * as KG from './kgmap.js'; // the processional way, further down
+import * as SH from './shmap.js'; // the floor of the shaft, at the bottom
 export const RULES = {
   doubleAt: 4, // strike twice when your speed beats the foe's by this much (99 = never)
   triangle: true, // sword beats axe, axe beats lance, lance beats sword
@@ -168,7 +169,7 @@ export const ITEMS = {
 };
 /** Every item's display data, weapon or not. */
 export const itemInfo = (id) => WEAPONS[id] || ITEMS[id];
-const carries = (u, id) => u.items.some((it) => it.id === id);
+const carries = (u, id) => u.items.some((it) => it.id === id) || (u.bears || []).includes(id); // bears: regalia borne openly, outside the five slots
 /** Relics that change a unit's numbers while it fights: the sceptre on its bearer, the Seal on the bearer's neighbours. */
 function relicBonus(B, u) {
   let d = carries(u, 'sceptre') ? 3 + (B.depth || 0) : 0;
@@ -218,7 +219,7 @@ export const sanctuaryOf = (B, u, x, y, t) => B.units.filter((v) => !v.dead && v
 /** Insight: the foes Tamsin could mark from (x, y). */
 export const markTargets = (B, u, x, y) => (artOf(u) === 'insight' ? B.units.filter((t) => !t.dead && t.side !== u.side && !isMarked(B, t) && manhattan(x, y, t.x, t.y) >= 1 && manhattan(x, y, t.x, t.y) <= ARTS.tamsin.reach) : []);
 /** How many pieces of the regalia u carries. */
-export const regaliaOf = (u) => u.items.filter((it) => ITEMS[it.id]?.regalia).length;
+export const regaliaOf = (u) => u.items.filter((it) => ITEMS[it.id]?.regalia).length + (u.bears || []).length;
 /** The crown: its bearer and allies within 2 tiles strike truer. */
 function crownBonus(B, u) {
   if (!B.units) return 0;
@@ -612,6 +613,13 @@ MAPS.processional = { // the processional way (rules/kgmap.js; painted by throne
   rows: KG.ROWS, deploy: KG.DEPLOY, keep: KG.KEEP,
   armies: { blue: ['warden', 'duelist', 'archer', 'rider', 'arcanist', 'mender', 'reaver', 'archer', 'duelist'], red: ['warden', 'duelist', 'archer', 'archer', 'reaver', 'duelist', 'duelist', 'arcanist'] },
 };
+MAPS.shaft = { // the floor of the shaft (rules/shmap.js; painted by throne.js drawShaft): Act III, depth 6. The city's people in stone in the gaps
+  name: 'The Floor of the Shaft',
+  note: 'A scenario: a ring of benches round a well, and a light coming across the floor toward the seat on it.',
+  rows: SH.ROWS, deploy: { blue: SH.DEPLOY.blue, red: [...SH.DEPLOY.red, ...SH.FOLK_IN] }, keep: SH.KEEP,
+  armies: { blue: ['warden', 'duelist', 'archer', 'rider', 'arcanist', 'mender', 'reaver', 'archer', 'duelist'], red: ['arcanist', 'warden', 'warden', 'archer', 'arcanist', 'reaver', 'duelist', 'duelist', 'archer'] },
+};
+MAPS.shaftaside = { ...MAPS.shaft, deploy: { blue: SH.DEPLOY.blue, red: [...SH.DEPLOY_ASIDE, ...SH.FOLK_ASIDE] } }; // the same floor, the people in stone stood aside
 MAPS.genealogist = { // the royal cellars and the charter halls (rules/cemap.js; painted by throne.js drawCellars): Act III, depth 2
   name: 'The Royal Cellars',
   note: 'A scenario: an archive on fire. Reach the records before the fire does, or take the desk at the far end.',
@@ -692,7 +700,7 @@ function fromSpec(B, id, side, spec, x, y) {
   const o = typeof spec === 'string' ? { cls: spec } : spec;
   const u = makeUnit(id, side, o.cls, x, y, o.extra || KITS[B.R.kits]?.[o.cls] || KITS[B.R.kits]?.[baseClass(o.cls)] || [], o.items || null); // a promoted class takes its base class's kit
   for (const [k, v] of Object.entries(o.boost || {})) { u[k] += v; if (k === 'hp') u.maxhp += v; }
-  for (const k of ['name', 'look', 'boss', 'quote', 'tag', 'stay', 'talk', 'guest', 'bound', 'pays', 'woodwise', 'price', 'holds', 'lamp', 'rooted', 'stone', 'wakeLook']) if (o[k] != null) u[k] = o[k];
+  for (const k of ['name', 'look', 'boss', 'quote', 'tag', 'stay', 'talk', 'guest', 'bound', 'pays', 'woodwise', 'price', 'holds', 'lamp', 'rooted', 'stone', 'wakeLook', 'bears']) if (o[k] != null) u[k] = o[k];
   if (u.bound) u.moved = true; // in chains: can't act until an ally reaches them
   if (o.level != null) u.level = o.level;
   else if (side === 'red' && B.foeLevel) u.level = B.foeLevel + (o.boss ? 3 : 0);
@@ -1492,7 +1500,7 @@ export function endPhase(B) {
   if (B.star) {
     // the Star's light: whoever carries the regalia is heard; whoever carries none is burned
     for (const v of B.units) {
-      if (v.dead || v.side !== B.side || v.tag === 'throne' || !inStar(B, v.x, v.y)) continue;
+      if (v.dead || v.side !== B.side || v.tag === 'throne' || v.tag === 'king' || !inStar(B, v.x, v.y)) continue; // stone takes no harm from it
       if (regaliaOf(v)) { const n = Math.min(5, v.maxhp - v.hp); if (n) { v.hp += n; ev.push({ type: 'heal', src: null, dst: v.id, amt: n, hp: v.hp, by: 'star' }); } }
       else { const n = Math.min(3, v.hp - 1); if (n > 0) { v.hp -= n; ev.push({ type: 'scorch', uid: v.id, amt: n, hp: v.hp }); } }
     }

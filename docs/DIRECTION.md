@@ -2006,4 +2006,67 @@ Tests: test/beforecrown.test.mjs (reachability, one page per line, the well's fl
 - Each run won the processional way by talking the captain round, then went straight down into the room, found all six records and reached the well.
 - Order A woke no figures; order B woke one per run and broke none.
 - The Crown's "It fits" and Garran's turned oath both played. Rook's oak line played in order B.
-- The Ring line never played, because no run carried the Hollow Ring.
+- The Ring line played in both order A runs. Order B skips the Hollowwood, so it never has the Ring.
+
+## Act III, depth 6: *The King's Star* (built 2026-12-10)
+
+The floor of the shaft, which was the Well-City's square under open sky. Code: shaft.js; chapter `shaft`; map rules/shmap.js; painted by throne.js `drawShaft`; fields `shaft` / `shaftaside`. Morvane's sprite is art/morvane.js, drawn by hand; the stone people are `stonefolk` in art/kings.js.
+- The archived chapter `star` is untouched. Its battle and its endings text predate the current canon: it has Kestrel and Calder in the company, a Morvane who admits he hid the letter for power, and the Throne speaking.
+- **The way in:** Before the Crown's stair now asks "go down the shaft" once the well has been seen. The capital's farewell chain offers the same, for a company that left first.
+
+**Identity: confrontation and persuasion.**
+- The company comes down the stair at the west. In the middle, blue benches stand in a ring round the well-head, with a gap at each quarter. On the well-head Morvane has set a high seat, facing out. He means to seat a sister in it with the regalia when the Star's light lies on it, and ask one question: "Will you accept one peace?"
+- He is sincere, and he is wrong: "They will not say no, Sir Garran. That is the mercy of it." His talk with Seraphine keeps her accusation as her reading. He answers with Avel, not with ambition.
+- **Win:** reach the seat with Wren, fell Morvane, or let Seraphine talk him down, before the light lies on the seat at the end of turn 10.
+- Felled, he lives ("He is down by the seat, and breathing"), to keep the canon line that he lives to hear the answer. The engine counts him as dead.
+
+**Engine:**
+- The Star's light (`scenario.star`, archived until now) crosses the floor west to east, about a column and a half a turn.
+- It heals whoever bears the regalia and burns everyone else for 3 a phase. The burn never kills, and stone takes no harm from it.
+- The battle view now draws it: a pale wash where it lies, and a thin line where it will lie next turn (tactics.js).
+- New spec key `bears`: regalia borne openly, outside the five slots. They count for the light, the crown's aim and the ring's healing.
+- Wren bears whatever regalia are in the packs. Order B has only the crown, because it never gets the ring from Hollowwood.
+
+**What the descent changes:**
+
+| What the company did or knows | What it changes |
+|---|---|
+| Crossed the processional way with no king broken (`unbroken`) | The city's people in stone round the well have stood aside to the ring's corners, and nobody passing wakes them. Morvane's wardens hold the west and east gaps instead |
+| Broke a king | One of the people in stone stands in each gap, asleep. They wake like the kings (on a blow, or on a stop beside them unless the company asked leave with `facing`). The after-lines count any broken: "They stood here so nobody would have to. And we broke them to get in." |
+| Read Morvane's page (`morvanepage`) | Seraphine can talk to him from the start ("I read your page... You believe that." / "With all my heart, Highness.") Otherwise he must be below half first |
+| Talked Captain Penn round (`found.processional.captain`) | His rearguard does not come down the stair behind the company on turn 4 |
+| Saw the high seat under the banners (`theseat`) | Seraphine: "Like the one under the banners. Facing out." |
+
+**Finds:**
+- the torn page at the stair's foot, which says what the light does (`fifthpage`);
+- Morvane's satchel behind the ring, holding the letter from Avel: "ask the realm first. Out loud" (`copyistletter`);
+- the rim of the old square: WE ARE THE ANSWER. WE STAY SO THAT NO ONE HAS TO (`weanswer`).
+- An unbroken ring adds `stoodaside`.
+- Found as `found.shaft {how, turn, woken, broken, read, morvane}`.
+
+**After:** the Star stands over the mouth of the shaft "all its season". Wren: "Then there's time. Up, first. I want to hear from everyone before anyone answers anything." The company returns to the square. **The five endings are not built.** They are the next piece, and they need rewriting to current canon first.
+
+**Probe (one save from each route order, 4 seeds × 3 policies = 24 battles per row; the past varied):**
+
+| Variant | Result (24) | How won | Turns | Stone people woken / broken | Company down per run |
+|---|---|---|---|---|---|
+| kings broken, no page | 21 won, 3 lost on time | Morvane felled 11, talked 5, seat 5 | 6–8 | 2–3 / 1–1.5 | 1.3–3.3 |
+| unbroken | 24 won | felled 20, seat 3, talked 1 | 3.5–4.3 | 0 / 0 | 0.3–2 |
+| broken, page known, Penn talked round | 24 won | talked 18, felled 6 | 6–7 | 2–2.5 / 1–2 | 0.3–2.8 |
+| unbroken and page | 24 won | talked 11, felled 9, seat 4 | 3–4 | 0 / 0 | 0.3–1.8 |
+
+**Honest reading:**
+- The past really does change the finale. Breaking a king above costs a long, bloody fight with the city's own people in the gaps. Reading his page makes the battle a conversation.
+- With the ring open, it is still short: 3–4 turns. That is the known Act III weakness (a veteran company of twelve crosses 20 tiles in two turns). Guarding all four gaps made it faster, not slower: with nobody inside, Wren walked to the seat.
+- The bots fell Morvane whenever the talk needs him wounded, because their blows finish him (felled in 20 of 24 unbroken battles without the page). With the page, the talk happens first in most runs. A person chooses.
+
+**Campaign runs (adventure on, no forced wins):** mixed and aggressive in order A; restrained and aggressive in order B. 4 of 4 completed the whole descent, and every shaft battle was won first try.
+
+| Run | Way above | Shaft |
+|---|---|---|
+| A mixed | unbroken, Penn talked round | Morvane felled, turn 3 |
+| A aggressive | unbroken, Penn felled | Morvane felled, turn 3 |
+| B aggressive | 1 king broken | Morvane felled, turn 7; one of the people in stone woken and broken |
+| B restrained | unbroken, page known | Morvane talked down, turn 4 |
+
+The after-lines played in every run.

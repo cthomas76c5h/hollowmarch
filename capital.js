@@ -83,7 +83,10 @@ export const ROOM = {
       ['wren', 'Somebody has.'],
     ];
   },
-  farewell: (c) => (done(c) ? (c.flags.square ? (c.flags.genealogist ? (c.flags.citythatleft ? (c.flags.processional ? (c.flags.beforethecrown ? null : {
+  farewell: (c) => (done(c) ? (c.flags.square ? (c.flags.genealogist ? (c.flags.citythatleft ? (c.flags.processional ? (c.flags.beforethecrown ? (c.flags.shaft ? null : {
+    yes: 'go down the shaft', no: 'go back out to the road first', away: true,
+    lines: [[null, 'Below the banners, the well goes on down. Far down, lamps; far up, the Star.']],
+  }) : {
     yes: 'go down past the processional way', no: 'go back out to the road first', away: true,
     lines: [[null, 'Past the kings in stone, below the squared stone, the stair goes on down into rough rock.']],
   }) : {

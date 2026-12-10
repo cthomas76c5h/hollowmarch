@@ -288,6 +288,17 @@ export class Tactics {
       for (let i = 0; i < mask.length; i++) if (!mask[i]) { const [x, y] = this.tileOf(i); ctx.fillRect(x * 16 + this.x0, y * 16 + y0, 16, 16); }
       ctx.globalAlpha = 1;
     }
+    // the Star's light coming down the shaft (engine.js starBand): a pale wash where it lies this turn, and a thin edge
+    // where it will lie next, so the player can see it coming
+    if (B.star) {
+      const band = E.starBand(B), next = E.starBand({ ...B, turn: B.turn + 1 }), pulse = 0.22 + 0.06 * Math.sin(now / 400);
+      for (let y = 0; y < B.M.h; y++) for (let x = 0; x < B.M.w; x++) {
+        const v = band[0] === 'y' ? y : x, X = x * 16 + this.x0, Y = y * 16 + y0;
+        if (v >= band[1] && v <= band[2]) { ctx.fillStyle = HM.P.w; ctx.globalAlpha = pulse; ctx.fillRect(X, Y, 16, 16); }
+        else if (next && v >= next[1] && v <= next[2]) { ctx.fillStyle = HM.P.F; ctx.globalAlpha = 0.5; ctx.fillRect(band[0] === 'y' ? X : X + 7, band[0] === 'y' ? Y + 7 : Y, band[0] === 'y' ? 16 : 1, band[0] === 'y' ? 1 : 16); }
+      }
+      ctx.globalAlpha = 1;
+    }
     // reach: Mist where the unit can go, Clay where it can strike; the grid shows only here
     const zone = this.mode === 'move' ? this.zone : this.mode === 'idle' && this.inspect ? this.inspectZone : null;
     if (zone) {
