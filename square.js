@@ -51,10 +51,10 @@ export function dress(ch, save) {
     goal = goal.replace('get her out by the west street', 'get her out by the west street, or down the well-head');
   }
   if (k.cassiel) {
-    reinforce.push({ turn: 2, side: 'blue', tag: 'saltmere', at: [0, 9], note: 'Pell, and the Saltmere wounded, in from the west street!', units: [
-      { cls: 'duelist', name: 'Guardsman Pell', look: 'ysolde', guest: true, level: 10, items: ['sword', 'vulnerary'] },
+    reinforce.push({ turn: 2, side: 'blue', tag: 'saltmere', at: [0, 9], note: 'Kester, and the Saltmere wounded, in from the west street!', units: [
+      { cls: 'duelist', name: 'Guardsman Kester', look: 'ysolde', guest: true, level: 10, items: ['sword', 'vulnerary'] },
       { cls: 'warden', name: 'A Saltmere veteran', look: 'ysolde', guest: true, level: 10, items: ['lance'] }] });
-    intro.push(['ysolde', 'I sent to Pell. The ones who got off the last boat at Saltmere will come for her.']);
+    intro.push(['ysolde', 'I sent to Kester. The ones who got off the last boat at Saltmere will come for her.']);
   }
   if (k.oath) {
     red = red.map((u) => (u.name === 'Captain of the Palace Guard' ? { ...u, talk: { by: GARRAN, reach: 2, comes: true, lines: [

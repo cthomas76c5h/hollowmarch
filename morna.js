@@ -122,13 +122,13 @@ export const ROOM = {
     { id: 'pell', name: 'a dockhand', npc: true, at: [9, 8], draw: person('reaver', TAR), when: (c) => !done(c), lines: (c) => [
       [null, 'An old dockhand coiling rope on the quay, with a burn scar up one side of his neck.'],
       ...(c.w.has('garran') ? [
-        ['garran', '...Pell? Guardsman Pell. You were on the middle pier, at Saltmere.'],
+        ['garran', '...Kester? Guardsman Kester. You were on the middle pier, at Saltmere.'],
         [null, '"Sir Garran. I got the last boat. They brought the wounded here, the ones the boat brought." He doesn\'t stop coiling. "The Dame too."'],
         [null, '"She came to in a Morna hospital with her sword sold to pay for it. Bain bought the debt. She\'s worked it off on his gate for twelve years. She doesn\'t talk about the fire. She asks every new man from Avarre one thing: is the child alive."'],
         ['garran', 'And what do they tell her?'],
         [null, '"That nobody knows. Go and tell her somebody does. You won\'t have to cut her down to get her to listen. Only to get past her."'],
         [null, '(In the battle, Garran can talk to Ysolde without wounding her first.)'],
-        [null, 'Pell looks at where Garran is standing: his back to the watch-post door.'],
+        [null, 'Kester looks at where Garran is standing: his back to the watch-post door.'],
         [null, '"You still do that, sir. Saltmere Guard: you never face what you\'re keeping. Nobody ever told us why."'],
         ...rec(c, 'backtodoor'),
       ] : [
@@ -209,7 +209,7 @@ const FOREST = { turn: 2, side: 'blue', at: FOREST_WAY[0], tag: 'forestway', not
   { cls: 'archer', name: 'Hollow Folk archer', look: 'militia', guest: true, level: 5, items: ['bow'] }, { cls: 'archer', name: 'Hollow Folk archer', look: 'militia', guest: true, level: 5, items: ['bow'] }] };
 
 // ---------------------------------------------------------------- the battle, with what the company found and brought
-/** the chapter as written, plus the finds (coin changed, the watch paid, Pell's word), the Hollowwood's leverage
+/** the chapter as written, plus the finds (coin changed, the watch paid, Kester's word), the Hollowwood's leverage
  *  (Rook's scouting, the forest way) and the sellswords dealt with */
 export function dress(ch, save) {
   const f = save.found || {}, lev = save.leverage || {}, sc = ch.scenario;
@@ -224,10 +224,10 @@ export function dress(ch, save) {
   }
   if (f.csPell) {
     red = red.map((u) => (u.name === YSOLDE && u.talk ? { ...u, talk: { ...u.talk, wounded: false } } : u));
-    goal = goal.replace('Garran can talk to her once she\'s wounded.', 'Garran can talk to her: Pell said she would listen.');
+    goal = goal.replace('Garran can talk to her once she\'s wounded.', 'Garran can talk to her: Kester said she would listen.');
     // Garran already knows she's alive: no surprise at the gate, just the answer he's bringing her
     intro = intro.filter(([who, t]) => !(who === 'wren' && t.startsWith('Your Ysolde')) && !(who === 'garran' && /^(\.\.\.That's Ysolde|She held the street)/.test(t)));
-    intro.push(['garran', 'Pell was right: Ysolde, on the vault gate, in Morna\'s colours. She asks every Avarran one thing. I\'ll answer it.']);
+    intro.push(['garran', 'Kester was right: Ysolde, on the vault gate, in Morna\'s colours. She asks every Avarran one thing. I\'ll answer it.']);
   }
   if (sellswordsGone(save)) {
     reinforce = reinforce.filter((r) => r.tag !== 'quay');

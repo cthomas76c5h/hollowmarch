@@ -151,7 +151,7 @@ ROOK[1] = '..........KK............'
 ROOK[2] = '.........KIK....KK......'
 ROOK[3] = '.........KKKKK..KxK.....'
 
-# Tansy Marrow (the lock-keeper's daughter, docs/ADVENTURE_REVIEW.md): Dunmore's upright stance, in a knitted clay-red
+# Bryony Marrow (the lock-keeper's daughter, docs/ADVENTURE_REVIEW.md): Dunmore's upright stance, in a knitted clay-red
 # cap, a sea-green oilskin, a coil of rope over one shoulder; the Boathook held upright, its iron hook curled at the top.
 def _tansy():
     g = [list(r) for r in DUNMORE]

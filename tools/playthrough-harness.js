@@ -304,7 +304,7 @@ window.H = (() => {
       greywaterHow: (sv.flags || {}).greywaterHow || null, riders: !!(sv.flags || {}).riders, // Corlis warned Garran after Greywater (vale.js RIDERS)
       crownfallHow: (sv.flags || {}).crownfallHow || null,
       adventure: { leads: Object.keys((sv.found || {}).leads || {}), lockdoor: !!(sv.found || {}).lockdoor, met: (sv.found || {}).lockMet || null, // Lock-Keeper's Key (lockhouse.js)
-        tidekey: !!(sv.found || {}).tidekey, lock2: !!(sv.found || {}).lock2, tidepike: !!(sv.found || {}).lock2Open, crew: !!(sv.found || {}).lockCrew, tansy: !!(sv.roster || {})['Tansy Marrow'] || G.company().some((x) => x.name === 'Tansy Marrow') },
+        tidekey: !!(sv.found || {}).tidekey, lock2: !!(sv.found || {}).lock2, tidepike: !!(sv.found || {}).lock2Open, crew: !!(sv.found || {}).lockCrew, tansy: !!(sv.roster || {})['Bryony Marrow'] || G.company().some((x) => x.name === 'Bryony Marrow') },
       fun: fun(),
     };
   }

@@ -60,7 +60,7 @@ export const ENDINGS = [
   { key: 'unasked', title: 'The Unasked Realm', label: 'break the regalia', open: () => true,
     lines: (save) => { const by = here(save, 'corlis') ? 'Corlis' : here(save, 'garran') ? 'Garran' : 'Wren';
       return said(save, [
-        ['corlis', 'Break them. A realm that can\'t be asked can\'t be told it said yes.'],
+        ['corlis', 'Hand me the hammer. Twelve years I\'ve wanted to hit something that deserved it.'],
         [null, `They go down. In the Star's light, ${by} brings a hammer down on ${named(save)}.`],
         [null, 'They don\'t break so much as stop. The light lies on an empty seat, and nothing goes out through it.'],
         [null, 'Avarre has no king that year, or the next. Three lords forge crowns. None can be asked, so none of them is real.'],

@@ -25,8 +25,8 @@ export const RECRUITS = [
   },
   { // the first optional adventure (lockhouse.js): a Greywater lock-keeper's daughter who runs wine by the old water-road.
     // In battle she drags (the Boathook); outside it she opens water-gates (the water-road to the second lock-house)
-    name: 'Tansy Marrow', how: 'met on the water-stair under the cliff',
-    spec: { cls: 'warden', name: 'Tansy Marrow', look: 'militia', level: 4, items: ['boathook', 'javelin', 'vulnerary'], boost: { hp: 1, skl: 3, spd: 2, def: -1 } },
+    name: 'Bryony Marrow', how: 'met on the water-stair under the cliff',
+    spec: { cls: 'warden', name: 'Bryony Marrow', look: 'militia', level: 4, items: ['boathook', 'javelin', 'vulnerary'], boost: { hp: 1, skl: 3, spd: 2, def: -1 } },
   },
   { // Act II: Saltmere's guard, twelve years on Bain's vault gate; joins after the harbour chain (morna.js). Holds the line
     name: 'Dame Ysolde Marr', how: 'joined at the harbour chain, Cassiel',
@@ -44,7 +44,7 @@ export const hasJoined = (save, name) => !!(save.joined && save.joined[name]);
 /** the specs of everyone who has joined, in the order they came */
 export const joinedSpecs = (save) => Object.entries(save.joined || {}).sort((a, b) => a[1] - b[1]).map(([n]) => BY_NAME[n] && BY_NAME[n].spec).filter(Boolean);
 /** each recruit's sprite (art/company.js, built by tools/build_company_art.py) */
-export const ART = { 'Kit Sallow': 'kit', 'Odile Pennywort': 'odile', 'Captain Edda Dunmore': 'dunmore', Rook: 'rook', 'Dame Ysolde Marr': 'ysolde', 'Tansy Marrow': 'tansy', 'Master Merrin Lisle': 'merrin' };
+export const ART = { 'Kit Sallow': 'kit', 'Odile Pennywort': 'odile', 'Captain Edda Dunmore': 'dunmore', Rook: 'rook', 'Dame Ysolde Marr': 'ysolde', 'Bryony Marrow': 'tansy', 'Master Merrin Lisle': 'merrin' };
 
 /** someone joins (once): a card with their figure (dialogue.js), and a line that says how the company works now */
 export function join(save, name) {
@@ -104,7 +104,7 @@ export const LAST = {
   'Captain Edda Dunmore': [['Captain Edda Dunmore', "Hold the line. ...That's all it ever was. Hold it."]],
   Rook: [['rook', 'Tell the counters... one knot. Grey. ...They\'ll know which.']],
   'Dame Ysolde Marr': [['ysolde', 'Held it. ...Tell the child I held it.']],
-  'Tansy Marrow': [['Tansy Marrow', 'Keep it... turning. Somebody. Keep it turning.']],
+  'Bryony Marrow': [['Bryony Marrow', 'Keep it... turning. Somebody. Keep it turning.']],
   'Master Merrin Lisle': [['merrin', 'Somebody... trim the wick. It smokes if you don\'t.']],
 };
 /** in classic, the road after */
@@ -112,13 +112,13 @@ export const GRAVES = {
   'Kit Sallow': [[null, 'They bury Kit Sallow with a hat on. He would have said it was the least they could do.'], ['maud', "It's my father's. He'd have wanted it to go somewhere."], ['wren', "Kit would have taken it back off and sold it."]],
   'Odile Pennywort': [[null, 'They bury Odile Pennywort under a stone with crottle already on it.'], ['ansel', 'Three hundred years to grow over her name. She would have wanted to watch.']],
   'Captain Edda Dunmore': [[null, "They bury Edda Dunmore facing Greywater, with her sword, and nobody's colours."], ['garran', 'A soldier who chose. There are fewer of those than there are crowns.']],
-  'Tansy Marrow': [[null, 'They give Tansy Marrow to the sea, from the water-stair under the cliff, the way the lock-keepers always went.'], ['maud', 'Her crew will row out tonight and ring the bell in the shallows. That\'s for her. The fish can listen.']],
+  'Bryony Marrow': [[null, 'They give Bryony Marrow to the sea, from the water-stair under the cliff, the way the lock-keepers always went.'], ['maud', 'Her crew will row out tonight and ring the bell in the shallows. That\'s for her. The fish can listen.']],
   'Dame Ysolde Marr': [[null, 'They bury Ysolde Marr on the headland over Cassiel harbour, facing Saltmere, with her lance across her.'], ['garran', 'Twelve years on a gate for a man who bought her. A night with us. I should have come sooner.']],
   'Master Merrin Lisle': [[null, 'They bury Merrin Lisle under the reading-room floor at Avel, on the old stone, with a lamp lit over him.'], ['tamsin', 'Twenty years he kept it lit for nobody. Now somebody will.']],
   Rook: [[null, 'They bury Rook under an oak, in the old way of the Hollow Folk: no stone, and a knot of grey wool tied round the trunk.'], ['wren', 'The counters will know where. That\'s enough.']],
 };
 /** what each says over their kit: classic.js ROLE */
-export const ROLES = { 'Kit Sallow': 'his sword', 'Odile Pennywort': 'her staff', 'Captain Edda Dunmore': 'her sword', Rook: 'their bow', 'Dame Ysolde Marr': 'her lance', 'Tansy Marrow': 'her boathook', 'Master Merrin Lisle': 'his lamp' };
+export const ROLES = { 'Kit Sallow': 'his sword', 'Odile Pennywort': 'her staff', 'Captain Edda Dunmore': 'her sword', Rook: 'their bow', 'Dame Ysolde Marr': 'her lance', 'Bryony Marrow': 'her boathook', 'Master Merrin Lisle': 'his lamp' };
 /** carried off the field, but alive */
 export const FELL = {
   'Kit Sallow': () => [
@@ -133,11 +133,11 @@ export const FELL = {
     ['ansel', 'I am aware of the difference.'],
     ['Odile Pennywort', "Then you're doing it on purpose, which is worse."],
   ],
-  'Tansy Marrow': () => [
-    [null, 'After the fight. Tansy Marrow is sitting on an upturned cart with her leg strapped, doing sums on the back of her hand.'],
-    ['Tansy Marrow', 'Wages for a smuggler: fair. Wages for a smuggler who has been stabbed: higher. I\'m writing it down.'],
+  'Bryony Marrow': () => [
+    [null, 'After the fight. Bryony Marrow is sitting on an upturned cart with her leg strapped, doing sums on the back of her hand.'],
+    ['Bryony Marrow', 'Wages for a smuggler: fair. Wages for a smuggler who has been stabbed: higher. I\'m writing it down.'],
     ['wren', 'Nobody\'s paid.'],
-    ['Tansy Marrow', 'Then I\'m very rich in arrears.'],
+    ['Bryony Marrow', 'Then I\'m very rich in arrears.'],
   ],
   'Dame Ysolde Marr': () => [
     [null, 'After the fight. Ysolde is sitting against a wall with her lance across her knees, refusing to lie down.'],
@@ -173,9 +173,9 @@ export const MENDED = {
     ['ansel', 'You were very nearly part of the scenery.'],
     ['Odile Pennywort', "Lichen grows on scenery. I'd have liked that. Slowly."],
   ],
-  'Tansy Marrow': () => [
+  'Bryony Marrow': () => [
     ['ansel', 'Hold still. Salt water, in a wound, after a fight. You people.'],
-    ['Tansy Marrow', 'Salt water\'s what my blood is, Brother. It\'s only getting some back.'],
+    ['Bryony Marrow', 'Salt water\'s what my blood is, Brother. It\'s only getting some back.'],
   ],
   'Dame Ysolde Marr': () => [
     ['ansel', 'There. Lie still a moment, Dame.'],
@@ -251,32 +251,32 @@ export const CAMP = [
     ['tamsin', "...That's my whole profession, in one sentence."],
     ['Odile Pennywort', 'Then we should go into business. Your way convinces people. Mine only convinces lichen.'],
   ] },
-  { id: 'tansy-garran', pri: 7, when: (c) => c.has('Tansy Marrow') && c.w.has('garran'), lines: () => [
-    [null, 'Camp. Tansy Marrow has produced three dice from somewhere, and is losing to Garran, very steadily, at a game nobody else knows.'],
+  { id: 'tansy-garran', pri: 7, when: (c) => c.has('Bryony Marrow') && c.w.has('garran'), lines: () => [
+    [null, 'Camp. Bryony Marrow has produced three dice from somewhere, and is losing to Garran, very steadily, at a game nobody else knows.'],
     ['garran', '...You\'re losing on purpose.'],
-    ['Tansy Marrow', 'Took you nine throws. My grandmother said the old Guard could count, but slowly.'],
+    ['Bryony Marrow', 'Took you nine throws. My grandmother said the old Guard could count, but slowly.'],
     ['garran', 'Your grandmother knew the Guard?'],
-    ['Tansy Marrow', 'She kept the water-stair. The night the sky went red over Saltmere, a ship with no lights put a boat in under the cliff.'],
-    ['Tansy Marrow', 'A big man, and something small asleep under his cloak. She took them up the stair in the dark and pointed them inland.'],
-    ['Tansy Marrow', 'Told nobody but me, dying. Said the big man said thank you like it hurt him.'],
+    ['Bryony Marrow', 'She kept the water-stair. The night the sky went red over Saltmere, a ship with no lights put a boat in under the cliff.'],
+    ['Bryony Marrow', 'A big man, and something small asleep under his cloak. She took them up the stair in the dark and pointed them inland.'],
+    ['Bryony Marrow', 'Told nobody but me, dying. Said the big man said thank you like it hurt him.'],
     [null, 'Garran puts the dice down.'],
     ['garran', '...It was raining.'],
-    ['Tansy Marrow', 'It was.'],
+    ['Bryony Marrow', 'It was.'],
     ['garran', 'Tell her thank you.'],
-    ['Tansy Marrow', 'She\'s dead. Tell her yourself: she\'s in the sea off the water-stair. That\'s where we go. ...Your throw.'],
+    ['Bryony Marrow', 'She\'s dead. Tell her yourself: she\'s in the sea off the water-stair. That\'s where we go. ...Your throw.'],
   ] },
   // the fifteen scenes 5: left unresolved on purpose. Several chapters on, Corlis takes her watch, and nobody says why
   { id: 'ysolde-corlis', pri: 6, when: (c) => c.has('Dame Ysolde Marr') && c.w.has('corlis'), lines: () => [
     [null, 'Camp. Ysolde has been watching Corlis deal cards for an hour. She is not watching the cards.'],
-    ['ysolde', 'You rode with Hew Garrow.'],
-    ['corlis', 'Lots of people rode with Garrow.'],
+    ['ysolde', 'You rode with Hew Lasker.'],
+    ['corlis', 'Lots of people rode with Lasker.'],
     ['ysolde', 'The first winter after Saltmere?'],
     ['corlis', '...Yes.'],
     ['ysolde', 'And you left him.'],
     ['corlis', 'Eventually.'],
     ['ysolde', 'We held the Saltmere bridge six days that winter.'],
     ['corlis', 'I know.'],
-    ['ysolde', "Waiting for Garrow's band. He'd been paid to come."],
+    ['ysolde', "Waiting for Lasker's band. He'd been paid to come."],
     [null, 'The fire spits. Nobody else at it says anything.'],
     ['corlis', "I didn't know that."],
     ['ysolde', 'Well. Now you do.'],

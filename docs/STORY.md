@@ -284,8 +284,8 @@ Meanwhile Vantry's new coin hires Pennants, who come up the road behind the comp
 
 All three endings carry the same facts:
 
-- The woman who carried the second child to Veyr was **Mirren Fane** (renamed from Odile in the thirteenth pass, so as not to share a name with the recruit Odile Pennywort), their mother's lady at the Avarran court. She was a Veyrian, and she died when Seraphine was nine. The name is settled (2026-12-09).
-- Garran saw Mirren on the back stair that night with something wrapped in a cloak over her shoulder (Seraphine was five, asleep) and "thought it was the silver."
+- The woman who carried the second child to Veyr was **Agnet Fane** (renamed from Odile in the thirteenth pass, so as not to share a name with the recruit Odile Pennywort), their mother's lady at the Avarran court. She was a Veyrian, and she died when Seraphine was nine. The name is settled (2026-12-09).
+- Garran saw Agnet on the back stair that night with something wrapped in a cloak over her shoulder (Seraphine was five, asleep) and "thought it was the silver."
 - Morvane has always known what Seraphine is: "a door that opens both ways."
 - Seraphine wants the Throne kept from everyone, "especially me." Her last line is "Find the regalia before he does, sister. Or before I must."
 

@@ -23,7 +23,7 @@ export const PASSES = [
   // Lantern. One through the Spine above Wennick into the vale; one up into a sealed cave over the strand.
   { id: 'lamproad', lamp: true, tiles: [[37, 20], [38, 20]] },
   { id: 'lampstair', lamp: true, tiles: [[36, 37], [37, 37]] },
-  { id: 'waterroad', tiles: [[28, 37], [28, 38]] }, // Tansy Marrow's causeway under the shallows, out to the second lock-house (lockhouse.js)
+  { id: 'waterroad', tiles: [[28, 37], [28, 38]] }, // Bryony Marrow's causeway under the shallows, out to the second lock-house (lockhouse.js)
 ];
 /** Leads: what somebody at home told the company about (lockhouse.js RUMOURS). Pinned on the map until the place is found. */
 export const LEADS = [
@@ -283,7 +283,7 @@ export function drawSecrets(p, now, fog, found, cx, cy, wren) {
   // the goat's track: a thread of path up the mountain, and a cairn
   if (found.goat) for (const [x, y] of PASSES[1].tiles) if (on(x, y)) { const [X, Y] = at2(x, y); for (let j = 0; j < 16; j += 2) { const ox = 7 + Math.round(Math.sin((y * 16 + j) / 3) * 3); p.set(X + ox, Y + j, 'V'); p.set(X + ox + 1, Y + j, 'v'); } }
   if (found.goat && on(51, 8)) { const [X, Y] = at2(51, 8); p.ellipse(X + 4, Y + 10, 3, 2, 'i'); p.ellipse(X + 4, Y + 7, 2, 2, 'L'); p.set(X + 4, Y + 4, 'm'); }
-  // Tansy Marrow's water-road: a causeway of blue flags just under the shallows, the sea breaking pale along its edges
+  // Bryony Marrow's water-road: a causeway of blue flags just under the shallows, the sea breaking pale along its edges
   if (found.waterroad) for (const [x, y] of PASSES.find((q) => q.id === 'waterroad').tiles) if (on(x, y)) { const [X, Y] = at2(x, y); p.rect(X + 4, Y, 8, 16, 't'); p.vline(X + 4, Y, Y + 15, 'U'); p.vline(X + 11, Y, Y + 15, 'U'); for (let j = 3; j < 16; j += 5) p.hline(X + 5, X + 10, Y + j, 'u'); }
   // the second lock-house: a small square house of the same blue stone, no windows, on its rock
   if (on(27, 38)) { const [X, Y] = at2(27, 38); p.rect(X + 3, Y + 3, 10, 10, 'K'); p.rect(X + 4, Y + 2, 8, 9, 'u'); p.hline(X + 4, X + 11, Y + 2, 'T'); p.vline(X + 8, Y + 6, Y + 10, found.lock2Open ? 'K' : 'U'); }

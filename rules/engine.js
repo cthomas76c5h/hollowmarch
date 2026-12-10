@@ -155,7 +155,7 @@ export const ITEMS = {
   seal: { name: 'Seal of the Last Marshal', relic: true, note: 'Allies next to the bearer get +2 Def and +2 Res.',
     lore: 'A silver signet worn smooth. The marshals sealed their orders with it so their men would know an order came from someone who would be standing beside them when it was carried out.' },
   cog: { name: 'Bronze Wheel', relic: true, note: 'Forty-one teeth, every one worn bright on the same side. Too fine for a mill. Somebody might be missing it.',
-    lore: 'Out of the river silt by the Please Stones, brought up to Hollowmarch by Dav Rook\'s boy. Heavier than bronze should be.' },
+    lore: 'Out of the river silt by the Please Stones, brought up to Hollowmarch by Dav Coldwell\'s boy. Heavier than bronze should be.' },
   tidekey: { name: 'Tide-Key', relic: true, note: 'A key of green bronze, long as a forearm, its bit cut like a wave. What it opens, nobody knows.',
     lore: 'From a room in the lock-house under the cliff that only the Lamplighter\'s Lantern could find.' },
   daywheel: { name: 'Seven-Faced Wheel', relic: true, note: 'A little bronze wheel with seven faces, a different flower cut on each. Somebody might be missing it.',

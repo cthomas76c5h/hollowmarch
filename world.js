@@ -77,7 +77,7 @@ function build() {
   const P = { H: [9, 5], T: [23, 12], o: [27, 16], L: [19, 21], V: [31, 20], S: [37, 4], R: [6, 23], G: [13, 30], C: [45, 25], x: [38, 26] };
   for (const [c, [x, y]] of Object.entries(P)) set(x, y, c);
   set(46, 32, 'V'); set(15, 33, 'V'); set(44, 9, 'S');
-  set(27, 38, 'r'); // the second lock-house, on a rock in the sea at the end of Tansy Marrow's water-road (lockhouse.js)
+  set(27, 38, 'r'); // the second lock-house, on a rock in the sea at the end of Bryony Marrow's water-road (lockhouse.js)
   set(38, 37, 'r'); // a cave in the Spine, sealed in the rock above the strand: only the Lamplighter's Lantern finds the way (explore.js)
   return g.map((r) => r.join(''));
 }
@@ -145,7 +145,7 @@ export const BANDS = [
   { id: 'b6', at: [33, 33], home: 'south', size: 5 },
   { id: 'b7', at: [43, 29], home: 'vale', size: 4 }, // Veyrian deserters in a sheepfold below the vale road, once Greywater falls
   { id: 'b8', at: [6, 26], home: 'hollow', size: 4, still: true },
-  { id: 'b10', at: [16, 35], home: 'lock', size: 4, still: true }, // never on the road: Tansy Marrow's smugglers, met at the lock-house's far door (lockhouse.js)
+  { id: 'b10', at: [16, 35], home: 'lock', size: 4, still: true }, // never on the road: Bryony Marrow's smugglers, met at the lock-house's far door (lockhouse.js)
   { id: 'b9', at: [24, 35], home: 'coast', size: 4, still: true }, // Act II: Corlis's old company on the strand road, hired by Bain (morna.js), once the Folk are west // Act II: the Ashen outriders on the old forest road (hollowfolk.js), once the company has left home
   { id: 'b11', at: [53, 22], home: 'avel', size: 4, still: true },
   { id: 'b12', at: [47, 18], home: 'exile', size: 3, still: true }, // Act II: bounty men on the river road with the Chancellor's bill for Thale (exile.js), once the ferry is a lead // Act II: the Avel road's guides, hired by the Ashen Hand (charter.js), once the harbour chain is up

@@ -2342,3 +2342,49 @@ All twenty were adapted to game lines of one page each (≤115 characters). Each
 - The Hollow Ring: its hand-over after the Hollowwood battle wasn't logged either.
 
 Garran's plume and Ansel's stole are promotions. Story gaps (Dunmore's payoff, the Regent, the Ashen Hand's tie to Morvane, Seraphine's screen time) are not slips, and the narrative stays frozen.
+
+**Second blind read (Dec 10), on the fixed text.** Three new readers. In the scene set, the new scenes now average 11.7 of 15 against 10.7 for the old ones (a different reader, so compare within the round). This time the umbrella and the gardener each had a context note.
+- **Up:** the umbrella (6→12), the gardener (9→12) and Thursdays (7→12).
+- **Still weakest:** Morvane's intro (6), the pedlar (8) and the blankets (9).
+- **Fixes that held:** nobody flagged the exile letter, the farewell or the tally post.
+- **The snares:** cut to one line, they are now "undecodable" and "set up and dropped". Cut, or rethink.
+- **A regression I caused:** the Nan fix left "She was told that by her." with nothing to call back to. Fixed: "Hessa had told her she was too old for the capital. She had been going anyway."
+- **Still flagged:** name collisions (Tansy/Tamsin, Garran/Garrow, Dav Rook/Rook, Oswy/Oswin, Pell/Penn, two Cobbs: the miller and the exile's shepherd); Morvane's intro as "a different hand"; Garran naming his own motive to Thale; Ansel's aphorisms; "Carry it", "WE ARE THE ANSWER… Them", "Children… will never see a fire".
+
+**Acted on after the second read (Dec 10):**
+- **The snares are cut.** The shaft intro ends on Morvane not answering, putting his coat back on, and the light starting across the floor.
+- **Morvane's opening, reworked plainer.**
+  - Kept: the coat, the letters, "I receive their dead. A letter for each house. Every morning.", "What happens to them now?" and "rooms where nobody is hungry".
+  - The rite's mechanism is said plainly: tonight the seat asks everyone at once, and they are frightened. "I heard Avel answer frightened." So ask through one of you, and ask something small.
+  - "That is the mercy of it" became "They are too tired."
+  - His "What would you have done?" is dropped: it repeated Wren's question in the blankets scene.
+- **The blankets, reworked.** Maud and Wren carry blankets from Maud's mother's to the Pasks'. "I don't know, Wren" now comes only once. Wren's fear is concrete ("Dav won't look at me"), and so is Maud's answer ("He will at the thaw. He'll want someone to tell him where the hawthorn is").
+- **Renames.** The exile's shepherd Cobb is now Amos, so Cobb Hesketh the miller is the only Cobb. Corlis's old captain is Hew Lasker, and the bounty man is Sim Bracken, so no Garrow sits beside Garran.
+
+**Third blind read (Dec 10), on the reworked scenes.** Three new readers on the same anthology (seed 7) and transcripts.
+- **Up:** the blankets (9→13, the strongest change of the pass).
+- **Holding at the top:** the clasp, Thale's evening and Tansy.
+- **Morvane's intro, still lowest in the anthology (6).** It is still read there as "a different hand", lore-heavy and aphoristic. Read in place in the transcripts, though, the coat staging "reads well and is restrained", and "What happens to them now?" lands. Left as it is until a fix is chosen; the anthology strips the light and the stair around it.
+- **Still flagged:** name pairs (Tamsin/Tansy, Merrin/Mirren, Oswy/Oswin, Dav Rook/Rook, Pell/Penn); Corlis's "Break them…" sounds authorial; the "forty-one" motif recurs; "something small asleep under his cloak" sits oddly with Wren being five; joy thins in Acts II–III; Seraphine has no middle.
+- **A real bug the read found.** Reader B saw the company take the sceptre from Bain's vault, yet Morvane say "The sceptre… I found myself". The Cassiel chapter's sceptre reward was only ever in the text: no code read `rewards`, so the sceptre never reached the packs. That meant it never counted for the shaft light either. Fixed:
+  - the Cassiel win now stows the sceptre (game.js);
+  - the regalia can't be sold to Hob (shop.js `canSell`; test in scenes.test.mjs).
+  - In three campaigns, two bring all three regalia to the seat. The third (peaceful, order b) never fought Hollowwood, so Morvane rightly names only the ring.
+
+**Acted on after the third read (Dec 10):**
+- **Morvane's opening, reworked again** (rules/campaign.js, the shaft intro).
+  - The aphorisms are cut: "rooms where nobody is hungry" and "one generation in which nothing burns".
+  - How the seat asks is left to the battle goal and to Seraphine's talk with him.
+  - The letters are now concrete: he reads the top one at arm's length, having left his spectacles upstairs: "Sir. My husband went with the levy to the fords. Please tell me who I ask about him." Then: "I answer them myself. I have never once found the words."
+  - Kept: "What happens to them now?" / "Wren has no answer ready."
+  - New close: "They won't. They're too tired. ...So am I." / "And when they're rested?" He puts the letter back, and his coat back on.
+- **Name pairs renamed.** The minor name of each pair changed, display text only; ids such as `tansy` and `oswy` are kept.
+  - Tansy Marrow → Bryony Marrow. She is a recruit, and recruit names are save keys, so `loadSave` rewrites the old name.
+  - Mirren Fane → Agnet Fane.
+  - Oswy Thatch → Ned Thatch.
+  - Dav Rook → Dav Coldwell.
+  - Guardsman Pell → Guardsman Kester.
+  - Applied in the code, tests, tools, HISTORY.md and STORY.md. Review logs keep the old names as a record.
+- **Corlis, plainer.** Both "can't be asked" aphorisms are gone.
+  - At the council: "Break them. Crown, sceptre, ring. Then nobody sits in that chair, and nobody has to."
+  - In the Unasked ending: "Hand me the hammer. Twelve years I've wanted to hit something that deserved it."

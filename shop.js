@@ -33,7 +33,7 @@ const HOB_ON_VANTRY = [['Hob Pellam', "Greywater, is it. Vantry pays his garriso
   ['Hob Pellam', "Draw them off him and they're just tired men in the rain. That's not advice. Advice costs extra."]];
 export const priceOf = (id) => (WARES.find((w) => w.id === id) || {}).price || 300;
 export const sellPrice = (id) => Math.floor(priceOf(id) / 2);
-export const canSell = (it) => !UNIQUE.has(it.id) && !KIT[it.id];
+export const canSell = (it) => !UNIQUE.has(it.id) && !KIT[it.id] && !(E.ITEMS[it.id] || {}).regalia; // the regalia are not Hob's to buy
 
 export class Shop {
   /** save: the march; stage: how far the march has come (march.js stageOf); members(): the company; done(): leave */

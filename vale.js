@@ -7,7 +7,7 @@
 //   parley  wound her, then reach her with Wren through her guard: she stands her army down, and comes to talk
 //   fell    strike her down: her guard carries her off alive, and an officer brings her words
 // After the battle, at the fallen head of Crownfall, the sisters meet (or don't), and Garran learns who carried the
-// other child out of Saltmere. Canon: a Veyrian woman who had served at the Avarran court (here, Mirren Fane); the
+// other child out of Saltmere. Canon: a Veyrian woman who had served at the Avarran court (here, Agnet Fane); the
 // childless king of Veyr raised her; Morvane always knew what she was.
 
 export const VALE = {
@@ -95,8 +95,8 @@ export const VALE = {
       ['seraphine', "What does a march eat in the winter? Nobody in Veyr could tell me."],
       ['wren', 'Oats. Whatever the snares bring. I could show you a snare. It takes a morning.'],
       ['seraphine', "I've never had a morning."],
-      ['seraphine', "The woman who carried me to Veyr was named Mirren Fane. She had been our mother's lady at your court. She died when I was nine. She never told me there were two of us."],
-      ['garran', "(from the dark) ...Mirren Fane. I saw her on the back stair that night with something wrapped in a cloak. I thought she'd taken the silver. I let her go."],
+      ['seraphine', "The woman who carried me to Veyr was named Agnet Fane. She had been our mother's lady at your court. She died when I was nine. She never told me there were two of us."],
+      ['garran', "(from the dark) ...Agnet Fane. I saw her on the back stair that night with something wrapped in a cloak. I thought she'd taken the silver. I let her go."],
       ['seraphine', 'Then you let me go. Thank you, Sir Garran.'],
       ['wren', 'What does your Chancellor want with you?'],
       ['seraphine', "Morvane has always known what I am. He told me when I was twelve: a princess with two kingdoms' blood is a door that opens both ways. He wants me in the Throne when the Star stands over it."],
@@ -106,9 +106,9 @@ export const VALE = {
     ],
     held: [
       [null, 'That night a Veyrian rider leaves a letter on the stone at the head of Crownfall.'],
-      ['tamsin', '(reading) "The woman who carried me to Veyr was Mirren Fane, our mother\'s lady. She never told me there were two of us. My father\'s Chancellor did. He wants me in the Throne Below when the Star is over it."'],
+      ['tamsin', '(reading) "The woman who carried me to Veyr was Agnet Fane, our mother\'s lady. She never told me there were two of us. My father\'s Chancellor did. He wants me in the Throne Below when the Star is over it."'],
       ['tamsin', '"Find the regalia before he does, sister. Or before I must. S."'],
-      ['garran', '...Mirren Fane. I saw her on the back stair that night with something wrapped in a cloak over her shoulder. I thought it was the silver.'],
+      ['garran', '...Agnet Fane. I saw her on the back stair that night with something wrapped in a cloak over her shoulder. I thought it was the silver.'],
       ['wren', 'It was the rest of the family silver, Garran.'],
     ],
     fell: [
@@ -117,8 +117,8 @@ export const VALE = {
       ['garran', "You didn't know."],
       ['wren', 'I knew. Tamsin showed me her hand before it started.'],
       [null, 'A Veyrian officer comes up the valley road under a white cloth, alone.'],
-      [null, '"The princess lives. She says: well struck. She says the woman who carried her to Veyr was Mirren Fane, your mother\'s lady. And she says: find the regalia before the Chancellor does. Or before she must."'],
-      ['garran', "...Mirren Fane. I saw her on the back stair that night with something wrapped in a cloak. I thought she'd taken the silver."],
+      [null, '"The princess lives. She says: well struck. She says the woman who carried her to Veyr was Agnet Fane, your mother\'s lady. And she says: find the regalia before the Chancellor does. Or before she must."'],
+      ['garran', "...Agnet Fane. I saw her on the back stair that night with something wrapped in a cloak. I thought she'd taken the silver."],
       ['wren', "Next time I'll talk first, Garran. Whatever it costs."],
     ],
   },

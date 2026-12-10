@@ -48,7 +48,7 @@ test('Ysolde and Corlis: unresolved, and much later, a watch taken', () => {
   assert.ok(!talk(sv, 'ysolde-watch'));
   sv.talks['ysolde-corlis'] = 1; sv.flags.exile = 1;
   const w = check(talk(sv, 'ysolde-watch').lines);
-  assert.ok(!w.some(([, l]) => /Garrow|sorry/i.test(l)), 'nobody apologises');
+  assert.ok(!w.some(([, l]) => /Lasker|sorry/i.test(l)), 'nobody apologises');
   check(talk(camp({ joined: { Rook: 1 } }), 'rook-stone').lines);
 });
 
@@ -126,11 +126,17 @@ test('the sixth bowl, and Maud says leave it', () => {
   assert.ok(check(laid.lines(room(camp(), ['wren', 'maud']))).some(([, l]) => l === 'Leave it.'));
 });
 
-test("Morvane's argument at the floor of the shaft: he wins a part of it; the snares answer; no 'father'", () => {
+test("Morvane's argument at the floor of the shaft: he wins a part of it, and puts his coat back on", () => {
   const ch = CHAPTERS.find((c) => c.id === 'shaft');
   const d = SH.dress(ch, { flags: { hollowway: 1, harbour: 1 }, found: {}, joined: {}, roster: {}, bands: {}, leverage: {}, record: {}, packs: [] });
   check(d.intro);
-  const i = d.intro.findIndex(([, l]) => /check my snares/.test(l));
-  assert.ok(i > 0 && /starts across the floor/.test(d.intro[d.intro.length - 1][1]), 'the light moves last');
+  assert.ok(!d.intro.some(([, l]) => /snares/.test(l)), 'the snares were cut after the blind reads');
+  assert.ok(/starts across the floor/.test(d.intro[d.intro.length - 1][1]), 'the light moves last');
   assert.ok(d.intro.some(([, l]) => l === 'What happens to them now?'));
+});
+
+test('the regalia are not Hob\'s to buy: no crown, sceptre or ring can be sold (third blind read)', async () => {
+  window.HM.P = window.HM.P || {};
+  const { canSell } = await import('../shop.js');
+  for (const id of ['crown', 'sceptre', 'ring']) assert.equal(canSell({ id }), false, id);
 });

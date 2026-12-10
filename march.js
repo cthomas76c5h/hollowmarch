@@ -54,19 +54,22 @@ const PLACES = {
     if (s === 2) return [
       [null, 'Hollowmarch. Word has come up the road ahead of the company: Greywater has fallen, and Hollowmarch did it.'],
       [null, "While the company was away, raiders came down the north lane. The march held, but the Pasks' barn burned to the ground."],
-      ['Dav Rook', 'You said the north lane would keep, Wren. You took the last of the spears down the Greywater road.'],
+      ['Dav Coldwell', 'You said the north lane would keep, Wren. You took the last of the spears down the Greywater road.'],
       ['wren', 'I said it would keep.'],
-      [null, 'Dav Rook nods, and goes back to helping the Pasks. He does not say anything else, which is worse.'],
+      [null, 'Dav Coldwell nods, and goes back to helping the Pasks. He does not say anything else, which is worse.'],
       // the fifteen scenes 6: wrong without being incompetent, and Maud has blankets to carry
       ...(w.has('maud') ? [
+        [null, "Maud is carrying blankets from her mother's to the Pasks'. Wren takes half of them without being asked."],
         ['wren', 'I thought we had enough time.'],
         ['maud', "We didn't."],
         ['wren', 'I was trying to save both.'],
         ['maud', 'I know.'],
         ['wren', 'What would you have done?'],
         ['maud', "I don't know, Wren."],
-        ['wren', 'Everyone keeps asking me what to do. What if they stop following me?'],
-        ['maud', 'Not tonight they won\'t. Tonight the Pasks need blankets. Here. Take an end.'],
+        [null, "They walk on. The blankets smell of Maud's mother's cupboard."],
+        ['wren', "Dav won't look at me."],
+        ['maud', "He will at the thaw. He'll want someone to tell him where the hawthorn is."],
+        ['maud', "Keep them out of the mud. They're the good ones."],
       ] : []),
       ...news,
       ['corlis', "Old Nan won't sell me eggs; she remembers my face from the mill. She gave me them instead. She says that's different."],
@@ -84,11 +87,11 @@ const PLACES = {
       })[flags.crownfallHow] || null,
       // scene 78: the hearing again, and nothing about her mother can settle it (DIRECTION.md, the eighth pass)
       [null, "Under the wisteria, one last hearing. Ellin Fenwick's boy Jem, sixteen, wants to march with the company. Ellin says no."],
-      [null, '"You\'re the queen now, they say," says Dav Rook. "Say which, and it\'s said."'],
+      [null, '"You\'re the queen now, they say," says Dav Coldwell. "Say which, and it\'s said."'],
       ['wren', "If I say it because of my mother, it holds till I'm out of sight. Jem. Who keeps the watch on the fords when we've gone?"],
       [null, `Jem looks at the ring. Nobody answers. ${['Maud Fenner', 'Tobin the Drover'].filter((n) => !gone.has(n)).map((n) => `${n.split(' ')[0]} is going. `).join('')}The goat is going.`],
       ['wren', 'Then you keep it this winter. At the thaw, if you still want the road, your mother walks you to the gate. Does the green agree?'],
-      [null, "Hands go up round the ring. Dav Rook's goes up first. Ellin's goes up last, and slowest, and stays up."],
+      [null, "Hands go up round the ring. Dav Coldwell's goes up first. Ellin's goes up last, and slowest, and stays up."],
       // the rest of the night is walked, not told: goodbyes on the green, and the leaving chosen at the gate (rooms.js FAREWELL)
       [null, 'The ring breaks up into a supper. People have come up the road for it who were never asked.'],
     ];

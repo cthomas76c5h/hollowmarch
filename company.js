@@ -248,7 +248,7 @@ const BATTLE = [
   ] },
   { id: 'hew', pri: 9, major: true, after: true, when: (c) => c.chron.firsts.corlisFellPennant && c.w.has('corlis'), lines: () => [
     [null, 'After the fight. Corlis is standing over one of the Pennant dead.'],
-    ['corlis', 'Hew Garrow. He taught me to throw an axe.'],
+    ['corlis', 'Hew Lasker. He taught me to throw an axe.'],
     ['wren', "You didn't have to fight him."],
     ['corlis', "He didn't have to be here. We both chose. I chose later, that's all."],
     ['maud', "I'll help you bury him."],
@@ -395,11 +395,11 @@ const VALE_TALK = [
   { id: 'odile', pri: 10, major: true, when: (c) => c.s >= 3, lines: () => [
     [null, 'Camp, the last night on the vale road. Wren is asleep. Garran is not.'],
     ['garran', "Twelve years I thought I'd carried the only one out. I was proud of it, Brother. God help me, I was proud."],
-    ['ansel', 'You carried the one you could carry. Mirren Fane carried the other.'],
+    ['ansel', 'You carried the one you could carry. Agnet Fane carried the other.'],
     ['garran', 'I watched her go down the back stair and let her.'],
     ['ansel', "And because you let her, there are two of them. Neither of you was wrong that night, Garran. You were both just busy."],
   ] },
-  // on the road straight after Crownfall, not at camp: the one camp before the act ends belongs to Mirren Fane
+  // on the road straight after Crownfall, not at camp: the one camp before the act ends belongs to Agnet Fane
   { id: 'folds', pri: 10, major: true, after: true, when: (c) => c.s >= 3 && c.flags.riders, lines: () => RIDERS.own },
   { id: 'veyr', pri: 8, when: (c) => c.s >= 3, lines: (c) => [
     [null, 'Camp. Everyone has an opinion about the princess of Veyr, and tonight they are all being said at once.'],

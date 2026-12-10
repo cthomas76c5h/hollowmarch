@@ -740,8 +740,8 @@ const HONOURS = {
   'Maud Fenner': [null, 'The children have made Maud a gold feather out of a goose quill and egg-yolk. She wears it all afternoon, and tells anyone who asks that it is regulation.'],
   Wren: [null, "Tobin calls Wren captain, never to her face and always just loudly enough that she'll hear."],
   'Brother Ansel': [null, 'Somebody has left a basket of peas on the hall steps under Brother Ansel\'s new stole, as an offering, or a hint.'],
-  Corlis: [null, 'Dav Rook shakes Corlis by the hand at the gate, in front of everybody, and holds on a moment longer than he has to.'],
-  'Tamsin Hale': [null, 'Oswy Thatch asks Tamsin to read the whole tally post aloud, for the record. It takes an hour. Nobody leaves.'],
+  Corlis: [null, 'Dav Coldwell shakes Corlis by the hand at the gate, in front of everybody, and holds on a moment longer than he has to.'],
+  'Tamsin Hale': [null, 'Ned Thatch asks Tamsin to read the whole tally post aloud, for the record. It takes an hour. Nobody leaves.'],
 };
 const honour = (c) => {
   const fd = c.found, out = []; fd.honoured = fd.honoured || {};
@@ -830,7 +830,7 @@ const THE_HEARING = (c) => [
   ['Hessa Mott', "The flood shifted the stone between Rook's strip and Fenwick's. Dav says by the hawthorn, Ellin by the ditch. Wren, you run snares on that hedge?"],
   ['wren', "By the hawthorn. But the flood moved Ellin's ditch too, and she ploughed to it in good faith."],
   ['Hessa Mott', "Then the stone goes back to the hawthorn, and Dav gives Ellin a day's ploughing. Does the green agree?"],
-  [null, "Hands go up round the ring. Dav Rook's goes up last, and highest."],
+  [null, "Hands go up round the ring. Dav Coldwell's goes up last, and highest."],
   [null, 'The bell on the green starts ringing. Tobin the Drover comes up the lane at a run, his goat behind him.'],
   ['Tobin the Drover', "Smoke at the Twin Fords! The mill's burning, and there's grey rags on the near bank!"],
   ['Hessa Mott', 'Wren. Take who will go.'],
@@ -851,7 +851,7 @@ const HOLLOW = {
       [null, 'Hearing day. The households are coming up to the green, the way they do whenever two of them can\'t agree and won\'t fight about it.'],
       ['maud', "Wren. Noon, under the wisteria. You said you'd speak for the hedge."],
       ['wren', "I said I'd tell them where the stone stood. That isn't speaking. That's remembering."],
-      ['maud', "Round here it's the same thing. Go and find the elders before Dav Rook finds you first."],
+      ['maud', "Round here it's the same thing. Go and find the elders before Dav Coldwell finds you first."],
     ];
     const out = [...(c.before || [])], m = c.place && c.place();
     if (m && !c.save.seen[`hollowmarch@${m.key}`]) { c.save.seen[`hollowmarch@${m.key}`] = 1; out.push(...m.lines); }
@@ -865,18 +865,18 @@ const HOLLOW = {
     { id: 'hessa', name: 'Hessa Mott', npc: true, at: [11, 9], ends: before, draw: villager('mender', ELDER), lines: (c) => (before(c) ? THE_HEARING(c) : [
       [null, c.s >= 3 ? `"Go on, then," says Hessa Mott. "We'll hold a hearing about it while you're gone. You won't be asked to speak."` : c.s >= 2 ? '"Every household sent somebody up the road behind you," says Hessa Mott. "Nobody told them to. We\'d have had to hold a hearing about it."' : '"You were sent," says Hessa Mott, "and you came back. That is most of what we ask of anybody."'],
     ]), after: (c, I) => { if (before(c)) { c.found.hearing = 1; I.repaint(); I.leave(); } } },
-    { id: 'oswy', name: 'Oswy Thatch', npc: true, at: [14, 9], flip: true, draw: villager('warden', ELDER), lines: (c) => (before(c) ? [
-      [null, '"We\'re only elders because we\'re old," says Oswy Thatch. "Hessa hears it. I make sure everybody\'s been heard. Talk to her when you\'re ready."'],
+    { id: 'oswy', name: 'Ned Thatch', npc: true, at: [14, 9], flip: true, draw: villager('warden', ELDER), lines: (c) => (before(c) ? [
+      [null, '"We\'re only elders because we\'re old," says Ned Thatch. "Hessa hears it. I make sure everybody\'s been heard. Talk to her when you\'re ready."'],
     ] : c.s >= 2 && c.fate('b4') === 'joined' ? [
-      [null, '"Tolley\'s men want to know who pays them," says Oswy Thatch. "I told them the same as everyone. Whoever asked them to stay."'],
+      [null, '"Tolley\'s men want to know who pays them," says Ned Thatch. "I told them the same as everyone. Whoever asked them to stay."'],
     ] : c.s >= 2 ? [
-      [null, '"Vantry\'s old reeve came up the road while you were gone," says Oswy Thatch. "No levy. He wanted to know if Hollowmarch needed a reeve. We said we\'d hold a hearing about it. He\'s still waiting."'],
+      [null, '"Vantry\'s old reeve came up the road while you were gone," says Ned Thatch. "No levy. He wanted to know if Hollowmarch needed a reeve. We said we\'d hold a hearing about it. He\'s still waiting."'],
     ] : [
-      [null, '"Lord Vantry\'s reeve was here while you were gone," says Oswy Thatch. "Wanted his levy. We notched him and gave him dinner. He went away confused, which is the best kind of went away."'],
+      [null, '"Lord Vantry\'s reeve was here while you were gone," says Ned Thatch. "Wanted his levy. We notched him and gave him dinner. He went away confused, which is the best kind of went away."'],
     ]) },
-    { id: 'dav', name: 'Dav Rook', npc: true, at: [10, 10], draw: villager('duelist', HOMESPUN), lines: (c) => (before(c) ? [
-      [null, '"The hawthorn," says Dav Rook. "Tell them the hawthorn, Wren. My father set that stone back after every flood, and his father before him."'],
-    ] : [[null, "Dav Rook is ploughing Ellin Fenwick's furrow for her, very carefully, so that it can never be said it wasn't done properly."]]) },
+    { id: 'dav', name: 'Dav Coldwell', npc: true, at: [10, 10], draw: villager('duelist', HOMESPUN), lines: (c) => (before(c) ? [
+      [null, '"The hawthorn," says Dav Coldwell. "Tell them the hawthorn, Wren. My father set that stone back after every flood, and his father before him."'],
+    ] : [[null, "Dav Coldwell is ploughing Ellin Fenwick's furrow for her, very carefully, so that it can never be said it wasn't done properly."]]) },
     { id: 'ellin', name: 'Ellin Fenwick', npc: true, at: [15, 10], flip: true, draw: villager('archer', HOMESPUN), lines: (c) => (before(c) ? [
       [null, '"I ploughed to the ditch," says Ellin Fenwick. "The ditch is where the ditch is. I didn\'t move it. The river did."'],
       ['wren', 'I know.'],
@@ -916,7 +916,7 @@ const HOLLOW = {
     { id: 'tamsin-home', name: 'Tamsin Hale', npc: true, at: [7, 6], when: home('Tamsin Hale', 2), draw: castAt('tamsin'), lines: (c) => (lastNight(c) ? [
       ['tamsin', "I've copied the whole post. The College will ask me what Hollowmarch is. I'm going to hand them this and watch them try to file it."],
     ] : risen(c, 'Tamsin Hale') ? [
-      [null, "Tamsin's hip-lamp is lit, in broad day. She says it's for reading. Oswy Thatch says it's for being looked at, and that he approves."],
+      [null, "Tamsin's hip-lamp is lit, in broad day. She says it's for reading. Ned Thatch says it's for being looked at, and that he approves."],
     ] : [
       [null, 'Tamsin is copying the tally post into a book, notch by notch, with her tongue between her teeth.'],
       ['tamsin', 'Every notch is a claim, and every claim is somebody\'s lie about who rules here. Nobody in the College has ever had a better source.'],
@@ -991,7 +991,7 @@ const HOLLOW = {
       ['Old Nan Ebbe', "Good. I've buried enough people who went down to the fords. I'd got out of the habit."],
     ] : lastNight(c) ? [
       [null, "Old Nan Ebbe's door is shut, and her shawl is hung on it, the right way round."],
-      [null, 'She went two nights ago, in her chair, between one complaint and the next. She had been telling everyone she was going to the capital with the company. She was told that by her.'],
+      [null, 'She went two nights ago, in her chair, between one complaint and the next. Hessa had told her she was too old for the capital. She had been going anyway.'],
     ] : [
       ['Old Nan Ebbe', "I'm told I'm too old for the next one. I'm told that by Hessa. I'm going anyway."],
     ]) },
@@ -1023,7 +1023,7 @@ const HOLLOW = {
     { id: 'pim', name: 'Pim Asher, the clerk', npc: true, at: [16, 9], when: (c) => c.s >= 2 && c.found.ledgers === 'saved', draw: villager('arcanist', ELDER), lines: (c) => (c.s === 2 ? [
       [null, "Pim Asher, Vantry's clerk, with the Greywater rolls under his arm, reading the tally post with professional disapproval."],
       ['Pim Asher', 'Vantry wrote Hollowmarch down as paid in full. Twice. Once in his own hand, and once in his steward\'s, in different years.'],
-      ['Pim Asher', "I've told Oswy. He's cutting it on the post. He says it's the best line on there."],
+      ['Pim Asher', "I've told Ned. He's cutting it on the post. He says it's the best line on there."],
     ] : [
       ['Pim Asher', "I'm to keep the rolls for Greywater while you're gone. Every name and every coin. I've never been trusted with anything I wasn't told to burn."],
     ]) },
@@ -1064,13 +1064,13 @@ const HOLLOW = {
     { id: 'post', name: 'the tally post', at: [[8, 7]], lines: (c) => [
       [null, "The tally post. Every claim made on Hollowmarch is cut into it, a notch a demand: Odo Brask's crown tax, though Odo has no crown. Lord Vantry's levy, from down the Greywater road. The old royal tithe, last asked for in the year the King died."],
       ['maud', "We pay whoever comes with the most spears, and notch the rest."],
-      ['maud', "Hessa says the notches are so we remember who we owe. Oswy says they're so we remember who we don't."],
+      ['maud', "Hessa says the notches are so we remember who we owe. Ned says they're so we remember who we don't."],
       c.s === 0 ? ['maud', "Odo came for it himself, in the spring. Sat on Hessa's wall eating her plums."] : null,
       c.s === 0 ? ['maud', "Said it wasn't a tax. It was the price of a quiet road, and somebody had to keep it quiet, with no king."] : null,
       c.s === 0 ? ['maud', "...He wasn't wrong about the road."] : null,
       c.found.hearing || c.s >= 1 ? [null, "Under the notches, newest of all and the only one in ink: the stone at the hawthorn, and a day's ploughing owed."] : null,
       c.s >= 1 ? [null, "Somebody has cut a line clean through Odo Brask's notches."] : null,
-      c.s >= 2 && c.found.ledgers === 'saved' ? [null, "Under Lord Vantry's levy, in Oswy's careful hand: PAID IN FULL. TWICE. BY HIS OWN BOOKS."] : null,
+      c.s >= 2 && c.found.ledgers === 'saved' ? [null, "Under Lord Vantry's levy, in Ned's careful hand: PAID IN FULL. TWICE. BY HIS OWN BOOKS."] : null,
     ] },
     { id: 'hall', name: "Lord Aubric's hall", at: [[12, 4], [13, 4]], lines: (c) => [
       [null, "Lord Aubric's hall. He died the winter after the Crown fell, with no son and no will, and his steward sealed the doors with his seal and rode off to find an heir. The steward has not come back either."],

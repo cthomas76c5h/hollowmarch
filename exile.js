@@ -4,7 +4,7 @@
 //   - the way there (clue()): each of the other regions holds one pointer to the upper ferry; two of them put it on the
 //     map as a lead (explore.js LEADS), and the hidden place lets the company in (game.js `inside`)
 //   - the hub (ROOM): the ferry-house at dusk, the evening before; three of its people change the battle (Nell's rope,
-//     Cobb's beacon, the mule), each through a different companion (Rook, Maud, Corlis)
+//     Amos's beacon, the mule), each through a different companion (Rook, Maud, Corlis)
 //   - the optional encounter (BOUNTY, bands.js b12): bounty men with the Chancellor's bill. Garran shames them; Ysolde
 //     names their price; or pay them off, or beat them.
 //   - the battle (rules/campaign.js exile; dress() adds the finds): take the old man west along the bank road
@@ -123,11 +123,11 @@ export const ROOM = {
       ] : [[null, '"I can\'t cut it. Not the only rope there is."']]),
     ]), after: (c) => { if (has(c, 'rook')) c.found.thRope = 1; } },
     { id: 'cobb', name: 'a shepherd', npc: true, at: BEACON, draw: person('archer', HEATH), when: (c) => !done(c), lines: (c) => (c.found.thBeacon ? [
-      [null, '"First light, the wrong way," says Cobb. "Aye. I heard you."'],
+      [null, '"First light, the wrong way," says Amos. "Aye. I heard you."'],
     ] : [
-      [null, 'An old shepherd by the beacon on the hill. "Cobb. There\'s riders on the Crownfall road, paid to wait for my fire."'],
+      [null, 'An old shepherd by the beacon on the hill. "Amos. There\'s riders on the Crownfall road, paid to wait for my fire."'],
       ...(has(c, 'maud') ? [
-        ['maud', 'Cobb. Your sister married a Pask at Wennick. Light it early, and point them at the old fort.'],
+        ['maud', 'Amos. Your sister married a Pask at Wennick. Light it early, and point them at the old fort.'],
         [null, '"A Pask! ...Aye. They\'ll ride for the fort first." (In the battle, the riders come three turns late.)'],
       ] : [[null, '"I\'m paid to light it when the boats come over. Paid, mind."']]),
     ]), after: (c) => { if (has(c, 'maud')) c.found.thBeacon = 1; } },
@@ -157,21 +157,21 @@ export const ROOM = {
 // ---------------------------------------------------------------- the optional encounter: the bounty men (bands.js b12)
 export const BOUNTY = {
   kind: 'sellswords', title: 'the bounty men', size: 3, level: 6,
-  leader: { name: 'Sim Garrow', cls: 'duelist', items: ['sword', 'vulnerary'] }, troops: ['archer', 'reaver'],
+  leader: { name: 'Sim Bracken', cls: 'duelist', items: ['sword', 'vulnerary'] }, troops: ['archer', 'reaver'],
   meet: () => [
     [null, 'On the river road: three men with a printed bill. An old man\'s face on it, and a sum.'],
-    ['Sim Garrow', 'Chancellor\'s paper. Fifty crowns for an old ferryman. Easiest money in the march.'],
+    ['Sim Bracken', 'Chancellor\'s paper. Fifty crowns for an old ferryman. Easiest money in the march.'],
   ],
   options: [
     { label: 'Garran speaks to them', when: (c) => c.w.has('garran'), fate: 'turned', lines: () => [
       ['garran', 'That ferryman was the old king\'s chamberlain. You\'d sell him to the men who burned Avel?'],
-      ['Sim Garrow', '...For fifty crowns? No. Not for fifty.'],
+      ['Sim Bracken', '...For fifty crowns? No. Not for fifty.'],
       [null, 'He tears the bill in four. (In the battle, no bounty men come out of the alders.)']] },
     { label: 'pay them to go home', coin: 150, fate: 'turned', lines: () => [
-      ['Sim Garrow', 'Three times fifty for a walk home. The Chancellor can find his own ferryman.'],
+      ['Sim Bracken', 'Three times fifty for a walk home. The Chancellor can find his own ferryman.'],
       [null, '(In the battle, no bounty men come out of the alders.)']] },
   ],
-  talk: { by: 'Sir Garran Vale', wounded: true, fate: 'turned', lines: [['garran', 'Garrow! That old man stopped a king from burning another city.'], ['Sim Garrow', '...Then keep him. Keep your fifty.']] },
+  talk: { by: 'Sir Garran Vale', wounded: true, fate: 'turned', lines: [['garran', 'Bracken! That old man stopped a king from burning another city.'], ['Sim Bracken', '...Then keep him. Keep your fifty.']] },
   win: 'The bounty men scatter down the river road. (In the battle, no bounty men come out of the alders.)',
   coin: 120,
 };
@@ -179,7 +179,7 @@ const fateOf = (save, id) => ((save.bands || {})[id] || {}).fate || null;
 export const bountyGone = (save) => ['turned', 'beaten', 'hired'].includes(fateOf(save, 'b12'));
 
 // ---------------------------------------------------------------- the battle, with what the ferry gave
-/** the chapter as written, plus the finds (Nell's rope, Cobb's beacon, the mule) and the bounty men dealt with */
+/** the chapter as written, plus the finds (Nell's rope, Amos's beacon, the mule) and the bounty men dealt with */
 export function dress(ch, save) {
   const f = save.found || {}, sc = ch.scenario;
   let reinforce = [...(sc.reinforce || [])], escort = sc.escort, intro = [...ch.intro], goal = ch.goal;

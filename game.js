@@ -58,7 +58,7 @@ import { ROOM as EX_ROOM, BOUNTY, dress as exDress, outcome as exOutcome, meetin
 ROOMS.exile = EX_ROOM;
 PEOPLE.b12 = BOUNTY;
 import { ROOM as LOCK_ROOM, addRumours, ENCOUNTER, LOCKKEEPERS, CREW, lock2Lines, lock2Open, TANSY, STAIR_FIELD } from './lockhouse.js';
-// the first optional adventure (docs/ADVENTURE_REVIEW.md): three leads at home, the lock-house under the cliff, Tansy Marrow
+// the first optional adventure (docs/ADVENTURE_REVIEW.md): three leads at home, the lock-house under the cliff, Bryony Marrow
 ROOMS.lockhouse = LOCK_ROOM;
 addRumours(ROOMS.hollowmarch);
 PEOPLE.b10 = LOCKKEEPERS;
@@ -182,7 +182,7 @@ const save = fresh();
 function loadSave() {
   try {
     const raw = localStorage.getItem(SAVE_KEY); if (!raw) return false;
-    const d = JSON.parse(raw);
+    const d = JSON.parse(raw.replaceAll('Tansy Marrow', 'Bryony Marrow')); // renamed after the third blind read (Tamsin/Tansy); recruit names are save keys
     if (!d || d.v !== SAVE_V || !Array.isArray(d.at) || d.at.length !== 2) return false;
     const f = fresh();
     for (const k of Object.keys(f)) if (d[k] != null && typeof d[k] === typeof f[k]) save[k] = d[k];
@@ -670,7 +670,7 @@ function joryAmbush(before) {
     ['fight', () => startBand({ id: 'b1' }, { intro: [], goal: P.ambush.goal, then: feed })],
   ] });
 }
-// ---------------------------------------------------------------- the lock-house's far door (lockhouse.js): Tansy Marrow
+// ---------------------------------------------------------------- the lock-house's far door (lockhouse.js): Bryony Marrow
 /** the smugglers on the water-stair: show them the wheel, let Maud talk, pay for passage, or fight */
 function lockEncounter() {
   const c = marchCtx(), f = save.found, P = PEOPLE.b10, def = BANDS.find((b) => b.id === 'b10');
@@ -682,11 +682,11 @@ function lockEncounter() {
   };
   const paid = f.lockMet === 'paid';
   // the backdrop is the water-stair itself, not a camp (lockhouse.js STAIR_FIELD)
-  screen = new Landing({ field: STAIR_FIELD, title: ENCOUNTER.title, lines: paid ? [[null, 'Tansy Marrow is on the water-stair again, mending a net. "Back. Did you find a wheel?"']] : ENCOUNTER.meet(c).filter(Boolean), people: () => [], options: () => [
+  screen = new Landing({ field: STAIR_FIELD, title: ENCOUNTER.title, lines: paid ? [[null, 'Bryony Marrow is on the water-stair again, mending a net. "Back. Did you find a wheel?"']] : ENCOUNTER.meet(c).filter(Boolean), people: () => [], options: () => [
     ...(carries('cog') ? [['show her the bronze wheel', () => { save.packs = save.packs.filter((i) => i.id !== 'cog'); joins('wheel', ENCOUNTER.wheel()); }]] : []),
     ...(c.w.has('maud') ? [['Maud talks to her', () => joins('maud', ENCOUNTER.maud())]] : []),
     ...(!paid && (save.coin || 0) >= 40 ? [['pay for passage (40 coin)', () => { save.coin -= 40; f.lockMet = 'paid'; back(ENCOUNTER.paid()); }]] : []),
-    ...(!paid ? [['fight', () => startBand({ id: 'b10' }, { intro: [['wren', 'Nobody drowns. Shields up.']], goal: 'Fell Tansy Marrow, or rout the smugglers. Maud could talk her down, once she is losing. Wren commands: if Wren falls, the company falls back.',
+    ...(!paid ? [['fight', () => startBand({ id: 'b10' }, { intro: [['wren', 'Nobody drowns. Shields up.']], goal: 'Fell Bryony Marrow, or rout the smugglers. Maud could talk her down, once she is losing. Wren commands: if Wren falls, the company falls back.',
       then: (lines) => { const fb = fate('b10'); if (fb === 'joined') { joins('maud', lines); return; } if (fb === 'beaten') { f.lockMet = 'beaten'; back([...ENCOUNTER.beaten(), ...lines]); return; } back(lines); } })]] : []),
     ['go back up the stair', () => back(null)],
   ] });
@@ -776,8 +776,8 @@ function fightChapter(id, fieldId, specs, way = null) {
   if (id === 'crownfall') chapter = vale(chapter);
   if (id === 'hollowwood') chapter = hwDress(chapter, save); // the sluice, the counters' word, the outriders (hollowfolk.js)
   if (id === 'hollowway') chapter = wayDress(chapter, save); // whoever came out of the village walks west with the company
-  if (id === 'greywater' && save.found.lockCrew) chapter.scenario = { ...chapter.scenario, reinforce: [...chapter.scenario.reinforce, CREW] }; // Tansy's smugglers, up the sluice
-  if (id === 'cassiel') chapter = csDress(chapter, save); // coin changed, the watch paid, Pell's word, the Hollowwood's leverage (morna.js)
+  if (id === 'greywater' && save.found.lockCrew) chapter.scenario = { ...chapter.scenario, reinforce: [...chapter.scenario.reinforce, CREW] }; // Bryony's smugglers, up the sluice
+  if (id === 'cassiel') chapter = csDress(chapter, save); // coin changed, the watch paid, Kester's word, the Hollowwood's leverage (morna.js)
   if (id === 'harbour') chapter = chainDress(chapter, save); // the purse, the strongroom and Ysolde, from the vault
   if (id === 'avel') chapter = avDress(chapter, save); // the cistern, the charter table, Wenna's bar, the guides, Bain's ledgers (charter.js)
   if (id === 'shaft') chapter = shDress(chapter, save); // the way unbroken, Morvane's page, Penn's word, the regalia Wren bears (shaft.js)
@@ -785,7 +785,7 @@ function fightChapter(id, fieldId, specs, way = null) {
   if (id === 'genealogist') chapter = ceDress(chapter, save); // the lamps, the water-road, Edric's knots, Avel's shelves (genealogist.js)
   if (id === 'square') chapter = sqDress(chapter, save); // what Act II taught: the water-road, Saltmere, the oath, the founding, Avel (square.js)
   if (id === 'throne') chapter = capDress(chapter, save); // every region's leverage, and the square's finds (capital.js)
-  if (id === 'exile') chapter = exDress(chapter, save); // Nell's rope, Cobb's beacon, the mule, the bounty men (exile.js)
+  if (id === 'exile') chapter = exDress(chapter, save); // Nell's rope, Amos's beacon, the mule, the bounty men (exile.js)
   if (id === 'lamps') chapter = lampsDress(chapter, save); // the accounts carried out, the Inquisitor, from the first night
   chapter.intro = retold(id, chapter.intro); // a battle begun again doesn't tell its whole opening twice
   chapter.intro = [...chapter.intro, ...artCues(save, chapter.blue)]; // the newly promoted say what's changed
@@ -824,7 +824,7 @@ function fightChapter(id, fieldId, specs, way = null) {
     }
     if (who === 'blue' && id === 'cassiel') { // the vault: the strongroom, Ysolde, the purse; then the harbour, the same night
       const cs = csOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [20, 35];
-      const lines = [...csAfter(cs), ...gone, ...chapterShare(id, B, specs)];
+      const lines = [...csAfter(cs), stow(save, 'sceptre'), ...gone, ...chapterShare(id, B, specs)]; // the sceptre was only ever in the text (third blind read)
       writeSave(); screen = interlude(lines, () => startChapter('harbour', 'harbour')); return;
     }
     if (who === 'blue' && id === 'harbour') { // the chain: Ysolde joins if she held it with them; a letter home

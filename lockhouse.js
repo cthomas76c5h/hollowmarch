@@ -4,16 +4,16 @@
 //      the fishermen hear at low tide. Each marks a place on the map (explore.js LEADS); only the map leads here.
 //   2. Discovery (ROOM): a lock-house of the well-city age behind a door in the cliff. Who came matters: Tamsin reads
 //      the gauge, Maud sees the boot-prints, and the Lamplighter's Lantern shows a sealed room with a bronze key in it.
-//   3. Encounter (ENCOUNTER, game.js lockEncounter): Greywater smugglers at the far door, led by Tansy Marrow. Show
+//   3. Encounter (ENCOUNTER, game.js lockEncounter): Greywater smugglers at the far door, led by Bryony Marrow. Show
 //      them the wheel, let Maud talk, pay for passage, or fight (bands.js-style: LOCKKEEPERS).
-//   4. Reward: Tansy joins (recruits.js): the Boathook in battle, and outside it she opens water-gates. Her water-road
+//   4. Reward: Bryony joins (recruits.js): the Boathook in battle, and outside it she opens water-gates. Her water-road
 //      reaches the second lock-house; if her crew were won over before Greywater falls, they come up its sluice.
 //   5. Anticipation: the second lock-house (LOCK2) opens only to the bronze key from the sealed room. Inside: the Tide-Pike.
 import * as K from './paintkit.js';
 
 const HM = window.HM;
 const T = 16;
-export const TANSY = 'Tansy Marrow';
+export const TANSY = 'Bryony Marrow';
 
 /** a person of the march (the militia's cut, recoloured) */
 function person(cls, map) {
@@ -56,16 +56,16 @@ export const PEDLAR = {
 };
 /** the other two leads, given by people already at home */
 const DAV_WHEEL = (c) => [
-  [null, 'Dav Rook\'s boy runs up, wet to the elbows, with a bronze wheel from the river silt.'],
+  [null, 'Dav Coldwell\'s boy runs up, wet to the elbows, with a bronze wheel from the river silt.'],
   c.w.has('tamsin') ? ['tamsin', 'Nobody cuts forty-one teeth on a mill-wheel. Forty-one is somebody counting something.']
     : ['maud', 'Forty-one teeth. Who cuts forty-one of anything?'],
   [null, '(The bronze wheel goes into the packs. Marked on the map: the Please Stones.)'],
 ].filter(Boolean);
 const OSWY_BELL = () => [
-  [null, 'Oswy Thatch: "The fishermen hear a bell at low tide, past the strand, where there isn\'t one. We should hold a hearing."'],
+  [null, 'Ned Thatch: "The fishermen hear a bell at low tide, past the strand, where there isn\'t one. We should hold a hearing."'],
   [null, '(Marked on the map: the shallows past the strand, where the bell is heard.)'],
 ];
-/** put the leads into Hollowmarch's own people (rooms.js): Dav's boy brings the wheel; Oswy has heard about the bell */
+/** put the leads into Hollowmarch's own people (rooms.js): Dav's boy brings the wheel; Ned has heard about the bell */
 export function addRumours(room) {
   if (room.npcs.some((n) => n.id === 'pedlar')) return;
   room.npcs.push(PEDLAR);
@@ -203,27 +203,27 @@ function paintLock(p, c) {
 
 // ---------------------------------------------------------------- 3. the encounter: the smugglers at the far door
 export const ENCOUNTER = {
-  title: 'Tansy Marrow, on the water-stair',
+  title: 'Bryony Marrow, on the water-stair',
   meet: (c) => [
     [null, 'On the water-stair: two boats, a stack of wine cases, and a woman in a sea-green oilskin, holding a boathook.'],
-    ['Tansy Marrow', 'Tansy Marrow. Nobody comes down the cliff stair. So you\'re lost, or somebody sold you a map.'],
+    ['Bryony Marrow', 'Bryony Marrow. Nobody comes down the cliff stair. So you\'re lost, or somebody sold you a map.'],
     ['wren', 'Both.'],
-    c.w.has('maud') ? ['maud', '...Tansy Marrow, from the sluice-house? Last I heard you were keeping the water.'] : null,
-    c.w.has('maud') ? ['Tansy Marrow', 'Still am. Vantry taxes the coast road. Nobody taxes the water.'] : null,
+    c.w.has('maud') ? ['maud', '...Bryony Marrow, from the sluice-house? Last I heard you were keeping the water.'] : null,
+    c.w.has('maud') ? ['Bryony Marrow', 'Still am. Vantry taxes the coast road. Nobody taxes the water.'] : null,
   ],
   /** what each answer says; game.js does what it does */
   wheel: () => [
-    [null, 'Tansy Marrow takes the bronze wheel in both hands, counts its teeth, and sits down in the boat.'],
-    ['Tansy Marrow', 'Forty-one. The Greywater sluice lost this in a flood sixty years ago. I\'ll put it back. Then I\'m coming with you.'],
+    [null, 'Bryony Marrow takes the bronze wheel in both hands, counts its teeth, and sits down in the boat.'],
+    ['Bryony Marrow', 'Forty-one. The Greywater sluice lost this in a flood sixty years ago. I\'ll put it back. Then I\'m coming with you.'],
   ],
   maud: () => [
-    ['maud', 'Tansy. Vantry\'s going to lose Greywater, and your water-road with it. Come and be useful.'],
-    ['Tansy Marrow', '...Worst recruiting speech I\'ve ever heard. All right. The boys can row the wine home.'],
+    ['maud', 'Bryony. Vantry\'s going to lose Greywater, and your water-road with it. Come and be useful.'],
+    ['Bryony Marrow', '...Worst recruiting speech I\'ve ever heard. All right. The boys can row the wine home.'],
   ],
   paid: () => [
-    ['Tansy Marrow', 'Passage is passage. Through the cave and out on the strand. Don\'t tell anyone about the stair.'],
+    ['Bryony Marrow', 'Passage is passage. Through the cave and out on the strand. Don\'t tell anyone about the stair.'],
     [null, 'She takes the coin, and looks at the company for a while longer than she needs to.'],
-    ['Tansy Marrow', 'If you ever find a wheel with forty-one teeth, come back. I\'ll be here. I\'m always here.'],
+    ['Bryony Marrow', 'If you ever find a wheel with forty-one teeth, come back. I\'ll be here. I\'m always here.'],
   ],
   beaten: () => [
     [null, 'The smugglers scatter into the sea-caves with what they can carry, and the boats go out on the turn of the tide.'],
@@ -239,13 +239,13 @@ export const LOCKKEEPERS = {
   kind: 'smugglers', title: 'Greywater smugglers', size: 4, level: 2, look: 'militia',
   leader: { name: TANSY, cls: 'warden', items: ['boathook', 'javelin'] }, troops: ['duelist', 'archer', 'reaver'],
   meet: () => [], options: [],
-  talk: { by: 'Maud Fenner', wounded: true, fate: 'joined', lines: [['maud', 'Tansy! Stop it. You\'re going to lose to a girl with a stick and a knight with a bad knee.'], ['Tansy Marrow', '...Fine. FINE. Boys, boats. I\'m going with these idiots.']] },
+  talk: { by: 'Maud Fenner', wounded: true, fate: 'joined', lines: [['maud', 'Bryony! Stop it. You\'re going to lose to a girl with a stick and a knight with a bad knee.'], ['Bryony Marrow', '...Fine. FINE. Boys, boats. I\'m going with these idiots.']] },
   win: 'The smugglers break for their boats.',
-  joinedLine: 'The smugglers put up their blades and load the wine back into the boats, complaining. Tansy Marrow wades out towards the company.',
+  joinedLine: 'The smugglers put up their blades and load the wine back into the boats, complaining. Bryony Marrow wades out towards the company.',
   coin: 120,
 };
 /** her crew, if they were won over before Greywater: up through Vantry's own sluice, on the second turn */
-export const CREW = { turn: 2, side: 'blue', at: [17, 8], tag: 'lockcrew', note: 'Tansy Marrow\'s smugglers come up out of the sluice-mouth in a boat, on the company\'s side!', units: [
+export const CREW = { turn: 2, side: 'blue', at: [17, 8], tag: 'lockcrew', note: 'Bryony Marrow\'s smugglers come up out of the sluice-mouth in a boat, on the company\'s side!', units: [
   { cls: 'duelist', name: 'Smuggler', look: 'militia', guest: true, level: 3, items: ['sword', 'vulnerary'] },
   { cls: 'archer', name: 'Smuggler archer', look: 'militia', guest: true, level: 3, items: ['bow'] }] };
 
@@ -254,8 +254,8 @@ export function lock2Lines(c) {
   const key = carries(c, 'tidekey') || c.found.lock2Open;
   if (c.found.lock2Open) return [[null, 'The second lock-house. Its door stands open on an empty room, and the sea comes and goes under the floor.']];
   return [
-    [null, 'A causeway under the shallows that only Tansy can find. At its end, a windowless house of blue stone.'],
-    ['Tansy Marrow', 'The second lock. A keyhole like a wave, and never a key.'],
+    [null, 'A causeway under the shallows that only Bryony can find. At its end, a windowless house of blue stone.'],
+    ['Bryony Marrow', 'The second lock. A keyhole like a wave, and never a key.'],
     ...(key ? [
       [null, 'The key turns. Inside: a hooked pike, and a plate: FOR WHOEVER KEEPS IT TURNING.'],
       [null, '(The Tide-Pike goes into the packs: it reaches two tiles, and drags whoever it bites across a ditch or a moat.)'],

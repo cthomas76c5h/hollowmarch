@@ -45,7 +45,7 @@ for _p in ('hca', 'hac', 'cha', 'cah', 'ahc', 'ach'): ORDERS[_p] = [_R[k] for k 
 
 
 # Lock-Keeper's Key (lockhouse.js, docs/ADVENTURE_REVIEW.md), taken by a player who follows the rumours: buy the pedlar's
-# map in Hollowmarch, go down the cliff stair at the strand (16,35), meet Tansy on the water-stair (the wheel, else Maud),
+# map in Hollowmarch, go down the cliff stair at the strand (16,35), meet Bryony on the water-stair (the wheel, else Maud),
 # then out along the water-road to the second lock (27,38). Played before Greywater, so her crew come to the sluice.
 # Opt in with --adventure (playthrough.py, campaign.py); the plain ROUTE stays the baseline.
 ADVENTURE_PREF = ['buy the map', 'go down the cliff stair', 'show her the bronze wheel', 'Maud talks to her']

@@ -69,10 +69,7 @@ export function dress(ch, save) {
   const blue = ch.blue.map((sp) => (sp.name === SERA ? levelTo(sp, foeLevel - 1) : sp.name === 'Wren' && packed.length ? { ...sp, bears: packed } : sp));
   if (packed.length) { const names = packed.map((id) => `the ${id}`), list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
     intro.push([null, `Wren carries ${list}. In the light ${names.length > 1 ? 'they hum' : 'it hums'}.`]); }
-  // the snares (docs/PROSE_DRAFTS.md V): Garran's name here, never "father" before the spring (endings.js)
-  intro.push(['wren', 'Garran made me check my snares. Every morning, even in the rain, even when I knew they were empty.'],
-    [null, 'She looks at the people in stone round the well.'],
-    [null, 'The Star\'s light touches the foot of the stair, and starts across the floor.']);
+  intro.push([null, 'The Star\'s light touches the foot of the stair, and starts across the floor.']);
   return { ...ch, map, foeLevel, red, blue, intro, goal, scenario };
 }
 

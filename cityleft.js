@@ -6,7 +6,7 @@
 //   - houses: the table still laid, the fire raked flat (meant to come back); a child's chalk ring round a well
 //   - the lintels: every name over every door cut out, neatly (record `namesgone`)
 //   - the mason's yard: chisels worn to stubs, the same pale stone as the figures (record `stonechisel`)
-//   - the figures round the shaft, every one with its back to it (record `facingout`; Garran, if he knows Pell's custom)
+//   - the figures round the shaft, every one with its back to it (record `facingout`; Garran, if he knows Kester's custom)
 //   - the quay: empty boat-rings, and a knotted cord on the last ring (record `firstcord`; Rook reads it as a count)
 //   - the Chancellor's expedition went through ahead: one figure knocked down, white-coat boot prints going east
 //   - a lamp in the square, burning, its wick trimmed (the answerer strand: evidence only, never explained)
@@ -173,7 +173,7 @@ export const ROOM = {
     { id: 'ring', name: 'the figures round the shaft', at: RING, lines: (c) => [
       [null, 'Stone figures round the capped shaft: a woman with a basket, an old man, a boy holding a hand.'],
       [null, 'Every one of them stands with its back to the shaft.'],
-      ...(c.w.has('garran') && (c.save.record || {}).backtodoor ? [['garran', 'Backs to a door. Pell said it at Cassiel: you never face what you\'re keeping.']] : []),
+      ...(c.w.has('garran') && (c.save.record || {}).backtodoor ? [['garran', 'Backs to a door. Kester said it at Cassiel: you never face what you\'re keeping.']] : []),
       ...rec(c, 'facingout'),
     ] },
     { id: 'lamp', name: 'a lamp', at: tiles('L'), lines: (c) => [ // the answerer strand: evidence only, never explained

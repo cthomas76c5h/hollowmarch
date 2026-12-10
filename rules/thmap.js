@@ -27,6 +27,6 @@ export const KEEP = { blue: [0, 5], red: [18, 6] };
 export const HOUSE = [17, 5]; // where Thale starts: his own door
 export const EXIT = [[0, 4], [0, 5], [0, 6]]; // the bank road west, toward Crownfall
 export const LANDING = [11, 2]; // where the Ashen Hand's ferry-loads come over (the rope, a find in the hub)
-export const BEACON = [10, 7]; // the beacon on the hill (old Cobb, a find in the hub)
+export const BEACON = [10, 7]; // the beacon on the hill (old Amos, a find in the hub)
 export const BYRE = [16, 6]; // Thale's mule (a find in the hub)
 export const PATH = [17, 9]; // the mountain path the hunters come down
