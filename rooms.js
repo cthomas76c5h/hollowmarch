@@ -820,7 +820,6 @@ const FAREWELL = (c) => [
     ['wren', "The regalia, Morvane, my sister: they all end up under the capital. So we go and stand there."],
     ['garran', "...That isn't what he told me to do."],
     ['wren', "No. It's what you carried me out for."],
-    [null, 'She nearly says another word to him then. She says "Garran" instead. He hears both.'],
   ]),
   [null, 'Hessa Mott locks the gate behind them. When the company is out of sight, she goes back and leaves it on the latch.'],
   [null, 'End of Act I.'],
@@ -940,16 +939,16 @@ const HOLLOW = {
       ['Kit Sallow', 'Nice village. Nobody locks anything. I find that very relaxing, and slightly insulting.'],
     ]) },
     { id: 'odile-home', name: 'Odile Pennywort', npc: true, at: [22, 12], when: settled('Odile Pennywort'), draw: castAt('odile'), lines: (c) => (lastNight(c) ? [
-      ['Odile Pennywort', "The children have named the lichen on Nan's wall after her. She'd have said it was the ugly one. It is. It's also the oldest thing in the march that's still alive."],
+      ['Odile Pennywort', "The children still call the lichen on Nan's wall by her name. She'd have said it was the ugly one. It is. It's also the oldest thing in the march that's still alive."],
     ] : [
       [null, 'Odile Pennywort is lying on her front by a cottage wall, looking at it through her lens.'],
       ['Odile Pennywort', "Your village has a lichen that's never been named. I've named it after Old Nan Ebbe. She says it's the first thing anyone's named after her that wasn't a cough."],
     ]) },
     { id: 'dunmore-home', name: 'Captain Edda Dunmore', npc: true, at: [11, 16], when: settled('Captain Edda Dunmore'), draw: castAt('dunmore'), lines: (c) => (lastNight(c) ? [
-      ['Captain Edda Dunmore', "Pell has the watch. He stands it well. Don't tell him: he'll start standing it proudly, and that's how gates get left open."],
+      ['Captain Edda Dunmore', "Jem has the watch. He stands it well. Don't tell him: he'll start standing it proudly, and that's how gates get left open."],
       ['Captain Edda Dunmore', "Eleven years I stood a gate, and nobody once came to see me off it. ...Bring them back to this one, Wren. I'd like to have been missed somewhere."],
     ] : [
-      [null, 'Edda Dunmore has taken the gate watch without being asked, and is teaching Pell Fenwick how to stand it.'],
+      [null, 'Edda Dunmore has taken the gate watch without being asked, and is teaching Jem Fenwick how to stand it.'],
       ['Captain Edda Dunmore', "Eleven years at Greywater and I never knew a soul in the town. Here I've been asked to three suppers and a wedding."],
     ]) },
     // the people the company got to first at the fords (game.js MILL)
@@ -973,6 +972,7 @@ const HOLLOW = {
     { id: 'garran', name: 'Sir Garran Vale', npc: true, at: [4, 12], when: (c) => c.s === 0, draw: castAt('garran'), lines: () => [
       [null, 'Garran is on his step, the way he is every morning, facing the road. He has a whetstone in his hand and has not used it for some time.'],
       ['garran', "Speak plainly at the hearing, and short. Nobody under the wisteria has ever been persuaded by a long sentence."],
+      [null, 'Wren rubs the silver mark on the back of her left hand, the way she does before she has to speak.'],
       ['wren', "You're coming?"],
       ['garran', "I'm always coming. I stand at the back. It isn't my green."],
       ['wren', "You've lived here twelve years."],
@@ -986,14 +986,14 @@ const HOLLOW = {
       [null, 'Old Nan Ebbe, in her doorway, with her shawl on backwards on purpose.'],
       ['Old Nan Ebbe', "Speak up at the hearing. Hessa's deaf on the left and pretends she isn't. Stand on her right."],
     ] : c.s === 1 ? [
-      ['Old Nan Ebbe', "Back, are you. All of you?"],
+      ['Old Nan Ebbe', "All of us back, is it? Count again. I don't trust your counting."],
       ['wren', 'All of us.'],
       ['Old Nan Ebbe', "Good. I've buried enough people who went down to the fords. I'd got out of the habit."],
     ] : lastNight(c) ? [
       [null, "Old Nan Ebbe's door is shut, and her shawl is hung on it, the right way round."],
-      [null, 'She went two nights ago, in her chair, between one complaint and the next. She had been telling everyone she was coming with the company next time. She was told that by her.'],
+      [null, 'She went two nights ago, in her chair, between one complaint and the next. She had been telling everyone she was going to the capital with the company. She was told that by her.'],
     ] : [
-      ['Old Nan Ebbe', "I'm told I'm coming with you, next time. I'm told that by me."],
+      ['Old Nan Ebbe', "I'm told I'm too old for the next one. I'm told that by Hessa. I'm going anyway."],
     ]) },
     { id: 'tobin', name: 'Tobin the Drover', npc: true, at: [14, 15], when: home('Tobin the Drover'), draw: villager('rider', HOMESPUN), lines: (c) => [
       [null, c.s === 1 ? '"I saw the smoke first," says Tobin. "Me. Put that in whatever gets written. Somebody will write it. Somebody always ends up writing it down."' : '"The goat is not a war-goat," says Tobin, to the green at large, in the tone of a man who has had to say it before.'],
@@ -1063,14 +1063,16 @@ const HOLLOW = {
     ] },
     { id: 'post', name: 'the tally post', at: [[8, 7]], lines: (c) => [
       [null, "The tally post. Every claim made on Hollowmarch is cut into it, a notch a demand: Odo Brask's crown tax, though Odo has no crown. Lord Vantry's levy, from down the Greywater road. The old royal tithe, last asked for in the year the King died."],
-      ['maud', "We pay whoever comes with the most spears, and notch the rest. Hessa says the notches are so we remember who we owe. Oswy says they're so we remember who we don't."],
-      c.s === 0 ? ['maud', "Odo came for it himself, in the spring. Sat on Hessa's wall eating her plums. Said it wasn't a tax, it was the price of a quiet road, and somebody had to keep the road quiet now there's no king to."] : null,
+      ['maud', "We pay whoever comes with the most spears, and notch the rest."],
+      ['maud', "Hessa says the notches are so we remember who we owe. Oswy says they're so we remember who we don't."],
+      c.s === 0 ? ['maud', "Odo came for it himself, in the spring. Sat on Hessa's wall eating her plums."] : null,
+      c.s === 0 ? ['maud', "Said it wasn't a tax. It was the price of a quiet road, and somebody had to keep it quiet, with no king."] : null,
       c.s === 0 ? ['maud', "...He wasn't wrong about the road."] : null,
       c.found.hearing || c.s >= 1 ? [null, "Under the notches, newest of all and the only one in ink: the stone at the hawthorn, and a day's ploughing owed."] : null,
       c.s >= 1 ? [null, "Somebody has cut a line clean through Odo Brask's notches."] : null,
       c.s >= 2 && c.found.ledgers === 'saved' ? [null, "Under Lord Vantry's levy, in Oswy's careful hand: PAID IN FULL. TWICE. BY HIS OWN BOOKS."] : null,
     ] },
-    { id: 'hall', name: "the margrave's hall", at: [[12, 4], [13, 4]], lines: (c) => [
+    { id: 'hall', name: "Lord Aubric's hall", at: [[12, 4], [13, 4]], lines: (c) => [
       [null, "Lord Aubric's hall. He died the winter after the Crown fell, with no son and no will, and his steward sealed the doors with his seal and rode off to find an heir. The steward has not come back either."],
       [null, 'The roof is in good repair. There are new slates in it.'],
       ['wren', 'Who mends it?'],

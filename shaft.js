@@ -59,7 +59,7 @@ export function dress(ch, save) {
     intro.push([null, 'Round the benches stand people in stone, with baskets and tools. One stands in each gap, eyes shut.']);
     if (k.leave) goal = goal.replace('strike one, or stop beside one, and it wakes', 'the company has asked their leave, so only a blow wakes one');
   }
-  if (k.penn) { scenario.reinforce = (scenario.reinforce || []).filter((r) => r.tag !== 'rearguard'); intro.push(['garran', 'Nobody on the stair behind us. Penn is holding the road, like he said.']); }
+  if (k.penn) { scenario.reinforce = (scenario.reinforce || []).filter((r) => r.tag !== 'rearguard'); intro.push(['garran', 'Nobody on the stair behind us. Captain Penn is holding the road.']); }
   if (!lost(save, SERA)) {
     const open = k.page ? [['seraphine', 'I read your page. "It can answer again." You believe that.'], ['chancellor', 'With all my heart, Highness.']] : [];
     red = red.map((u) => (u.name === MORVANE ? { ...u, talk: { ...u.talk, wounded: !k.page, lines: [...open, ...u.talk.lines] } } : u));
@@ -71,7 +71,6 @@ export function dress(ch, save) {
     intro.push([null, `Wren carries ${list}. In the light ${names.length > 1 ? 'they hum' : 'it hums'}.`]); }
   // the snares (docs/PROSE_DRAFTS.md V): Garran's name here, never "father" before the spring (endings.js)
   intro.push(['wren', 'Garran made me check my snares. Every morning, even in the rain, even when I knew they were empty.'],
-    ['wren', "I'd have forgotten some, if he hadn't. And something would still be caught in them."],
     [null, 'She looks at the people in stone round the well.'],
     [null, 'The Star\'s light touches the foot of the stair, and starts across the floor.']);
   return { ...ch, map, foeLevel, red, blue, intro, goal, scenario };

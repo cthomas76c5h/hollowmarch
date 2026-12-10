@@ -335,9 +335,9 @@ const ROADS = [
     ['maud', "Last week Tolley's men were taking tolls off that road."],
     ['garran', "Twelve years ago they were holding it for the king."],
     c.w.has('corlis') ? ['corlis', "And in between they were me. Give them what you gave me."] : ['ansel', "And in between, they were hungry. Most of the march has been, one winter or another."],
-    ['maud', "What I gave you was a hard look and a short watch."],
+    c.w.has('corlis') ? ['maud', "What I gave you was a hard look and a short watch."] : ['maud', "Then they get fed, and they get watched."],
     c.w.has('corlis') ? ['corlis', "And it worked, didn't it?"] : ['ansel', "Then give them that. It's a start."],
-    ['Sergeant Bram Tolley', '(from the dark) We can hear you, Fenner.'],
+    ['Sergeant Bram Tolley', '(from the dark) We can hear you, Maud Fenner.'],
     ['maud', "Good. Saves me saying it twice."],
   ] },
   { id: 'ferrier', pri: 7, major: true, when: (c) => c.fate('b5') === 'beaten', lines: (c) => [

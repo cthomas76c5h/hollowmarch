@@ -2309,3 +2309,36 @@ All twenty were adapted to game lines of one page each (≤115 characters). Each
 | 15. Pass the bread | camp `bread` | Act I, from the fords. The spring line is untouched and recalls nothing |
 
 **Sims (5 campaigns):** no errors. Bots reached the clasp, the cheese, the snares, the bread, the bowl, Thursdays, the Tuesday gardener and the wheel niche in 4 of 5 runs, and the wine, the pot and the umbrella in 2 of 5. Bots camp about 11 times a campaign, so the lowest-priority camp talks (riding, the stew, Ysolde and Corlis, Rook's stone) didn't come up; a player can camp every 20 steps. Aggressive seed 3 fails at the fords on the committed code too. It was not in the earlier sweeps.
+
+**Blind read (Dec 10).** Three readers, none told which scenes were new. Two each read a whole campaign transcript (order A, and order B on the peaceful route). The third rated a shuffled set of 19 new and 10 existing scenes. The new scenes averaged the same as the old ones (11.2 vs 11.3 of 15) but split two ways.
+- **Strongest:** the bread, the clasp and riding (14–15). The clasp and Thale's evening were in the third reader's top three. Both transcript readers named the clasp, the cheese and the ugly laugh, "rooms where nobody is hungry", the eldest's book line, the gardener, Thursdays and the umbrella as highlights.
+- **Weakest:** the umbrella, Morvane's intro, the pedlar and Thursdays (6–7). These were rated out of context. In the transcripts, the same small whimsies were listed as joy.
+- **All three readers:** Wren's snare speech to Morvane reads as an authored parable.
+- **Contradiction:** the exile letter ("shouted at each other for an hour") contradicts the quiet wine scene.
+- **Maud on the blankets:** she gives two "I don't know"s, and the reader found her less concrete than she usually is.
+- Recurring complaints about older lines were recorded, not acted on: "She says 'Garran' instead. He hears both", Tamsin's "WE ARE THE ANSWER… Them", and "Carry it."
+
+**Acted on (Dec 10):**
+- The snares are cut to "Garran made me check my snares…" and Wren's look at the people in stone, with no explaining line.
+- The exile letter now says Thale gave Garran very bad wine and Garran drank it all. Without Garran, the line is about the mule.
+- Maud answers "What if they stop following me?" with "Not tonight they won't. Tonight the Pasks need blankets. Here. Take an end."
+- "She says 'Garran' instead. He hears both." is cut from the farewell.
+
+**Continuity slips from the blind read, fixed (Dec 10):**
+- Ansel's novice friend is renamed from Brother Edric to **Brother Wystan** (Wystan Thorne), so "Edric" means only the king.
+- Ellin Fenwick's boy is renamed from Pell to **Jem**. Guardsman Pell is the only Pell.
+- The Cassiel moneychanger is renamed from Amaury Quell to **Amaury Wint**, leaving Marta Quell the only Quell. Older review docs still say Quell.
+- The tally post is no longer called "the margrave's hall". The thing is now "Lord Aubric's hall", as its own text says.
+- Nan's home lines fit her fighting with the company: "Count again", "too old for the next one… I'm going anyway", and the capital, not "next time".
+- The lichen: "the children still call it by her name", since Odile named it.
+- The Tolley camp scene: without Corlis, Maud no longer answers a line nobody said. Bram calls her "Maud Fenner".
+- Ansel's "the other" church is now "Veyr's".
+- The shaft: "Captain Penn is holding the road", with no "like he said". Penn's talk happens in battle.
+- Wren's silver mark is set up at the start: she rubs it before the hearing.
+- The tally post's two over-long lines are split into single pages.
+
+**Checked and left:** "I am." is the queen ending's deliberate answer to the rite. Some references the readers couldn't place were harness gaps, not game gaps:
+- "Write him out", the Avel letter, the page: their discoveries happen as battle finds, which the transcript doesn't log.
+- The Hollow Ring: its hand-over after the Hollowwood battle wasn't logged either.
+
+Garran's plume and Ansel's stole are promotions. Story gaps (Dunmore's payoff, the Regent, the Ashen Hand's tie to Morvane, Seraphine's screen time) are not slips, and the narrative stays frozen.

@@ -255,11 +255,12 @@ export function evening(c) {
 }
 
 /** home, written to */
-export function letter() {
+export function letter(c = { w: new Set() }) {
   return [
     [null, 'That night Wren writes to Hollowmarch, on the back of a ferry ticket.'],
     ['wren', 'Hessa. We found the man who stopped the old king. He\'s very old and he mends nets.'],
-    ['wren', 'He and Garran shouted at each other for an hour. Nobody won. I think that was the point.'],
+    c.w.has('garran') ? ['wren', 'He gave Garran some very bad wine. Garran drank all of it. I think that means something.']
+      : ['wren', 'He talks to his mule more kindly than to us. I think the mule has earned it.'],
     [null, 'Nell Ashe takes the letter down-river in the morning.'],
   ];
 }

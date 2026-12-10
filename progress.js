@@ -28,7 +28,7 @@ export const KIT = {
 export const RECORD = {
   charterlaw: { name: 'two copies of one charter law', lore: 'From the reading room at Avel, forty years apart. The older: a question the Throne\'s counsel advised against may still be put, and the realm may still refuse. In the newer, that line is ruled through.' },
   thalenotes: { name: 'a ledger of quiet nights', lore: 'Thale\'s, at the upper ferry: twelve years of nights, each with the King\'s Star\'s height and one word, "quiet". On the first page, older: "It was asked out of season. It answered the only one in the room."' },
-  coins: { name: "Amaury Quell's weighing", lore: 'Faces from the company\'s purses, weighed in Cassiel: a king light by a twelfth, a king hammered flat, a toll older than kings, a sun-disc heavier than gold, and a princess struck this year.' },
+  coins: { name: "Amaury Wint's weighing", lore: 'Faces from the company\'s purses, weighed in Cassiel: a king light by a twelfth, a king hammered flat, a toll older than kings, a sun-disc heavier than gold, and a princess struck this year.' },
   proclamations: { name: 'two proclamations', lore: "Two proclamations of King Aldren's death, from the Lamp safehouse: one says the ninth night of spring; the other the twelfth, countersigned by the chamberlain, Oswin Thale. Garran says the ninth." },
   tally: { name: 'an ash-grey tally', lore: "From the Ferrier's cage-cart: a buyer's tally for five Hollow Folk children, paid in good silver, burned with a grey handprint. The reed-cutter would not touch it." },
   rubbing: { name: 'a rubbing of the toll board', lore: "From the Spine checkpoint. Under Vantry's paint: 'By leave of the Crown, free passage to all who walk.' Over it: a copper a head, four for a coffin." },

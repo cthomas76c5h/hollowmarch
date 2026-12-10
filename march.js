@@ -66,7 +66,7 @@ const PLACES = {
         ['wren', 'What would you have done?'],
         ['maud', "I don't know, Wren."],
         ['wren', 'Everyone keeps asking me what to do. What if they stop following me?'],
-        ['maud', "Then sometimes you'll tell them you don't know. Come on. The Pasks need blankets."],
+        ['maud', 'Not tonight they won\'t. Tonight the Pasks need blankets. Here. Take an end.'],
       ] : []),
       ...news,
       ['corlis', "Old Nan won't sell me eggs; she remembers my face from the mill. She gave me them instead. She says that's different."],
@@ -83,10 +83,10 @@ const PLACES = {
         fell: [null, "Word has it Wren struck down the princess of Veyr. The march is proud of it. Wren hasn't said a word."],
       })[flags.crownfallHow] || null,
       // scene 78: the hearing again, and nothing about her mother can settle it (DIRECTION.md, the eighth pass)
-      [null, "Under the wisteria, one last hearing. Ellin Fenwick's boy Pell, sixteen, wants to march with the company. Ellin says no."],
+      [null, "Under the wisteria, one last hearing. Ellin Fenwick's boy Jem, sixteen, wants to march with the company. Ellin says no."],
       [null, '"You\'re the queen now, they say," says Dav Rook. "Say which, and it\'s said."'],
-      ['wren', "If I say it because of my mother, it holds till I'm out of sight. Pell. Who keeps the watch on the fords when we've gone?"],
-      [null, `Pell looks at the ring. Nobody answers. ${['Maud Fenner', 'Tobin the Drover'].filter((n) => !gone.has(n)).map((n) => `${n.split(' ')[0]} is going. `).join('')}The goat is going.`],
+      ['wren', "If I say it because of my mother, it holds till I'm out of sight. Jem. Who keeps the watch on the fords when we've gone?"],
+      [null, `Jem looks at the ring. Nobody answers. ${['Maud Fenner', 'Tobin the Drover'].filter((n) => !gone.has(n)).map((n) => `${n.split(' ')[0]} is going. `).join('')}The goat is going.`],
       ['wren', 'Then you keep it this winter. At the thaw, if you still want the road, your mother walks you to the gate. Does the green agree?'],
       [null, "Hands go up round the ring. Dav Rook's goes up first. Ellin's goes up last, and slowest, and stays up."],
       // the rest of the night is walked, not told: goodbyes on the green, and the leaving chosen at the gate (rooms.js FAREWELL)
@@ -104,7 +104,7 @@ const PLACES = {
     ['maud', "We tie a new rag on at midsummer. Red. For luck, Mother says. Whose luck, she doesn't say."],
     ['ansel', 'When the King\'s Star is up, the march folk lift the lid and say their question down into the dark. Then they put it back.'],
     ['ansel', "Nothing answers. They do it anyway, as their grandparents' grandparents did, the last time it came round."],
-    ['ansel', 'My church says the Star once punished a city for asking; the other, that it heard one. I went to learn which. I came back alone.'],
+    ['ansel', 'My church says the Star once punished a city for asking. Veyr\'s says it heard one. I went to learn which. I came back alone.'],
     w.has('tamsin') ? ['tamsin', 'A lid over a shaft, a star over the door, and a rite nobody can explain. The College would give a Lamp for this floor.'] : null,
   ],
   'shrine-hill': ({ s, w }) => [

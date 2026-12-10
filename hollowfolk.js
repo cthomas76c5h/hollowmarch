@@ -176,21 +176,21 @@ export const ROOM = {
 // ---------------------------------------------------------------- the optional encounter: the outriders (bands.js b8)
 export const OUTRIDERS = {
   kind: 'ashen', title: 'Ashen outriders', size: 4, level: 2,
-  leader: { name: 'Brother Edric', cls: 'rider', items: ['lance', 'vulnerary'] }, troops: ['rider', 'archer', 'duelist'],
+  leader: { name: 'Brother Wystan', cls: 'rider', items: ['lance', 'vulnerary'] }, troops: ['rider', 'archer', 'duelist'],
   meet: (c) => [
     [null, 'On the forest road: four riders in white coats, Ashen Hand tokens on every one, round a cold camp and a stack of torches.'],
-    ...(c.w.has('ansel') ? [['ansel', '...Edric? Edric Thorne. We were novices together, under the same roof.'],
-      ['Brother Edric', 'Ansel. They told us you went to a village and stayed. The Inquisitor says the wood is to be cleansed by morning.'],
-      ['ansel', 'Cleansed. That is the word we were given for it.']] : [['Brother Edric', 'Turn back. The wood is to be cleansed by morning.']]),
+    ...(c.w.has('ansel') ? [['ansel', '...Wystan? Wystan Thorne. We were novices together, under the same roof.'],
+      ['Brother Wystan', 'Ansel. They told us you went to a village and stayed. The Inquisitor says the wood is to be cleansed by morning.'],
+      ['ansel', 'Cleansed. That is the word we were given for it.']] : [['Brother Wystan', 'Turn back. The wood is to be cleansed by morning.']]),
   ],
   options: [{ label: 'Ansel speaks to him', when: (c) => c.w.has('ansel'), fate: 'turned', lines: () => [
-    ['ansel', 'Edric. You used to carry spiders out of the dormitory in your cap. Go home.'],
-    ['Brother Edric', '...The Inquisitor will ask where we were.'],
+    ['ansel', 'Wystan. You used to carry spiders out of the dormitory in your cap. Go home.'],
+    ['Brother Wystan', '...The Inquisitor will ask where we were.'],
     ['ansel', 'Tell him the truth. Tell him you were asked to burn a village, and you went home instead.'],
     [null, 'The outriders put out their lanterns and ride west. They leave the torches.'],
     [null, '(At the forty-seventh village, the Ashen Hand\'s riders will not come up the road behind the fire.)'],
   ] }],
-  talk: { by: 'Brother Ansel', wounded: true, fate: 'turned', lines: [['ansel', 'Edric! Enough. Go home.'], ['Brother Edric', '...Home. All right. All right.']] },
+  talk: { by: 'Brother Ansel', wounded: true, fate: 'turned', lines: [['ansel', 'Wystan! Enough. Go home.'], ['Brother Wystan', '...Home. All right. All right.']] },
   win: 'The outriders break and scatter west. Their torches are still under the oilcloth, unlit. (At the forty-seventh village, the Ashen Hand\'s riders will not come up the road.)',
   coin: 150,
 };

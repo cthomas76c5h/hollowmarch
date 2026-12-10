@@ -44,7 +44,7 @@ export const CHANGE_MAX = 500;
 /** what Bain owes the harbour watch, which the company can pay instead */
 export const WATCH_WAGES = 150;
 
-/** after the vault, Amaury Quell weighs the company's odd coin (the director, 2026-12-10: a reason to come back).
+/** after the vault, Amaury Wint weighs the company's odd coin (the director, 2026-12-10: a reason to come back).
  *  Each face is a find from somewhere the company chose to go; four or more, and she buys the set's oldest. */
 export const FACES = [
   { id: 'hob', has: () => true, line: 'Hob\'s penny. "Avarran, light by a twelfth, like every Avarran coin since the fire. Someone is keeping the twelfth."' },
@@ -83,8 +83,8 @@ export const ROOM = {
     lines: [[null, 'The company waits on the quay until the clocks of Cassiel strike the hour together, and the counting houses light their lamps.']],
   }),
   npcs: [
-    { id: 'weigher', name: 'Amaury Quell', npc: true, at: [7, 1], draw: person('arcanist', SILK), when: done, lines: (c) => (c.found.csWeighed ? [
-      [null, '"Bring me a face I haven\'t seen," says Amaury Quell. "Anything. I\'ll tell you who it was."'],
+    { id: 'weigher', name: 'Amaury Wint', npc: true, at: [7, 1], draw: person('arcanist', SILK), when: done, lines: (c) => (c.found.csWeighed ? [
+      [null, '"Bring me a face I haven\'t seen," says Amaury Wint. "Anything. I\'ll tell you who it was."'],
     ] : [
       [null, '"The sceptre-thieves. Empty your purses on my table. Not the Morna weight: the odd ones."'],
       ...weighed(c).map((f) => [null, f.line]),
@@ -95,10 +95,10 @@ export const ROOM = {
       c.found.csWeighed = 1; c.save.coin = coin(c) + WEIGH_PAY; note(c.save, 'coins');
     } },
     { id: 'changer', name: 'the moneychanger', npc: true, at: [7, 1], draw: person('arcanist', SILK), when: (c) => !done(c), lines: (c) => (c.found.csChanged != null ? [
-      [null, `"${c.found.csChanged} of yours, changed into Morna weight. Spend it where it matters," says Amaury Quell, and goes back to her scales.`],
+      [null, `"${c.found.csChanged} of yours, changed into Morna weight. Spend it where it matters," says Amaury Wint, and goes back to her scales.`],
     ] : [
       [null, 'A woman at a table under her own lantern, with a set of scales and a jeweller\'s glass. Her sign is a coin with no face on it.'],
-      [null, '"Amaury Quell. Avarran coin? I\'ll weigh it." She bites one of Hob\'s pieces. "Honest. Light. Bring me your odd ones, after: I collect faces."'],
+      [null, '"Amaury Wint. Avarran coin? I\'ll weigh it." She bites one of Hob\'s pieces. "Honest. Light. Bring me your odd ones, after: I collect faces."'],
       [null, '"In Cassiel nobody fights for a cause. They fight for whoever is standing nearest with the price. Bain has the vault. You will need Morna weight in your hand when you go up the hill, or you will be the only people on it who aren\'t paid."'],
       coin(c) ? [null, `(She will change up to ${Math.min(CHANGE_MAX, coin(c) - (coin(c) % 50))} of the company's ${coin(c)} coin into gold for the battle: to buy over Bain's sellswords, or hire at the posts. Coin changed is spent.)`]
         : [null, '"Come back with something in your purse," she says. "I don\'t change air."'],
@@ -217,7 +217,7 @@ export function dress(ch, save) {
   const gold = { ...(sc.gold || {}) };
   // Act II in any order: no Hollowwood yet, no Hollow Ring on Wren's hand for Bain to sneer at
   if (!save.flags.hollowwood) intro = intro.map(([w, t]) => [w, w === 'bain' ? t.replace(', and a forest girl wearing a ring she can\'t afford', '') : t]);
-  if (f.csChanged) { gold.blue = (gold.blue || 0) + f.csChanged; intro.push(['corlis', `Amaury Quell's weight, ${f.csChanged} of it, in the purse. Spend it beside the ones who'll change their coats.`]); }
+  if (f.csChanged) { gold.blue = (gold.blue || 0) + f.csChanged; intro.push(['corlis', `Amaury Wint's weight, ${f.csChanged} of it, in the purse. Spend it beside the ones who'll change their coats.`]); }
   if (f.csWatch) {
     own = own.map(([x, y, s]) => (x === HARBOUR_POST[0] && y === HARBOUR_POST[1] ? [x, y, 'blue'] : [x, y, s]));
     goal += ' Captain Orrin\'s harbour post on the east quay is the company\'s: it recruits.';
