@@ -232,7 +232,7 @@ const read = (k) => (save) => { const lev = (save.leverage = save.leverage || {}
 
 /** one conversation each at camp, with someone who isn't Wren. c.has(name): joined, and at the fire */
 export const CAMP = [
-  ...Object.entries(READINGS).map(([k, lines]) => ({ id: `read:${k}`, pri: 7, when: (c) => c.has(MERRIN_NAME) && ((c.found.av || {}).carried || []).includes(k), lines: () => [...lines, MARKED], then: read(k) })),
+  ...Object.entries(READINGS).map(([k, lines]) => ({ id: `read:${k}`, pri: 8.5, when: (c) => c.has(MERRIN_NAME) && ((c.found.av || {}).carried || []).includes(k), lines: () => [...lines, MARKED], then: read(k) })),
   { id: 'kit-tobin', pri: 6, when: (c) => c.has('Kit Sallow') && c.w.has('Tobin the Drover'), lines: () => [
     [null, "Camp. Kit Sallow has Tobin's purse. Tobin has Kit's knife. Neither of them has said anything yet."],
     ['Kit Sallow', "...This is a very light purse, Tobin."],

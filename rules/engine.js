@@ -7,6 +7,7 @@ import * as HW from './hwmap.js';
 import * as CS from './csmap.js';
 import * as AV from './avmap.js';
 import * as TH from './thmap.js';
+import * as TB from './tbmap.js';
 export const RULES = {
   doubleAt: 4, // strike twice when your speed beats the foe's by this much (99 = never)
   triangle: true, // sword beats axe, axe beats lance, lance beats sword
@@ -584,32 +585,11 @@ MAPS.harbour = { // the harbour chain (rules/csmap.js; painted by cassiel.js)
   rows: CS.CHAIN_ROWS, deploy: CS.CHAIN_DEPLOY, keep: CS.CHAIN_KEEP,
   armies: { blue: ['warden', 'duelist', 'archer', 'rider', 'arcanist', 'mender', 'reaver', 'archer', 'duelist'], red: ['warden', 'duelist', 'archer', 'reaver', 'rider', 'archer'] },
 };
-MAPS.throne = {
-  name: "The Throne Below",
-  note: "A scenario: halls cut in the rock beneath the capital, rising to the Throne.",
-  rows: [
-    '##########################',
-    '##########################',
-    '##TooooooooooooooooooooT##',
-    '##oooooooooooooooooooooo##',
-    '##oooo##ooooTToooo##oooo##',
-    '##oroo##ooooCooooo##ooro##',
-    '##oooo##orooooooro##oooo##',
-    '##oooo##oooooooooo##oooo##',
-    '##oooo##############oooo##',
-    '##ooooooooooddoooooooooo##',
-    '##oooooooooroorooooooooo##',
-    '##oooo#o#oooooooo#o#oooo##',
-    '##orooo####oooo####oooro##',
-    '##oooooooooooooooooooooo##',
-    '##oooooooooooooooooooooo##',
-    '##oooooorooooooooroooooo##',
-    '##TooooooooooooooooooooT##',
-    '##########oooooo##########',
-  ],
-  deploy: {blue: [[12, 16], [13, 16], [11, 16], [14, 16], [12, 15], [13, 15], [11, 15], [14, 15], [10, 17], [15, 17], [12, 17], [13, 17], [11, 14], [14, 14]], red: [[12, 4], [13, 4], [11, 5], [14, 5], [12, 6], [13, 6], [3, 9], [22, 9], [9, 9], [16, 9], [4, 4], [21, 4], [7, 14], [18, 14]]},
-  keep: {blue: [12, 16], red: [12, 4]},
-  armies: {'blue':  ['duelist', 'rider', 'arcanist', 'archer', 'warden', 'reaver', 'mender', 'archer', 'arcanist', 'duelist', 'warden', 'reaver'], 'red':  ['arcanist', 'warden', 'warden', 'archer', 'archer', 'arcanist', 'duelist', 'reaver', 'duelist', 'reaver', 'archer', 'arcanist', 'mender', 'warden']},
+MAPS.throne = { // the halls under the capital (rules/tbmap.js; painted by throne.js)
+  name: 'The Throne Below',
+  note: 'A scenario: take the Throne at the east end of the halls before the Ashen Hand break its seat open.',
+  rows: TB.ROWS, deploy: TB.DEPLOY, keep: TB.KEEP,
+  armies: { blue: ['warden', 'duelist', 'archer', 'rider', 'arcanist', 'mender', 'reaver', 'archer', 'duelist'], red: ['arcanist', 'archer', 'archer', 'warden', 'warden', 'mender', 'arcanist', 'arcanist', 'reaver', 'duelist', 'reaver', 'duelist'] },
 };
 // ---- end act II maps
 export function buildMap(id) {
@@ -743,7 +723,7 @@ export function newBattle({ map = 'ford', blue, red, rules = {}, seed = 1, first
   const M = buildMap(map);
   const R = { ...RULES, ...rules };
   if (R.economy === 'map') R.economy = !!MAPS[map].economy;
-  const B = { R, M, units: [], side: first, first, turn: 1, rng: makeRng(seed), dice: null, over: null, reason: null, cover: 0, ends: 0, cache: new Map(), threat: null, kf: {}, seizers: scenario.seizers || ['blue', 'red'], anySeize: scenario.anySeize || [], reinforce: scenario.reinforce || [], raze: scenario.raze === true ? 1 : scenario.raze || 0, razeLook: [].concat(scenario.razeLook || []), horn: scenario.horn && scenario.horn.units && scenario.horn.units.length ? scenario.horn : null, hornBlown: false, protect: scenario.protect || [], shifts: scenario.shifts || [], star: scenario.star || null, depth: scenario.depth || 0, fog: !!scenario.fog, memo: { blue: {}, red: {} }, levels: !!scenario.levels, foeLevel: scenario.foeLevel || 0, foeGrowth: scenario.foeGrowth || 0, lvRng: makeRng((seed ^ 0x5bd1e995) >>> 0), timeWin: scenario.timeWin || null, escort: scenario.escort || null, ways: scenario.ways ? scenario.ways.map((wy) => ({ ...wy, open: false })) : null, village: scenario.village || null, gone: [], hireGrowth: scenario.hireGrowth || 0, hireLevel: scenario.hireLevel || 0, hireLook: scenario.hireLook || null, winch: scenario.winch ? { ...scenario.winch, n: 0 } : null, waves: !!scenario.waves, bribed: 0, promoteAt: scenario.promoteAt ?? LEVEL.promote, visits: {}, gold: { blue: ECON.start, red: ECON.start }, own: {}, cap: {}, recruits: { blue: 0, red: 0 } };
+  const B = { R, M, units: [], side: first, first, turn: 1, rng: makeRng(seed), dice: null, over: null, reason: null, cover: 0, ends: 0, cache: new Map(), threat: null, kf: {}, seizers: scenario.seizers || ['blue', 'red'], anySeize: scenario.anySeize || [], reinforce: scenario.reinforce || [], raze: scenario.raze === true ? 1 : scenario.raze || 0, razeLook: [].concat(scenario.razeLook || []), horn: scenario.horn && scenario.horn.units && scenario.horn.units.length ? scenario.horn : null, hornBlown: false, protect: scenario.protect || [], shifts: scenario.shifts || [], star: scenario.star || null, depth: scenario.depth || 0, fog: !!scenario.fog, clear: scenario.clear || [], memo: { blue: {}, red: {} }, levels: !!scenario.levels, foeLevel: scenario.foeLevel || 0, foeGrowth: scenario.foeGrowth || 0, lvRng: makeRng((seed ^ 0x5bd1e995) >>> 0), timeWin: scenario.timeWin || null, escort: scenario.escort || null, ways: scenario.ways ? scenario.ways.map((wy) => ({ ...wy, open: false })) : null, village: scenario.village || null, gone: [], hireGrowth: scenario.hireGrowth || 0, hireLevel: scenario.hireLevel || 0, hireLook: scenario.hireLook || null, winch: scenario.winch ? { ...scenario.winch, n: 0 } : null, waves: !!scenario.waves, bribed: 0, promoteAt: scenario.promoteAt ?? LEVEL.promote, visits: {}, gold: { blue: ECON.start, red: ECON.start }, own: {}, cap: {}, recruits: { blue: 0, red: 0 } };
   Object.assign(B.gold, scenario.gold || {});
   // ground already held when the battle opens (scenario.own: [[x, y, side]]): Bain's counting houses, a watch post paid for
   for (const [x, y, side] of scenario.own || []) B.own[y * B.M.w + x] = side;
@@ -768,6 +748,8 @@ export const tileAt = (B, x, y) => B.M.t[y * B.M.w + x];
 // ---------------------------------------------------------------- fog of war
 /** Is fog on in this battle (the Lab's rule, or the chapter's)? */
 export const fogOn = (B) => !!(B.fog || B.R.fog);
+/** Is `side` in the dark? Fog is on, and the side hasn't scouted the ground (scenario.clear: the capital's survey, Rook) */
+export const darkFor = (B, side) => fogOn(B) && !(B.clear || []).includes(side);
 /** Where a flare fired by u bursts: `reach` steps along the line to the enemy keep (at the keep, if that's nearer). */
 export function flarePoint(B, u, reach = ITEMS.flare.reach) {
   const [kx, ky] = B.M.keeps[u.side === 'blue' ? 'red' : 'blue'];
@@ -823,7 +805,7 @@ export function ambushPath(B, u, to) {
 }
 /** Can `side` see unit v? Its own always; a foe in sight, unless it hides in a forest (then only from next to it). A unit that fought stays seen until its side moves again. */
 export function seenBy(B, side, v, mask = sightMask(B, side)) {
-  if (!fogOn(B) || v.side === side || v.exposed || isLit(B, v) || isMarked(B, v)) return true; // a torch shows its bearer to everyone
+  if (!darkFor(B, side) || v.side === side || v.exposed || isLit(B, v) || isMarked(B, v)) return true; // a torch shows its bearer to everyone
   if (!mask[v.y * B.M.w + v.x]) return false;
   if (tileAt(B, v.x, v.y) === 'f') return B.units.some((o) => !o.dead && o.side === side && manhattan(o.x, o.y, v.x, v.y) === 1);
   return true;
@@ -833,7 +815,7 @@ export function seenBy(B, side, v, mask = sightMask(B, side)) {
  * and `rumors` lists where they were last seen, so an army still knows roughly where to look.
  */
 export function view(B, side) {
-  if (!fogOn(B)) return B;
+  if (!darkFor(B, side)) return B;
   const mask = sightMask(B, side), memo = (B.memo || (B.memo = { blue: {}, red: {} }))[side];
   let hid = false;
   const units = B.units.map((v) => {
@@ -1183,7 +1165,7 @@ export function apply(B, act) {
   const spent = breach ? reach(B, u).dist[act.to] : 0;
   if (act.to !== u.y * w + u.x) {
     let path;
-    if (fogOn(B)) ({ path, by: ambush } = ambushPath(B, u, act.to));
+    if (darkFor(B, u.side)) ({ path, by: ambush } = ambushPath(B, u, act.to));
     else path = pathTo(B, reach(B, u), act.to);
     if (path.length) {
       ev.push({ type: 'move', uid: u.id, path });
@@ -1839,8 +1821,8 @@ function planUnit(B, u, P, foes, maps) {
       if (s > best.score) best = { uid: u.id, to: i, kind: 'bribe', target: t.id, score: s };
     }
   }
-  // talk a waiting foe over to our side: worth more than any strike
-  if (!healer) for (const i of r.tiles) {
+  // talk a waiting foe over to our side: worth more than any strike (a healer too: Ansel and the Precentor, at the capital)
+  for (const i of r.tiles) {
     const x = i % w, y = (i / w) | 0;
     for (const t of talkTargets(B, u, x, y)) {
       const s = 60 + pos(i);
@@ -1955,7 +1937,7 @@ function planRecruit(B, P) {
 }
 /** The AI's next action for the side to move, or null when every unit has acted. */
 export function aiAction(B, P) {
-  return B.over ? null : aiPlan(fogOn(B) ? view(B, B.side) : B, P);
+  return B.over ? null : aiPlan(darkFor(B, B.side) ? view(B, B.side) : B, P);
 }
 function aiPlan(B, P) {
   if (B.over) return null;

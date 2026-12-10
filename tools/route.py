@@ -20,6 +20,8 @@ ROUTE = [
   ('avel', [('camp',), ('promote',), ('walk', 52, 22), ('walk', 55, 23)]),
   # Act II's fourth (exile.js): north up the Hollow past the bounty men (b12), to the upper ferry, once two regions point there
   ('exile', [('camp',), ('promote',), ('walk', 47, 19), ('walk', 47, 18), ('walk', 46, 16)]),
+  # Act II's last chapter (capital.js): the King's Road north to the capital, and down under it to the Throne
+  ('capital', [('camp',), ('promote',), ('walk', 24, 16), ('camp',), ('walk', 24, 6), ('camp',), ('walk', 28, 1), ('walk', 28, 0)]),  # round by the ford: two nights on the road (Merrin reads at camp)
 ]
 
 

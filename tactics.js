@@ -50,10 +50,10 @@ export class Tactics {
   // ------------------------------------------------------------------ helpers
   unitAt(x, y) { const m = this.sight(); return this.B.units.find((u) => !u.dead && u.x === x && u.y === y && (!m || E.seenBy(this.B, 'blue', u, m))); } // in the dark, only what the company can see
   /** fog (engine.js sightMask): what the company's lights reach, or null on a battle with no dark */
-  sight() { return E.fogOn(this.B) ? E.sightMask(this.B, 'blue') : null; }
+  sight() { return E.darkFor(this.B, 'blue') ? E.sightMask(this.B, 'blue') : null; }
   tileOf(i) { return [i % this.B.M.w, (i / this.B.M.w) | 0]; }
   idx(x, y) { return y * this.B.M.w + x; }
-  dangerOf(u) { const V = E.fogOn(this.B) && u.side === 'blue' ? E.view(this.B, 'blue') : this.B, r = E.reach(V, u); return { move: new Set(r.tiles), hit: E.attackCover(V, u, r), r }; } // planned from what can be seen: an unseen foe in the way is an ambush
+  dangerOf(u) { const V = E.darkFor(this.B, 'blue') && u.side === 'blue' ? E.view(this.B, 'blue') : this.B, r = E.reach(V, u); return { move: new Set(r.tiles), hit: E.attackCover(V, u, r), r }; } // planned from what can be seen: an unseen foe in the way is an ambush
   phaseBanner(side) {
     this.mode = 'banner';
     sfx.play(side === 'blue' ? 'horn-blue' : 'horn-red');

@@ -1,0 +1,121 @@
+// The capital, painted (Act II's last chapter: capital.js; art direction: docs/DIRECTION.md, "Archaeological Romanticism").
+// The capital's language is *a city built on top of an older one, on purpose*. Above (the hub): a square at night under
+// the King's Star, the Regent's palace empty for twelve years with its lamps still lit by somebody, the Rolls-house and
+// the Starward chapel facing each other across the cobbles, and in the middle the one thing the city could not build
+// over: a well-head of gold-jointed stone with a blue ring round it, and an iron grille on top. Below (the battle): the
+// Empire's squared stone, and under that the Well-City's, its joints run with gold; the old well in the great hall with
+// the Star's light coming straight down it; the Throne at the east end, a plain stone seat.
+import { ROWS } from './rules/tbmap.js';
+import * as K from './paintkit.js';
+const HM = window.HM;
+const { Pix } = HM;
+
+export const OX = 0, OY = 2;
+const T = 16, W = 20, H = 11;
+const h2 = K.h2;
+
+// ---------------------------------------------------------------- the hub: the square above, the night before
+export const HUB_ROWS = [
+  '####################',
+  '####################',
+  '####################',
+  '####............####',
+  '####............####',
+  '####............####',
+  '####.....CC.....####',
+  '....................',
+  '....................',
+  '....................',
+  '##########.#########',
+];
+export const HUB = { rolls: [4, 5], chapel: [15, 5], well: [9, 6], gate: [9, 2], exit: [10, 10] };
+
+function paintHub() {
+  const p = new Pix(320, 180);
+  const at = (x, y) => HUB_ROWS[Math.max(0, Math.min(H - 1, y))][Math.max(0, Math.min(W - 1, x))];
+  for (let Y = 0; Y < 180; Y++) for (let X = 0; X < 320; X++) { // cobbles, blue-grey under the Star; worn paler down the middle
+    const n = K.vnoise(X, Y, 10) * 0.6 + K.vnoise(X, Y, 3, 7) * 0.4, mid = 1 - Math.min(1, Math.abs(X - 168) / 120);
+    const joint = (Y % 6 === 0) || ((X + ((Y / 6) | 0) * 4) % 9 === 0);
+    p.set(X, Y, joint ? 'k' : K.ramp(X, Y, 0.35 + (n - 0.5) * 0.4 + mid * 0.15, ['k', 'I', 'i', 'l']));
+  }
+  // the sky: a strip of night over the palace roofs, and the King's Star in it, brighter than anything else
+  for (let Y = 0; Y < 20; Y++) for (let X = 0; X < 320; X++) p.set(X, Y, K.ramp(X, Y, 0.15 + Y / 60, ['K', 'Z', 'k']));
+  for (let k = 0; k < 30; k++) p.set(h2(k, 1) % 320, h2(1, k) % 16, k % 3 ? 'l' : 'm');
+  { const sx = 236, sy = 8; for (let r = 1; r < 9; r++) for (let a = 0; a < 4; a++) { const d = [[1, 0], [-1, 0], [0, 1], [0, -1]][a]; p.set(sx + d[0] * r, sy + d[1] * r, r < 3 ? 'w' : r < 6 ? 'U' : 'T'); } p.set(sx, sy, 'W'); p.set(sx + 1, sy + 1, 'U'); p.set(sx - 1, sy - 1, 'U'); }
+  // the Regent's palace: a long dark front, every window black, and its lamps lit anyway
+  p.rect(0, 20, 320, 30, 'I'); p.hline(0, 319, 20, 'l');
+  for (let X = 0; X < 320; X += 4) p.vline(X, 21, 49, 'k');
+  for (let X = 12; X < 310; X += 26) { p.rect(X, 26, 8, 12, 'K'); p.hline(X, X + 7, 25, 'l'); }
+  p.rect(140, 30, 40, 18, 'K'); p.rect(142, 32, 36, 16, 'k'); for (let X = 144; X < 178; X += 4) p.vline(X, 32, 47, 'I'); // the gate, barred
+  for (const X of [128, 190]) K.lantern(p, X, 38);
+  p.rect(100, 38, 6, 8, 'v'); p.rect(101, 39, 4, 1, 'x'); p.rect(101, 41, 3, 1, 'x'); // a proclamation, pasted over an older one
+  // the Rolls-house (west) and the Starward chapel (east), facing each other across the square
+  p.rect(0, 50, 64, 58, 'i'); for (let Y = 54; Y < 108; Y += 5) for (let X = ((Y / 5) | 0) % 2 * 4; X < 64; X += 9) p.hline(X, X + 7, Y, 'I');
+  p.rect(44, 78, 12, 14, 'k'); p.rect(46, 80, 8, 10, 'y'); for (let X = 47; X < 54; X += 2) p.vline(X, 80, 89, 'q'); // a lit window, and shelves in it
+  K.warmPool(p, 66, 96, 14, 0.7);
+  p.rect(256, 50, 64, 58, 'l'); p.rect(272, 86, 12, 22, 'k'); // the chapel, paler stone
+  for (let r = 0; r < 5; r++) { p.set(278 + r, 72, 'Y'); p.set(278 - r, 72, 'Y'); p.set(278, 72 + r, 'Y'); p.set(278, 72 - r, 'Y'); } // the star over its door
+  K.warmPool(p, 252, 100, 12, 0.5);
+  // the well-head: the only stone in the square older than the city. Gold joints, a blue ring, an iron grille
+  { const X0 = 144, Y0 = 96, X1 = 175, Y1 = 111;
+    for (let Y = Y0 - 3; Y <= Y1 + 3; Y++) for (let X = X0 - 3; X <= X1 + 3; X++) { const d = Math.hypot((X - 160) / 19, (Y - 104) / 11); if (d < 1 && d > 0.84) p.set(X, Y, d > 0.92 ? 'B' : 'b'); }
+    p.rect(X0 + 2, Y0 + 1, 28, 14, 'L'); for (let X = X0 + 2; X < X1 - 1; X += 7) p.vline(X, Y0 + 1, Y0 + 14, 'Y'); p.hline(X0 + 2, X1 - 2, Y0 + 7, 'y');
+    p.rect(X0 + 5, Y0 + 3, 22, 9, 'K'); for (let X = X0 + 6; X < X1 - 4; X += 3) p.vline(X, Y0 + 3, Y0 + 11, 'I'); p.hline(X0 + 5, X1 - 5, Y0 + 7, 'I');
+    for (let k = 0; k < 6; k++) p.set(X0 + 8 + k * 3, Y0 + 5 + (k % 2), 'U'); } // the Star's light, down in the dark under the grille
+  // the south edge: the street the company came in by
+  p.rect(0, 160, 160, 20, 'K'); p.rect(176, 160, 144, 20, 'K');
+  K.vignette(p, 20);
+  return p;
+}
+
+// ---------------------------------------------------------------- the battle: the halls under the capital
+function paint(rows) {
+  const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? '#' : rows[y][x]);
+  const p = new Pix(320, 180);
+  const tile = (X, Y) => [Math.floor((X - OX) / T), Math.floor((Y - OY) / T)];
+  for (let Y = 0; Y < 180; Y++) for (let X = 0; X < 320; X++) {
+    const [x, y] = tile(X, Math.max(OY, Y)), c = at(x, Math.min(H - 1, y));
+    const n = K.vnoise(X, Y, 9) * 0.6 + K.vnoise(X, Y, 3, 4) * 0.4, east = X / 320;
+    if (c === '#') { // rock: the Empire's squared blocks near the floor, raw dark behind
+      const face = at(x, y + 1) !== '#';
+      const joint = (Y % 8 === 0) || ((X + ((Y >> 3) % 2) * 6) % 12 === 0);
+      p.set(X, Y, face ? (joint ? 'K' : K.ramp(X, Y, 0.35 + (n - 0.5) * 0.4, ['k', 'I', 'i'])) : K.ramp(X, Y, 0.15 + (n - 0.5) * 0.3, ['K', 'K', 'k']));
+      continue;
+    }
+    if (c === '~') { p.set(X, Y, K.ramp(X, Y, 0.1 + n * 0.2, ['K', 'k'])); continue; } // the well: black water a long way down
+    // the floor: squared flags near the door, the older gold-jointed stone further in
+    const old = x >= 7, edge = X % 16 === 0 || Y % 16 === OY;
+    if (edge) { p.set(X, Y, old && h2((X / 5) | 0, (Y / 5) | 0) % 4 === 0 ? (h2(X, Y) % 3 ? 'y' : 'Y') : 'k'); continue; } // the old joints: gold where the light catches them
+    p.set(X, Y, K.ramp(X, Y, 0.3 + (n - 0.5) * 0.35 + east * 0.08, old ? ['I', 'l', 'l', 'L'] : ['k', 'I', 'i', 'l']));
+  }
+  // the blue ring round the old well, and the Star's light coming straight down it
+  { let x0 = W, y0 = H, x1 = 0, y1 = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (at(x, y) === '~') { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+    const cx = (x0 + x1 + 1) * T / 2, cy = OY + (y0 + y1 + 1) * T / 2, rx = (x1 - x0 + 1) * T / 2 + 4, ry = (y1 - y0 + 1) * T / 2 + 4;
+    for (let Y = cy - ry - 2; Y <= cy + ry + 2; Y++) for (let X = cx - rx - 2; X <= cx + rx + 2; X++) { const d = Math.hypot((X - cx) / rx, (Y - cy) / ry); if (d < 1.06 && d > 0.9) p.set(X, Y, d > 0.98 ? 'B' : 'b'); }
+    for (let Y = cy - ry + 6; Y < cy + ry - 6; Y++) for (let X = cx - 6; X <= cx + 6; X++) if (K.dither(X, Y, 0.45 - Math.abs(X - cx) / 16)) p.set(X, Y, Math.abs(X - cx) < 2 ? 'U' : 'T'); }
+  // rubble: fallen blocks, squared
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (at(x, y) === 'r') { const X = OX + x * T, Y = OY + y * T; K.shadowBlob(p, X + 8, Y + 12, 6, 2); p.rect(X + 3, Y + 6, 7, 6, 'i'); p.hline(X + 3, X + 9, Y + 6, 'L'); p.rect(X + 9, Y + 9, 4, 4, 'I'); }
+  // the vaults: alcoves with a reading-ledge
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (at(x, y) === 'T') { const X = OX + x * T, Y = OY + y * T; p.rect(X + 2, Y + 2, 12, 12, 'k'); p.rect(X + 4, Y + 8, 8, 3, 'y'); p.hline(X + 4, X + 11, Y + 8, 'Y'); p.rect(X + 6, Y + 5, 4, 3, 'v'); }
+  // the west door: the capital's stair coming down, a little warmer
+  for (let y = 0; y < H; y++) if (at(0, y) === '-') { const Y = OY + y * T; for (let k = 0; k < 4; k++) p.hline(0, 12 - k * 3, Y + k * 4, 'i'); }
+  K.warmPool(p, 10, OY + 5 * T + 8, 18, 0.6);
+  // the Throne: a plain stone seat on its dais, gold in its joints, hammered at
+  { const [tx, ty] = [19, 5], X = OX + tx * T, Y = OY + ty * T;
+    p.rect(X - 2, Y - 6, 16, 24, 'l'); p.rect(X, Y - 14, 12, 10, 'L'); p.vline(X + 6, Y - 14, Y + 17, 'Y'); p.hline(X - 2, X + 13, Y + 2, 'Y');
+    p.rect(X + 2, Y - 4, 8, 6, 'K'); p.set(X + 3, Y - 3, 'k'); } // the broken seat
+  for (const [x, y] of [[17, 3], [17, 7]]) { const X = OX + x * T + 8, Y = OY + y * T + 8; K.lantern(p, X, Y - 6); } // the Hand's torches on the dais
+  K.vignette(p, 24);
+  return p;
+}
+
+const PICS = new Map();
+const canvasOf = (key, make) => {
+  if (!PICS.has(key)) { const cv = document.createElement('canvas'); cv.width = 320; cv.height = 180; make().draw(cv.getContext('2d')); PICS.set(key, cv); }
+  return PICS.get(key);
+};
+let HPIC = null;
+/** the square above, as painted (the hub walks it: capital.js) */
+export const hubPicture = () => (HPIC = HPIC || paintHub());
+export function drawThrone(c) { c.drawImage(canvasOf('throne', () => paint(ROWS)), 0, 0); }
+export { ROWS };

@@ -6,10 +6,11 @@
 // Dialogue lines are [speaker, text]; a speaker is a CAST key, or null for the narrator.
 
 /** Who speaks: name, class and palette for the portrait. */
-import { FIRE_LINE as HW_FIRE, WAY_FIRE, WAY_FOLK, WAY_EXIT, WAYS } from './hwmap.js';
-import { LEDGERS, HOARD, COUNTING as CS_COUNTING, HILL_POST, HARBOUR_POST, WINCH, STAGES } from './csmap.js';
-import * as AV from './avmap.js';
-import * as TH from './thmap.js'; // Avel: the College's halls, the fire, the lamps // Cassiel's quarter and harbour // where the Ashen Hand fire the wood; Rook's ways west
+import { FIRE_LINE as HW_FIRE, WAY_FIRE, WAY_FOLK, WAY_EXIT, WAYS } from './hwmap.js'; // where the Ashen Hand fire the wood; Rook's ways west
+import { LEDGERS, HOARD, COUNTING as CS_COUNTING, HILL_POST, HARBOUR_POST, WINCH, STAGES } from './csmap.js'; // Cassiel's quarter and harbour
+import * as AV from './avmap.js'; // Avel: the College's halls, the fire, the lamps
+import * as TH from './thmap.js'; // the upper ferry
+import * as TB from './tbmap.js'; // the halls under the capital
 export const CAST = {
   garran: { name: 'Sir Garran Vale', cls: 'rider', look: 'garran', side: 'blue' },
   ysolde: { name: 'Dame Ysolde Marr', cls: 'warden', look: 'ysolde', side: 'blue' },
@@ -30,7 +31,11 @@ export const CAST = {
   calder: { name: 'Inquisitor Calder', cls: 'arcanist', look: 'ashen', side: 'red' },
   paymaster: { name: 'Paymaster Joss Arden', cls: 'duelist', look: 'ashen', side: 'red' },
   merrin: { name: 'Master Merrin Lisle', cls: 'arcanist', look: 'merrin', side: 'blue' },
-  oswin: { name: 'Oswin Thale', cls: 'folk', look: 'thale', side: 'blue' }, // the old Lord Chamberlain, in exile (exile.js); met, never recruited
+  oswin: { name: 'Oswin Thale', cls: 'folk', look: 'thale', side: 'blue' },
+  // the capital's officers, each named by one of the accounts carried out of Avel (capital.js): with the page, they can be talked over
+  keeper: { name: 'The Keeper of the Rolls', cls: 'arcanist', look: 'clerk', side: 'red' },
+  precentor: { name: 'The Precentor of Starward', cls: 'mender', look: 'clerk', side: 'red' },
+  captain: { name: 'The Captain of the Walls', cls: 'warden', look: 'pennant', side: 'red' }, // the old Lord Chamberlain, in exile (exile.js); met, never recruited
   vesk: { name: 'Commodore Aurel Vesk', cls: 'duelist', look: 'veyr', side: 'red' },
   sergeant: { name: 'Sergeant Hobb Lattery', cls: 'warden', look: 'veyr', side: 'red' },
   bain: { name: 'Magister Orsolo Bain', cls: 'warden', look: 'morna', side: 'red' },
@@ -727,74 +732,67 @@ export const CHAPTERS = [
     lose: [[null, 'The boats come in under the chain, and the sceptre goes out to the ship with violet sails. (Try again: put Ysolde on the winch, and let her hold the mole while the others keep the boats off the quay.)']],
   },
   {
+    // The capital (docs/ACT_II_PLAN.md, section 4): Act II's last chapter, open after any two regions. A race: Thale
+    // sealed the crown into the seat of the Throne twelve years ago, and the Ashen Hand's sappers are breaking it open.
+    // Every region the company has been to changes this battle (capital.js dress(): Rook's scouting, the Hollow Folk's
+    // water-road, Bain's ledgers, Merrin's read accounts, Thale's hour). The second problem: the three officers the
+    // accounts name are down here, and each can be talked over by whoever carries the page.
     act: 2,
     id: 'throne',
-    foeLevel: 9,
-    title: 'Chapter 7 · The Throne Below',
+    foeLevel: 14,
+    title: 'The Throne Below',
     place: 'Beneath the capital of Avarre',
-    rewards: [{ to: 'Wren', item: 'crown' }], // what Thale carried, wrapped in a dead queen's cloak
     map: 'throne',
     mood: 'night',
-    rules: { seize: 2, commander: true, economy: false, turnLimit: 16 },
+    rules: { seize: 2, commander: true, economy: false, turnLimit: 13 },
     scenario: {
-      timeWin: 'red',
-      seizers: ['blue'],
+      foeGrowth: 3, timeWin: 'red', seizers: ['blue'], fog: true, leaderless: ['red'], waves: true, // felling Calder ends nothing, and the Hand keep coming: Wren has to take the seat
       reinforce: [
-        { turn: 3, side: 'red', at: [3, 13], note: 'Chamberlain\'s Guard, out of the western vaults!', units: [{ cls: 'duelist', look: 'thale' }] },
-        { turn: 3, side: 'red', at: [22, 13], note: null, units: [{ cls: 'archer', look: 'thale' }] },
-        { turn: 6, side: 'red', at: [12, 2], note: 'The Throne Guard descends from the upper gallery!', units: [{ cls: 'arcanist', look: 'thale', items: ['thunder'] }, { cls: 'duelist', look: 'thale', extra: ['killing'] }] },
+        { turn: 3, side: 'red', tag: 'hand', at: TB.STAIRS.north, note: 'White coats down the north vault stair.', units: [{ cls: 'duelist', look: 'ashen' }, { cls: 'archer', look: 'ashen' }] },
+        { turn: 3, side: 'red', tag: 'hand', at: TB.STAIRS.south, note: 'And the south.', units: [{ cls: 'reaver', look: 'ashen' }, { cls: 'arcanist', look: 'ashen' }] },
+        { turn: 6, side: 'red', tag: 'paid', at: TB.STAIRS.north, note: 'Sellswords down the north stair, paid in court silver.', units: [{ cls: 'duelist', look: 'pennant' }, { cls: 'duelist', look: 'pennant' }, { cls: 'archer', look: 'pennant' }] },
+        { turn: 8, side: 'red', tag: 'hand', at: TB.STAIRS.south, note: 'More of the Hand, down the south stair.', units: [{ cls: 'duelist', look: 'ashen' }, { cls: 'reaver', look: 'ashen' }] },
+        { turn: 10, side: 'red', tag: 'hand', at: TB.STAIRS.north, note: 'And the north. They will keep coming until the seat gives.', units: [{ cls: 'duelist', look: 'ashen' }, { cls: 'archer', look: 'ashen' }] },
+        { turn: 12, side: 'red', tag: 'hand', at: TB.STAIRS.south, note: null, units: [{ cls: 'reaver', look: 'ashen' }, { cls: 'duelist', look: 'ashen' }] },
+        { turn: 14, side: 'red', tag: 'hand', at: TB.STAIRS.north, note: null, units: [{ cls: 'duelist', look: 'ashen' }, { cls: 'reaver', look: 'ashen' }] },
       ],
       visits: [
-        { at: [2, 2], title: 'A torn page (I)', item: 'elixir', ev: { event: 'The Torn Pages', source: 'Torn page I' },
-          text: '"...that the Throne does not make a king. It asks the realm who its king is, and the realm answers, and the answer is..." The rest is torn away.' },
-        { at: [23, 2], title: 'A torn page (II)', item: 'vulnerary', ev: { event: 'The Torn Pages', source: 'Torn page II' },
-          text: '"...and the city of Avel answered wrongly, or answered truly and was not believed, and..."' },
-        { at: [2, 16], title: 'A torn page (III)', item: 'vulnerary', ev: { event: 'The Torn Pages', source: 'Torn page III' },
-          text: '"...King Edric was asked, and would not sit, and the Throne..." Someone has scraped the name Edric out of the vellum, but not well enough.' },
-        { at: [23, 16], title: 'A torn page (IV)', item: 'killing', ev: { event: 'The Torn Pages', source: 'Torn page IV' },
-          text: '"...every hundred and nine years the Star returns. Whoever holds the regalia beneath it is heard. Whoever holds none is..."' },
+        { at: TB.VAULTS.nw, title: 'A torn page', item: 'elixir', ev: { event: 'The Torn Pages', source: 'Torn page I' },
+          text: '"...the Throne does not make a king. It asks the realm who its king is, and the realm answers..."' },
+        { at: TB.VAULTS.sw, title: 'A torn page', item: 'vulnerary', ev: { event: 'The Torn Pages', source: 'Torn page II' },
+          text: '"...King Edric was asked, and would not sit..." The name is scraped out of the vellum, but not well enough.' },
+        { at: TB.VAULTS.ne, title: 'A torn page', item: 'killing', ev: { event: 'The Torn Pages', source: 'Torn page III' },
+          text: '"...every hundred and nine years the Star returns, and whoever holds the regalia beneath it is heard..."' },
       ],
     },
-    goal: 'Fell Lord Chamberlain Thale, or take his Throne, before the King\'s Star stands overhead at the end of turn 16. If the Star rises first, the Throne chooses for itself. The side vaults hold the torn pages.',
-    blue: [WREN2, GARRAN2, TAMSIN2, MAUD2, ANSEL2, CORLIS2, ROOK, { ...KESTREL, optional: true }, { ...who('ysolde'), items: ['lance', 'javelin'], boost: { hp: 6, def: 2, skl: 3 }, level: 7, optional: true }, MILITIA('rider', 'Tobin the Drover', ['lance', 'javelin']), MILITIA('arcanist', 'Old Nan Ebbe', ['tome']), MILITIA('warden', 'Hollow Shield', ['lance']), MILITIA('archer', 'Lamp Warden Ree', ['bow']), MILITIA('duelist', 'Hollow Blade', ['sword'])],
+    goal: 'Take the Throne at the east end of the halls: Wren must hold it for a turn. Felling Calder alone won\'t do it. The Hand\'s sappers break the seat open at the end of turn 13, and then the crown is theirs. The corner vaults by the door hold torn pages.',
+    blue: [WREN2, GARRAN2, TAMSIN2, MAUD2, ANSEL2, CORLIS2, ROOK],
     red: [
-      { ...who('thale'), items: ['thunder', 'lamplight', 'elixir'], boost: { hp: 14, mag: 4, skl: 5, spd: 3, def: 3, res: 4 }, stay: true, boss: true, quote: 'I have served three monarchs and a crown with no one under it. I know exactly what a king is worth.' },
-      { cls: 'warden', look: 'thale', extra: ['javelin'] },
-      { cls: 'warden', look: 'thale' },
-      { cls: 'archer', look: 'thale' },
-      { cls: 'archer', look: 'thale' },
-      { cls: 'arcanist', look: 'thale', items: ['gale'] },
-      { cls: 'duelist', look: 'thale' },
-      { cls: 'reaver', look: 'thale' },
-      { cls: 'mender', look: 'thale' },
+      { ...who('calder'), items: ['thunder', 'tome', 'vulnerary'], boost: { hp: 18, mag: 4, skl: 4, def: 3, res: 4 }, stay: true, boss: true, quote: 'Twelve years it has sat in the dark. Tonight it goes up to someone who will use it.' },
+      { cls: 'archer', look: 'ashen' },
+      { cls: 'archer', look: 'ashen' },
+      { ...who('captain'), items: ['lance', 'javelin'], boost: { hp: 6, def: 2 } },
+      { cls: 'warden', look: 'pennant' },
+      { ...who('precentor'), items: ['staff'] },
+      { cls: 'arcanist', look: 'ashen' },
+      { ...who('keeper'), items: ['tome'] },
+      { cls: 'reaver', look: 'ashen' },
+      { cls: 'duelist', look: 'ashen' },
+      { cls: 'reaver', look: 'ashen' },
+      { cls: 'duelist', look: 'ashen' },
     ],
     intro: [
-      [null, 'The capital of Avarre. Above, the Regent\'s palace stands empty. Below, down a stair the College never mapped, the halls go down and down. The King\'s Star is almost overhead.'],
-      ['tamsin', 'These walls were cut before Avarre existed. Look: the same stone as Avel\'s foundations. The same gold in the seams.'],
-      ['garran', 'I\'ve been here. Once. The night he died, Aldren came down here alone and came back up with the crown in his hand and blood on his sleeve. And he said: do not let the Crown return to the capital.'],
-      ['wren', 'You never told me that part.'],
-      ['garran', 'I didn\'t understand it. I still don\'t. He was standing in the capital when he said it.'],
-      ['thale', 'Sir Garran. You kept her alive. I hoped you would. I paid the Pennants to close the harbour so no one could follow you, not to stop you.'],
-      ['wren', 'You paid them to burn Hollowmarch.'],
-      ['thale', 'I paid them to find a ring. The rest was their idea. Pennants are like that.'],
-      ['thale', 'The Star stands overhead within the hour. Someone must sit in the Throne with the regalia, or the Throne will choose for itself, as it chose at Avel. I have the crown. You have the ring and the sceptre. Give them to me, and no city burns.'],
-      ['wren', 'How do you know a king when he isn\'t wearing a crown? You wait to see who tries to take it off you.'],
+      [null, 'Under the capital. Squared imperial stone, and under it older stone, its joints run with gold.'],
+      [null, 'At the far end of the halls, the Throne. Somebody is hammering at its seat.'],
+      ['calder', 'Avarre\'s own officers brought us down. The Keeper had the plan, the Captain the keys, the Precentor the blessing.'],
+      ['wren', 'Then they can watch us take it back.'],
     ],
     win: [
-      ['thale', 'You don\'t understand what you\'re holding. Aldren did. He came down here twelve years ago to sit in it himself, years before the Star. He thought the Star could be hurried. I stopped him.'],
-      ['garran', 'You killed him.'],
-      ['thale', 'I stopped him. The Throne killed him. Then I took the regalia apart so that no one could ever try again. Ask your archivist what happened to Avel the last time someone sat down too soon.'],
-      ['tamsin', '...Avel burned twenty years ago. The Star wasn\'t up twenty years ago.'],
-      ['thale', 'No. It wasn\'t.'],
-      [null, 'Thale says nothing more. In his arms, wrapped in a dead queen\'s cloak, is the crown: dull gold, unjewelled, older than Avarre.'],
-      [null, 'For the first time in twelve years the regalia lie together. The ring hums. The seat of the Throne is warm, as if someone had just stood up from it.'],
-      ['rook', 'Horns above! Veyrian horns, in the capital streets. The Chancellor has come himself, and he has the princess with him. In chains.'],
-      ['wren', 'Then we go up, and we bring her back down.'],
-      ['garran', 'And then?'],
-      ['wren', 'And then the Throne asks. And we answer.'],
-      [null, 'End of Act II.'],
+      [null, 'The hammering stops.'],
+      [null, 'In the broken seat of the Throne, wrapped in a dead queen\'s cloak: the crown. Dull gold, unjewelled.'],
     ],
-    lose: [[null, 'The Star stands overhead. Somewhere below the capital, something stands up from the Throne. (Try again: the Throne is at the top of the hall; the galleries on either side are the only way up.)']],
+    rewards: [],
+    lose: [[null, 'The seat gives. The Hand carry the crown up the vault stair, and the hall goes dark behind them. (Try again: the officers listen to whoever carries their page; the Throne is held from the dais.)']],
   },
   // ---------------------------------------------------------------- Act III: The King's Star (the descent)
   {

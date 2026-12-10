@@ -9,6 +9,8 @@ import { drawCassiel, drawHarbour, OY as CS_Y } from './cassiel.js';
 import { drawAvel, drawLamps, OY as AV_Y } from './avel.js';
 import { drawFerry, OY as TH_Y } from './ferry.js';
 import { ROWS as TH_ROWS, DEPLOY as TH_DEPLOY, KEEP as TH_KEEP } from './rules/thmap.js';
+import { drawThrone, OY as TB_Y } from './throne.js';
+import { ROWS as TB_ROWS, DEPLOY as TB_DEPLOY, KEEP as TB_KEEP } from './rules/tbmap.js';
 import { ROWS as AV_ROWS, DEPLOY as AV_DEPLOY, KEEP as AV_KEEP, LAMP_ROWS as AVL_ROWS, LAMP_DEPLOY as AVL_DEPLOY, LAMP_KEEP as AVL_KEEP } from './rules/avmap.js';
 const px16 = (x) => x * 16;
 import { ROWS as CS_ROWS, DEPLOY as CS_DEPLOY, KEEP as CS_KEEP, CHAIN_ROWS, CHAIN_DEPLOY, CHAIN_KEEP } from './rules/csmap.js';
@@ -167,6 +169,16 @@ FIELDS.exile = {
   deploy: TH_DEPLOY, keep: TH_KEEP, visitAt: {},
   places: { '11,2': 'The ferry landing', '17,5': 'The ferry-house', '10,7': 'The beacon', '16,6': 'The byre', '17,9': 'The mountain path', '0,5': 'The river road west' },
   caches: [{ at: [2, 9], title: 'A drowned skiff', item: 'elixir', text: 'Under the alders, a skiff the river took years ago, and in its locker a physician\'s flask. The lantern finds it.' }],
+};
+
+// the capital (Act II's last chapter): the halls under it, and the Throne (throne.js)
+FIELDS.throne = {
+  name: 'The Throne Below', rows: TB_ROWS, y0: TB_Y,
+  draw: (c) => drawThrone(c), front: () => {},
+  ambience: { wind: 0, lights: [{ x: px16(17) + 8, y: TB_Y + 3 * 16 + 2, r: 12, c: 'E', flicker: 0.4 }, { x: px16(17) + 8, y: TB_Y + 7 * 16 + 2, r: 12, c: 'E', flicker: 0.4 }] },
+  deploy: TB_DEPLOY, keep: TB_KEEP, visitAt: {},
+  places: { '0,5': 'The well-stair', '9,5': 'The old well', '19,5': 'The Throne', '1,1': 'The north-west vault', '1,9': 'The south-west vault', '18,1': 'The north-east vault', '18,9': 'The south-east vault' },
+  caches: [{ at: [18, 9], title: 'A sapper\'s pack', item: 'elixir', text: 'A pack left in the south-east vault by somebody who meant to come back for it. A physician\'s flask in the bottom.' }],
 };
 
 // the wick-room under the lamp-house, in the city with no name (the Zelda slice's guardian)

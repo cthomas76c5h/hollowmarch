@@ -1676,3 +1676,35 @@ Full report: docs/EXILE_REVIEW.md.
   2. the region is short (accept);
   3. region order is still fixed (test two orders in the review);
   4. the capital is next.
+
+## Exile decisions 1–4 (2026-12-10)
+
+The director accepted the recommendations:
+1. **The finds may make the exile battle safe.** This is earned help; it is judged with the other regions' first-try wins in the Act II review.
+2. **The exile stays short** (about 10–15 minutes). No padding.
+3. **The Act II review tests two region orders.**
+4. **The capital is next** (*The Throne Below*). It spends `leverage.thale` and Merrin's read accounts.
+
+## The capital built (2026-12-10)
+
+Full report: docs/CAPITAL_REVIEW.md.
+
+- **Built:** capital.js, throne.js, rules/tbmap.js, and a new `throne` chapter. The archive chapter, with Thale as boss, is replaced.
+- **The way in:** the King's Road (28,0) opens after any two regions.
+- **The hub:** the square at night, with three finds: Thale's hour, the Rolls-house survey (needs Merrin), the Starward novice (needs Ansel).
+- **The battle:** a race. Wren must take the Throne before the seat gives. Felling Calder ends nothing, and the waves keep coming.
+- **Leverage from every region:**
+  - Rook's scouting or the survey: the company sees the whole map, while the Hand stay blind (new: `scenario.clear`);
+  - the Hollow Folk archers;
+  - the ledgers: no sellswords;
+  - each read account: that officer can be talked over;
+  - Thale: +2 turns.
+- **After:** the crown and the regalia together; the Chancellor with Seraphine in chains. End of Act II.
+- **Also changed:** healers can talk in the AI. Merrin's readings move to priority 8.5, so they happen before the capital.
+- **Sweep:** 8/8 complete, 0 forced, no errors. The capital is won on the first try in 6 of 8 runs and on the second in 2. 10–39 min.
+- **Act II:** 115–161 min, about 375 pages.
+- **Open, for the director:**
+  1. the second problem is the officers; Seraphine is the act's closing hook;
+  2. turning officers doesn't change the bots' win rate;
+  3. the capital's place on the map;
+  4. next: the full Act II review, with two region orders.

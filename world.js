@@ -100,6 +100,7 @@ export const PLACES = {
   '38,26': { id: 'checkpoint', name: 'The Spine checkpoint', kind: 'gate' },
   '20,35': { id: 'cassiel', name: 'The Morna packet', kind: 'village' }, // Act II: the boat to Cassiel, once the Hollow Folk are west (morna.js)
   '4,21': { id: 'hollowwood', name: 'The Hollowwood', kind: 'village' },
+  '28,0': { id: 'capital', name: 'The King\'s Road', kind: 'village' }, // Act II's last chapter: the capital, once any two regions are done (capital.js)
   '55,23': { id: 'avel', name: 'The Avel road', kind: 'village' }, // Act II: the charter city's ruins, once Cassiel's chain is up (charter.js) // Act II: the old forest road's end, the forty-seventh village (hollowfolk.js)
   '46,32': { id: 'hamlet-vale', name: 'Ashby in the vale', kind: 'village' },
   '42,27': { id: 'gibbet', name: 'A rise over the road', kind: 'event' },
