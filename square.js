@@ -10,7 +10,7 @@
 // With none of these it is a plain tactical rescue, and still winnable. Every line here names only what the company has
 // seen: the record and the save decide what anyone can say.
 import { lost } from './classic.js';
-import { GROWTH, STATS } from './rules/engine.js';
+import { levelTo } from './progress.js';
 
 const MERRIN = 'Master Merrin Lisle', YSOLDE = 'Dame Ysolde Marr', GARRAN = 'Sir Garran Vale';
 const joined = (save, name) => !!(save.joined || {})[name] && !lost(save, name);
@@ -77,11 +77,7 @@ export function dress(ch, save) {
   // a company that came early is lighter: a level for each region still to do, as at the Throne (capital.js)
   const done = REGIONS.filter((f) => (save.flags || {})[f]).length, foeLevel = ch.foeLevel - (REGIONS.length - Math.max(2, done));
   // Seraphine is a veteran of Veyr's wars, not a girl in a tower: she fights at the level of the men holding her
-  const prisoners = (sc.prisoners || []).map((p) => {
-    const up = Math.max(0, foeLevel - (p.level || 1)), boost = { ...(p.boost || {}) }; // her levels' growth, at its expected value
-    for (const k of STATS) boost[k] = (boost[k] || 0) + Math.round((GROWTH[p.cls][k] * up) / 100);
-    return { ...p, level: (p.level || 1) + up, boost };
-  });
+  const prisoners = (sc.prisoners || []).map((p) => levelTo(p, foeLevel)); // her levels' growth, at its expected value
   return { ...ch, foeLevel, red, intro, goal, scenario: { ...sc, reinforce, prisoners } };
 }
 

@@ -9,7 +9,8 @@ import { drawCassiel, drawHarbour, OY as CS_Y } from './cassiel.js';
 import { drawAvel, drawLamps, OY as AV_Y } from './avel.js';
 import { drawFerry, OY as TH_Y } from './ferry.js';
 import { ROWS as TH_ROWS, DEPLOY as TH_DEPLOY, KEEP as TH_KEEP } from './rules/thmap.js';
-import { drawThrone, drawSquare, OY as TB_Y } from './throne.js';
+import { drawThrone, drawSquare, drawCellars, OY as TB_Y } from './throne.js';
+import { ROWS as CE_ROWS, DEPLOY as CE_DEPLOY, KEEP as CE_KEEP, DESK as CE_DESK } from './rules/cemap.js';
 import { ROWS as SQ_ROWS, DEPLOY as SQ_DEPLOY, KEEP as SQ_KEEP, KEEP_WELL as SQ_KEEP_WELL } from './rules/sqmap.js';
 import { ROWS as TB_ROWS, DEPLOY as TB_DEPLOY, KEEP as TB_KEEP } from './rules/tbmap.js';
 import { ROWS as AV_ROWS, DEPLOY as AV_DEPLOY, KEEP as AV_KEEP, LAMP_ROWS as AVL_ROWS, LAMP_DEPLOY as AVL_DEPLOY, LAMP_KEEP as AVL_KEEP } from './rules/avmap.js';
@@ -194,6 +195,16 @@ FIELDS.square = {
 };
 // the same square, when the Hollow Folk have shown the company the water-road under the well-head
 FIELDS.squarewell = { ...FIELDS.square, keep: SQ_KEEP_WELL };
+
+// the royal cellars and the charter halls under the palace (Act III, depth 2: genealogist.js; painted by throne.js)
+FIELDS.genealogist = {
+  name: 'The Royal Cellars', rows: CE_ROWS, y0: TB_Y,
+  draw: (c) => drawCellars(c), front: () => {},
+  ambience: { wind: 0, lights: [{ x: px16(CE_DESK[0]) + 6, y: TB_Y + CE_DESK[1] * 16 - 2, r: 14, c: 'E', flicker: 0.3 }] },
+  deploy: CE_DEPLOY, keep: CE_KEEP, visitAt: {},
+  places: { '0,5': 'The stair from the palace', '9,1': 'The north stacks', '9,9': 'The south stacks', '13,5': 'The old wall', '19,5': 'Crewe\'s desk', '19,8': 'The old stair, going down' },
+  caches: [],
+};
 
 // the wick-room under the lamp-house, in the city with no name (the Zelda slice's guardian)
 FIELDS.lamphouse = {

@@ -24,6 +24,8 @@ ROUTE = [
   ('capital', [('camp',), ('promote',), ('walk', 24, 16), ('camp',), ('walk', 24, 6), ('camp',), ('walk', 28, 1), ('walk', 28, 0)]),  # round by the ford: two nights on the road (Merrin reads at camp)
   # Act III's first chapter (square.js): back into the capital for Seraphine, after a night's camp outside the walls
   ('square', [('camp',), ('promote',), ('walk', 28, 1), ('walk', 28, 0)]),
+  # Act III, depth 2 (genealogist.js): a night outside the walls, then back in and down under the palace
+  ('genealogist', [('camp',), ('promote',), ('walk', 28, 1), ('walk', 28, 0)]),
 ]
 
 
@@ -34,10 +36,10 @@ def in_order(route, segs):
     act1 = [s for s in route if s[0] in ('prologue', 'stage1', 'stage2', 'stage3')]
     by = dict(route)
     return act1 + [(s, by[s]) for s in segs]
-ORDERS = {'a': ['hollowwood', 'cassiel', 'avel', 'exile', 'capital', 'square'], 'b': ['avel', 'cassiel', 'capital', 'square']}
+ORDERS = {'a': ['hollowwood', 'cassiel', 'avel', 'exile', 'capital', 'square', 'genealogist'], 'b': ['avel', 'cassiel', 'capital', 'square', 'genealogist']}
 # all six orders of the three regions (the director's P1), each then the exile, the capital and the Square: --order=hca etc.
 _R = {'h': 'hollowwood', 'c': 'cassiel', 'a': 'avel'}
-for _p in ('hca', 'hac', 'cha', 'cah', 'ahc', 'ach'): ORDERS[_p] = [_R[k] for k in _p] + ['exile', 'capital', 'square']
+for _p in ('hca', 'hac', 'cha', 'cah', 'ahc', 'ach'): ORDERS[_p] = [_R[k] for k in _p] + ['exile', 'capital', 'square', 'genealogist']
 
 
 # Lock-Keeper's Key (lockhouse.js, docs/ADVENTURE_REVIEW.md), taken by a player who follows the rumours: buy the pedlar's

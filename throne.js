@@ -7,6 +7,7 @@
 // the Star's light coming straight down it; the Throne at the east end, a plain stone seat.
 import { ROWS } from './rules/tbmap.js';
 import { ROWS as SQ_ROWS } from './rules/sqmap.js';
+import { ROWS as CE_ROWS, DESK as CE_DESK } from './rules/cemap.js';
 import * as K from './paintkit.js';
 const HM = window.HM;
 const { Pix } = HM;
@@ -139,3 +140,57 @@ function paintSquare() {
 export function drawSquare(c) { c.drawImage(canvasOf('square', paintSquare), 0, 0); }
 export function drawThrone(c) { c.drawImage(canvasOf('throne', () => paint(ROWS)), 0, 0); }
 export { ROWS };
+
+// ---------------------------------------------------------------- the cellars under the palace (genealogist.js)
+// Two ages, one wall between them. West of the old wall, Avarran brick in Clay, the wine racks and Crewe's archive:
+// wooden stacks in brown, the rolls pale in them. East of it, the charter halls in Mist: big pale blocks, older than the
+// kingdom, that the brick was built against. Crewe's desk at the far end under one lamp.
+function paintCellars(rows) {
+  const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? '#' : rows[y][x]);
+  const p = new Pix(320, 180), OLD = 13; // the old wall's column: the charter halls east of it
+  for (let Y = 0; Y < 180; Y++) for (let X = 0; X < 320; X++) {
+    const x = Math.floor((X - OX) / T), y = Math.min(H - 1, Math.floor((Math.max(OY, Y) - OY) / T)), c = at(x, y);
+    const n = K.vnoise(X, Y, 9) * 0.6 + K.vnoise(X, Y, 3, 4) * 0.4, old = x > OLD;
+    if (c === '#') {
+      const face = at(x, y + 1) !== '#';
+      if (x >= OLD) { // the charter halls' stone: long pale blocks, fine joints
+        const joint = (Y % 12 === 0) || ((X + ((Y / 12 | 0) % 2) * 12) % 24 === 0);
+        p.set(X, Y, face ? (joint ? 'u' : K.ramp(X, Y, 0.45 + (n - 0.5) * 0.3, ['t', 'T', 'T'])) : K.ramp(X, Y, 0.2 + (n - 0.5) * 0.3, ['K', 'k', 'u']));
+      } else { // Avarran brick: small, warm, mortared
+        const joint = (Y % 4 === 0) || ((X + ((Y >> 2) % 2) * 4) % 8 === 0);
+        p.set(X, Y, face ? (joint ? 's' : K.ramp(X, Y, 0.4 + (n - 0.5) * 0.4, ['s', 'r', 'R'])) : K.ramp(X, Y, 0.15 + (n - 0.5) * 0.3, ['K', 'k', 's']));
+      }
+      continue;
+    }
+    if (c === '~') { p.set(X, Y, K.ramp(X, Y, 0.15 + n * 0.25, ['K', 'u', 't'])); continue; } // the cistern
+    const edge = X % 16 === 0 || Y % 16 === OY;
+    if (old) { p.set(X, Y, edge ? 'u' : K.ramp(X, Y, 0.35 + (n - 0.5) * 0.3, ['k', 'u', 't', 'T'])); continue; } // big old flags
+    const brickFloor = (Y % 6 === OY % 6) || ((X + ((Y / 6 | 0) % 2) * 6) % 12 === 0);
+    p.set(X, Y, brickFloor ? 'K' : K.ramp(X, Y, 0.3 + (n - 0.5) * 0.35, ['K', 'k', 's', 'k']));
+  }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const c = at(x, y), X = OX + x * T, Y = OY + y * T;
+    if (c === 'f' || c === 'v') { // the stacks: wooden shelving, end-on, rolls in the pigeonholes
+      p.rect(X + 1, Y + 1, 14, 14, 'Q'); p.rect(X + 2, Y + 2, 12, 12, 'q');
+      for (const sy of [Y + 5, Y + 10]) p.hline(X + 1, X + 14, sy, 'Q');
+      for (let k = 0; k < 4; k++) { p.rect(X + 3 + k * 3, Y + 3, 2, 2, h2(x * 7 + k, y) % 3 ? 'v' : 'x'); p.rect(X + 3 + k * 3, Y + 7, 2, 2, h2(x, y * 5 + k) % 3 ? 'V' : 'x'); p.rect(X + 3 + k * 3, Y + 12, 2, 2, 'v'); }
+      if (c === 'v') { p.rect(X + 4, Y + 6, 8, 4, 'w'); p.hline(X + 4, X + 11, Y + 6, 'V'); p.set(X + 7, Y + 8, 'D'); p.set(X + 8, Y + 8, 'D'); } // a roll laid out, a red mark on it
+    }
+    if (c === 'r') { // wine racks and tuns in the brick, reading-tables in the halls
+      K.shadowBlob(p, X + 8, Y + 13, 6, 2);
+      if (x < OLD) { p.rect(X + 2, Y + 4, 12, 9, 'Q'); for (const cx of [X + 5, X + 11]) { p.rect(cx - 2, Y + 6, 4, 4, 'r'); p.set(cx - 1, Y + 7, 'R'); } }
+      else { p.rect(X + 2, Y + 6, 12, 5, 't'); p.hline(X + 2, X + 13, Y + 6, 'U'); p.rect(X + 3, Y + 11, 2, 3, 'u'); p.rect(X + 11, Y + 11, 2, 3, 'u'); }
+    }
+    if (c === 'T') { p.rect(X + 2, Y + 2, 12, 12, 'k'); p.rect(X + 4, Y + 8, 8, 3, 't'); p.hline(X + 4, X + 11, Y + 8, 'U'); } // a vault in the old stone
+    if (c === '-' && x === 0) for (let k = 0; k < 4; k++) p.hline(0, 12 - k * 3, Y + k * 4, 'r'); // the stair down from the palace
+    if (c === '-' && x > 0) for (let k = 0; k < 4; k++) p.hline(X + k * 3, X + 15, Y + 2 + k * 4, 'k'); // the old stair, going on down
+  }
+  // the old wall: where the brick stops. A pale seam down its west face
+  for (let y = 0; y < H; y++) if (at(13, y) === '#') p.vline(OX + 13 * T, OY + y * T, OY + y * T + 15, 'T');
+  // Crewe's desk, a lamp on it
+  { const [dx, dy] = CE_DESK, X = OX + dx * T, Y = OY + dy * T; p.rect(X - 6, Y + 3, 18, 9, 'q'); p.hline(X - 6, X + 11, Y + 3, 'S'); p.rect(X - 3, Y + 4, 6, 3, 'w'); K.lantern(p, X + 6, Y - 2); K.warmPool(p, X + 2, Y + 6, 16, 0.5); }
+  K.warmPool(p, 8, OY + 5 * T + 8, 14, 0.4); // the stair-light from the palace
+  K.vignette(p, 24);
+  return p;
+}
+export function drawCellars(c) { c.drawImage(canvasOf('cellars', () => paintCellars(CE_ROWS)), 0, 0); }

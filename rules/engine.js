@@ -9,6 +9,7 @@ import * as AV from './avmap.js';
 import * as TH from './thmap.js';
 import * as TB from './tbmap.js';
 import * as SQ from './sqmap.js'; // the square above them
+import * as CE from './cemap.js'; // the royal cellars under it
 export const RULES = {
   doubleAt: 4, // strike twice when your speed beats the foe's by this much (99 = never)
   triangle: true, // sword beats axe, axe beats lance, lance beats sword
@@ -604,6 +605,12 @@ MAPS.square = { // the capital's square by day (rules/sqmap.js; painted by thron
   armies: { blue: ['warden', 'duelist', 'archer', 'rider', 'arcanist', 'mender', 'reaver', 'archer', 'duelist'], red: ['warden', 'duelist', 'duelist', 'warden', 'warden', 'archer', 'archer', 'duelist', 'duelist', 'reaver', 'arcanist', 'archer'] },
 };
 MAPS.squarewell = { ...MAPS.square, keep: SQ.KEEP_WELL }; // the same square, with the water-road under the well-head
+MAPS.genealogist = { // the royal cellars and the charter halls (rules/cemap.js; painted by throne.js drawCellars): Act III, depth 2
+  name: 'The Royal Cellars',
+  note: 'A scenario: an archive on fire. Reach the records before the fire does, or take the desk at the far end.',
+  rows: CE.ROWS, deploy: CE.DEPLOY, keep: CE.KEEP,
+  armies: { blue: ['warden', 'duelist', 'archer', 'rider', 'arcanist', 'mender', 'reaver', 'archer', 'duelist'], red: ['arcanist', 'duelist', 'reaver', 'archer', 'warden', 'arcanist', 'warden', 'duelist', 'archer', 'archer', 'duelist', 'rider'] },
+};
 // ---- end act II maps
 export function buildMap(id) {
   const def = MAPS[id];
@@ -678,7 +685,7 @@ function fromSpec(B, id, side, spec, x, y) {
   const o = typeof spec === 'string' ? { cls: spec } : spec;
   const u = makeUnit(id, side, o.cls, x, y, o.extra || KITS[B.R.kits]?.[o.cls] || KITS[B.R.kits]?.[baseClass(o.cls)] || [], o.items || null); // a promoted class takes its base class's kit
   for (const [k, v] of Object.entries(o.boost || {})) { u[k] += v; if (k === 'hp') u.maxhp += v; }
-  for (const k of ['name', 'look', 'boss', 'quote', 'tag', 'stay', 'talk', 'guest', 'bound', 'pays', 'woodwise', 'price', 'holds', 'lamp']) if (o[k] != null) u[k] = o[k];
+  for (const k of ['name', 'look', 'boss', 'quote', 'tag', 'stay', 'talk', 'guest', 'bound', 'pays', 'woodwise', 'price', 'holds', 'lamp', 'rooted']) if (o[k] != null) u[k] = o[k];
   if (u.bound) u.moved = true; // in chains: can't act until an ally reaches them
   if (o.level != null) u.level = o.level;
   else if (side === 'red' && B.foeLevel) u.level = B.foeLevel + (o.boss ? 3 : 0);
@@ -938,7 +945,7 @@ export function reach(B, u) {
   const occ = new Map();
   for (const v of B.units) if (!v.dead) occ.set(v.y * w + v.x, v);
   const dist = new Array(w * h).fill(Infinity), prev = new Int16Array(w * h).fill(-1);
-  const s = u.y * w + u.x, mov = u.canto ?? u.mov; // canto: what's left after Breach
+  const s = u.y * w + u.x, mov = u.rooted ? 0 : u.canto ?? u.mov; // canto: what's left after Breach; rooted: never leaves its tile (Crewe at his desk)
   const zone = watchZone(B, u.side); // Overwatch: a tile in Maud's zone can be entered, not walked through
   dist[s] = 0;
   const q = [], qd = [];
@@ -1215,7 +1222,7 @@ export function apply(B, act) {
   else if (act.kind === 'bribe' && canBribe(B, u, B.units[act.target])) {
     const t = B.units[act.target], from = t.side;
     B.gold[u.side] -= t.price; if (B.gold[from] != null) B.gold[from] += 0; // the gold goes into a sellsword's purse, not his old master's
-    t.side = u.side; t.guest = true; t.stay = false; t.lead = false; t.moved = true; t.post = [t.x, t.y]; t.talk = null; t.price = 0;
+    t.side = u.side; t.guest = true; t.stay = false; t.rooted = false; t.lead = false; t.moved = true; t.post = [t.x, t.y]; t.talk = null; t.price = 0;
     B.bribed++; B.threat = null; B.cache.clear();
     ev.push({ type: 'bribe', src: u.id, dst: t.id, from, gold: B.gold[u.side] });
   }

@@ -51,6 +51,12 @@ export const RECORD = {
   firstoath: { name: 'the first challenge', lore: 'On the Guard\'s memorial in the capital, under the oldest names: WHO GOES DOWN? NONE WHILE WE STAND. Garran was taught "Who goes there?"' },
   relief: { name: 'the Rebellion of the East', lore: 'On the palace front in the capital: the first king and a marshal of the East at a table, hands clasped. The inscription calls it the Rebellion of the East, put down.' },
   regentsbill: { name: "the Regent's bill", lore: 'Pasted on the palace gate: the Veyrian woman in the Chancellor\'s train is no princess but an impostor with a painted hand, and the pretext for an eastern war.' },
+  // Act III, the cellars (genealogist.js): what the company carried out of Hollin Crewe's archive, or he gave up
+  edricroll: { name: 'the first roll', lore: 'A royal genealogy from the cellars under the palace, forty years old. Two sons: Edric, the elder, and Aldren. Beside Edric\'s name, in red: ASKED.' },
+  scraped: { name: 'the second roll', lore: 'The same genealogy copied fair a year later. Aldren\'s father has one son. Where Edric was, the calfskin is thin from scraping.' },
+  writehimout: { name: 'Aldren\'s letter to his genealogist', lore: '"Hollin. Write him out. He was asked and would not sit. If they remember him, they will ask why." In the king\'s own hand.' },
+  physician: { name: 'the physician\'s day-book', lore: 'The royal physician, twelve years ago: called to the well-hall at night, nothing to be done, "entered as fever, as told".' },
+  avelshelves: { name: 'Avel\'s shelves', lore: 'In the charter halls under the capital: books with Avel\'s shelf-marks, from its lower archive. Merrin says they were moved there before Avel burned.' },
   reed: { name: 'a twist of reed', lore: 'From the child the company carried home from the Ferrier\'s cart. It does not do anything. Wren keeps it in her sleeve.' },
 };
 
@@ -283,4 +289,12 @@ export function spoils(save, key) {
     if (typeof s === 'object') { const n = note(save, s.record); if (n) out.push(n); } else out.push(stow(save, s));
   }
   return out;
+}
+
+/** a prisoner or a guest written at a lower level, brought up to `level` at her class's expected growth (the Square,
+ *  the cellars: Seraphine fights at the level of the men she fights) */
+export function levelTo(sp, level) {
+  const up = Math.max(0, level - (sp.level || 1)), boost = { ...(sp.boost || {}) };
+  for (const k of E.STATS) boost[k] = (boost[k] || 0) + Math.round((E.GROWTH[sp.cls][k] * up) / 100);
+  return { ...sp, level: (sp.level || 1) + up, boost };
 }

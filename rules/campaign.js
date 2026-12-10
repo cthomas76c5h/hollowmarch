@@ -11,7 +11,8 @@ import { LEDGERS, HOARD, COUNTING as CS_COUNTING, HILL_POST, HARBOUR_POST, WINCH
 import * as AV from './avmap.js'; // Avel: the College's halls, the fire, the lamps
 import * as TH from './thmap.js'; // the upper ferry
 import * as TB from './tbmap.js'; // the halls under the capital
-import * as SQ from './sqmap.js'; // the square above them (Act III's first chapter)
+import * as SQ from './sqmap.js';
+import * as CE from './cemap.js'; // the square above them (Act III's first chapter)
 export const CAST = {
   garran: { name: 'Sir Garran Vale', cls: 'rider', look: 'garran', side: 'blue' },
   ysolde: { name: 'Dame Ysolde Marr', cls: 'warden', look: 'ysolde', side: 'blue' },
@@ -850,6 +851,67 @@ export const CHAPTERS = [
     win: [[null, 'The west street closes behind the company, and the crowd closes behind it, and nobody follows.']],
     rewards: [],
     lose: [[null, 'The Star stands over the palace. Seraphine goes in through the gate, and it shuts.'], [null, '(Try again: free her early, and clear her road to the west street.)']],
+  },
+  {
+    // Act III, depth 2 (genealogist.js; docs/DIRECTION.md "Act III: the descent"): the royal cellars, with the charter
+    // halls folded in. The Chancellor's expedition has gone on down; the Ashen Hand fire Hollin Crewe's archive behind
+    // it. The fire comes west through the stacks a tile a turn: each roll in them is on a clock, and the desk at the far
+    // end ends it. Whatever the fire doesn't reach, the company keeps. What Act II taught changes it (genealogist.js dress).
+    act: 3,
+    id: 'genealogist',
+    foeLevel: 17,
+    title: 'What the Genealogist Kept',
+    place: 'The royal cellars, under the palace',
+    map: 'genealogist',
+    mood: 'night',
+    rules: { seize: 1, commander: true, economy: false, turnLimit: 14 },
+    scenario: {
+      foeGrowth: 3, seizers: ['blue'], fog: true, waves: true,
+      fire: { turn: 1, at: CE.FIRE, burn: 2, dmg: 4, burnsOn: true, note: 'The white coats put torches to the east end of the stacks. It comes west through the wood a shelf a turn: the stone will not burn.' },
+      reinforce: [
+        { turn: 3, side: 'red', tag: 'expedition', at: CE.STAIR_DOWN, note: 'The Chancellor\'s men, back up the old stair.', units: [{ cls: 'duelist', look: 'veyr' }, { cls: 'rider', look: 'veyr' }] },
+        { turn: 6, side: 'red', tag: 'hand', at: CE.STAIR_DOWN, note: 'More white coats up the stair.', units: [{ cls: 'reaver', look: 'ashen' }, { cls: 'arcanist', look: 'ashen' }] },
+      ],
+      visits: [
+        { at: CE.AT.secondroll, title: 'The second roll', text: 'The same genealogy, copied fair a year later. Aldren\'s father has one son. Where Edric was, the calfskin is thin from scraping.',
+          lost: 'The second roll goes up with its shelf.' },
+        { at: CE.AT.firstroll, title: 'The first roll', item: 'elixir', text: 'A royal genealogy, forty years old. Two sons: EDRIC, the elder, and ALDREN. Beside Edric\'s name, in red: ASKED.',
+          lost: 'The first roll goes up with its shelf.' },
+        { at: CE.AT.letter, title: 'A letter in the king\'s hand', text: '"Hollin. Write him out. He was asked and would not sit. If they remember him, they will ask why." Signed, Aldren.',
+          lost: 'Aldren\'s letter goes up with its shelf.' },
+        { at: CE.AT.refusal, title: 'A sword with no grip-wrap', item: 'refusal', text: 'A king\'s sword, never carried. Its grip was never wrapped. Somebody hid it here rather than melt it down.' },
+        { at: CE.AT.physician, title: 'The physician\'s day-book', item: 'vulnerary', text: 'The royal physician, twelve years ago: "Called to the well-hall at night. Nothing to be done. Entered as fever, as told."' },
+      ],
+    },
+    goal: 'The fire comes west through the stacks a shelf a turn: reach the rolls in them before it does. Take Crewe\'s desk at the far end, or fell him, to end it. Whatever the fire hasn\'t reached by then, the company keeps. The lamps are out.',
+    blue: [WREN2, GARRAN2, TAMSIN2, MAUD2, ANSEL2, CORLIS2, ROOK, SERA],
+    red: [
+      { cls: 'arcanist', name: 'Hollin Crewe, Royal Genealogist', look: 'thale', items: ['thunder', 'tome', 'elixir'], boost: { hp: 14, mag: 4, skl: 3, def: 4, res: 4 }, stay: true, rooted: true, boss: true, quote: 'I wrote every king of Avarre into the rolls. I can write a few more people out.' },
+      { cls: 'duelist', look: 'ashen' },
+      { cls: 'reaver', look: 'ashen' },
+      { cls: 'archer', look: 'ashen' },
+      { cls: 'warden', look: 'ashen' },
+      { cls: 'arcanist', look: 'ashen' },
+      { cls: 'warden', look: 'veyr', items: ['lance', 'vulnerary'], boost: { hp: 4, def: 2 }, stay: true },
+      { cls: 'duelist', look: 'veyr', stay: true },
+      { cls: 'archer', look: 'veyr', stay: true },
+      { cls: 'archer', look: 'veyr', stay: true },
+      { cls: 'duelist', look: 'ashen' },
+      { cls: 'rider', look: 'veyr', stay: true },
+    ],
+    intro: [
+      [null, 'Under the palace: wine, archives and the kingdom\'s paperwork, all of it in Avarran brick.'],
+      [null, 'The Chancellor\'s expedition went through at dusk and on down. It left white coats, and torches.'],
+      ['tamsin', 'Hollin Crewe. Forty years keeping Avarre\'s royal genealogies. Every king, every marriage.'],
+      ['crewe', 'And everyone who didn\'t matter. The Chancellor wants none of it left behind him. Nor do I.'],
+      ['seraphine', 'Veyr keeps the same family tree, sister. Morvane showed me once, and laughed.'],
+    ],
+    win: [
+      [null, 'The fire burns down to the old wall and stops. The stone it was built against will not burn.'],
+      [null, 'Where the brick meets it, masons long dead scratched a line in the mortar: WE DID NOT DIG THIS. WE FOUND IT.'],
+    ],
+    rewards: [],
+    lose: [[null, 'The archive burns to the old wall. Whatever Crewe kept, he keeps.'], [null, '(Try again: the fire takes the east end of the stacks first. Crewe\'s desk is at the far end of the halls.)']],
   },
   // ---------------------------------------------------------------- Act III: The King's Star (the descent)
   {

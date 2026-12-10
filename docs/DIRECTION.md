@@ -1843,3 +1843,57 @@ The note, from Lucatiel of Mirrah (Dark Souls II): a personal, intimate story ha
 Garran is the model, not a new Lucatiel: Knight, Disgraced Man, Witness, Protector. His story can end in liberation, not tragedy: *who am I without the thing that has defined my life?* Merrin, Garran and Wren directions in the note are possibilities, not canon.
 
 **Status:** recorded; not built yet. Next after the Square's balance and the order sweeps.
+
+### Sweeps on identical code (2026-12-10, after the clues and the Square)
+
+All runs on the same final code, with the harness fix below. Doctrines aggressive, mixed, restrained, peaceful; adventure on.
+
+| Set | Runs | Completed | Forced | Notes |
+|---|---|---|---|---|
+| Order A (all regions, then exile, capital, Square) | 8 | 8 | 0 | every region battle first try except one harbour retry; Square won turns 2–7, all first try; levels 15–18 |
+| Order B (Avel, Cassiel, capital, Square: the short campaign) | 8 | 8 | 0 | harbour took 2–3 tries for aggressive; Square first try, turns 5–7; levels 12–15 |
+| Six orders of the three regions × mixed, restrained | 12 | 12 | 0 | Cassiel first (cha, cah): mixed needed 5 tries at the harbour chain both times (Ysolde stood, so nobody held the mole with her); otherwise first try |
+
+- **Knowledge in any order:** 15–22 records found per run; the Square always had the oath and the founding (bots read every hub thing), Avel and Cassiel's allegiance when those regions came first enough, the Hollow Folk's water-road when the forest way held. Garran ended a Keeper in 25 of 28 runs (three times still a paladin: the oath talk didn't come round before the run ended).
+- **The Square:** a real-save probe with nothing learned (Act II knowledge stripped) won 14 of 18 (losses: Seraphine falls); with knowledge, 9 of 9. It is short (turns 2–7): a rescue, not a siege. The Hollow Folk's water-road makes it shortest.
+- **Harness fix:** the restrained doctrine spared any foe with a talk, even when the talker wasn't fielded. Merrin's Bain talk (Avel first) then read as a regression (Cassiel lost twice, the Throne five times); an inert copy of the talk did the same. Now it spares only when the talker is on the field; the same run wins everything first try.
+- **For final balancing (P2):** Cassiel first, without Ysolde, the harbour chain is close to a wall for the mixed doctrine; and the Square may be too easy for a company that has read everything.
+
+**Dropped (2026-12-10, the user: "I don't care about remembering characters. Move on to Act 2 and Act 3 development"):** the Remember pillar and the character-continuity pass are not to be built. Garran's oath arc stays (it is already built and is part of the history pass). Work goes to Act II's open items and Act III.
+
+## Act III, depth 2: *What the Genealogist Kept* (built 2026-12-10)
+
+The royal cellars under the palace, with the charter halls folded in (genealogist.js; map rules/cemap.js; painted by throne.js `drawCellars`; from the capital hub after the Square: "go down into the royal cellars").
+
+**Identity: preservation of evidence.** The Ashen Hand fire Hollin Crewe's archive on turn 1, and the fire comes west through the wooden stacks a shelf a turn. It stops at the old wall, where the brick meets older stone. Each roll sits on that clock:
+- the second roll (scraped) burns first;
+- then the first roll (EDRIC, ASKED);
+- then Aldren's "Write him out".
+
+Taking Crewe's desk or felling Crewe ends the battle, but the fire burns on (`burnsOn`). So the player trades ending the battle quickly against carrying more out. Whatever the fire never reaches is kept on a win. That covers the physician's day-book ("entered as fever, as told") and the sword with no grip-wrap (Edric's Refusal) in the stone vaults. There is one door through the old wall.
+
+**Knowledge unlocks actions:**
+
+| What the company knows | What it opens |
+|---|---|
+| The Palace Guard's captain won over in the Square | the Guard light the lamps: no fog |
+| The Hollow Folk's forest way | the counters' water-road comes up under the old wall on turn 2, beside the first stack to burn |
+| Edric's crowning (the gold knots or the light coin) | Tamsin can talk Crewe round. He kept every draft, so the rolls that burned are kept anyway |
+| Merrin with the company | he can carry Avel's shelves out of the charter halls before turn 6 (`only`, `until`). Nobody else knows them, and on a win the white coats have carried them off |
+
+Records: `edricroll`, `scraped`, `writehimout`, `physician`, `avelshelves`. The after-lines name only what was kept.
+
+**Engine:** `rooted` (a unit that never leaves its tile but still fights from it: Crewe at his desk; cleared when talked over). Plain `stay` units still step out to strike, which let the company kill Crewe on turn 3 in the open aisle. `levelTo` (progress.js) is now shared by the Square and the cellars. Tests: test/genealogist.test.mjs (5). 142 pass.
+
+**Sweeps (identical code, adventure on; 4 doctrines × 2 seeds each):**
+
+| Set | Completed | Forced | Cellars | Kept |
+|---|---|---|---|---|
+| Order A (everything) | 8/8 | 0 | all first try; turns 3–9; Crewe talked round in 6 of 8 | 4 of 5 when talked; 2–3 when Crewe fell |
+| Order B (short campaign) | 8/8 | 0 | all first try; turns 3–7; Crewe felled every time (no Edric knowledge) | 1–3 |
+
+- **Three depths, as intended.** The short campaign keeps the core story (Aldren's letter, the physician), sometimes the first roll. A company that knows Edric was crowned gets the rolls back from Crewe.
+- **Avel's shelves were never carried out in the sweeps.** Merrin is slow and the shelves are past the door. They are the hard optional prize. A probe with nothing learned still wins every time, with about one of the company falling per run.
+- **For final balancing (P2):** the battle is short (a rescue then a raid, two quick chapters in a row). If Act III wants a longer fight before the exploration at depth 3, the lever is the expedition's waves on the old stair, not foe level: foe level ±2 changed nothing in the probe.
+
+**Next:** depth 3, *The City That Left* (exploration, no battle).

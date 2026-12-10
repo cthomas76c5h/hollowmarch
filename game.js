@@ -42,6 +42,7 @@ PEOPLE.b11 = GUIDES;
 import { ROOM as CAP_ROOM, open as capitalOpen, dress as capDress, outcome as capOutcome, afterLines as capAfter, letter as capLetter } from './capital.js';
 // Act II's last chapter: the capital, and the Throne Below
 import { dress as sqDress, outcome as sqOutcome, afterLines as sqAfter, fieldFor as sqField } from './square.js'; // Act III opens in the square
+import { dress as ceDress, outcome as ceOutcome, afterLines as ceAfter } from './genealogist.js'; // and goes down into the cellars
 ROOMS.capital = CAP_ROOM;
 import { ROOM as EX_ROOM, BOUNTY, dress as exDress, outcome as exOutcome, meeting as exMeeting, letter as exLetter, clue } from './exile.js';
 // Act II's fourth region: Thale's exile at the upper ferry, and the bounty men on the bank road
@@ -417,7 +418,7 @@ const CHAPTER_COIN = { hollowwood: [300, "the torch-captain's purse"], smoke: [4
 /** coin won; where to spend it is said once, with the first purse */
 function earn(n, from) { save.coin = (save.coin || 0) + n; const f = (save.found = save.found || {}), first = !f.qmHint; f.qmHint = 1; return [[null, `(+${n} coin, from ${from}.${first ? ' The quartermaster in Hollowmarch will take it.' : ''})`]]; }
 const chapterCoin = (id) => (CHAPTER_COIN[id] ? earn(...CHAPTER_COIN[id]) : []);
-const CHAPTER_SHARE = { square: 'Everyone who went into the square', throne: 'Everyone who went down under the capital', exile: 'Everyone who walked Thale down the river', avel: 'Everyone who stood with the College', lamps: 'Everyone who lit the lamps', cassiel: 'Everyone who went up to the vault', harbour: 'Everyone who held the harbour chain', hollowway: 'Everyone who walked the way west', hollowwood: 'Everyone who stood with the village', smoke: 'Everyone who held the fords', greywater: 'Everyone who took Greywater', crownfall: 'Everyone who held the vale' };
+const CHAPTER_SHARE = { genealogist: 'Everyone who went down into the cellars', square: 'Everyone who went into the square', throne: 'Everyone who went down under the capital', exile: 'Everyone who walked Thale down the river', avel: 'Everyone who stood with the College', lamps: 'Everyone who lit the lamps', cassiel: 'Everyone who went up to the vault', harbour: 'Everyone who held the harbour chain', hollowway: 'Everyone who walked the way west', hollowwood: 'Everyone who stood with the village', smoke: 'Everyone who held the fords', greywater: 'Everyone who took Greywater', crownfall: 'Everyone who held the vale' };
 /** a chapter won: everyone it deployed shares in it, fallen or not (after remember(), which writes their levels) */
 function chapterShare(id, B, specs) {
   if (!CHAPTER_SHARE[id]) return [];
@@ -769,6 +770,7 @@ function fightChapter(id, fieldId, specs, way = null) {
   if (id === 'cassiel') chapter = csDress(chapter, save); // coin changed, the watch paid, Pell's word, the Hollowwood's leverage (morna.js)
   if (id === 'harbour') chapter = chainDress(chapter, save); // the purse, the strongroom and Ysolde, from the vault
   if (id === 'avel') chapter = avDress(chapter, save); // the cistern, the charter table, Wenna's bar, the guides, Bain's ledgers (charter.js)
+  if (id === 'genealogist') chapter = ceDress(chapter, save); // the lamps, the water-road, Edric's knots, Avel's shelves (genealogist.js)
   if (id === 'square') chapter = sqDress(chapter, save); // what Act II taught: the water-road, Saltmere, the oath, the founding, Avel (square.js)
   if (id === 'throne') chapter = capDress(chapter, save); // every region's leverage, and the square's finds (capital.js)
   if (id === 'exile') chapter = exDress(chapter, save); // Nell's rope, Cobb's beacon, the mule, the bounty men (exile.js)
@@ -835,6 +837,11 @@ function fightChapter(id, fieldId, specs, way = null) {
       const res = sqOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [28, 1];
       startWorld(afterBattle([...sqAfter(res), ...gone, ...chapterShare(id, B, specs)])); return;
     }
+    if (who === 'blue' && id === 'genealogist') { // out of the cellars, with whatever the fire didn't take
+      const res = ceOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [28, 1];
+      const sword = res.sword && !log.visits.some(([t]) => t === 'A sword with no grip-wrap') ? [stow(save, 'refusal')] : [];
+      startWorld(afterBattle([...ceAfter(res, save), ...sword, ...gone, ...chapterShare(id, B, specs)])); return;
+    }
     if (who === 'blue' && id === 'exile') { // the upper ferry: Thale down the river, then Garran and Thale; a letter home
       exOutcome(B, save); const gone = remember(B, specs); save.flags[id] = true; save.at = [46, 17];
       startWorld(afterBattle([...gone, ...chapterShare(id, B, specs), ...exMeeting({ ...marchCtx(), save }), ...exLetter()])); return;
@@ -889,6 +896,7 @@ function enterRoom(id, before = null) {
       save.at = [28, 1];
       if (!save.flags.throne && how !== 'away') { startChapter('throne', 'throne'); return; }
       if (save.flags.throne && !save.flags.square && how !== 'away') { startChapter('square', sqField(save)); return; } // Seraphine, on the palace steps
+      if (save.flags.square && !save.flags.genealogist && how !== 'away') { startChapter('genealogist', 'genealogist'); return; } // down into the cellars
       startWorld(lines); return;
     }
     if (id === 'exile') { // the ferry-house: walk him down the river tonight, or back out first

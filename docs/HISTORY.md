@@ -91,6 +91,7 @@ Each region holds part of the truth in its own kind of record. **Rule for every 
 | **Avel** | written accounts | five accounts of the burning; the charter law; the census roll | an examination copy of an imperial edict with a hole at "those who are to answer" (`edict`); Captain Daune's mother and the princess who came with no confinement (`summerpalace`) |
 | **Thale's exile** | a witness | the night Aldren died; the ledger of nights | a key on the chamberlain's chain that fits no lock (`chainkey`); the queen's woman and the pass Thale signed (`queenswoman`) |
 | **The capital** | official history | the Keeper's pages; the survey | the relief of the Rebellion of the East, a handshake (`relief`); the Guard's memorial, WHO GOES DOWN? (`firstoath`, Garran only); the Regent's bill on Seraphine (`regentsbill`) |
+| **The cellars** (Act III, depth 2) | the crown's own paperwork, in a fire | (new) | the first roll, EDRIC, ASKED (`edricroll`); the second roll, scraped (`scraped`); Aldren's "Write him out" (`writehimout`); the physician's day-book, "entered as fever, as told" (`physician`); Avel's shelf-marks under the capital, Merrin only (`avelshelves`). The fire takes the stacks east to west: what the company keeps depends on what it reached, and on what it already knew |
 
 ## The three-clue audit (after this pass)
 
@@ -98,7 +99,7 @@ Each region holds part of the truth in its own kind of record. **Rule for every 
 |---|---|---|
 | The crown struck the forty-seventh village out | the eldest; the College drafts (Merrin); the knot-mark in Avel's roll (Rook); the Keeper | **met** |
 | Avel's burning was ordered, its cover written first | five accounts; Wenna; Cotter; Bain's ledgers; Arden; the capital's pages | **met** |
-| Aldren died asking out of season | Thale (witness); the two proclamations (Act I, official); the Keeper's fever-page written before the fact (capital, via Merrin) | **met**: three kinds. The physician's ledger stays for Act III. |
+| Aldren died asking out of season | Thale (witness); the two proclamations (Act I, official); the Keeper's fever-page written before the fact (capital, via Merrin) | **met**: three kinds. The physician's day-book (the cellars, `physician`) makes four. |
 | Edric existed and was crowned | the Uncrowned Sovereign coins (coin); Bain's mint-roll (Merrin); the two gold knots one season apart (oral) | **met** |
 | The founding: the first king chose who was asked | the stone that faces the wood (custom); the eastern pay and its date (money); the edict with the hole (written); the relief (official) | **met**: four kinds, none sufficient alone |
 | The Guard was raised to keep the well shut | Pell's custom (veterans); the key on the chain (a witness's object); the memorial (official) | **met**, through Garran |

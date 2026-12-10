@@ -83,7 +83,10 @@ export const ROOM = {
       ['wren', 'Somebody has.'],
     ];
   },
-  farewell: (c) => (done(c) ? (c.flags.square ? null : {
+  farewell: (c) => (done(c) ? (c.flags.square ? (c.flags.genealogist ? null : {
+    yes: 'go down into the royal cellars', no: 'go back out to the road first', away: true,
+    lines: [[null, 'The palace gate stands open. Below it, the cellar stair, and smoke coming up it.']],
+  }) : {
     yes: 'go into the square for Seraphine', no: 'go back out to the road first', away: true,
     lines: [[null, 'The crowd is thickest by the palace steps. Seraphine is still on them, in chains.']],
   }) : {
