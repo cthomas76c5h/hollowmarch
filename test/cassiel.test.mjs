@@ -93,3 +93,13 @@ test('the Tide-Pike reaches two tiles and drags whoever it bites to the bearer, 
   assert.ok(ev.some((e) => e.type === 'pull'), 'the hook bites at range 2');
   assert.deepEqual([w.x, foe.x], [4, 3], 'the bearer steps back; the foe comes over the water to where the bearer stood');
 });
+
+test('the AI on the winch keeps it: a real action, from the winch tile, striking a foe beside it', () => {
+  const B = field(['.'], ['warden', 'duelist'], ['duelist', 'duelist'], [[4, 4], [1, 1], [12, 9], [5, 4]], { winch: { at: [4, 4], turns: 3, tag: 'boats' } });
+  const [w] = B.units; w.holds = true;
+  const a = E.aiAction(B, E.POLICIES.tactician);
+  const own = a.uid === w.id ? a : (E.apply(B, a), E.aiAction(B, E.POLICIES.tactician));
+  assert.equal(own.uid, w.id); assert.ok(own.kind, 'an action, not an empty plan');
+  assert.equal(own.to, B.M.w * 4 + 4, 'it does not step off');
+  assert.equal(own.kind, 'attack', 'it strikes the foe beside it');
+});

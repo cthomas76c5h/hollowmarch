@@ -1562,3 +1562,25 @@ The longest stretch without a choice is still 103 pages. That stretch is the sim
 - **The Greywater and Crownfall intros** were cut from 23 to 17 pages and from 24 to 18. Every battle hint is kept.
 - **The after-Greywater sequence** went from 31 to 23 pages.
 - **The campaign total** (mixed, seed 1, with the adventure) is now 926 pages, down from 1,025.
+
+### The hard story cut, measured (2026-12-10)
+
+The user's "cut as much as you can" pass (commit e50566f) was measured against the commit before it. The comparison used the same build path, mixed play, seed 1, with the adventure.
+- **Pages: 909 → 797** (−112, −12%). Since the scene-cutting pass's 1,025, that is −22%.
+- **Choices are closer together:** the median gap is now 15 pages, down from 17. The longest stretch without a choice is now 87 pages, down from 103. It's the return home after the fords, no longer the twelve things in the city.
+- **Gameplay is unchanged:** the same 701 steps, 10 battles won, 0 forced, and the same casualties and levels. The cut touched only text.
+
+## Cassiel unparked (2026-12-10, the director: "unpark Cassiel")
+
+The review is docs/CASSIEL_REVIEW.md. In short:
+- **Simulated for the first time.** The route has a `cassiel` segment, and each play style spends money its own way in the quarter and at the band.
+- **Blocking, fixed: the harbour chain was unwinnable** (0 of 24 at chapter levels). There were two causes.
+  - An engine bug: the winch-holder was planned as a copy of itself, so `reach()` gave it no tiles. Fixed in engine.js, with a test.
+  - A corked mole: the sergeant stood on the winch, and marines started and landed on the one-tile mole. Now the first boat beaches east of the quay, and later boats land at the beach and the west steps. From turn 5 they also land at the mole head beside the chain-house.
+  - Result: 20/24 with Ysolde, 16/24 without her.
+- **Full campaigns:** four styles × 2 seeds, all complete through Cassiel with no forced wins. The region is about 36–46 minutes and 86–100 pages. The Hollowwood's forest way appears in the vault battle when the counters were saved.
+- **Awaiting the director:**
+  - (a) Ysolde's role outside battle ("she knows who is bought");
+  - (b) a reason to return: Amaury Quell weighing found coin;
+  - (c) accept that aggressive play loses Ysolde;
+  - (d) Avel next.

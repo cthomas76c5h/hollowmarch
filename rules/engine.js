@@ -973,7 +973,7 @@ export function reach(B, u) {
     }
   }
   const tiles = [];
-  for (let i = 0; i < w * h; i++) if (dist[i] <= mov && (!occ.has(i) || occ.get(i) === u)) tiles.push(i);
+  for (let i = 0; i < w * h; i++) if (dist[i] <= mov && (!occ.has(i) || occ.get(i).id === u.id)) tiles.push(i); // by id: the winch-holder is planned as a copy of itself
   return { tiles, dist, prev, start: s };
 }
 export function pathTo(B, r, i) {
@@ -1721,7 +1721,7 @@ function cachedOdds(B, u, ch, e, d) {
 }
 function planUnit(B, u, P, foes, maps) {
   if (B.winch && !u.__winch && u.side === 'blue' && u.x === B.winch.at[0] && u.y === B.winch.at[1] && B.winch.n < B.winch.turns) { // on the winch: keep turning it
-    const o = planUnit(B, { ...u, mov: 0, canto: 0, __winch: true }, P, foes, maps); return o ? { ...o, uid: u.id } : o;
+    const o = planUnit(B, { ...u, mov: 0, canto: null, __winch: true }, P, foes, maps); return o ? { ...o, uid: u.id } : o; // stays put, and still strikes whoever comes beside it
   }
   if (u.tag === 'folk') P = { ...P, risk: Math.min(P.risk ?? 1, 0.5), advance: Math.max(P.advance ?? 1, 1.4) }; // the Folk are told to go, and they go
   const w = B.M.w, r = reach(B, u), cls = CLASSES[u.cls], healer = weaponOf(u).heal;

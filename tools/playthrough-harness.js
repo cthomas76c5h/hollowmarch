@@ -285,7 +285,7 @@ window.H = (() => {
     const carried = Object.values(R).flatMap((r) => (r.items || []).map((i) => i.id));
     const KEY = ['unsaid', 'saved', 'close', 'hew', 'guard', 'wheel', 'cards', 'cards-again', 'start', 'first', 'street', 'forty', 'jory', 'tolley', 'carrow', 'carrow-broken', 'ferrier', 'carts', 'carts-sent', 'dunmore', 'sluice', 'waited', 'odile', 'folds', 'veyr'];
     return {
-      doctrine: D.name, seed: D.seed, failed, arts: { ...arts }, artActs: { ...artActs }, completed: !!(sv.flags || {}).crownfall, act2: !!(sv.flags || {}).hollowwood, way: (sv.found || {}).hwWay || null, hw: (sv.found || {}).hw || null, b8: ((sv.bands || {}).b8 || {}).fate || null, stage: stageOf(), steps: sv.steps,
+      doctrine: D.name, seed: D.seed, failed, arts: { ...arts }, artActs: { ...artActs }, completed: !!(sv.flags || {}).crownfall, act2: !!(sv.flags || {}).hollowwood, way: (sv.found || {}).hwWay || null, hw: (sv.found || {}).hw || null, b8: ((sv.bands || {}).b8 || {}).fate || null, cassiel: (sv.flags || {}).cassiel ? { ...((sv.found || {}).cs || {}), chain: (sv.found || {}).csChain || null, changed: (sv.found || {}).csChanged ?? null, watch: !!(sv.found || {}).csWatch, pell: !!(sv.found || {}).csPell, b9: ((sv.bands || {}).b9 || {}).fate || null, coinAfter: sv.coin } : null, stage: stageOf(), steps: sv.steps,
       attempts: battles.length, won: battles.filter((b) => b.result === 'blue').length, lost: battles.filter((b) => b.result !== 'blue').length,
       forced: battles.filter((b) => b.reason === 'forced-by-harness').length,
       perBattle: Object.fromEntries(Object.entries(autoBattle.tries)),

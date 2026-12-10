@@ -14,6 +14,8 @@ ROUTE = [
   ('stage3', [('camp',), ('walk', 46, 32), ('walk', 9, 5), ('camp',)]),
   # Act II's first region (hollowfolk.js): out by the old forest road, past the Ashen outriders, into the forty-seventh village
   ('hollowwood', [('camp',), ('promote',), ('walk', 6, 25), ('walk', 6, 26), ('walk', 4, 21)]),
+  # Act II's second region (morna.js): along the strand road past Corlis's old company (b9), the packet to Cassiel
+  ('cassiel', [('camp',), ('promote',), ('walk', 25, 35), ('walk', 20, 35)]),
 ]
 
 

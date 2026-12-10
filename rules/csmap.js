@@ -54,7 +54,9 @@ export const CHAIN_ROWS = [
 ];
 export const CHAIN_DEPLOY = {
   blue: [[4, 8], [5, 8], [3, 8], [6, 8], [2, 8], [7, 8], [4, 9], [8, 8], [2, 9]],
-  red: [[16, 3], [15, 3], [13, 3], [11, 5], [17, 8], [19, 8]],
+  // the first boat has run up on the beach east of the quay: the marines come along the quay for the sceptre, and the
+  // mole to the winch is open, for now (a mole corked from the start was never won: docs/CASSIEL_REVIEW.md)
+  red: [[17, 8], [19, 8], [18, 7], [19, 7], [16, 9], [18, 9]],
 };
 export const CHAIN_KEEP = { blue: [3, 9], red: [19, 7] };
 export const WINCH = [16, 3];
