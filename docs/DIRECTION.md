@@ -2190,3 +2190,87 @@ Details are in ACT_III_REVIEW.md, section 4.1.
 - The water-road shows only to a company that came by it.
 
 Details are in ACT_III_REVIEW.md, section 4.1, item 4.
+
+## The tactical-depth pass on Act III (started 2026-12-10)
+
+The audit and plan are in docs/TACTICS_III.md.
+- **Measured:** every Act III battle is won at the first try. The square and the shaft put the company under pressure. The cellars and the processional way ask for judgment, with lasting consequences, but nothing on the field presses a careful company: nobody fell in 13 and 14 of 16 runs.
+- **Fixed:** a cellars win now burns whatever nobody carried out of the stacks, as the design and the win text say. It made no difference in the sims; test added.
+- **Proposed, not built:**
+  - the Ashen Hand wakes the stone kings in the company's path;
+  - the cellars' expedition wave comes back behind the company;
+  - a difficulty target, for the director.
+
+## The director's review of December 10: from construction to refinement (2026-12-10)
+
+Hollowmarch moves from **campaign construction** to **game development and refinement**. The story is ready; build the adventure around it.
+
+**Frozen:** the mythology (HISTORY.md), the narrative structure, and the dropped Remember / character-continuity pillar. No new civilisation, divine antagonist or supernatural revelation.
+
+**The central loop:** discover → understand → gain ability → change the world → return. The return stage is the least developed.
+
+**Priorities:**
+
+| Priority | Pass | Objective |
+|---|---|---|
+| P0 | First-time human playtest | what players actually experience (the director's to arrange) |
+| P0 | Tactical depth | stop late-game units trivialising battles |
+| P1 | Classes and promotions | progression and roster decisions that matter |
+| P1 | Equipment and treasures | discoveries that are mechanically exciting |
+| P1 | Exploration capabilities | companions open new opportunities |
+| P1 | World revisitation | places explored before have new purpose |
+| P2 | Optional encounters and discoveries | curiosity rewarded apart from the main quest |
+| P2 | Presentation | every region a memorable atmosphere |
+| P2 | Simulation coverage | test progression, exploration and player behaviour, not only combat |
+
+**Guidance for these passes:**
+- **Balance the whole progression curve** (veteran unit power, action economy, map traversal), not individual bosses one at a time. Strengthening Morvane fixed the shaft's pace but may point to a deeper issue.
+- **Density, not padding.** Add activities that are worth doing for their own sake: hidden weapons, optional tactical encounters, forgotten ruins, environmental puzzles, unusual merchants, recruits, branching promotions, and places that open later. Do not add more conversation.
+- **Act III's descent risks feeling like a museum tour.** The fix is more chances to investigate, navigate, experiment and conclude, not more dialogue.
+- **Discovery-unlocked promotions** (Garran's Keeper of the First Oath) are a pattern worth extending, selectively.
+- **The Zelda gap:** find something early that can only be understood or reached much later, and come back for it.
+- **Simulations:** add exploration personalities (treasure hunter, completionist, main-quest player, investigator, opportunist) beside the combat doctrines. Measure progression diversity, build viability, unguided discovery, roster diversity, paths to each ending, voluntary revisits, and promotion and equipment choices. A 100% completion rate does not mean the game is balanced or fun.
+
+**The Hand waking the kings: built, measured, rolled back (2026-12-10).** It added no danger: the processional way was won first try in all 16 campaigns, with nobody down. It turned into broken kings, and that exposed a latent wall. A company that asked the stones' leave and then had kings broken finds the shaft's ring sealed, and 3 of 8 all-regions campaigns failed there. Rolled back; the probe matches its old baseline. Recommended fix for the latent combination: broken kings forfeit the leave in the shaft. The tactical pass now starts from the whole progression curve. Details are in TACTICS_III.md, sections 4–5.
+
+## The director's note on the writing (2026-12-10)
+
+**The story is stronger than its dialogue.** The world's intellectual sophistication is outpacing its characters' emotional complexity. Don't rewrite the story or add an antagonist, civilisation or ending. The next writing work is a **targeted literary editing pass** on five questions:
+1. **Voice:** does every character sound like a different person? A player should be able to tell who is speaking with the name and sprite removed.
+2. **Subtext:** can the line that explains what the lines before it already implied be removed? Trust the player.
+3. **Humanity:** do characters have concerns that have nothing to do with the plot?
+4. **Imperfection:** can sympathetic characters be wrong without becoming villains? Keep Wren's capacity to be wrong, impulsive, even selfish. She is Garran's daughter who inherited a kingdom's problems, not a perfect philosophical protagonist.
+5. **Emotional payoff:** has the player spent enough time with someone before being asked to care about their fate? Seraphine especially: her loss in the Sister's Answer must be the loss of someone the player knows.
+
+**Voices** (writing directions, not a description of what is written now):
+
+| Character | Voice |
+|---|---|
+| Garran | brief, practical, uncomfortable with affection |
+| Wren | curious, sometimes impulsive, less certain than she looks |
+| Maud | direct; ordinary people and material consequences |
+| Corlis | irreverent, observant, sometimes evasive |
+| Ansel | patient, capable of religious conviction and anger |
+| Tamsin | precise, inquisitive, delighted by strange finds |
+| Rook | concrete; natural places and local custom |
+| Ysolde | economical, military, suspicious of sentiment |
+| Merrin | scholarly, sometimes pedantic, dry |
+| Seraphine | educated, politically sharp, privately frustrated |
+| Morvane | calm, persuasive, disturbingly reasonable |
+
+**The watch-out:** too many characters sound like writers, with inversions and epigrams. The best lines work by subtext: "We tie them like that." "Father, then. Pass the bread."
+
+**Joy and ordinary life:** melancholy is stronger when the player has had something worth losing. Make room for:
+- Garran out of his depth;
+- Tamsin embarrassingly excited by something mundane;
+- Corlis cheating at cards while everyone knows;
+- Maud and Ansel arguing over nothing;
+- Wren and Seraphine finding something in common that isn't royal.
+
+These are not new arcs. They make the existing people feel alive.
+
+**Not every mystery is the same mystery.** The mythology risks feeling built to prove a thesis. Keep, and add to, things unrelated to the Throne: the unexplained bell, the NOT YET door, superstitions, odd ruins, folk tales, forgotten trades, festivals nobody remembers the origin of.
+
+**Don't make every scene profound.** The ending deserves "an entire adventure's worth of ordinary, imperfect, lovable people behind it."
+
+**Boundaries:** this is not the rejected Remember / character-continuity pass, and not new arcs. It edits the existing lines and adds small ordinary moments within the gameplay priorities above.

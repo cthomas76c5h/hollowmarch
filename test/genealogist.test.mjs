@@ -54,6 +54,18 @@ test('what the company keeps: carried, or left unburned at a win; Crewe talked r
   assert.deepEqual(talked.kept.sort(), ['edricroll', 'physician', 'scraped', 'writehimout']);
 });
 
+test('a quick win costs what nobody carried out: rolls still in the stacks burn on; the stone vaults keep', () => {
+  const save = base({ record: {} }), stack = (title) => ({ title, lost: `${title} goes up with its shelf.` });
+  const B = { over: 'blue', reason: 'commander', turn: 3, units: [],
+    visits: { 1: stack('The first roll'), 2: stack('A letter in the king\'s hand'), 3: { title: 'The physician\'s day-book' } } };
+  const fell = G.outcome(B, { visits: [['The second roll', 'Rook']], talked: [] }, save);
+  assert.deepEqual(fell.kept.sort(), ['physician', 'scraped'], 'only what was carried, and the vaults');
+  assert.deepEqual(fell.burned.sort(), ['edricroll', 'writehimout']);
+  const talked = G.outcome(B, { visits: [], talked: ['Hollin Crewe, Royal Genealogist'] }, save);
+  assert.deepEqual(talked.kept.sort(), ['edricroll', 'physician', 'scraped', 'writehimout'], 'Crewe\'s drafts: the reward for knowing Edric');
+  assert.ok(ch.scenario.visits.filter((v) => v.lost).every((v) => /roll|letter/.test(v.title)), 'only the stacks burn');
+});
+
 test('nobody names a record the company did not keep', () => {
   const said = (kept) => JSON.stringify(G.afterLines({ kept, burned: [], crewe: 'fell' }, base()));
   const a = said(['physician']);

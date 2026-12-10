@@ -132,3 +132,26 @@ The rest was real and is fixed:
   - the rite's question is stated, the missing regalia are named, and Seraphine's quay is answered.
 - **Browser:** order-A snapshot (crown and ring) → council (Morvane names the sceptre) → five options plus "not yet" → The Realm Answers → spring (home score) → Garran → end card (harp). No errors.
 - **Regression campaigns on the edited build:** see DIRECTION.md, "Act III review".
+
+## 6. Re-sweep after the fixes (2026-12-10)
+
+The same 16 campaigns (4 styles × seeds 1–2 × 2 orders) on the build with all of section 3 and 4.1 in it: the seat-side wave, Morvane's +20 HP / +5 defence when unbroken, the held level-ups, the Buried Question in the harness, and the cut look-walks.
+
+| | Order A, first sweep | Order A, now | Order B, first sweep | Order B, now |
+|---|---|---|---|---|
+| Complete, no errors | 8 / 8 | 8 / 8 | 8 / 8 | 8 / 8 |
+| Every Act III battle won first try | 8 / 8 | 8 / 8 | 8 / 8 | 8 / 8 |
+| Shaft won on turn | 3 (all 8) | 3–5 (5,5,5,4,3,3,4,4) | 4–7 | 4–7 (unchanged) |
+| Act III pages | 199–213 | 185–200 | 198–205 | 180–192 |
+| Act III time | 35–51 min | 38–51 min | 34–45 min | 33–44 min |
+| Endings reached | 4 of 5 | all 5 | 4 of 5 | all 5 |
+| Wren calls Garran *father* | 8 / 8 | 8 / 8 | 8 / 8 | 8 / 8 |
+
+- **Order B is unchanged in play.** Its runs break a king on the processional way, so they meet the shaft as it was.
+- **Order A's shaft is longer:** six of eight runs went past turn 3. Two peaceful runs still ended on turn 3:
+  - seed 1 felled Morvane;
+  - seed 2 had Wren reach the seat.
+
+  The peaceful style fights like the aggressive one, so turn-3 finishes stay possible but less common. That matches the probe (4.9–5.2 turns on average).
+- **Pages fell** by about 13–15 per run in order A and 15–19 in order B: the look-walk cuts and the held level-ups.
+- **Time in order A rose slightly,** because the longer shaft costs more battle time than the cut text saves.

@@ -8,6 +8,7 @@
 //   - the Hollow Folk's trust (the forest way): the counters' water-road comes up under the old wall on turn 2
 //   - Edric's crowning, from the counters' gold knots or the light coin: Tamsin can talk Crewe round, and he gives
 //     up his drafts, so whatever burned of the rolls is kept anyway
+// On a win, the fire burns on to the old wall: whatever nobody carried out of the stacks burns. The stone vaults keep.
 //   - Merrin with the company: he knows Avel's shelf-marks, and can carry Avel's lower archive out of the charter halls
 // Every line after names only what the company carried out.
 import { lost } from './classic.js';
@@ -75,7 +76,10 @@ export function dress(ch, save) {
 export function outcome(B, log, save) {
   const k = knowledge(save), carried = log.visits.map(([t]) => RECORDS[t]).filter(Boolean);
   const won = B.over === 'blue', talked = log.talked.includes(CREWE);
-  const left = Object.values(B.visits || {}).map((v) => v.title); // not reached, and not burned: the company keeps them once it's won
+  // the fire burns on to the old wall after the battle (the win says so): what is still in the stacks goes with it. Only
+  // what stands beyond its reach, in the stone vaults (no `lost`), is the company's for the taking once it has won. So
+  // ending it quickly costs whatever nobody carried out (ACT_III_REVIEW 7: the trade the design names, made real)
+  const left = Object.values(B.visits || {}).filter((v) => !v.lost).map((v) => v.title);
   const burned = Object.entries(RECORDS).filter(([t, id]) => !carried.includes(id) && (!left.includes(t) || t === AVEL) && (t !== AVEL || k.merrin)).map(([, id]) => id);
   // Avel's shelves are the white coats' to carry off down the stair: only what Merrin took out is the company's
   const kept = [...carried, ...(won ? left.filter((t) => t !== AVEL).map((t) => RECORDS[t]).filter(Boolean) : [])];
