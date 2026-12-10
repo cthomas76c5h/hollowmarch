@@ -207,7 +207,9 @@ export function dress(ch, save) {
   if (f.csPell) {
     red = red.map((u) => (u.name === YSOLDE && u.talk ? { ...u, talk: { ...u.talk, wounded: false } } : u));
     goal = goal.replace('Garran can talk to her once she\'s wounded.', 'Garran can talk to her: Pell said she would listen.');
-    intro.push(['garran', 'Pell says she asks every Avarran one thing. I\'ll answer it.']);
+    // Garran already knows she's alive: no surprise at the gate, just the answer he's bringing her
+    intro = intro.filter(([who, t]) => !(who === 'wren' && t.startsWith('Your Ysolde')) && !(who === 'garran' && /^(\.\.\.That's Ysolde|She held the street)/.test(t)));
+    intro.push(['garran', 'Pell was right: Ysolde, on the vault gate, in Morna\'s colours. She asks every Avarran one thing. I\'ll answer it.']);
   }
   if (sellswordsGone(save)) {
     reinforce = reinforce.filter((r) => r.tag !== 'quay');
@@ -261,7 +263,7 @@ export function chainDress(ch, save) {
   const intro = [...ch.intro], gold = { ...(sc.gold || {}) };
   gold.blue = (cs.gold || 0) + (cs.took === 'hoard' ? 300 : 0);
   let red = ch.red, reinforce = sc.reinforce || [], goal = ch.goal;
-  intro.push([null, `The company has ${gold.blue} gold left from the vault${cs.took === 'hoard' ? ', and a chest of the hoard opened on the quay' : ''}: the harbour's sellswords hire at the watch-post.`]);
+  intro.push([null, `${cs.bribed ? `After ${cs.bribed} bribes on the hill, the company` : 'The company'} has ${gold.blue} gold left from the vault${cs.took === 'hoard' ? ', and a chest of the hoard opened on the quay' : ''}: the harbour's sellswords hire at the watch-post.`]);
   if (cs.took === 'ledgers') {
     const priced = (u) => (u.boss || u.lead ? u : { ...u, price: u.price || 300 });
     red = red.map(priced); reinforce = reinforce.map((r) => ({ ...r, units: r.units.map(priced) }));
@@ -274,6 +276,10 @@ export function chainDress(ch, save) {
       ['garran', 'The mole is one stone wide. Somebody has to hold the winch.'], ...intro.filter(([who], k) => k > 0 && who !== 'ysolde')];
     goal = goal.replace(' Ysolde holds the line: a marine beside her can strike only her.', '');
     win = [[null, 'The chain is up. The boats lie off outside it till dawn.'], ['garran', 'She would have held the mole alone. ...We held it.']];
+    // the first boat waits for a lamp from the vault gate that nobody is left to show (docs/DIRECTION.md, Avel decision c)
+    const first = Math.min(...reinforce.filter((r) => r.tag === 'boats').map((r) => r.turn));
+    reinforce = reinforce.filter((r) => !(r.tag === 'boats' && r.turn === first));
+    lines.splice(2, 0, [null, 'Out on the water, the first boat lies on its oars, waiting for a lamp from the vault gate. Nobody there to show one.']);
   }
   return { ...ch, intro: lines, goal, red, win, scenario: { ...sc, gold, reinforce } };
 }

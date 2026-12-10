@@ -18,6 +18,20 @@ import { note } from './progress.js';
 const HM = window.HM;
 const T = 16;
 export const MERRIN = 'Master Merrin Lisle';
+/** the lantern's roads (explore.js PASSES, lamp: true), read by Merrin when he walks them: the lamplighters' own marks */
+export const MARKS = {
+  lamproad: [
+    [null, 'Merrin stops on the lamp road and puts his hand flat on a step.'],
+    ['merrin', 'Lamplighters\' marks. A wick, a count, and the old word for "kept". Every fortieth step, all the way up.'],
+    ['wren', 'Kept by who?'],
+    ['merrin', 'It doesn\'t say. Lamplighters never sign anything. We just come back the next night.'],
+  ],
+  lampstair: [
+    [null, 'On the cave stair, Merrin holds his lamp close to the rock.'],
+    ['merrin', 'The same marks as the Spine road. And under the last one, newer: FOR WHOEVER COMES.'],
+    ['merrin', 'Lamplighters don\'t write that. Somebody else has been keeping these lamps.'],
+  ],
+};
 export const ACCOUNTS = { 'The Royal Chronicle': 'chronicle', 'The Starward Scripture': 'scripture', 'A Veyrian history': 'veyrian', "A survivor's letter": 'letter', 'The scorch lines': 'floor' };
 
 // ---------------------------------------------------------------- the hub: the College at dusk, the evening before
@@ -57,7 +71,8 @@ export const ROOM = {
     return [
       [null, 'Avel at dusk. Old stone foundations, unscorched, and on them the College\'s newer halls, in timber. Birch has grown up through everything else.'],
       [null, 'There is smoke beyond the east halls, and lantern-light on the stair-house steps: white coats.'],
-      ['tamsin', 'Five accounts of the night this city burned, all kept here. If the Ashen Hand are back, they\'ve come to burn the arguments.'],
+      ['tamsin', 'Twenty years ago King Aldren burned this city. Five accounts of why are kept here, and no two of them agree.'],
+      ['tamsin', 'If the Ashen Hand are back, they\'ve come to burn the arguments.'],
       ['wren', 'Then tonight we find out who here will help us keep them.'],
     ];
   },
@@ -76,7 +91,7 @@ export const ROOM = {
       [null, '(In the battle, the cistern wheel stands by the reading-room door. Turn it, and the east walk floods: only a torch can burn the east halls then.)'],
     ]), after: (c) => { c.found.avCistern = 1; } },
     { id: 'officers', name: 'two officers at a table', npc: true, at: [10, 9], draw: person('duelist', VIOLET), when: (c) => !done(c), lines: (c) => (c.found.avTruce ? [
-      [null, 'Captain Daune and Captain Tull are playing cards for nothing. "The east road is ours tonight," says Tull. "Under the charter."'],
+      [null, 'Captain Daune and Captain Tull are playing cards for nothing. A Veyrian and an Avarran at one table. "Under the charter," says Tull.'],
     ] : [
       [null, 'A table on the old stone. At it, a Veyrian captain in violet and an Avarran captain in red, with a bottle between them and no blades.'],
       [null, '"Mireille Daune, of Veyr. This is Brannoc Tull. We meet here when our masters need to talk without killing each other. It\'s the charter."'],
@@ -174,8 +189,8 @@ export function outcome(B, log, save) {
   const calder = B.units.find((u) => u.name === 'Inquisitor Calder');
   const res = { carried, burned, calder: calder && calder.dead ? 'fell' : 'fled', how: B.reason, turn: B.turn, arden: log.talked.includes('Paymaster Joss Arden') };
   save.found = save.found || {}; save.found.av = res;
-  // leverage (docs/ACT_II_PLAN.md, section 3): each account names a different officer in the capital who lied about Avel
-  save.leverage = { ...(save.leverage || {}), accounts: carried.filter((k) => k !== 'floor') };
+  // leverage (docs/ACT_II_PLAN.md, section 3): each account names a different officer in the capital who lied about Avel,
+  // but only once Merrin has read it at camp (READINGS, recruits.js CAMP): carried and unread, it's a book in a pack
   return res;
 }
 export function afterLines(av) {
@@ -215,11 +230,12 @@ export function lampsAfter(res) {
 }
 
 /** home, written to */
+const W = ['none', 'one', 'two', 'three', 'four', 'five'];
 export function letter(av = {}, lamps = {}) {
-  const n = (av.carried || []).length;
+  const books = (av.carried || []).filter((k) => k !== 'floor'), n = (av.carried || []).length, stone = (av.carried || []).includes('floor');
   return [
     [null, 'That night Wren writes to Hollowmarch, by a College lamp.'],
-    ['wren', `Hessa. Avel burned again, a little. ${n >= 3 ? `We carried out ${n} accounts of the first fire. They disagree, which Tamsin says is the most useful thing a story can do.` : 'Most of what they kept burned. Tamsin hasn\'t spoken since.'}`],
+    ['wren', `Hessa. Avel burned again, a little. ${n >= 3 ? `We saved ${W[n]} of the five accounts of the first fire: ${books.length === 1 ? 'one book' : `${W[books.length]} books`}${stone ? ', and what Tamsin read off the stones' : ''}. They disagree, which Tamsin says is the most useful thing a story can do.` : 'Most of what they kept burned. Tamsin hasn\'t spoken since.'}`],
     ['wren', lamps.merrin ? 'An old man who keeps lamps has joined us. He trims the camp lantern every night whether it needs it or not.' : 'We lost someone here who kept a light going for twenty years. Light one for him.'],
     [null, 'A Veyrian captain takes the letter. She says the charter covers post.'],
   ];

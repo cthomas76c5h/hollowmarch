@@ -466,10 +466,10 @@ export function available(save, { onlyAfter = false } = {}) {
     // a principal can only speak if walking with the company; militia and narrator always can
     .filter((t) => t.lines(c).every(([who]) => !who || ((!NAMES[who] || w.has(who)) && !gone.has(who))))
     // one fall and one mending per battle: the rest of the wounded mend off-stage
-    .filter((t) => !['fell:', 'mended:'].some((k) => t.id.startsWith(k) && Object.entries(heard).some(([h, n]) => h.startsWith(k) && n === chron.battles)))
+    .filter((t) => !['fell:', 'mended:', 'read:'].some((k) => t.id.startsWith(k) && Object.entries(heard).some(([h, n]) => h.startsWith(k) && n === chron.battles)))
     .sort((a, b) => b.pri - a.pri)
-    .filter((t, i, list) => !['fell:', 'mended:'].some((k) => t.id.startsWith(k) && list.findIndex((o) => o.id.startsWith(k)) !== i))
-    .map((t) => ({ id: t.id, lines: t.lines(c) }));
+    .filter((t, i, list) => !['fell:', 'mended:', 'read:'].some((k) => t.id.startsWith(k) && list.findIndex((o) => o.id.startsWith(k)) !== i)) // one reading a rest, too
+    .map((t) => ({ id: t.id, lines: t.lines(c), then: t.then }));
 }
 /** an after-battle conversation plays on the road only if the battle just fought raised it */
 function freshFrom(t, c) {
@@ -487,5 +487,6 @@ function freshFrom(t, c) {
 export function nextTalk(save, opts) {
   const t = available(save, opts)[0]; if (!t) return null;
   (save.talks = save.talks || {})[t.id] = save.chron ? save.chron.battles || 1 : 1;
+  if (t.then) t.then(save); // what hearing it changes (Merrin's readings make leverage)
   return t.lines;
 }

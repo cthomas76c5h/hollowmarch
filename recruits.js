@@ -197,8 +197,42 @@ export const MENDED = {
   ],
 };
 
+/** Merrin's role off the field (docs/DIRECTION.md, Avel decision a): he reads what the company carried out of Avel, one
+ *  account a rest. Each names an office in the capital that lied about the fire, and becomes leverage once read. */
+const READINGS = {
+  chronicle: [
+    [null, 'Camp. Merrin has the Royal Chronicle open on his knee, and his lamp turned down to a bead.'],
+    ['merrin', 'The fire-page is in the hand of the king\'s record-keeper, the Keeper of the Rolls.'],
+    ['merrin', 'So is the page on King Aldren\'s fever, twelve years later.'],
+    ['wren', 'Same man?'],
+    ['merrin', 'Same office, same ink, same lie: both pages were written before the thing they describe.'],
+  ],
+  scripture: [
+    [null, 'Camp. Merrin reads the Starward Scripture with his lips moving, the way the old clerks were taught to.'],
+    ['merrin', 'The Precentor of Starward sealed this page: the Church\'s own house. Look at the date under the seal.'],
+    ['ansel', '...A week before the fire.'],
+    ['merrin', 'The Star withdrew its light a week early, it seems. Somebody at Starward knew which night to be sorry about.'],
+  ],
+  veyrian: [
+    [null, 'Camp. Merrin reads the Veyrian history aloud, translating as he goes.'],
+    ['merrin', 'It names their envoy. In Avel that night, it says, and out by the west gate an hour before the gates were barred.'],
+    ['tamsin', 'An hour before. Not after.'],
+    ['merrin', 'Veyr\'s envoy is in the capital still. I expect he\'ll remember the hour, if he\'s shown the page.'],
+  ],
+  letter: [
+    [null, 'Camp. Merrin has read the survivor\'s letter three times. He hasn\'t said anything.'],
+    ['merrin', 'She names the man on the wall. Not the king\'s men: the Captain of the Walls, who gave the order not to throw water.'],
+    ['garran', 'There\'s still a Captain of the Walls.'],
+    ['merrin', 'There\'s always a Captain of the Walls. This one wept, she says. That makes him the one who\'ll talk.'],
+  ],
+};
+const MERRIN_NAME = 'Master Merrin Lisle';
+const MARKED = [null, '(Merrin marks the page for the hearing. It names someone who is still in office.)'];
+const read = (k) => (save) => { const lev = (save.leverage = save.leverage || {}); lev.accounts = [...new Set([...(lev.accounts || []), k])]; };
+
 /** one conversation each at camp, with someone who isn't Wren. c.has(name): joined, and at the fire */
 export const CAMP = [
+  ...Object.entries(READINGS).map(([k, lines]) => ({ id: `read:${k}`, pri: 7, when: (c) => c.has(MERRIN_NAME) && ((c.found.av || {}).carried || []).includes(k), lines: () => [...lines, MARKED], then: read(k) })),
   { id: 'kit-tobin', pri: 6, when: (c) => c.has('Kit Sallow') && c.w.has('Tobin the Drover'), lines: () => [
     [null, "Camp. Kit Sallow has Tobin's purse. Tobin has Kit's knife. Neither of them has said anything yet."],
     ['Kit Sallow', "...This is a very light purse, Tobin."],

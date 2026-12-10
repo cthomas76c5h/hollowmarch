@@ -1623,3 +1623,31 @@ Decision (d) is done; the full review is docs/AVEL_REVIEW.md. The region order i
   - (b) Accept the short time until (a) is built.
   - (c) Soften the aggressive harbour (four tries with the adventure company).
   - (d) Then sweep all of Act II.
+
+## Avel decisions a–d (2026-12-10)
+
+The director accepted all four recommendations in AVEL_REVIEW.md section 4:
+- **(a) Merrin reads what the company carries.** The accounts saved at Avel become leverage only once he has read them at camp, one per rest, each with a line about what it names.
+- **(b) Avel's short time is accepted** until (a) is built; then re-measure.
+- **(c) The aggressive harbour is softened:** when Ysolde is lost, one fewer boat of marines comes.
+- **(d) Then an Act II sweep:** all three regions, every play style, the act's time and page budget, and a blind story read of the new text.
+
+## Act II sweep (2026-12-10)
+
+Full report: docs/ACT_II_SWEEP.md.
+
+- **Built:**
+  - (a) Merrin reads the carried accounts at camp, one per rest. An account becomes leverage only once read. He also reads the lamplighters' marks on the lantern's roads.
+  - (c) Without Ysolde, the harbour's first boat never comes.
+- **Sweep:** 4 play styles × 2 seeds through all of Act II. 8 of 8 complete, no forced wins, no page errors, nobody lost.
+  - The aggressive harbour now falls on the 1st or 2nd try (it took 4).
+  - Merrin joins 8 of 8; lamps lit in 7 of 8.
+- **Act II as simulated:**
+  - 86–122 minutes, against a 135–180 target. Every region is under 45 minutes except Cassiel's slower runs (up to 52).
+  - About 250 pages for the whole act.
+- **Blind story read:** the template bugs and continuity errors are fixed; see the table in the report.
+- **Open, for the director:**
+  1. one name for the enemy faction;
+  2. an Act II voice pass (fewer epigrams);
+  3. check the Hollowwood's unexplained references against Act I;
+  4. Act II runs short. Is the act's target 3 × 45–60 minutes, or is a shorter middle act fine?

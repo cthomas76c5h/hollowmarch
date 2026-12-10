@@ -154,6 +154,7 @@ export class Overworld {
     const w = this.wren;
     this.state.at = [w.x, w.y];
     this.sights.push(...this.fog.look(w.x, w.y)); // new country goes on the map
+    if (this.onPlace && this.onPlace.underfoot) this.sights.push(...(this.onPlace.underfoot(w.x, w.y) || [])); // something on the ground itself (Merrin reads the lamp roads)
     if (this.onStep) this.onStep(); // the company and every band have moved: keep it
     this.afterLanding();
   }

@@ -16,7 +16,7 @@ import { available, nextTalk } from './company.js';
 import { Campfire } from './campfire.js';
 import { SIEGE } from './siege.js';
 import { VALE, RIDERS } from './vale.js';
-import { hiddenLines, visit, goatLines, earlyLines } from './explore.js';
+import { hiddenLines, visit, goatLines, earlyLines, PASSES } from './explore.js';
 import { Interior } from './interior.js';
 import { ROOMS } from './rooms.js';
 import { fielded, keep, spoils, giftsAt, stow, initKit, note, share, SHARE, artCues } from './progress.js';
@@ -34,7 +34,7 @@ PEOPLE.b8 = OUTRIDERS;
 import { ROOM as CS_ROOM, SELLSWORDS, dress as csDress, outcome as csOutcome, afterLines as csAfter, chainCast, chainDress, chainOutcome, chainAfter, letter as csLetter, YSOLDE } from './morna.js';
 // Act II's second region: Cassiel's moneychangers' quarter, and Corlis's old company on the strand road
 ROOMS.cassiel = CS_ROOM;
-import { ROOM as AV_ROOM, GUIDES, dress as avDress, outcome as avOutcome, afterLines as avAfter, lampsDress, lampsOutcome, lampsAfter, letter as avLetter, MERRIN } from './charter.js';
+import { ROOM as AV_ROOM, GUIDES, dress as avDress, outcome as avOutcome, afterLines as avAfter, lampsDress, lampsOutcome, lampsAfter, letter as avLetter, MERRIN, MARKS } from './charter.js';
 // Act II's third region: the College at Avel, and the guides on the Avel road
 ROOMS.avel = AV_ROOM;
 PEOPLE.b9 = SELLSWORDS;
@@ -237,6 +237,13 @@ const places = {
   /** a battle is offered only in story order: the land opens out of order, the story doesn't */
   has: (pl) => !!BATTLES[pl.chapter] && pl.chapter === (['smoke', 'greywater', 'crownfall'].find((id) => !save.flags[id]) || null),
   early: (pl) => earlyLines(pl),
+  /** Merrin reads the lamplighters' marks on the lantern's roads (docs/DIRECTION.md, Avel decision a), once a road */
+  underfoot: (x, y) => {
+    const ps = save.found.lamp && hasJoined(save, MERRIN) && !lost(save, MERRIN) && PASSES.find((p) => p.lamp && p.tiles.some(([a, b]) => a === x && b === y));
+    if (!ps || save.seen[`marks@${ps.id}`]) return null;
+    save.seen[`marks@${ps.id}`] = 1;
+    return MARKS[ps.id] || null;
+  },
   /** the hidden places you can walk into: what to call going in, or null if it won't have you */
   inside: (pl) => (pl.id === 'lockdoor' ? ((save.found.leads || {}).lock || save.found.lockdoor ? 'go down the cliff stair' : null) : pl.id === 'cassiel' ? (save.flags.hollowway ? 'take the packet to cassiel' : null) : pl.id === 'avel' ? (save.flags.harbour ? 'walk into the college' : null) : pl.id === 'hollowwood' ? ((save.found || {}).departed ? 'walk into the hollowwood' : null) : pl.id === 'wellcity' ? 'walk into the city' : pl.id === 'court' && fate('b5') === 'beaten' ? 'go down the stair' : pl.id === 'hollowmarch' ? 'walk into hollowmarch' : null),
   enter: (pl) => enterRoom(pl.id === 'lockdoor' ? 'lockhouse' : pl.id === 'cassiel' ? 'cassiel' : pl.id === 'avel' ? 'avel' : pl.id === 'hollowwood' ? (((save.found.hwVia = save.found.hwVia || 'road')), 'hollowwood') : pl.id === 'wellcity' ? 'city' : pl.id === 'hollowmarch' ? 'hollowmarch' : 'court'),

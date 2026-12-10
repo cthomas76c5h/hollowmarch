@@ -384,9 +384,10 @@ export const CHAPTERS = [
     intro: [
       [null, 'Dawn in the forty-seventh village. Smoke over the eastern trees, and a bell ringing in the counting-house.'],
       ['rook', 'They came in the night by the old road. White coats. They walk in a line through the wood with torches, and they burn the wood behind them as they go.'],
+      [null, 'On the road, a man in a white coat with a book under his arm: Inquisitor Calder of the Church.'],
       ['calder', 'Every house. Every cord. This place was never on the census: it will not be missed off it.'],
-      [null, 'A man in a white coat with a book under his arm turns his horse on the road and rides east, out of the smoke. He does not stay to watch.'],
-      ['ansel', 'That was an Inquisitor of the Church. I was taught by men in that coat.'],
+      [null, 'He turns his horse and rides east, out of the smoke. He does not stay to watch.'],
+      ['ansel', 'I was taught by men in that coat.'],
       ['rook', 'The counters won\'t leave. They say a count that walks out on its houses isn\'t a count. They might come for the one with the mark. Or for me.'],
       ['wren', 'Then we hold the brook, and we get them out, and we don\'t let the fire choose for us.'],
     ],
@@ -434,7 +435,7 @@ export const CHAPTERS = [
       { cls: 'archer', look: 'ashen' },
     ],
     intro: [
-      [null, 'Noon, and the forty-seventh village is ash and turf. A boy comes running down the east road: more white coats, on foot this time, and the Inquisitor with them.'],
+      [null, 'Noon, and smoke still hangs over the forty-seventh village. A boy comes running down the east road: more white coats, on foot this time, and the Inquisitor with them.'],
       ['rook', 'We don\'t stay to be counted twice. The summer steadings are west, three days in. There\'s a way.'],
       ['wren', 'Through that? It\'s all holly and yew.'],
       ['rook', 'That\'s why it\'s a way. Stay close to me, and it\'ll open. Stray, and it\'s just a wood.'],
@@ -501,7 +502,7 @@ export const CHAPTERS = [
       [null, 'Avel, the city of scholars. Its charter forbade any blade inside its walls. King Aldren III burned it twenty years ago.'],
       [null, 'The College rebuilt in the ruins, in timber. Tonight there is smoke over the east halls, and white coats on the stair-house steps.'],
       ['calder', 'The company from the march. You\'ve come for the stories. They are about to become ash, and then there will only be one.'],
-      ['tamsin', 'Five accounts of the burning, in five halls. Wren, we can\'t lose them. Not all of them.'],
+      ['tamsin', 'Five accounts of the burning: four in the halls, one in the stone itself. Wren, we can\'t lose them all.'],
       ['wren', 'Then we carry out what we can reach. Move.'],
     ],
     win: [
@@ -622,7 +623,7 @@ export const CHAPTERS = [
     ],
     win: [
       [null, 'In the strongroom, in a case lined with Morna velvet, lies a black sceptre cased in old gold.'],
-      ['tamsin', 'That gold is older than Avarre\'s mint. The College has a sample from Avel\'s foundations: the same purity. The same impossible purity.'],
+      ['tamsin', 'That gold is older than Avarre\'s mint. Older than Avarre.'],
       ['garran', 'A man with the queen\'s seal sold it here. There was only ever one man who carried that seal after she died. Oswin Thale.'],
     ],
     rewards: [{ to: 'Wren', item: 'sceptre' }],

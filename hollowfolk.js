@@ -208,7 +208,7 @@ export function wayDress(ch, save) {
   const units = names.map((name) => ({ cls: 'folk', name, look: 'folk' }));
   const sc = ch.scenario;
   const who = names.length === 1 ? 'Only the elders walk with the company: nobody else came out of the village.'
-    : `${names.length} parties of the Hollow Folk walk with the company: ${names.slice(0, -1).join(', ').toLowerCase()} and ${names[names.length - 1].toLowerCase()}.`;
+    : `${names.length === 2 ? 'Two' : names.length === 3 ? 'Three' : names.length} parties of the Hollow Folk walk with the company: ${names.slice(0, -1).join(', ').toLowerCase()} and ${names[names.length - 1].toLowerCase()}.`;
   return { ...ch, intro: [...ch.intro, [null, who], ...(names.includes(COUNTERS) ? [['rook', 'The counters carry the cords. If the white coats get to them, the count burns after all.']] : [])],
     scenario: { ...sc, escort: { ...sc.escort, units, outNote: (u) => `${u.name}: out of the wood, onto the steadings path.` } } };
 }
@@ -221,11 +221,13 @@ export function wayOutcome(B, save) {
   if (fell.includes(COUNTERS) || (!out.includes(COUNTERS) && folk.some((u) => u.name === COUNTERS))) { const { forestWay, ...rest } = save.leverage || {}; save.leverage = rest; way.countLost = true; }
   return way;
 }
+const NUM = ['none', 'one', 'two', 'three', 'four', 'five', 'six'];
+const parties = (n) => `${NUM[n] || n} ${n === 1 ? 'party' : 'parties'}`;
 export function wayAfter(way) {
   const n = way.out.length;
   return [
-    [null, `${n === way.of ? 'Every one of the Hollow Folk who left the village' : `${n} of the ${way.of} parties who left the village`} ${n === 1 ? 'comes' : 'come'} out onto the steadings path, black to the knees with ash.`],
-    ...(way.fell.length ? [[null, `${way.fell.join(', ')} ${way.fell.length === 1 ? 'does' : 'do'} not. The Hollow Folk tie a black knot for ${way.fell.length === 1 ? 'them' : 'each'}, and walk on.`]] : []),
+    [null, `${n === way.of ? 'Every one of the Hollow Folk who left the village' : `${NUM[n] || n} of the ${parties(way.of)} who left the village`} ${n === 1 ? 'comes' : 'come'} out onto the steadings path, black to the knees with ash.`],
+    ...(way.fell.length ? [[null, `${way.fell.join(' and ')} did not. The Hollow Folk tie a black knot for ${way.fell.length === 1 ? 'them' : 'each'}, and walk on.`]] : []),
     ...(way.countLost ? [['rook', 'The cords went with the counters. There\'ll be no forest way now. Nobody left knows the knots for it.']] : []),
     ['rook', 'The steadings will take them in. They always have. Now you: where are we going?'],
   ];
@@ -236,7 +238,7 @@ export function letter(hw, way = null) {
   const counted = hw.counted === 'saved' && !(way && way.countLost);
   return [
     [null, 'That night Wren writes to Hollowmarch, on the back of a page of the counters\' spare cord-paper.'],
-    ['wren', `Hessa. We found the forty-seventh village. It was there all along: they just asked not to be counted. The Inquisitor's men burned ${4 - hw.standing ? `${4 - hw.standing} of their houses` : 'their wood but not their houses'}${way ? `, and we walked ${way.out.length === way.of ? 'all of them' : `${way.out.length} parties of them`} out through the fire to their steadings` : ''}. ${counted ? 'Their count came out whole.' : 'Their count is gone. They are starting again.'}`],
+    ['wren', `Hessa. We found the forty-seventh village. It was there all along: they just asked not to be counted. The Inquisitor's men burned ${4 - hw.standing ? `${4 - hw.standing} of their houses` : 'their wood but not their houses'}${way ? `, and we walked ${way.out.length === way.of ? 'all of them' : `${parties(way.out.length)} of them`} out through the fire to their steadings${way.fell.length ? `. ${way.fell.join(' and ')} did not come out` : ''}` : ''}. ${counted ? 'Their count came out whole.' : 'Their count is gone. They are starting again.'}`],
     ['wren', 'Tell Maud\'s mother where her washing tune comes from. Tell Dav the stone is by the hawthorn. Leave the gate on the latch.'],
     [null, 'The carrier who takes it is a Hollow Folk boy. He says he will be at Hollowmarch by the hearing. He does not say how.'],
   ];
