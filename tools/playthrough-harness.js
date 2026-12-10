@@ -90,7 +90,7 @@ window.H = (() => {
     while (!B.over && n++ < 20000) {
       // holding: everyone keeps their post for the first turns, except whoever the player has sent on an errand (engine.js errandOf)
       const sent = (u) => (D.errands || !!B.escort) && !!E.errandOf(B, u); // in an escort, the Folk and the wayfinder always go
-      if (B.side === 'blue') for (const u of B.units) if (u.side === 'blue') u.stay = u._stay || (B.turn <= hold && !B.escort && !sent(u)); // nobody holds a post in an escort: the post is the Folk
+      if (B.side === 'blue') for (const u of B.units) if (u.side === 'blue') u.stay = u._stay || (B.turn <= hold && !B.escort && B.timeWin !== 'red' && !sent(u)); // nobody holds a post in an escort (the post is the Folk) or a race against the clock (the Throne Below)
       let a = E.aiAction(B, B.side === 'blue' ? { ...E.POLICIES[pol], errands: !!D.errands } : s.policy); // errands: sends whoever the goal names (engine.js errandOf)
       if (a && spare != null && B.side === 'blue' && a.kind === 'attack' && B.units[a.target].talk && killChance(B, a) > spare) a = { ...a, kind: 'wait' }; // hold back
       if (a && B.side === 'blue') acts++; // one of the player's own moves: a decision

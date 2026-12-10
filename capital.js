@@ -54,7 +54,7 @@ export const ROOM = {
   },
   onEnter: (c) => { c.found.capitalIn = (c.found.capitalIn || 0) + 1; },
   intro: (c) => {
-    if (done(c)) return c.found.capitalBack ? [] : (c.found.capitalBack = 1, [[null, 'The square is full of Veyr\'s grey now. Nobody looks at the well-head.']]);
+    if (done(c)) return c.found.capitalBack ? [] : (c.found.capitalBack = 1, [[null, 'The square is full of Veyr\'s violet now. Nobody looks at the well-head.']]);
     if (c.found.capitalIn > 1) return [];
     return [
       [null, 'The capital of Avarre, at night. The Regent\'s palace has stood empty for twelve years. Its lamps are lit.'],
@@ -149,9 +149,13 @@ export function dress(ch, save) {
     red = red.map((u) => (u.name === name ? { ...u, talk: { by, reach: 2, comes: true, lines: said } } : u));
     talkers.push(name.replace('The ', 'the '));
   }
-  if (talkers.length) { intro.push(read.some((k) => OFFICERS[k]) ? [VOICE[reader(save)], 'I sent each of them their page tonight, and one line: come and hear the rest.'] : ['ansel', 'The novice took the house-word down to the Precentor. He\'ll come to hear it.']);
+  if (talkers.length) { intro.push(read.some((k) => OFFICERS[k]) ? [VOICE[reader(save)], talkers.length - (f.tbChapel && !read.includes('scripture') ? 1 : 0) === 1 ? 'I sent him his page tonight, and one line: come and hear the rest.' : 'I sent each of them their page tonight, and one line: come and hear the rest.'] : ['ansel', 'The novice took the house-word down to the Precentor. He\'ll come to hear it.']);
     intro.push([null, `(${talkers.join(', ')}: they will come to the company to listen. Talk them over.)`]); goal += ` ${talkers.length === 1 ? 'One officer' : 'Some officers'} can be talked over.`; }
-  return { ...ch, red, intro, goal, rules, scenario: { ...sc, reinforce, clear } };
+  // going early is harder, not hopeless: the Hand's strength is set for a company that has been everywhere (four regions:
+  // the chapter's level, 14), and a level lighter for each region still to do (docs/ACT_II_REVIEW.md: one level lighter
+  // in all left a cautious company stuck; going early costs the company leverage and the regions' kit, not a wall)
+  const foeLevel = ch.foeLevel - (REGIONS.length - Math.max(2, regionsDone(save)));
+  return { ...ch, foeLevel, red, intro, goal, rules, scenario: { ...sc, reinforce, clear } };
 }
 
 /** what the battle left (found.throne) */
@@ -170,11 +174,10 @@ export function afterLines(res, save) {
     ...(res.talked.length ? [[null, `${res.talked.length === 1 ? res.talked[0] : 'The officers'} ${res.talked.length === 1 ? 'goes' : 'go'} up the stair first, carrying ${res.talked.length === 1 ? 'a page' : 'their pages'}.`]] : []),
     ...(save.flags.exile ? [['oswin', 'I sealed it down there so nobody would sit too soon. Don\'t be the one who does.']] : []),
     [joined(save, 'Rook') ? 'rook' : 'garran', 'Horns. Up in the square. Veyrian horns.'],
-    [null, 'At the top of the stair, Veyr\'s grey fills the square. The Chancellor has come himself.'],
+    [null, 'At the top of the stair, Veyr\'s violet fills the square. The Chancellor has come himself.'],
     [null, 'Behind his horse, in chains: Seraphine.'],
     ...(((save.leverage || {}).accounts || []).includes('veyrian') ? [['merrin', 'Veyr\'s envoy at Avel left an hour before the gates were barred. I have the page. So does he, now.']] : []),
     ['wren', 'Then we go back up, and we bring her down.'],
-    [null, 'End of Act II.'],
   ];
 }
 /** home, written to */

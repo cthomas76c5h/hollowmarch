@@ -254,7 +254,7 @@ const places = {
     return MARKS[ps.id] || null;
   },
   /** the hidden places you can walk into: what to call going in, or null if it won't have you */
-  inside: (pl) => (pl.id === 'capital' ? (capitalOpen(save) ? 'walk into the capital' : null) : pl.id === 'exile' ? (((save.found.leads || {}).thale && !save.flags.exile) ? 'knock at the ferry-house' : null) : pl.id === 'lockdoor' ? ((save.found.leads || {}).lock || save.found.lockdoor ? 'go down the cliff stair' : null) : pl.id === 'cassiel' ? (save.flags.hollowway ? 'take the packet to cassiel' : null) : pl.id === 'avel' ? (save.flags.harbour ? 'walk into the college' : null) : pl.id === 'hollowwood' ? ((save.found || {}).departed ? 'walk into the hollowwood' : null) : pl.id === 'wellcity' ? 'walk into the city' : pl.id === 'court' && fate('b5') === 'beaten' ? 'go down the stair' : pl.id === 'hollowmarch' ? 'walk into hollowmarch' : null),
+  inside: (pl) => (pl.id === 'capital' ? (capitalOpen(save) ? 'walk into the capital' : null) : pl.id === 'exile' ? (((save.found.leads || {}).thale && !save.flags.exile) ? 'knock at the ferry-house' : null) : pl.id === 'lockdoor' ? ((save.found.leads || {}).lock || save.found.lockdoor ? 'go down the cliff stair' : null) : pl.id === 'cassiel' ? ((save.found || {}).departed ? 'take the packet to cassiel' : null) : pl.id === 'avel' ? ((save.found || {}).departed ? 'walk into the college' : null) : pl.id === 'hollowwood' ? ((save.found || {}).departed ? 'walk into the hollowwood' : null) : pl.id === 'wellcity' ? 'walk into the city' : pl.id === 'court' && fate('b5') === 'beaten' ? 'go down the stair' : pl.id === 'hollowmarch' ? 'walk into hollowmarch' : null),
   enter: (pl) => enterRoom(pl.id === 'capital' ? 'capital' : pl.id === 'exile' ? 'exile' : pl.id === 'lockdoor' ? 'lockhouse' : pl.id === 'cassiel' ? 'cassiel' : pl.id === 'avel' ? 'avel' : pl.id === 'hollowwood' ? (((save.found.hwVia = save.found.hwVia || 'road')), 'hollowwood') : pl.id === 'wellcity' ? 'city' : pl.id === 'hollowmarch' ? 'hollowmarch' : 'court'),
   /** what the march gives here, now (asked before the company's arrival changes what it has found) */
   gifts: (pl) => giftsAt(save, pl.id, { ...marchCtx(), fate, found: save.found || {}, flags: save.flags, revisit: !!(save.found || {})[pl.secret || pl.id] }),
@@ -268,12 +268,12 @@ const places = {
   lines: (pl) => {
     if (pl.id === 'lockdoor') return (save.found.leads || {}).lock || save.found.lockdoor ? [[null, 'The cliffs above the strand. Where the pedlar\'s map put a door, there is ivy; behind the ivy, a door, standing a hand\'s width open.']] : [[null, 'Sheer cliffs above the strand, white with gulls. The tide comes right up to them.']];
     if (pl.id === 'lock2') return lock2Here();
-    if (pl.id === 'capital') return save.flags.throne ? [[null, 'The King\'s Road north, to the capital. Veyr\'s grey on its walls now.']] : capitalOpen(save) ? [[null, 'The King\'s Road north, to the capital. The Star stands over it every night now.']] : [[null, 'The King\'s Road north, to the capital. Not yet: there is more of the march to see first.']];
+    if (pl.id === 'capital') return save.flags.throne ? [[null, 'The King\'s Road north, to the capital. Veyr\'s violet on its walls now.']] : capitalOpen(save) ? [[null, 'The King\'s Road north, to the capital. The Star stands over it every night now.']] : [[null, 'The King\'s Road north, to the capital. Not yet: there is more of the march to see first.']];
     if (pl.id === 'exile') return save.flags.exile ? [[null, 'The upper ferry. The rope is down, the house shut, the coat gone from the line.']] : (save.found.leads || {}).thale ? [[null, 'A ferry-house on the Hollow, under the mountains. Smoke from the chimney, and an oxblood coat on the line.']] : [[null, 'A shuttered ferry-house on the Hollow. The rope runs out over the water to nothing.']];
     if (pl.hidden) return hiddenLines(pl.id, { ...marchCtx(), fate, found: save.found || {}, flags: save.flags });
     if (pl.id === 'hollowmarch') return [[null, 'Hollowmarch. The wisteria over the gate, and the smoke of a dozen chimneys.']];
-    if (pl.id === 'cassiel') return save.flags.hollowway ? [[null, 'A Morna packet-boat lies off the strand, taking passengers for Cassiel at the turn of the tide.']] : [[null, 'An empty jetty on the strand. Morna\'s packet-boats put in here, the fishermen say, when there is anyone to take.']];
-    if (pl.id === 'avel') return save.flags.harbour ? [[null, 'The Avel road goes east past the old stone, into the hills. Smoke on the far side of them.']] : [[null, 'A road east, past an old boundary stone. Nobody in the vale goes that way.']];
+    if (pl.id === 'cassiel') return (save.found || {}).departed ? [[null, 'A Morna packet-boat lies off the strand, taking passengers for Cassiel at the turn of the tide.']] : [[null, 'An empty jetty on the strand. Morna\'s packet-boats put in here, the fishermen say, when there is anyone to take.']];
+    if (pl.id === 'avel') return (save.found || {}).departed ? [[null, 'The Avel road goes east past the old stone, into the hills. Smoke on the far side of them.']] : [[null, 'A road east, past an old boundary stone. Nobody in the vale goes that way.']];
     if (pl.id === 'hollowwood') return (save.found || {}).departed ? [[null, 'The old forest road ends at a brook, and the wood beyond it is on no map.']] : [[null, 'The old forest goes on west, thicker than anywhere in the march, and there is no path into it.']];
     const fd = (save.found = save.found || {});
     if (pl.id === 'mill' && fd.wheel != null && fd.wheel !== save.steps) fd.millTurning = 1; // come back another day: it turns
@@ -738,9 +738,12 @@ function vale(ch) {
 const HEAD_SEATS = [[12.2, 7.2, 1], [15.4, 7.0, -1], [11.6, 8.3, 1], [12.4, 8.6, 1], [15.8, 8.2, -1]];
 const HEAD_VIEW = [136, 60];
 
+const RECRUIT_HOME = { Rook: ['hollowwood', 'hollowway'], 'Dame Ysolde Marr': ['cassiel', 'harbour'], 'Master Merrin Lisle': ['avel', 'lamps'] };
 function startChapter(id, fieldId, way = null) {
   const ch = CHAPTERS.find((c) => c.id === id), f = FIELDS[fieldId];
-  const blue = id === 'harbour' ? chainCast(ch.blue, save) : ch.blue; // Ysolde stands on the mole only if Garran reached her
+  // Act II's regions come in any order: each recruit fights in their own region before joining, and anywhere else only once joined
+  const home = (sp) => !RECRUIT_HOME[sp.name] || RECRUIT_HOME[sp.name].includes(id) || hasJoined(save, sp.name);
+  const blue = (id === 'harbour' ? chainCast(ch.blue, save) : ch.blue).filter(home); // Ysolde stands on the mole only if Garran reached her
   muster(blue, f.deploy.blue.length, ch.title.split(' · ').pop(), (specs) => fightChapter(id, fieldId, specs, way), () => startWorld());
 }
 function fightChapter(id, fieldId, specs, way = null) {
@@ -823,7 +826,8 @@ function fightChapter(id, fieldId, specs, way = null) {
     }
     if (who === 'blue' && id === 'throne') { // the crown, the regalia, the horns above: the end of Act II
       const res = capOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [28, 1];
-      startWorld(afterBattle([stow(save, 'crown'), ...capAfter(res, save), ...gone, ...chapterShare(id, B, specs), ...capLetter(save)])); return;
+      save.campAt = save.steps || 0; // the act ends on its last line: no camp talk after it
+      startWorld([stow(save, 'crown'), ...capAfter(res, save), ...gone, ...chapterShare(id, B, specs), ...capLetter(save), [null, 'End of Act II.']]); return;
     }
     if (who === 'blue' && id === 'exile') { // the upper ferry: Thale down the river, then Garran and Thale; a letter home
       exOutcome(B, save); const gone = remember(B, specs); save.flags[id] = true; save.at = [46, 17];
@@ -901,6 +905,10 @@ const ACT_II_OPENS = [
   [null, 'Act II. The Throne Below.'],
   [null, 'At the first milestone past the gate, a Hollow Folk child is waiting with a twist of reed.'],
   [null, '"The green door in the court says NOW," she says. "Or come the long way, by the old forest road past the Sunken Hand. There are torches in our wood."'],
+  [null, '"Men in white coats, burning what isn\'t counted. The Ashen Hand, they call themselves."'],
+  [null, '"Their Inquisitor is a man named Calder."'],
+  [null, '(The Hollowwood, the Morna packet on the strand and the Avel road east are all open now, in any order.)'],
+  [null, '(Any two regions open the King\'s Road north, to the capital.)'],
   ['wren', 'The capital can wait a night.'],
 ];
 function startWorld(intro = null) {

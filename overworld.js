@@ -176,8 +176,8 @@ export class Overworld {
     if (b.beaten || b.gone) return false;
     const found = this.state.found || {}; // a secret way into the south or the vale puts its bands on the road early
     if (d.home === 'lock') return false; // met only through the lock-house (game.js lockEncounter)
-    if (d.home === 'coast') return !!f.hollowway && !f.cassiel; // Act II's second: on the strand only between the Hollowwood and the vault
-    if (d.home === 'avel') return !!f.harbour && !f.avel; // Act II's third: on the Avel road only between Cassiel and the College
+    if (d.home === 'coast') return !!found.departed && !f.cassiel; // Act II (any order): on the strand until the company has been to the vault
+    if (d.home === 'avel') return !!found.departed && !f.avel; // Act II (any order): on the Avel road until the company has been to the College
     if (d.home === 'exile') return !!((this.state.found || {}).leads || {}).thale && !f.exile; // on the river road once the ferry is a lead
     if (d.home === 'hollow') return !!found.departed; // Act II's: on the road only once the company has left home
     return d.home === 'north' || (d.home === 'vale' ? !!(f.greywater || found.weir) : !!(f.smoke || found.stones));

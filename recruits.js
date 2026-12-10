@@ -203,7 +203,7 @@ const READINGS = {
   chronicle: [
     [null, 'Camp. Merrin has the Royal Chronicle open on his knee, and his lamp turned down to a bead.'],
     ['merrin', 'The fire-page is in the hand of the king\'s record-keeper, the Keeper of the Rolls.'],
-    ['merrin', 'So is the page on King Aldren\'s fever, twelve years later.'],
+    ['merrin', 'So is the page on King Aldren\'s fever, eight years later.'],
     ['wren', 'Same man?'],
     ['merrin', 'Same office, same ink, same lie: both pages were written before the thing they describe.'],
   ],

@@ -17,7 +17,7 @@ from playwright.sync_api import sync_playwright
 
 HERE = pathlib.Path(__file__).parent
 sys.path.insert(0, str(HERE))
-from route import ROUTE, ADVENTURE_PREF, with_adventure
+from route import ROUTE, ADVENTURE_PREF, with_adventure, in_order, ORDERS
 
 URL = 'http://127.0.0.1:8091/index.html'
 COMMON = ['walk into the city', 'go down the stair', 'walk into hollowmarch', 'walk into the hollowwood', 'take the packet to cassiel', 'walk into the college', 'knock at the ferry-house', 'walk into the capital', 'go down the well-stair tonight', 'stay the night at the ferry-house', 'march on the fords', 'lay siege', 'hold the vale']
@@ -41,6 +41,8 @@ name, seeds = sys.argv[2], [int(s) for s in args]
 SHOTS = '--shots' in sys.argv
 ADVENTURE = '--adventure' in sys.argv
 if ADVENTURE: ROUTE = with_adventure(ROUTE)
+ORDER = next((a.split('=', 1)[1] for a in sys.argv if a.startswith('--order=')), 'a')  # Act II's region order (route.py ORDERS)
+if ORDER != 'a': ROUTE = in_order(ROUTE, ORDERS[ORDER])
 SNAP = next((a.split('=', 1)[1] for a in sys.argv if a.startswith('--snapshot=')), None)  # --snapshot=crownfall: save the game as that battle begins
 
 def save_shots(shots, folder):

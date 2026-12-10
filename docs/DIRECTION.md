@@ -1708,3 +1708,28 @@ Full report: docs/CAPITAL_REVIEW.md.
   2. turning officers doesn't change the bots' win rate;
   3. the capital's place on the map;
   4. next: the full Act II review, with two region orders.
+
+## Capital decisions 1–4 (2026-12-10)
+
+The director accepted the recommendations:
+1. **The capital's second problem is the officers.** Seraphine, in chains in the square, closes Act II and opens Act III.
+2. **Turning officers stays,** though the bots' win rate doesn't move; it is watched in the Act II review.
+3. **The capital stays at the north edge** (the King's Road, 28,0).
+4. **Next: the full Act II review,** with two region orders, including the capital after only two regions.
+
+## Act II review: two region orders (2026-12-10)
+
+Full report: docs/ACT_II_REVIEW.md.
+
+- **Order made free:** Cassiel and Avel open on leaving home, and the opening says so. Recruits fight only in their own region until they join.
+- **Order A** (everything): 8/8 complete, 0 forced. 116–215 min, about 385 pages.
+- **Order B** (Avel → Cassiel → capital): 8/8 complete, 0 forced. 61–108 min, about 215 pages.
+- **Fixed:**
+  - The early capital was a wall. Its foes are now a level lighter for each region still to do.
+  - The harness's hold doctrine no longer waits in races.
+  - From a blind continuity read of order B: the Ashen Hand and Calder are now introduced at the start of Act II; Bain's ring line; "eight years later"; Veyr's violet; the act ends on "End of Act II".
+- **Open, for the director:**
+  1. Order changes the battles but not the kit. Proposed: one order-dependent reward per region.
+  2. Merrin reads one account before the capital. Proposed: he finishes his reading at the Rolls-house.
+  3. Accept the lighter early capital.
+  4. Then Act III.

@@ -199,6 +199,8 @@ export function dress(ch, save) {
   const f = save.found || {}, lev = save.leverage || {}, sc = ch.scenario;
   let reinforce = [...(sc.reinforce || [])], own = [...(sc.own || [])], red = ch.red, intro = [...ch.intro], goal = ch.goal;
   const gold = { ...(sc.gold || {}) };
+  // Act II in any order: no Hollowwood yet, no Hollow Ring on Wren's hand for Bain to sneer at
+  if (!save.flags.hollowwood) intro = intro.map(([w, t]) => [w, w === 'bain' ? t.replace(', and a forest girl wearing a ring she can\'t afford', '') : t]);
   if (f.csChanged) { gold.blue = (gold.blue || 0) + f.csChanged; intro.push(['corlis', `Amaury Quell's weight, ${f.csChanged} of it, in the purse. Spend it beside the ones who'll change their coats.`]); }
   if (f.csWatch) {
     own = own.map(([x, y, s]) => (x === HARBOUR_POST[0] && y === HARBOUR_POST[1] ? [x, y, 'blue'] : [x, y, s]));

@@ -25,6 +25,16 @@ ROUTE = [
 ]
 
 
+# Act II's regions in another order (docs/ACT_II_REVIEW.md): the act's replayability is leverage between regions, so a
+# second order has to play differently. ORDERS['b']: Avel first, then Cassiel, then straight to the capital after only
+# two regions (no Hollowwood, no exile). Opt in with --order=b.
+def in_order(route, segs):
+    act1 = [s for s in route if s[0] in ('prologue', 'stage1', 'stage2', 'stage3')]
+    by = dict(route)
+    return act1 + [(s, by[s]) for s in segs]
+ORDERS = {'a': ['hollowwood', 'cassiel', 'avel', 'exile', 'capital'], 'b': ['avel', 'cassiel', 'capital']}
+
+
 # Lock-Keeper's Key (lockhouse.js, docs/ADVENTURE_REVIEW.md), taken by a player who follows the rumours: buy the pedlar's
 # map in Hollowmarch, go down the cliff stair at the strand (16,35), meet Tansy on the water-stair (the wheel, else Maud),
 # then out along the water-road to the second lock (27,38). Played before Greywater, so her crew come to the sluice.
