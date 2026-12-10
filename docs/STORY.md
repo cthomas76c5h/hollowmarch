@@ -276,7 +276,7 @@ Meanwhile Vantry's new coin hires Pennants, who come up the road behind the comp
 
 ## Seraphine at Crownfall (Chapter 3, the end of Act I)
 
-`hollowmarch/vale.js`. The sisters first meet at a parley, not across a battlefield. Under a flag of truce, at the fallen head of Crownfall, Seraphine sets out the national cost of the Interregnum: forty-one border crossings by Avarran lords, and every burned Veyrian village named. Wren sets out the local cost: one march, which nobody else has ever kept. Neither of them is simply right. Then Seraphine asks "Who cuts your hair?", and Tamsin sees the silver mark on her hand. The respect comes before the blood. The chapter can end three ways, and each gives a different first meeting (`flags.crownfallHow`):
+`hollowmarch/vale.js`. The sisters first meet at a parley, not across a battlefield. Under a flag of truce, at the fallen head of Crownfall, Seraphine sets out the national cost of the Interregnum: thirty-three border crossings by Avarran lords, and every burned Veyrian village named. Wren sets out the local cost: one march, which nobody else has ever kept. Neither of them is simply right. Then Seraphine asks "Who cuts your hair?", and Tamsin sees the silver mark on her hand. The respect comes before the blood. The chapter can end three ways, and each gives a different first meeting (`flags.crownfallHow`):
 
 - **parley.** Wound her, then bring Wren through her guard to talk. Seraphine stands her army down "because you came through my guard to talk instead of to kill." That evening she comes alone and asks what a march eats in winter.
 - **held.** Survive until the King's Star sets. She withdraws on her own schedule and sends a letter instead of coming herself.

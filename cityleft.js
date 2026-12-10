@@ -13,14 +13,16 @@
 //   - the water-road west, shown only to a company that came by it with Rook (the counters' road)
 // Cut hard after the Act III review (ACT_III_REVIEW 4.1): one stop per idea; every record-bearer kept.
 // The gate at the east end opens onto the processional way (depth 4). Every line names only what the company has seen.
-import { lost } from './classic.js';
+import { lost, absent } from './classic.js';
 import { note } from './progress.js';
 import * as K from './paintkit.js';
 const HM = window.HM;
 const T = 16, h2 = K.h2;
 const rec = (c, id) => [note(c.save, id)].filter(Boolean);
 const joined = (save, name) => !!(save.joined || {})[name] && !lost(save, name);
-const ROOK = 'Rook', MERRIN = 'Master Merrin Lisle';
+const ROOK = 'Rook', MERRIN = 'Master Merrin Lisle', SERA = 'Princess Seraphine';
+// Seraphine's middle (DIRECTION.md, the fourth pass): time with her between the important things, nothing to tell
+const sera = (c) => !!c.flags.square && !absent(c.save).has(SERA);
 
 // g: the stair back up · H: a house · D: its door · S: a stone figure · O: the capped shaft · M: the mason's yard
 // L: a lamp · X: a figure knocked down · r: the last boat-ring · ~: the water-road · P: the gate east
@@ -142,13 +144,26 @@ export const ROOM = {
   // leaving, by the gate or the stair: on down the processional way (depth 4), once the gate has been looked at
   farewell: (c) => (c.flags.citythatleft && !c.flags.processional ? {
     yes: 'go on down the processional way', no: 'go back up the stair', away: true,
-    lines: [[null, 'Through the gate, the road goes down between the figures. Their eyes are shut.']],
+    lines: [
+      ...(sera(c) && joined(c.save, ROOK) && c.w.has('maud') ? [
+        [null, 'At the gate Rook finds bread and a piece of cheese in their pack, and thanks Maud. Maud didn\'t put it there.'],
+        [null, 'Seraphine says she isn\'t hungry.'],
+      ] : []),
+      [null, 'Through the gate, the road goes down between the figures. Their eyes are shut.'],
+    ],
   } : null),
   npcs: [],
   things: [
     // the north street (cut hard after the Act III review: one stop per idea, the record-bearers kept)
-    { id: 'child', name: 'a child\'s room', at: [[17, 3]], lines: () => [
+    { id: 'child', name: 'a child\'s room', at: [[17, 3]], lines: (c) => [
       [null, 'A child\'s room. On the wall in chalk: a well, and stick people round it holding hands. The ring is coloured blue.'],
+      ...(sera(c) ? [
+        ['seraphine', 'We had a game like that. Everyone holds hands round the well. Whoever lets go first is it.'],
+        ['wren', 'We had it too. Nan said whoever let go first fell in.'],
+        ['seraphine', 'In Veyr you only had to sing a verse on your own.'],
+        ['wren', 'That\'s worse.'],
+        ['seraphine', 'It was much worse.'],
+      ] : []),
     ] },
     { id: 'lintels', name: 'the doors along the street', at: [[9, 3], [10, 3], [13, 3], [14, 3]], lines: (c) => [
       [null, 'Over every door a name was cut, and then cut out. Neat work, all the way down the street. Nobody hurried.'],
@@ -208,6 +223,13 @@ export const ROOM = {
     { id: 'gate', name: 'the gate east', floor: true, at: tiles('P'), lines: (c) => [
       [null, 'A gate twice a man\'s height, standing open. Beyond it a wide road goes down between tall figures.'],
       [null, 'Far down it, small and moving: the expedition\'s lamps.'],
+      ...(sera(c) && c.w.has('maud') ? [
+        ['seraphine', 'Your archer doesn\'t like me. She hasn\'t said a word to me since the square.'],
+        ['wren', 'Maud? She found you those boots.'],
+        [null, 'Seraphine looks down at her boots. Good boots, a size too big, with straw in the toes so they fit.'],
+        ['seraphine', '...I thought the quartermaster had.'],
+        ['wren', 'We haven\'t got a quartermaster.'],
+      ] : []),
       ...(done(c) ? [] : [['garran', 'The emperors\' road. We go down that, we go down past every one of them.']]),
     ], after: (c) => { c.flags.citythatleft = true; } },
   ],

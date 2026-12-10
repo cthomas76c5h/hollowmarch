@@ -798,7 +798,7 @@ export const CHAPTERS = [
       [null, 'The hammering stops.'],
       [null, 'In the broken seat of the Throne, wrapped in a dead queen\'s cloak: the crown. Dull gold, unjewelled.'],
     ],
-    rewards: [],
+    rewards: [{ to: 'Wren', item: 'crown' }],
     lose: [[null, 'The seat gives. The Hand carry the crown up the vault stair, and the hall goes dark behind them. (Try again: the officers listen to whoever carries their page; the Throne is held from the dais.)']],
   },
   {
@@ -1021,22 +1021,29 @@ export const CHAPTERS = [
       [null, 'He has taken off his court coat and folded it over a bench. Without it he looks smaller.'],
       [null, 'On the coat lies a bundle of letters, tied with string.'],
       ['chancellor', 'Highness. You came down. And you brought them.'],
-      // docs/PROSE_DRAFTS.md V and the fifteen scenes 14: he wins this part of the argument. Plainer after the third
-      // blind read: one letter read aloud instead of the aphorisms; how the seat asks is left to the goal and to Seraphine
-      ['chancellor', 'How many villages have you passed through, Wren?'],
-      ['wren', "I haven't counted."],
-      ['chancellor', 'I have. I have never seen half of them.'],
-      [null, 'He unties the string and takes the top letter. He reads it at arm\'s length. He has left his spectacles upstairs.'],
-      ['chancellor', '"Sir. My husband went with the levy to the fords. Please tell me who I ask about him."'],
-      ['chancellor', 'That came this morning. One comes every morning. I answer them myself. I have never once found the words.'],
+      // docs/PROSE_DRAFTS.md V and the fifteen scenes 14: he wins this part of the argument. Fourth pass: he has lived
+      // through history rather than explaining it (the director's baker); how the seat asks is left to the goal
+      ['chancellor', 'There was a baker\'s shop above us once. By the Rolls-house.'],
+      ['wren', 'Above us?'],
+      [null, 'Wren looks up. The Star is a white point at the top of the dark.'],
+      ['chancellor', 'Three generations of one family. The youngest made terrible bread.'],
+      ['chancellor', 'His mother put the good loaves in the window, so that people would think he had made them.'],
+      [null, 'He brushes the dust from his sleeve.'],
+      ['chancellor', 'When they dug the palace cellars, they found another street under it. Another bakery, even.'],
+      ['chancellor', 'We thought that was rather funny, at the time.'],
+      ['wren', 'What happened to them?'],
+      ['chancellor', 'Which ones?'],
+      [null, 'He puts a hand on the letters.'],
+      ['chancellor', 'The youngest went with the levy to the fords. His mother wrote to me in the spring. I answered it myself.'],
+      ['chancellor', 'A letter for each house, Highness. Every morning.'],
       ['wren', 'And the ones who say no to your peace? What happens to them?'],
       ['chancellor', 'What happens to them now?'],
       [null, 'Wren has no answer ready.'],
-      ['chancellor', 'Let the seat ask through one of you, Highness, and let it ask one small thing. Peace. Only that.'],
+      ['chancellor', 'Let the seat ask through one of you, and let it ask one small thing. Peace. Only that.'],
       ['garran', 'And if they say no?'],
       ['chancellor', 'They won\'t. They\'re too tired. ...So am I.'],
       ['wren', 'And when they\'re rested?'],
-      [null, 'Morvane does not answer. He puts the letter back with the others, and his coat back on.'],
+      [null, 'Morvane does not answer. He puts the letters inside his coat, and puts it on.'],
     ],
     win: [[null, 'The light goes on across the floor toward the seat. Nobody is in it.']],
     rewards: [],
@@ -1047,7 +1054,9 @@ export const CHAPTERS = [
     act: 3,
     id: "capital",
     foeLevel: 9, // the city guard; Steyne, three levels up, is the first promoted foe
-    rewards: [{ to: "Tamsin Hale", item: "torch" }, { to: "Sir Garran Vale", item: "torch" }, { to: "Rook", item: "spyglass" }, { to: "Princess Seraphine", item: "flare" }],
+    // rewards are what a win puts in the packs (progress.js grant): the story's word and the save's must agree. The old
+    // list here (two torches, a spyglass, a flare) was never granted by any code, so it is gone rather than switched on.
+    rewards: [],
     title: "Chapter 8 · The Last Daylight",
     place: "The capital of Avarre, at noon",
     map: "capital",
@@ -1617,7 +1626,7 @@ export const CHAPTERS = [
             event: "The Burning of Avel",
             source: "The roll of the charter",
           },
-          text: "Where a statue should stand, a list of names cut into the plinth: forty-one scholars of Avel, Veyrian and Avarran, taking turns. Under them, cut in a hurry with a smaller chisel: AND THE CITY.",
+          text: "Where a statue should stand, a list of names cut into the plinth: nineteen scholars of Avel, Veyrian and Avarran, taking turns. Under them, cut in a hurry with a smaller chisel: AND THE CITY.",
         },
         {
           at: [24, 6],

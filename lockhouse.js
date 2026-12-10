@@ -62,10 +62,10 @@ const DAV_WHEEL = (c) => [
   [null, '(The bronze wheel goes into the packs. Marked on the map: the Please Stones.)'],
 ].filter(Boolean);
 const OSWY_BELL = () => [
-  [null, 'Ned Thatch: "The fishermen hear a bell at low tide, past the strand, where there isn\'t one. We should hold a hearing."'],
+  [null, 'Hamo Thatch: "The fishermen hear a bell at low tide, past the strand, where there isn\'t one. We should hold a hearing."'],
   [null, '(Marked on the map: the shallows past the strand, where the bell is heard.)'],
 ];
-/** put the leads into Hollowmarch's own people (rooms.js): Dav's boy brings the wheel; Ned has heard about the bell */
+/** put the leads into Hollowmarch's own people (rooms.js): Dav's boy brings the wheel; Hamo has heard about the bell */
 export function addRumours(room) {
   if (room.npcs.some((n) => n.id === 'pedlar')) return;
   room.npcs.push(PEDLAR);
@@ -214,7 +214,7 @@ export const ENCOUNTER = {
   /** what each answer says; game.js does what it does */
   wheel: () => [
     [null, 'Bryony Marrow takes the bronze wheel in both hands, counts its teeth, and sits down in the boat.'],
-    ['Bryony Marrow', 'Forty-one. The Greywater sluice lost this in a flood sixty years ago. I\'ll put it back. Then I\'m coming with you.'],
+    ['Bryony Marrow', 'That\'s ours. The Greywater sluice lost this in a flood sixty years ago. I\'ll put it back. Then I\'m coming with you.'],
   ],
   maud: () => [
     ['maud', 'Bryony. Vantry\'s going to lose Greywater, and your water-road with it. Come and be useful.'],

@@ -77,6 +77,12 @@ export const ROOM = {
     if (done(c)) return c.found.capitalBack ? [] : (c.found.capitalBack = 1, [[null, 'The square is full of Veyr\'s violet now. Nobody looks at the well-head.']]);
     if (c.found.capitalIn > 1) return [];
     return [
+      // the haircut (DIRECTION.md, the fourth pass: joy in Act III), told on arrival rather than taking a camp from Merrin
+      ...(c.w.has('maud') ? [
+        [null, 'Maud cut everybody\'s hair last night. If they were going to the capital, they weren\'t going looking like the march.'],
+        ...(c.w.has('garran') ? [[null, 'Garran said he would keep his. Maud told him to sit down. He sat down.']] : []),
+        ...(c.w.has('ansel') ? [[null, 'Ansel asked for a tonsure, as a joke. He got one. It has stopped being a joke.']] : []),
+      ] : []),
       [null, 'The capital of Avarre, at night. The Regent\'s palace has stood empty for twelve years. Its lamps are lit.'],
       [null, 'In the middle of the square, an old well-head with an iron grille. The grille is open.'],
       ['tamsin', 'That stone is older than the city. They built the capital round it and never once looked down.'],

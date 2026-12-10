@@ -224,9 +224,32 @@ const LATER = [
     ] : [[null, 'Neither of them says anything else. Wren puts more wood on the fire, and they watch it.']]),
   ] },
   // the pedlar's umbrella (hollowfolk.js): never explained
-  { id: 'umbrella', pri: 3, when: (c) => !!c.found.umbrella && !!c.flags.square, lines: (c) => [
+  { id: 'umbrella', pri: 7, when: (c) => !!c.found.umbrella && c.s >= 2, // was gated on the square, after which there is no camp: unreachable (fourth-pass reach check)
+    lines: (c) => [
     [null, "Camp. It hasn't rained for nine days. The umbrella on Wren's pack is dripping."],
     c.has('Rook') ? ['rook', 'Told you.'] : [null, 'Nobody mentions it.'],
+  ] },
+  // more joy in Acts II and III (DIRECTION.md, the fourth pass): not comic relief, evidence the world is worth saving
+  // joy waits for the major talks and Merrin's readings, never instead of them (fourth-pass reach check)
+  { id: 'pot-drum', pri: 6.9, when: (c) => c.s >= 2, lines: (c) => {
+    const who = c.has('Odile Pennywort') ? 'Odile Pennywort' : 'Tobin the Drover';
+    return [
+      [null, 'Rain, three nights running. Somebody has found that the bottom of a cooking pot makes a fair drum.'],
+      who === 'Odile Pennywort' ? [who, 'That is my pot. I boil lichen in that pot.'] : [who, "That's the stew pot."],
+      [null, `By midnight ${who === 'Odile Pennywort' ? 'Odile' : 'Tobin'} has it, and is the one playing it.`],
+      [null, 'Nobody remembers who started the singing. It is about a farmer whose goat comes into a fortune.'],
+      ['garran', 'The goat would never sell the mill.'],
+      ['maud', "The goat sells the mill in the second verse, Garran. That's the whole song."],
+      [null, 'Nobody knows the last verse. Every try at one ends in an argument.'],
+      [null, 'For a whole evening, nobody talks about what comes next. In the morning they will.'],
+    ];
+  } },
+  { id: 'knucklebones', pri: 6.8, when: (c) => c.s >= 3, lines: () => [
+    [null, 'Tamsin has won at knucklebones every night since Greywater. Tonight Ansel wins.'],
+    ['tamsin', 'Again.'],
+    ['ansel', 'I would rather retire undefeated.'],
+    ['tamsin', 'You have been undefeated for one game.'],
+    ['ansel', 'It has been the best game of my life.'],
   ] },
 ];
 

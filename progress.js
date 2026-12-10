@@ -35,7 +35,7 @@ export const RECORD = {
   cloak: { name: 'a thread of royal weave', lore: "From the cloak on the Ashby alehouse wall, left eleven winters ago by an old man in court shoes who took a widow's coat in the snow. Priest, pedlar or ghost? Tamsin says the weave was made for a queen." },
   plate: { name: 'the word on the bronze plate', lore: "From the lamp-house in the city with no name. In the old tongue the coronation rite still uses, it is the word for king, built backwards: 'the one who is answered'." },
   head: { name: "the word on Crownfall's crown", lore: "Cut round the band of the fallen stone head at Crownfall, in the old tongue: 'the one who is answered'. Not a king's name. A king's title, from before there were kings." },
-  stone: { name: 'the boundary stone', lore: "In Crownfall vale: an imperial mile-stone, Avarre's lion on one face, Veyr's star on the other, both over the eagle. The border crossed forty-one times in twelve years is a dead empire's tax line." },
+  stone: { name: 'the boundary stone', lore: "In Crownfall vale: an imperial mile-stone, Avarre's lion on one face, Veyr's star on the other, both over the eagle. The border crossed thirty-three times in twelve years is a dead empire's tax line." },
   survey: { name: 'the imperial survey', lore: "From the palm of the Sunken Hand: the empire's map of the march. Its old roads, under Greywater's cliff and to Crownfall's watchtower, go unwatched. Where a battle has one, the company can march in by it." },
   // Act II's fragments of the founding (docs/HISTORY.md): each an ordinary thing first, and only together a history
   facing: { name: 'the stone that faces the wood', lore: 'By the brook at the forty-seventh village: an imperial marker, its eagle and number facing into the trees, not down the road. The Hollow Folk say their names to it before they cross. "Asking leave," they call it.' },
@@ -92,6 +92,13 @@ export function initKit(save) {
 export function stow(save, id, uses = usesOf(id)) {
   initKit(save); save.packs.push({ id, uses });
   return [null, `${KIT[id] ? '' : 'Received: '}${nameOf(id)}${KIT[id] ? ', into the packs.' : '. (In the packs.)'}`];
+}
+/** a chapter won: whatever its `rewards` name goes into the packs, once. The only way the regalia enter the save, so
+ *  the text and the state cannot part (the sceptre was only ever in the text until the third blind read). */
+export function grant(save, ch) {
+  initKit(save);
+  const held = (id) => save.packs.some((i) => i.id === id) || Object.values(save.roster || {}).some((r) => (r.items || []).some((i) => (i.id || i) === id));
+  return (ch.rewards || []).filter((r) => !held(r.item)).map((r) => stow(save, r.item));
 }
 export function note(save, id) { initKit(save); if (save.record[id]) return null; save.record[id] = 1; return [null, `(The company's record: ${RECORD[id].name}.)`]; }
 

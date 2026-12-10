@@ -2381,10 +2381,53 @@ Garran's plume and Ansel's stole are promotions. Story gaps (Dunmore's payoff, t
 - **Name pairs renamed.** The minor name of each pair changed, display text only; ids such as `tansy` and `oswy` are kept.
   - Tansy Marrow → Bryony Marrow. She is a recruit, and recruit names are save keys, so `loadSave` rewrites the old name.
   - Mirren Fane → Agnet Fane.
-  - Oswy Thatch → Ned Thatch.
+  - Oswy Thatch → Ned Thatch (then Hamo Thatch in the fourth pass: Ned sounds like Nell at the ferry).
   - Dav Rook → Dav Coldwell.
   - Guardsman Pell → Guardsman Kester.
   - Applied in the code, tests, tools, HISTORY.md and STORY.md. Review logs keep the old names as a record.
 - **Corlis, plainer.** Both "can't be asked" aphorisms are gone.
   - At the council: "Break them. Crown, sceptre, ring. Then nobody sits in that chair, and nobody has to."
   - In the Unasked ending: "Hand me the hammer. Twelve years I've wanted to hit something that deserved it."
+
+
+### The fourth pass: the emotional architecture (2026-12-10)
+
+The director's note after the third read: move from sentence-level refinement to the emotional architecture. The best scenes are about specific people, relationships and ordinary worries (the blankets went from 9 to 13), not grand statements. A fifth pillar joins the four (fight like Fire Emblem, explore like Zelda, discover like Dark Souls, return like Final Fantasy): **remember like a novel**. Players should remember the blankets, the baker, the silly song and the people, as well as the battles. Spend the pass making the people harder to leave behind, not polishing the mythology. (This is not the rejected companion-remembering system: no new mechanics, only scenes.)
+
+The priorities, in order:
+1. Seraphine's missing middle.
+2. Warmth and joy in Acts II and III.
+3. Morvane's opening, rewritten and judged in context.
+4. Narrative-state invariants.
+5. The names.
+6. Corlis, forty-one, the cloak.
+7. Rerun the sims and the balance sweep.
+
+**Built:**
+1. **Seraphine's middle.** She travels only from the square to the shaft, and that stretch has no camps, so her three moments go in the City That Left (cityleft.js). Each needs her present and alive.
+   - Ordinary, nothing to communicate: at the child's chalk drawing, the well game both sisters played. Whoever lets go is it; in Hollowmarch, Nan said they fell in; in Veyr you sang a verse alone. "That's worse." / "It was much worse."
+   - Wrong: "Your archer doesn't like me." Maud found her the boots, with straw in the toes. "I thought the quartermaster had." / "We haven't got a quartermaster."
+   - A small sacrifice nobody notices: at the gate Rook finds bread and cheese in their pack, and thanks Maud, who didn't put it there. "Seraphine says she isn't hungry."
+2. **Joy in Acts II and III** (company.js LATER).
+   - The pot drum and the goat song (s ≥ 2): Odile's pot if she has joined, else Tobin's. "The goat sells the mill in the second verse, Garran." "For a whole evening, nobody talks about what comes next. In the morning they will."
+   - Knucklebones (s ≥ 3): Ansel beats Tamsin once. "It has been the best game of my life."
+   - The haircut, the last camp before the capital: Maud cuts everyone's hair, Garran sits down, and Ansel's joke tonsure "stops being a joke for some weeks".
+3. **Morvane: lived history, not explained history** (the director's baker, adapted).
+   - The baker's shop above them by the Rolls-house: the youngest made terrible bread, and his mother put the good loaves in the window. Under the palace cellars, another street and another bakery: "We thought that was rather funny, at the time." / "What happened to them?" / "Which ones?"
+   - The youngest went to the fords with the levy, and his mother wrote. The letters are now that family's.
+   - Kept: the coat, "What happens to them now?", "too tired. ...So am I.", "And when they're rested?"
+4. **Narrative invariants.**
+   - Chapter `rewards` are now the only way the regalia enter the save (progress.js `grant`; game.js calls it on the Hollowwood, Cassiel and throne wins). The crown's reward is declared on `throne`. The capital chapter's old rewards (torches, a spyglass, a flare), never granted by any code, are removed rather than switched on.
+   - test/invariants.test.mjs checks:
+     - each regalia comes from exactly one chapter;
+     - a grant happens once;
+     - game.js stows no regalia by hand;
+     - for every subset of chapters won, Morvane names exactly the missing regalia;
+     - no chapter reward can be sold.
+   - Combat numbers for relics are already covered (engine.test.mjs; shaft.test.mjs for Wren bearing the packed regalia).
+   - Route level: tools/invariants.py reads every simulated transcript. The fallen don't speak (the harness now logs who is dead with each talk), Morvane claims only regalia the company never held (the harness logs which regalia are held), and there are no raw speaker keys.
+5. **The names.** Kept as built after the third read. The suggested table collides: Aldric sounds like Aldren, Hobb is Hob Pellam (and Sergeant Hobb Lattery), Dav Fenwick meets Ellin Fenwick, and Elspeth would rename Tamsin, the stronger of the pair. The spoken-aloud test caught one of mine: Ned Thatch → Hamo Thatch (Nell is at the ferry).
+6. **Prose.**
+   - Forty-one stays as unexplained evidence where the Dec 9 decision put it: the wheel's teeth, the Hollow Ring's years and Avel's carved figures. The border crossings, which shared it by accident, become thirty-three (thirty-eight is Tamsin's "Two of them were cooks"). Avel's scholars become nineteen, and Bryony no longer says "Forty-one" when she counts the teeth.
+   - The cloak: Wren was five. Bryony's grandmother saw "a big man, with a girl asleep on his shoulder under his cloak". Garran's three tellings of Agnet Fane on the back stair now say "a child wrapped in her cloak. I thought it was her own." Wren's old silver joke became "Then you were both carrying one."
+   - Corlis: the two lines changed after the third read stay until the exchange is reviewed whole.

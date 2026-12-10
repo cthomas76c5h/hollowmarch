@@ -19,7 +19,8 @@ import { VALE, RIDERS } from './vale.js';
 import { hiddenLines, visit, goatLines, earlyLines, PASSES } from './explore.js';
 import { Interior } from './interior.js';
 import { ROOMS } from './rooms.js';
-import { fielded, keep, spoils, giftsAt, stow, initKit, note, share, SHARE, artCues } from './progress.js';
+import { fielded, keep, spoils, giftsAt, stow, grant, initKit, note, share, SHARE, artCues } from './progress.js';
+const chapterOf = (id) => CHAPTERS.find((c) => c.id === id);
 import { CompanyView } from './companyview.js';
 import { Shop } from './shop.js';
 import { MODES, isClassic, absent, fieldable, bury, lost, LAST_WORDS } from './classic.js';
@@ -815,7 +816,7 @@ function fightChapter(id, fieldId, specs, way = null) {
     }
     if (who === 'blue' && id === 'hollowwood') { // the forty-seventh village: what stood, the count, Rook, the ring; then Rook's way west
       const hw = hwOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [4, 21];
-      const lines = [...hwAfter(hw), stow(save, 'ring'), ...join(save, 'Rook'), ...gone, ...chapterShare(id, B, specs), ...chapterCoin(id)];
+      const lines = [...hwAfter(hw), ...grant(save, chapterOf(id)), ...join(save, 'Rook'), ...gone, ...chapterShare(id, B, specs), ...chapterCoin(id)];
       writeSave(); screen = interlude(lines, () => startChapter('hollowway', 'hollowway')); return;
     }
     if (who === 'blue' && id === 'hollowway') { // the way under the leaves: who got out, and a letter home
@@ -824,7 +825,7 @@ function fightChapter(id, fieldId, specs, way = null) {
     }
     if (who === 'blue' && id === 'cassiel') { // the vault: the strongroom, Ysolde, the purse; then the harbour, the same night
       const cs = csOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [20, 35];
-      const lines = [...csAfter(cs), stow(save, 'sceptre'), ...gone, ...chapterShare(id, B, specs)]; // the sceptre was only ever in the text (third blind read)
+      const lines = [...csAfter(cs), ...grant(save, chapterOf(id)), ...gone, ...chapterShare(id, B, specs)];
       writeSave(); screen = interlude(lines, () => startChapter('harbour', 'harbour')); return;
     }
     if (who === 'blue' && id === 'harbour') { // the chain: Ysolde joins if she held it with them; a letter home
@@ -843,7 +844,7 @@ function fightChapter(id, fieldId, specs, way = null) {
     if (who === 'blue' && id === 'throne') { // the crown, the regalia, the horns above: the end of Act II
       const res = capOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [28, 1];
       save.campAt = save.steps || 0; // the act ends on its last line: no camp talk after it
-      startWorld([stow(save, 'crown'), ...capAfter(res, save), ...gone, ...chapterShare(id, B, specs), ...capLetter(save), [null, 'End of Act II.']]); return;
+      startWorld([...grant(save, chapterOf(id)), ...capAfter(res, save), ...gone, ...chapterShare(id, B, specs), ...capLetter(save), [null, 'End of Act II.']]); return;
     }
     if (who === 'blue' && id === 'square') { // Seraphine out of the square: Act III's first chapter
       const res = sqOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [28, 1];

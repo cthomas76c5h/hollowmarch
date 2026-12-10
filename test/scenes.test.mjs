@@ -52,9 +52,9 @@ test('Ysolde and Corlis: unresolved, and much later, a watch taken', () => {
   check(talk(camp({ joined: { Rook: 1 } }), 'rook-stone').lines);
 });
 
-test('the umbrella drips only for whoever bought it, after the square', () => {
-  assert.ok(!talk(camp({ flags: { square: 1 } }), 'umbrella'));
-  check(talk(camp({ flags: { square: 1 }, found: { umbrella: 1 }, joined: { Rook: 1 } }), 'umbrella').lines);
+test('the umbrella drips only for whoever bought it, at a camp that can come (not after the square: none does)', () => {
+  assert.ok(!talk(camp(), 'umbrella'));
+  check(talk(camp({ found: { umbrella: 1 }, joined: { Rook: 1 } }), 'umbrella').lines);
 });
 
 test("Garran's step on the last night: the clasp, mended badly", () => {
@@ -133,6 +133,41 @@ test("Morvane's argument at the floor of the shaft: he wins a part of it, and pu
   assert.ok(!d.intro.some(([, l]) => /snares/.test(l)), 'the snares were cut after the blind reads');
   assert.ok(/starts across the floor/.test(d.intro[d.intro.length - 1][1]), 'the light moves last');
   assert.ok(d.intro.some(([, l]) => l === 'What happens to them now?'));
+  // the fourth pass: he has lived through history instead of explaining it; the coat stays
+  assert.ok(d.intro.some(([, l]) => /baker/.test(l)) && d.intro.some(([, l]) => l === 'Which ones?'));
+  assert.ok(!d.intro.some(([, l]) => /tenderly about freedom|nothing burns/.test(l)), 'the aphorisms stay cut');
+  assert.ok(d.intro.some(([, l]) => /puts it on/.test(l)));
+});
+
+test("Seraphine's middle: three small moments in the City That Left, only with her there", async () => {
+  const CITY = (await import('../cityleft.js')).ROOM;
+  const ctx = (flags, extra = {}) => { const save = { flags, found: {}, joined: { Rook: 1 }, roster: {}, bands: {}, leverage: {}, record: {}, ...extra };
+    return { w: new Set(['wren', 'garran', 'maud', 'ansel']), save, found: save.found, flags: save.flags }; };
+  const say = (c, id) => CITY.things.find((t) => t.id === id).lines(c).filter(Boolean);
+  const here = ctx({ square: 1, citythatleft: true }), away = ctx({ citythatleft: true });
+  assert.ok(say(here, 'child').some(([w]) => w === 'seraphine'), 'something ordinary, nothing to tell');
+  assert.ok(say(here, 'gate').some(([, l]) => /quartermaster/.test(l)), 'wrong about Maud');
+  assert.ok(CITY.farewell(here).lines.some(([, l]) => /isn't hungry/.test(l)), 'the cheese, unnoticed');
+  for (const id of ['child', 'gate']) assert.ok(!say(away, id).some(([w]) => w === 'seraphine'), id);
+  assert.ok(!CITY.farewell(away).lines.some(([, l]) => /cheese/.test(l)));
+  const fell = ctx({ square: 1, citythatleft: true }, { roster: { 'Princess Seraphine': { fallen: 1 } } });
+  assert.ok(!say(fell, 'child').some(([w]) => w === 'seraphine'), 'not after she falls');
+  for (const id of ['child', 'gate']) check(say(here, id)); check(CITY.farewell(here).lines);
+});
+
+test('more joy in Acts II and III: the pot drum, knucklebones, the haircut', async () => {
+  check(talk(camp(), 'pot-drum').lines);
+  assert.ok(!talk(camp({ flags: { smoke: 1 } }), 'pot-drum'), 'not before Greywater');
+  const odile = talk(camp({ joined: { 'Odile Pennywort': 1 } }), 'pot-drum').lines;
+  assert.ok(odile.some(([w]) => w === 'Odile Pennywort'), 'her pot, if she has joined');
+  assert.ok(!talk(camp(), 'pot-drum').lines.some(([w]) => w === 'Odile Pennywort'), 'nobody speaks who has not joined');
+  check(talk(camp({ flags: { smoke: 1, greywater: 1, crownfall: 1 } }), 'knucklebones').lines);
+  const order = CO.available(camp({ flags: { smoke: 1, greywater: 1, crownfall: 1 }, chron: { firsts: {}, healedLow: {}, fell: {}, streak: 0, battles: 1, last: LAST } })).map((t) => t.id);
+  for (const id of ['pot-drum', 'knucklebones']) assert.ok(order.indexOf(id) > order.indexOf('heir'), `${id} waits for the major talks`);
+  const CAP = (await import('../capital.js')).ROOM, arrive = (w) => CAP.intro({ w: new Set(w), found: {}, flags: {}, save: {} });
+  const cut = check(arrive(['wren', 'garran', 'maud', 'ansel', 'tamsin']));
+  assert.ok(cut.some(([, l]) => /cut everybody's hair/.test(l)) && cut.some(([, l]) => /tonsure/.test(l)), 'the haircut, on arrival');
+  assert.ok(!arrive(['wren', 'garran', 'tamsin']).some(([, l]) => /hair/.test(l)), 'no haircut without Maud');
 });
 
 test('the regalia are not Hob\'s to buy: no crown, sceptre or ring can be sold (third blind read)', async () => {

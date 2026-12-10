@@ -38,7 +38,10 @@ window.H = (() => {
   function recordTalk(d, where) {
     if (!d || seenTalk.has(d)) return; seenTalk.add(d);
     const pages = d.pages.map((p) => ({ who: p.who, text: p.lines.join(' ') }));
-    if (pages.length) ev('talk', { where, pages });
+    // who is dead as this is said: tools/invariants.py checks that the fallen don't speak after (DIRECTION.md, the fourth pass)
+    const gone = Object.entries(G.save.roster || {}).filter(([, r]) => r && r.fallen).map(([n]) => n);
+    const sv = G.save, holds = (id) => (sv.packs || []).some((i) => i.id === id) || Object.values(sv.roster || {}).some((r) => (r.items || []).some((i) => (i.id || i) === id));
+    if (pages.length) ev('talk', { where, pages, gone, regalia: ['crown', 'sceptre', 'ring'].filter(holds) });
   }
   function drainTalk(s, where) {
     let n = 0;

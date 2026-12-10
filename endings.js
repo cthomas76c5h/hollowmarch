@@ -52,7 +52,7 @@ export const ENDINGS = [
       [null, 'Most is enough. The seat goes still.'],
       [null, 'Queen Wren comes back up the stair nine days later. That summer, no lord crosses the border. The roads are kept.'],
       [null, 'Nobody burns at the fords that year, or the next. Children are born in the march who will never see a fire.'],
-      ['seraphine', 'Forty-one crossings, and none since. I hope it\'s worth what it costs you, sister.'],
+      ['seraphine', 'Thirty-three crossings, and none since. I hope it\'s worth what it costs you, sister.'],
       ['chancellor', 'You did what I would have done, Highness. You asked who, not whether. ...It is better than I hoped.'],
       [null, 'Whoever sits is asked through for life. Once a year she goes down alone, and never says what she hears.'],
       [null, 'Whether the realm\'s yes was free, or only frightened, is a question for the next Star.'],
@@ -141,7 +141,7 @@ export const COUNCIL = {
       ['corlis', 'Greywater never had a king worth the name. We managed. Badly. But we managed.'],
     ], { name: 'Corlis', flip: true }),
     voice('seraphine', 'seraphine', [11, 5], (c) => [
-      ['seraphine', 'Forty-one crossings since your king died. A realm with nobody to answer for it burns. I\'ve watched it.'],
+      ['seraphine', 'Thirty-three crossings since your king died. A realm with nobody to answer for it burns. I\'ve watched it.'],
       ['seraphine', 'Let me sit. I was raised for it. I\'d answer "No one", and mean it, and both kingdoms would have to live with it.'],
       ['seraphine', 'I wouldn\'t come back up. Don\'t pretend that isn\'t the price.'],
       ...((c.found || {}).askmeatbottom ? [['seraphine', 'You asked me which I\'d have been, at the quay. The ones in stone. The ones who stayed.']] : []),
