@@ -4,7 +4,7 @@
 const HM = window.HM;
 
 export const NAMED = { 'Princess Seraphine': 'seraphine', 'Sir Garran Vale': 'garran', 'Dame Ysolde Marr': 'ysolde', 'Wren': 'wren', 'Tamsin Hale': 'tamsin', 'Captain Rhosk': 'rhosk', 'Brother Ansel': 'ansel',
-  'Kit Sallow': 'kit', 'Odile Pennywort': 'odile', 'Captain Edda Dunmore': 'dunmore', 'Maud Fenner': 'maud', 'Corlis': 'corlis', Rook: 'rook', 'Tansy Marrow': 'tansy' }; // art/company.js
+  'Kit Sallow': 'kit', 'Odile Pennywort': 'odile', 'Captain Edda Dunmore': 'dunmore', 'Maud Fenner': 'maud', 'Corlis': 'corlis', Rook: 'rook', 'Tansy Marrow': 'tansy', 'Master Merrin Lisle': 'merrin' }; // art/company.js (Merrin: art/units.js)
 /** whose colours a unit wears, by its look: the companies of Act I, and Hollowmarch's own people */
 const FACTION_OF = {
   pennant: 'pennant', vantry: 'greywater', veyr: 'veyr', seraphine: 'veyr',

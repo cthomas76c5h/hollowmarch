@@ -7,7 +7,8 @@
 
 /** Who speaks: name, class and palette for the portrait. */
 import { FIRE_LINE as HW_FIRE, WAY_FIRE, WAY_FOLK, WAY_EXIT, WAYS } from './hwmap.js';
-import { LEDGERS, HOARD, COUNTING as CS_COUNTING, HILL_POST, HARBOUR_POST, WINCH, STAGES } from './csmap.js'; // Cassiel's quarter and harbour // where the Ashen Hand fire the wood; Rook's ways west
+import { LEDGERS, HOARD, COUNTING as CS_COUNTING, HILL_POST, HARBOUR_POST, WINCH, STAGES } from './csmap.js';
+import * as AV from './avmap.js'; // Avel: the College's halls, the fire, the lamps // Cassiel's quarter and harbour // where the Ashen Hand fire the wood; Rook's ways west
 export const CAST = {
   garran: { name: 'Sir Garran Vale', cls: 'rider', look: 'garran', side: 'blue' },
   ysolde: { name: 'Dame Ysolde Marr', cls: 'warden', look: 'ysolde', side: 'blue' },
@@ -26,6 +27,8 @@ export const CAST = {
   crake: { name: 'Huntmaster Crake', cls: 'reaver', look: 'pennant', side: 'red' },
   torchCaptain: { name: 'Torch-Captain Abel Sarn', cls: 'reaver', look: 'ashen', side: 'red' },
   calder: { name: 'Inquisitor Calder', cls: 'arcanist', look: 'ashen', side: 'red' },
+  paymaster: { name: 'Paymaster Joss Arden', cls: 'duelist', look: 'ashen', side: 'red' },
+  merrin: { name: 'Master Merrin Lisle', cls: 'arcanist', look: 'merrin', side: 'blue' },
   vesk: { name: 'Commodore Aurel Vesk', cls: 'duelist', look: 'veyr', side: 'red' },
   sergeant: { name: 'Sergeant Hobb Lattery', cls: 'warden', look: 'veyr', side: 'red' },
   bain: { name: 'Magister Orsolo Bain', cls: 'warden', look: 'morna', side: 'red' },
@@ -443,74 +446,117 @@ export const CHAPTERS = [
     lose: [[null, 'The wood closes behind the company, and the Hollow Folk are not with them. (Try again: keep Rook ahead, so the ways open, and keep the company between the Folk and the white coats.)']],
   },
   {
+    // Avel (docs/ACT_II_PLAN.md; the template in DIRECTION.md): preservation under time. The Ashen Hand fire the
+    // College's newer halls, which hold the five accounts of the first burning; the fire comes west through twenty years
+    // of birch, a tile a turn, and torch-bearers burn the halls they reach. The old stone never burns. The second problem:
+    // which accounts the company carries out (each is leverage for the capital: game.js, charter.js outcome()).
+    // charter.js dress() adds what the ruins gave: the cistern, the officers' truce, the guides, Bain's ledgers.
     act: 2,
     id: 'avel',
-    foeLevel: 7,
-    title: 'Chapter 5 · Sanctuary',
+    foeLevel: 9,
+    title: 'Avel · Sanctuary',
     place: 'The ruins of Avel, the city of scholars',
     map: 'avel',
     mood: 'dusk',
-    rules: { seize: 2, commander: true, economy: false, turnLimit: 18 },
+    rules: { seize: 0, commander: true, economy: false, turnLimit: 12 },
     scenario: {
-      protect: ['Princess Seraphine'],
+      foeGrowth: 6,
+      raze: 2, // the torch-bearers burn the halls they stop at from the second turn; a torched hall spreads the fire
+      timeWin: 'blue', // hold the ruins until the fire has burned out (the end of turn 12), or fell the Inquisitor
+      fire: { turn: 2, at: AV.FIRE_LINE, burn: 2, dmg: 5, burnsOn: true, note: 'The Ashen Hand fire the birch behind the halls. It comes west a tile a turn: the old stone will not burn.' },
       reinforce: [
-        { turn: 3, side: 'red', at: [1, 8], note: 'More of the Ashen Hand, through the western gate!', units: [{ cls: 'duelist', look: 'ashen' }, { cls: 'archer', look: 'ashen' }] },
-        { turn: 6, side: 'red', at: [13, 0], note: 'Ashen riders, down the north road!', units: [{ cls: 'rider', look: 'ashen' }, { cls: 'arcanist', look: 'ashen', items: ['thunder'] }] },
+        { turn: 4, side: 'red', at: [1, 0], tag: 'guides', note: 'Torch-bearers at the north-west gate, behind you! Someone showed them the old way in.', units: [{ cls: 'duelist', look: 'ashen' }, { cls: 'reaver', look: 'ashen' }] },
+        { turn: 4, side: 'red', at: [1, 10], tag: 'guides', units: [{ cls: 'duelist', look: 'ashen' }, { cls: 'archer', look: 'ashen' }] },
+        { turn: 6, side: 'red', at: [18, 4], tag: 'riders', note: 'Ashen riders, up the east road past the stair-house!', units: [{ cls: 'rider', look: 'ashen' }, { cls: 'rider', look: 'ashen', items: ['lance', 'javelin'] }] },
       ],
       visits: [
-        { at: [7, 3], title: 'The Royal Chronicle', item: 'vulnerary', ev: { event: 'The Burning of Avel', source: 'The Royal Chronicle' },
-          text: '"In the twentieth year of his reign, King Aldren III, finding the city of Avel consumed by a corruption that spread from its lower archives, did in mercy cleanse it with fire, that the sickness not pass into the realm."' },
-        { at: [20, 3], title: 'The Starward Scripture', item: 'vulnerary', ev: { event: 'The Burning of Avel', source: 'The Church of the Star' },
-          text: '"Avel turned its eyes from the Star and studied what lay beneath it. And the Star withdrew its light from the city, and the city burned, as it is written that a city burns."' },
-        { at: [7, 14], title: 'A Veyrian history', item: 'elixir', ev: { event: 'The Burning of Avel', source: 'A Veyrian historian' },
-          text: '"The Avarran king could not abide a city richer than his treasury that answered to a charter instead of a crown. Avel treated with nine kingdoms as an equal. Aldren burned it and called it medicine."' },
-        { at: [20, 14], title: 'A survivor\'s letter', item: 'shortbow', ev: { event: 'The Burning of Avel', source: 'A survivor' },
-          text: '"I write this so someone knows. The gates were barred before the fires began. From the outside. The king\'s men stood on the walls and did not throw water. They were weeping. I don\'t know why that is the part I can\'t forget."' },
-        { at: [14, 9], title: 'The library floor', item: 'lamplight', ev: { event: 'The Burning of Avel', source: 'The ruins themselves' },
-          text: 'Tamsin kneels by the scorch lines. "The newest buildings burned to the ground. The oldest ones, these foundations and the stair house to the east, haven\'t a mark on them. Fire doesn\'t choose. Someone did." Under a fallen shelf is a College tome, still warm to the touch.' },
+        { at: AV.HALLS.chronicle, title: 'The Royal Chronicle', item: 'vulnerary', ev: { event: 'The Burning of Avel', source: 'The Royal Chronicle' }, lost: 'The crown\'s hall goes up. The Royal Chronicle burns with it, twice now.',
+          text: '"King Aldren III, finding Avel consumed by a corruption that spread from its lower archives, did in mercy cleanse it with fire."' },
+        { at: AV.HALLS.scripture, title: 'The Starward Scripture', item: 'vulnerary', ev: { event: 'The Burning of Avel', source: 'The Church of the Star' }, lost: 'The chapel-library catches. The Scripture\'s account of the fire is lost to fire.',
+          text: '"Avel turned its eyes from the Star and studied what lay beneath it. The Star withdrew its light, and the city burned."' },
+        { at: AV.HALLS.veyrian, title: 'A Veyrian history', item: 'elixir', ev: { event: 'The Burning of Avel', source: 'A Veyrian historian' }, lost: 'The Veyrian hall burns. Nobody on this side of the border will miss the book.',
+          text: '"The Avarran king could not abide a city that treated with nine kingdoms as an equal. Aldren burned it and called it medicine."' },
+        { at: AV.HALLS.letter, title: 'A survivor\'s letter', item: 'shortbow', ev: { event: 'The Burning of Avel', source: 'A survivor' }, lost: 'The east hall goes up with the survivor\'s letter in it. Whoever she was, she is unwitnessed again.',
+          text: '"The gates were barred before the fires began. From the outside. The king\'s men stood on the walls and did not throw water. They were weeping."' },
+        { at: AV.FLOOR, title: 'The scorch lines', only: ['Tamsin Hale'], ev: { event: 'The Burning of Avel', source: 'The ruins themselves' },
+          text: 'Tamsin kneels by the scorch lines. "The new halls burned to the ground. The old stone hasn\'t a mark. Fire doesn\'t choose. Someone did."' },
+        { at: [10, 7], title: 'The south lamp-plinth', item: 'elixir', text: 'A College lamp on its plinth, cold. Somebody has trimmed its wick anyway. In the niche below: a flask, and a note: FOR WHOEVER COMES.' },
       ],
     },
-    goal: 'Fell Inquisitor Calder, or hold the stair house he guards through an enemy phase. Princess Seraphine must survive. The ruins hold five accounts of how Avel burned.',
-    blue: [WREN2, { ...who('seraphineB'), items: ['thunder', 'tome', 'vulnerary', 'vulnerary'], boost: { hp: 12, mag: 2, skl: 3, spd: 3, def: 3, res: 2 }, guest: true, stay: true }, GARRAN2, TAMSIN2, MAUD2, ANSEL2, CORLIS2, ROOK, { ...KESTREL, optional: true }, MILITIA('arcanist', 'Old Nan Ebbe', ['tome'])],
+    goal: 'Carry out what the halls hold before they burn: stop a unit in a hall. The fire comes west a tile a turn; torch-bearers burn any hall they stand in. Tamsin can read the scorch lines on the old floor. Hold until the fire burns out (the end of turn 12), or fell Inquisitor Calder on the stair-house. Wren must live.',
+    blue: [WREN2, GARRAN2, TAMSIN2, MAUD2, ANSEL2, CORLIS2, ROOK],
     red: [
-      { ...who('calder'), items: ['thunder', 'tome', 'vulnerary'], boost: { hp: 8, mag: 3, skl: 3, res: 2 }, stay: true, boss: true, quote: 'The charter protected scholars. I see no scholars here. I see a throne, and a girl who belongs in it.' },
+      { ...who('calder'), items: ['thunder', 'tome', 'vulnerary'], boost: { hp: 8, mag: 3, skl: 3, res: 2 }, stay: true, boss: true, quote: 'Five stories of one fire. By tonight there will be none, and the crown\'s will be the only one anyone remembers.' },
       { cls: 'duelist', look: 'ashen' },
+      { cls: 'reaver', look: 'ashen' },
       { cls: 'reaver', look: 'ashen' },
       { cls: 'archer', look: 'ashen' },
       { cls: 'warden', look: 'ashen' },
+      { ...who('paymaster'), items: ['sword', 'vulnerary'], boost: { hp: 3, skl: 2 } },
       { cls: 'duelist', look: 'ashen' },
       { cls: 'arcanist', look: 'ashen', items: ['gale'] },
-      { cls: 'rider', look: 'ashen' },
-      { cls: 'rider', look: 'ashen' },
-      { cls: 'reaver', look: 'ashen' },
       { cls: 'archer', look: 'ashen' },
     ],
     intro: [
-      [null, 'Avel, the city of scholars. For three hundred years, students from nine kingdoms studied here under a charter that forbade any blade inside its walls. King Aldren III burned it twenty years ago.'],
-      ['tamsin', 'The charter is still honoured, you know. Mostly out of habit. Veyrian and Avarran officers still meet in these ruins when they need to talk without killing each other.'],
-      ['seraphine', 'Which is why I asked you here, sister.'],
-      ['wren', 'You came alone?'],
-      ['seraphine', 'I came under the charter. So did you. The Chancellor\'s Ashen Hand won\'t. He knows what the Hollow Folk kept, and he wants it, and he wants the stair. And he wants me: someone has to sit in the Throne when the Star is overhead.'],
-      ['garran', 'What happens to whoever sits in it?'],
-      ['seraphine', 'Veyr\'s archives say it crowns them. The College\'s say something else. Ask your archivist which pages are missing.'],
-      ['tamsin', '...Every one that answers that question.'],
-      ['calder', 'Princess. Your father\'s Chancellor requests your return. The charter of Avel was a dead city\'s law. Kill the rest.'],
-      ['seraphine', 'Then I stand with the library. Wren, don\'t let me fall. If they take me, they have their queen for the Throne.'],
+      [null, 'Avel, the city of scholars. Its charter forbade any blade inside its walls. King Aldren III burned it twenty years ago.'],
+      [null, 'The College rebuilt in the ruins, in timber. Tonight there is smoke over the east halls, and white coats on the stair-house steps.'],
+      ['calder', 'The company from the march. You\'ve come for the stories. They are about to become ash, and then there will only be one.'],
+      ['tamsin', 'Five accounts of the burning, in five halls. Wren, we can\'t lose them. Not all of them.'],
+      ['wren', 'Then we carry out what we can reach. Move.'],
     ],
     win: [
-      ['calder', 'You think you\'ve saved her. The Star is overhead in nine days. Someone will sit in the Throne. If not her...'],
-      ['seraphine', 'Wren. Take this. Under our old law, a man who turned his back had surrendered his honour, not his life. They repealed it the year our father took the throne. I never did.'],
-      ['wren', 'Come with us.'],
-      ['seraphine', 'If I vanish, the Chancellor marches on your capital himself. If I go home, he waits for me. Every day he waits is a day you have. The sceptre is in Cassiel, in Morna\'s vault. Veyr tried to buy it back. Morna won\'t sell to kings.'],
-      ['tamsin', 'Five accounts of one fire. A corruption, a heresy, a theft, a crime and a choice. They can\'t all be true.'],
-      ['garran', 'They can all be partly true. That\'s what frightens me. I knew Aldren thirty years. He wept for days after Avel. I always thought it was grief.'],
-      [null, 'The stair house to the east has no scorch mark on it. Its door opens downward, onto darkness, and onto a seal that will not open for fewer than three of the regalia.'],
+      [null, 'The fire burns down to the old stone and stops there, as it did twenty years ago.'],
+      ['garran', 'I knew Aldren thirty years. He wept for days after Avel. I always thought it was grief.'],
     ],
-    // CONTINUITY CORRECTION (director, fourth pass): there is one Veyrian Mercy, the one found at the gibbet in Act I
-    // (hollowmarch/progress.js GIFTS). This chapter no longer gives a second. Seraphine's "Take this" above still
-    // hands Wren a sword: when Act II thaws, rewrite the moment so she recognises the company's Mercy instead.
     rewards: [],
-    lose: [[null, 'The Ashen Hand carries the princess east, and the charter of Avel is finally broken. (Try again: keep Seraphine behind the library walls, and bring the Seal\'s bearer close.)']],
+    lose: [[null, 'The company falls back down the Avel road, and behind it the College burns. (Try again: send someone to each hall you mean to save before the fire reaches it, and keep the torch-bearers out of the rest.)']],
+  },
+  {
+    // The lamp-keeper's battle (the recruit's battle): the next night, on the same ground, in the dark (fog). The Ashen
+    // Hand come back for Merrin Lisle, who knows the stair-house door. Only he can light the College's lamps; light all
+    // of them and the charter's signal is up, and the officers who still meet under it come out for the company (win:
+    // 'kindle'). If he falls, hold until dawn. charter.js lampsDress() starts it from the first battle.
+    act: 2,
+    id: 'lamps',
+    foeLevel: 9,
+    title: 'Avel · The Nine Lamps',
+    place: 'The ruins of Avel, the next night',
+    map: 'lamps',
+    mood: 'night',
+    rules: { seize: 0, commander: true, economy: false, turnLimit: 12 },
+    scenario: {
+      foeGrowth: 3, fog: true, leaderless: ['red'], timeWin: 'blue', // no captain tonight: hunters in the dark; dawn ends it
+      waves: true, // the dark keeps sending them until the lamps are lit: killing what's in front of you is never the end of it
+      reinforce: [2, 3, 4, 5, 6, 7, 8, 9, 10].map((turn, k) => ({ turn, side: 'red', tag: 'dark', at: [[1, 0], [1, 10]][k % 2], // one at a time off the west road: a trickle, never a wall
+        ...(k ? {} : { note: 'A white coat out of the dark on the west road. They will keep coming until the College is lit.' }),
+        units: [{ cls: ['duelist', 'reaver', 'archer', 'rider'][k % 4], look: 'ashen' }] })),
+      visits: AV.LAMPS.map((at, k) => ({ at, title: ['The north lamp', 'The south lamp', 'The stair-house lamp'][k], kindle: true, only: ['Master Merrin Lisle'],
+        text: ['Merrin trims the wick with his thumbnail and lights it. "Six kingdoms gone. We light it anyway."', 'The south lamp catches. Somewhere out in the ruins, somebody who has been hiding in the dark sees it, and stops hiding.', 'The great lamp over the stair-house door. Merrin lights it last, the way he has every night for twenty years.'][k] })),
+    },
+    goal: 'Light the College\'s lamps: only Merrin Lisle can, by stopping on each. When every lamp is lit, the charter\'s signal is up and the battle is won. Until then the hunters keep coming. It is dark: each side sees only what its own lights reach, and Merrin\'s lamp is never out. If Merrin falls, hold until dawn (the end of turn 12). Wren must live.',
+    blue: [WREN2, who('merrin', { items: ['tome', 'vulnerary'], boost: { hp: 12, mag: 2, def: 5, res: 3 }, level: 8, lamp: 2 }), GARRAN2, TAMSIN2, MAUD2, ANSEL2, CORLIS2, ROOK],
+    red: [
+      { cls: 'duelist', look: 'ashen' },
+      { cls: 'reaver', look: 'ashen' },
+      { cls: 'reaver', look: 'ashen' },
+      { cls: 'archer', look: 'ashen' },
+      { cls: 'duelist', look: 'ashen' },
+      { cls: 'arcanist', look: 'ashen', items: ['thunder'] },
+      { cls: 'archer', look: 'ashen' },
+      { cls: 'warden', look: 'ashen' },
+    ],
+    intro: [
+      [null, 'The next night. The halls are ash; the old stone stands. Merrin Lisle sits in the reading room with every lamp out but his own.'],
+      ['merrin', 'They\'ll come back for me. I know which stone opens the stair-house. So does nobody else, now.'],
+      ['wren', 'Then we\'ll be here when they do.'],
+      ['merrin', 'Better: light the College\'s lamps. Lit, they\'re the charter\'s own signal. Some people in these ruins still answer it.'],
+    ],
+    win: [
+      [null, 'The last lamp catches. Out of the dark come officers in two colours, Veyrian and Avarran, with no blades out. The white coats go.'],
+      ['merrin', 'Under the charter, a reading room is never dark. I seem to have kept it. I\'d like to keep it somewhere else for a while.'],
+    ],
+    rewards: [],
+    lose: [[null, 'The company falls back to the old stone, and the dark closes over the College. (Try again: keep Merrin between the company and the lamps; his light shows him to the enemy as well.)']],
   },
   {
     // Cassiel (docs/ACT_II_PLAN.md, the template in DIRECTION.md): a battle of money. Every counting house pays whoever

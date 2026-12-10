@@ -131,12 +131,13 @@ export class Stage {
   // ------------------------------------------------------------------ drawing
   /** Units back to front, each with its shadow, and the ground's say over its feet (water, undergrowth).
    *  mapFor(u, a): a palette map for the unit (spent, flashing); decorate(ctx, u, X, Y, w): marks over it. */
-  drawUnits(ctx, now, { mapFor = () => null, decorate = null } = {}) {
+  drawUnits(ctx, now, { mapFor = () => null, decorate = null, skip = null } = {}) {
     const B = this.B, list = [];
     for (const u of B.units) {
       const a = this.actors.get(u.id); if (!a) continue;
       if (u.dead && a.fade >= 1) continue;
       if (a.hidden) continue;
+      if (skip && skip(u)) continue; // in the dark: not seen
       list.push(a);
     }
     list.sort((p, q) => p.y - q.y || p.x - q.x);

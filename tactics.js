@@ -48,10 +48,12 @@ export class Tactics {
   }
 
   // ------------------------------------------------------------------ helpers
-  unitAt(x, y) { return this.B.units.find((u) => !u.dead && u.x === x && u.y === y); }
+  unitAt(x, y) { const m = this.sight(); return this.B.units.find((u) => !u.dead && u.x === x && u.y === y && (!m || E.seenBy(this.B, 'blue', u, m))); } // in the dark, only what the company can see
+  /** fog (engine.js sightMask): what the company's lights reach, or null on a battle with no dark */
+  sight() { return E.fogOn(this.B) ? E.sightMask(this.B, 'blue') : null; }
   tileOf(i) { return [i % this.B.M.w, (i / this.B.M.w) | 0]; }
   idx(x, y) { return y * this.B.M.w + x; }
-  dangerOf(u) { const r = E.reach(this.B, u); return { move: new Set(r.tiles), hit: E.attackCover(this.B, u, r), r }; }
+  dangerOf(u) { const V = E.fogOn(this.B) && u.side === 'blue' ? E.view(this.B, 'blue') : this.B, r = E.reach(V, u); return { move: new Set(r.tiles), hit: E.attackCover(V, u, r), r }; } // planned from what can be seen: an unseen foe in the way is an ambush
   phaseBanner(side) {
     this.mode = 'banner';
     sfx.play(side === 'blue' ? 'horn-blue' : 'horn-red');
@@ -280,6 +282,12 @@ export class Tactics {
     ctx.translate(S.cam.x, S.cam.y);
     { const [, , z] = S.zoomed(0, 0), Z = S.zoom; if (z > 1) { ctx.translate(Z.x, Z.y); ctx.scale(z, z); ctx.translate(-Z.x, -Z.y); } } // a punch-in on a crit or a killing blow
     this.field.draw(ctx, now, B);
+    const mask = this.sight();
+    if (mask) { // the dark: ground no light of the company's reaches is shaded, and whoever stands in it isn't drawn
+      ctx.fillStyle = HM.P.K; ctx.globalAlpha = 0.45;
+      for (let i = 0; i < mask.length; i++) if (!mask[i]) { const [x, y] = this.tileOf(i); ctx.fillRect(x * 16 + this.x0, y * 16 + y0, 16, 16); }
+      ctx.globalAlpha = 1;
+    }
     // reach: Mist where the unit can go, Clay where it can strike; the grid shows only here
     const zone = this.mode === 'move' ? this.zone : this.mode === 'idle' && this.inspect ? this.inspectZone : null;
     if (zone) {
@@ -333,6 +341,7 @@ export class Tactics {
     }
     // units, back to front, with the ground's say over their feet
     S.drawUnits(ctx, now, {
+      skip: mask ? (u) => !u.dead && !E.seenBy(B, 'blue', u, mask) : null,
       mapFor: (u) => (u.moved && u.side === B.side && B.side === 'blue' && this.mode !== 'banner' ? SPENT : null),
       decorate: (c, u, X, Y, w) => {
         if (!u.dead && E.isPaid(B, u)) { const cX = X + w - 7, cY = Y + 2; c.fillStyle = HM.P.K; c.fillRect(cX - 1, cY - 1, 5, 5); c.fillStyle = HM.P.Y; c.fillRect(cX, cY, 3, 3); c.fillStyle = HM.P.F; c.fillRect(cX + 1, cY + 1, 1, 1); } // paid: a coin over the head

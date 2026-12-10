@@ -5,6 +5,7 @@
 // ---------------------------------------------------------------- rules (every one is an experiment knob)
 import * as HW from './hwmap.js';
 import * as CS from './csmap.js';
+import * as AV from './avmap.js';
 export const RULES = {
   doubleAt: 4, // strike twice when your speed beats the foe's by this much (99 = never)
   triangle: true, // sword beats axe, axe beats lance, lance beats sword
@@ -552,32 +553,17 @@ MAPS.hollowway = { // the way under the leaves, west of the village (rules/hwmap
   rows: HW.WAY_ROWS, deploy: HW.WAY_DEPLOY, keep: HW.WAY_KEEP,
   armies: { blue: ['duelist', 'archer', 'rider', 'arcanist', 'archer', 'mender', 'reaver', 'rider'], red: ['archer', 'reaver', 'duelist', 'reaver', 'archer'] },
 };
-MAPS.avel = {
-  name: "Ruins of Avel",
-  note: "A scenario: the burned scholars' city. Hold the library in the middle; enemies come from every side.",
-  rows: [
-    'ffffooooooooooooooooooooffff',
-    'ffffooooooroooooooooooooffff',
-    'ffffo#####oooooooo#####offff',
-    'ffffo#oToooorooooo#oTo#ooooo',
-    '...oo#oor#oooooooo#roooooooo',
-    '...oo##o##oooooooo##o##ooooo',
-    '...oooooooo###o##ooooooorooo',
-    '...ooooooof#oooo#ooooooooooo',
-    '...roooooooroCoo#ooooooooToo',
-    '...oooooooo#ooCorooooooooooo',
-    '...oooooooo#oooo#foooooooooo',
-    '...oooooooo##o###ooooooorooo',
-    '..foo##o##oooooooo##o##ooooo',
-    '...oo#roo#ooooooooooor#oooro',
-    'fffffooTo#oooooroo#oTo#ooooo',
-    'fffff#####oooooooo#####fffff',
-    'fffffoooooooooooorooooffffff',
-    'fffffoooooooooooooooooffffff',
-  ],
-  deploy: {blue: [[13, 8], [14, 9], [12, 7], [15, 7], [12, 10], [15, 10], [13, 9], [14, 8], [12, 8], [15, 9]], red: [[25, 8], [24, 8], [25, 7], [25, 9], [26, 8], [23, 3], [23, 14], [1, 5], [1, 12], [13, 1], [14, 16], [26, 1], [26, 16], [10, 16]]},
-  keep: {blue: [13, 8], red: [25, 8]},
-  armies: {'blue':  ['duelist', 'arcanist', 'rider', 'archer', 'warden', 'reaver', 'mender', 'arcanist', 'archer', 'duelist'], 'red':  ['arcanist', 'duelist', 'reaver', 'archer', 'warden', 'duelist', 'arcanist', 'rider', 'rider', 'reaver', 'archer', 'duelist', 'reaver', 'archer']},
+MAPS.avel = { // the charter city of scholars (rules/avmap.js; painted by avel.js)
+  name: 'Ruins of Avel',
+  note: 'A scenario: the burned city of scholars. Its newer timber halls burn; its oldest stone never has.',
+  rows: AV.ROWS, deploy: AV.DEPLOY, keep: AV.KEEP,
+  armies: { blue: ['duelist', 'arcanist', 'rider', 'archer', 'warden', 'reaver', 'mender', 'archer', 'duelist'], red: ['arcanist', 'duelist', 'reaver', 'archer', 'warden', 'duelist', 'archer', 'rider', 'reaver', 'archer'] },
+};
+MAPS.lamps = { // the nine lamps: the same ground the next night (rules/avmap.js)
+  name: 'The Nine Lamps',
+  note: 'A scenario: night in the ruins of Avel. Light the lamps.',
+  rows: AV.LAMP_ROWS, deploy: AV.LAMP_DEPLOY, keep: AV.LAMP_KEEP,
+  armies: { blue: ['duelist', 'arcanist', 'rider', 'archer', 'warden', 'reaver', 'mender', 'archer', 'duelist'], red: ['arcanist', 'duelist', 'reaver', 'archer', 'warden', 'duelist', 'archer', 'rider'] },
 };
 MAPS.cassiel = { // the moneychangers' quarter (rules/csmap.js; painted by cassiel.js)
   name: "Cassiel",
@@ -692,7 +678,7 @@ function fromSpec(B, id, side, spec, x, y) {
   const o = typeof spec === 'string' ? { cls: spec } : spec;
   const u = makeUnit(id, side, o.cls, x, y, o.extra || KITS[B.R.kits]?.[o.cls] || KITS[B.R.kits]?.[baseClass(o.cls)] || [], o.items || null); // a promoted class takes its base class's kit
   for (const [k, v] of Object.entries(o.boost || {})) { u[k] += v; if (k === 'hp') u.maxhp += v; }
-  for (const k of ['name', 'look', 'boss', 'quote', 'tag', 'stay', 'talk', 'guest', 'bound', 'pays', 'woodwise', 'price', 'holds']) if (o[k] != null) u[k] = o[k];
+  for (const k of ['name', 'look', 'boss', 'quote', 'tag', 'stay', 'talk', 'guest', 'bound', 'pays', 'woodwise', 'price', 'holds', 'lamp']) if (o[k] != null) u[k] = o[k];
   if (u.bound) u.moved = true; // in chains: can't act until an ally reaches them
   if (o.level != null) u.level = o.level;
   else if (side === 'red' && B.foeLevel) u.level = B.foeLevel + (o.boss ? 3 : 0);
@@ -750,7 +736,7 @@ export function newBattle({ map = 'ford', blue, red, rules = {}, seed = 1, first
   const M = buildMap(map);
   const R = { ...RULES, ...rules };
   if (R.economy === 'map') R.economy = !!MAPS[map].economy;
-  const B = { R, M, units: [], side: first, first, turn: 1, rng: makeRng(seed), dice: null, over: null, reason: null, cover: 0, ends: 0, cache: new Map(), threat: null, kf: {}, seizers: scenario.seizers || ['blue', 'red'], anySeize: scenario.anySeize || [], reinforce: scenario.reinforce || [], raze: scenario.raze === true ? 1 : scenario.raze || 0, razeLook: [].concat(scenario.razeLook || []), horn: scenario.horn && scenario.horn.units && scenario.horn.units.length ? scenario.horn : null, hornBlown: false, protect: scenario.protect || [], shifts: scenario.shifts || [], star: scenario.star || null, depth: scenario.depth || 0, fog: !!scenario.fog, memo: { blue: {}, red: {} }, levels: !!scenario.levels, foeLevel: scenario.foeLevel || 0, foeGrowth: scenario.foeGrowth || 0, lvRng: makeRng((seed ^ 0x5bd1e995) >>> 0), timeWin: scenario.timeWin || null, escort: scenario.escort || null, ways: scenario.ways ? scenario.ways.map((wy) => ({ ...wy, open: false })) : null, village: scenario.village || null, gone: [], hireGrowth: scenario.hireGrowth || 0, hireLevel: scenario.hireLevel || 0, hireLook: scenario.hireLook || null, winch: scenario.winch ? { ...scenario.winch, n: 0 } : null, bribed: 0, promoteAt: scenario.promoteAt ?? LEVEL.promote, visits: {}, gold: { blue: ECON.start, red: ECON.start }, own: {}, cap: {}, recruits: { blue: 0, red: 0 } };
+  const B = { R, M, units: [], side: first, first, turn: 1, rng: makeRng(seed), dice: null, over: null, reason: null, cover: 0, ends: 0, cache: new Map(), threat: null, kf: {}, seizers: scenario.seizers || ['blue', 'red'], anySeize: scenario.anySeize || [], reinforce: scenario.reinforce || [], raze: scenario.raze === true ? 1 : scenario.raze || 0, razeLook: [].concat(scenario.razeLook || []), horn: scenario.horn && scenario.horn.units && scenario.horn.units.length ? scenario.horn : null, hornBlown: false, protect: scenario.protect || [], shifts: scenario.shifts || [], star: scenario.star || null, depth: scenario.depth || 0, fog: !!scenario.fog, memo: { blue: {}, red: {} }, levels: !!scenario.levels, foeLevel: scenario.foeLevel || 0, foeGrowth: scenario.foeGrowth || 0, lvRng: makeRng((seed ^ 0x5bd1e995) >>> 0), timeWin: scenario.timeWin || null, escort: scenario.escort || null, ways: scenario.ways ? scenario.ways.map((wy) => ({ ...wy, open: false })) : null, village: scenario.village || null, gone: [], hireGrowth: scenario.hireGrowth || 0, hireLevel: scenario.hireLevel || 0, hireLook: scenario.hireLook || null, winch: scenario.winch ? { ...scenario.winch, n: 0 } : null, waves: !!scenario.waves, bribed: 0, promoteAt: scenario.promoteAt ?? LEVEL.promote, visits: {}, gold: { blue: ECON.start, red: ECON.start }, own: {}, cap: {}, recruits: { blue: 0, red: 0 } };
   Object.assign(B.gold, scenario.gold || {});
   // ground already held when the battle opens (scenario.own: [[x, y, side]]): Bain's counting houses, a watch post paid for
   for (const [x, y, side] of scenario.own || []) B.own[y * B.M.w + x] = side;
@@ -787,7 +773,7 @@ export function flarePoint(B, u, reach = ITEMS.flare.reach) {
   return { x, y };
 }
 /** Is u carrying a lit torch? It burns through the end of its side's next phase. */
-export const isLit = (B, u) => u.lit != null && (B.ph || 0) <= u.lit;
+export const isLit = (B, u) => !!u.lamp || (u.lit != null && (B.ph || 0) <= u.lit); // a lamp-keeper's lamp is never out (Avel)
 /** How far u sees: 3 tiles; archers 5, riders 4; one more from a hill, two from a mountain; +3 with a lit torch, +2 with a spyglass. */
 export function sightOf(B, u) {
   const c = baseClass(u.cls), t = tileAt(B, u.x, u.y);
@@ -890,7 +876,7 @@ export function rangeOf(B, u, w = weaponOf(u)) {
 /** how far u's staff reaches: 1, or a hierarch's 2 */
 export const healRange = (u) => Math.max((CLASSES[u.cls] && CLASSES[u.cls].healRange) || 1, ...(u.items || []).map((it) => ITEMS[it.id]?.healRange || 0)); // and the Long Light's 3
 /** how far u's carried lantern shows what is hidden: 0 without one */
-export const lampOf = (u) => Math.max(0, ...(u.items || []).map((it) => ITEMS[it.id]?.lamp || 0));
+export const lampOf = (u) => Math.max(u.lamp || 0, ...(u.items || []).map((it) => ITEMS[it.id]?.lamp || 0));
 /** The lantern's light (the tenth pass): hidden visits within a blue lantern-bearer's reach come to light. Returns the events. */
 export function lampReveal(B) {
   const ev = [], w = B.M.w;
@@ -1321,7 +1307,7 @@ export function apply(B, act) {
   if (!u.dead && TERRAIN[tileAt(B, u.x, u.y)].cover) B.cover++;
   const alive = (s) => B.units.some((v) => v.side === s && !v.dead);
   const fallen = B.R.commander ? B.units.find((v) => v.lead && v.dead && ev.some((e) => e.type === 'die' && e.uid === v.id)) : null;
-  if (!alive('red') && !(B.escort && B.reinforce.some((r) => r.side === 'red' && r.turn > B.turn))) { B.over = 'blue'; B.reason = 'rout'; } // more are coming: the way isn't clear yet
+  if (!alive('red') && !((B.escort || B.waves) && B.reinforce.some((r) => r.side === 'red' && r.turn > B.turn))) { B.over = 'blue'; B.reason = 'rout'; } // more are coming: the way isn't clear yet (an escort; the dark at Avel)
   else if (!alive('blue')) { B.over = 'red'; B.reason = 'rout'; }
   else if (fallen) { B.over = other(fallen.side); B.reason = 'commander'; }
   else if (talkedDown) { B.over = u.side; B.reason = 'talk'; }
@@ -1383,15 +1369,16 @@ export function errandOf(B, u) {
     if (sent === u) return { x, y };
   }
   if (B.ways) { const wy = B.ways.find((o) => !o.open && o.by === u.name); if (wy) return near(wy.tiles); } // the ways open in order
+  let mine = null; // of the errands this one is sent on, the nearest first (three lamps: not north, then across the map, then back)
   for (const [k, v] of Object.entries(B.visits || {})) {
     if (v.hidden || !(v.only || v.errand) || (v.only && !v.only.includes(u.name))) continue;
     const x = +k % B.M.w, y = (+k / B.M.w) | 0;
     const who = B.units.filter((o) => !o.dead && o.side === 'blue' && (!v.only || v.only.includes(o.name)));
     const free = who.filter((o) => !o.lead), pool = free.length ? free : who;
     const sent = pool.find((o) => o.woodwise) || pool.reduce((a, o) => (manhattan(o.x, o.y, x, y) < manhattan(a.x, a.y, x, y) ? o : a), pool[0]);
-    if (sent === u) return { x, y };
+    if (sent === u && (!mine || manhattan(x, y, u.x, u.y) < manhattan(mine.x, mine.y, u.x, u.y))) mine = { x, y };
   }
-  return null;
+  return mine;
 }
 /** who burns: every red unit, or only those whose look the scenario names (razeLook: raiders among an army that doesn't loot) */
 const razes = (B, u) => !(B.razeLook && B.razeLook.length) || B.razeLook.includes(u.look);
@@ -1786,6 +1773,7 @@ function planUnit(B, u, P, foes, maps) {
       if (hf) s -= 5 * Math.max(0, hf[i] - u.mov); // the garrison stays within a move of home
     }
     if (B.visits && B.visits[i] && !B.visits[i].hidden && u.side === 'blue' && mayVisit(B.visits[i], u)) s += (B.visits[i].kindle ? 30 : 12) * (lead ? 0.5 : 1) * (P.visit ?? 1); // someone is waiting to talk (or a wick to light)
+    else if (B.visits && B.visits[i] && B.visits[i].kindle && u.side === 'blue') s -= 30; // don't stand on a wick only someone else can light
     if (B.units.some((v) => v.bound && !v.dead && v.side === u.side && manhattan(v.x, v.y, i % w, (i / w) | 0) === 1)) s += 40; // strike off the chains
     if (B.star && !regaliaOf(u) && u.tag !== 'throne' && inStar(B, i % w, (i / w) | 0)) s -= 2; // the light burns
     if (B.raze && B.turn >= B.raze && B.visits && ((B.visits[i] && !B.visits[i].barred) || (B.homes && B.homes[i])) && u.side === 'red' && B.M.t[i] === 'v' && !holding && razes(B, u)) s += B.razeLook.length ? 30 : 8; // the hunters' orders: burn it all (raiders named for it want little else)

@@ -165,6 +165,14 @@ export const PEOPLE = {
   },
 };
 
+/** Dame Ysolde's answer (the director, 2026-12-10: a recruit's role outside battle). Twelve years on Bain's gate taught
+ *  her who is bought and by whom: to any band that fights for pay, she names their paymaster and their price, and they
+ *  go. Offered by game.js bandChoices once she has joined. */
+export const BOUGHT = new Set(['deserters', 'sellswords']);
+export const ysoldePrice = (P) => ({ label: 'Ysolde names their price', fate: 'turned', lines: () => [
+  ['ysolde', `${P.leader.name}. Who pays you? ...Nobody, since the spring. Then you're not soldiers. You're a bill nobody will settle.`],
+  [null, `${P.leader.name} looks at the lance, and the woman behind it, and does the sum. By morning the camp is cold ashes.`]] });
+
 /** the band's own name for a menu, and its people as an army */
 export function bandArmy(id, level) {
   const P = PEOPLE[id], L = P.leader;

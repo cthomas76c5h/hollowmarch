@@ -20,19 +20,19 @@ sys.path.insert(0, str(HERE))
 from route import ROUTE, ADVENTURE_PREF, with_adventure
 
 URL = 'http://127.0.0.1:8091/index.html'
-COMMON = ['walk into the city', 'go down the stair', 'walk into hollowmarch', 'walk into the hollowwood', 'take the packet to cassiel', 'march on the fords', 'lay siege', 'hold the vale']
+COMMON = ['walk into the city', 'go down the stair', 'walk into hollowmarch', 'walk into the hollowwood', 'take the packet to cassiel', 'walk into the college', 'march on the fords', 'lay siege', 'hold the vale']
 DOCTRINES = {
     # kills what is in front of it, never talks, takes every fight on the road
     'aggressive': dict(policy='aggressive', hold=0, talk=False, spare=None, pref=['^fight$', 'order them off', *COMMON]),
     # holds ground, talks when it can, will not land a blow likely to kill someone who could be talked down,
     # and answers bands with food and words; fights only where there is nothing to say (the Ferrier)
-    'restrained': dict(policy='cautious', hold=5, talk=True, errands=True, spare=0.25, pref=['give them food', 'leave them', 'Garran speaks', 'Ansel speaks', 'Corlis talks', '^change', 'pay the watch', *COMMON, '^fight$']),
+    'restrained': dict(policy='cautious', hold=5, talk=True, errands=True, spare=0.25, pref=['give them food', 'leave them', 'Garran speaks', 'Ansel speaks', 'Corlis talks', 'Tamsin talks', '^change', 'pay the watch', *COMMON, '^fight$']),
     # a sensible player with no creed: waits for the enemy to come to it, then commits; talks when it is handy,
     # makes peace with some bands and fights others
     'mixed': dict(policy='aggressive', hold=5, talk=True, errands=True, spare=None, pref=['Garran speaks', 'Ansel speaks', 'leave them', 'pay them', '^change', 'pay the watch', *COMMON, '^fight$']),
     # takes no fight it can decline (the director: "make the band fights optional"): answers bands with food and words,
     # slips away from the rest, and plays only the chapters and whatever the story makes it fight; fights as mixed does
-    'peaceful': dict(policy='aggressive', hold=5, talk=True, errands=True, spare=None, pref=['give them food', 'leave them', 'Garran speaks', 'Ansel speaks', 'Corlis talks', '^change', 'pay the watch', *COMMON, 'slip away', 'walk on']),
+    'peaceful': dict(policy='aggressive', hold=5, talk=True, errands=True, spare=None, pref=['give them food', 'leave them', 'Garran speaks', 'Ansel speaks', 'Corlis talks', 'Tamsin talks', '^change', 'pay the watch', *COMMON, 'slip away', 'walk on']),
 }
 
 out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
@@ -79,7 +79,7 @@ with sync_playwright() as p:
         pg.add_script_tag(path=str(HERE / 'playthrough-harness.js')); pg.evaluate('H.init()')
         pg.evaluate('(d) => H.setDoctrine(d)', {**DOCTRINES[name], **({'pref': ADVENTURE_PREF + DOCTRINES[name]['pref']} if ADVENTURE else {}), 'name': name, 'seed': seed, 'tries': 5, 'bandTries': 3, 'force': False, 'mode': MODE, 'shots': SHOTS, 'snapshot': SNAP})
         pg.evaluate('H.start()')
-        NEEDS = {'stage1': 'flags.greywater', 'stage2': 'flags.crownfall', 'stage3': 'found?.departed', 'hollowwood': 'flags.hollowway', 'cassiel': 'flags.harbour'}  # what each segment must reach (a band met on the way can turn it back)  # the chapter each segment ends by marching on
+        NEEDS = {'stage1': 'flags.greywater', 'stage2': 'flags.crownfall', 'stage3': 'found?.departed', 'hollowwood': 'flags.hollowway', 'cassiel': 'flags.harbour', 'avel': 'flags.lamps'}  # what each segment must reach (a band met on the way can turn it back)  # the chapter each segment ends by marching on
         for seg, steps in ROUTE:
             if pg.evaluate('H.failed()'): break
             pg.evaluate('(s) => H.seg(s)', seg)
@@ -105,6 +105,6 @@ with sync_playwright() as p:
             sv = pg.evaluate('H.snapshot()')
             if sv: (out / f'{name}-{seed}-{SNAP}.save.json').write_text(json.dumps(sv), encoding='utf-8')
         if SHOTS: print('shots:', save_shots(pg.evaluate('H.shots()'), out / f'{name}{"-classic" if MODE == "classic" else ""}{"-adv" if ADVENTURE else ""}-{seed}-shots'))
-        print(name, seed, json.dumps({k: m[k] for k in ('completed', 'act2', 'failed', 'won', 'lost', 'forced', 'killed', 'talkedDown', 'casualties', 'avgLevel', 'promoted', 'crownfallHow', 'mode', 'lost', 'arts', 'adventure', 'cassiel')}), m['errors'][:2])
+        print(name, seed, json.dumps({k: m[k] for k in ('completed', 'act2', 'failed', 'won', 'lost', 'forced', 'killed', 'talkedDown', 'casualties', 'avgLevel', 'promoted', 'crownfallHow', 'mode', 'lost', 'arts', 'adventure', 'cassiel', 'avel')}), m['errors'][:2])
         pg.close()
     b.close()

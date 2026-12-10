@@ -296,6 +296,35 @@
     '.KKKKKKK.....KKKKK......',
   ];
 
+  // The College of Avel's last lamp-keeper: an old scholar in ivory with an ink-blue sash, a white beard, and his lamp
+  // on a long pole, lit (it is never out).
+  const merrin = [
+    '........................',
+    '........................',
+    '........................',
+    '.................KKK....',
+    '................KFEFK...',
+    '................KEFEK...',
+    '.........KKK.....KyK....',
+    '........KPPPK....KyK....',
+    '.......KPpPpPK...KyK....',
+    '.......KPPPPPK...KyK....',
+    '........KwwwK....KyK....',
+    '.......KwwmwwK...KyK....',
+    '......KVVwwwVVK.KPyK....',
+    '.....KVVVVVVVVVKPPK.....',
+    '.....KVvVBBVVvVKKyK.....',
+    '.....KVvVBBVVvVK.KyK....',
+    '.....KPKVVVVVVK..KyK....',
+    '.....KKKVVvVVVK..KyK....',
+    '.......KVVvVVVK..KyK....',
+    '.......KVVvVVVVK.KyK....',
+    '......KVVVvVVVVK.KyK....',
+    '......KvvvKvvvvK.KyK....',
+    '.....KkkkK.KkkkK.KyK....',
+    '.....KKKKK.KKKKK.KKK....',
+  ];
+
   HM.units = {
     garran: [garran, bob(garran, 12)],
     'garran+': [garranPaladin, bob(garranPaladin, 12)], // promoted: sprites.js uses '<name>+' for the promoted form
@@ -303,6 +332,7 @@
     seraphine: [seraphine, bob(seraphine, 12)],
     tamsin: [tamsin, bob(tamsin, 12)],
     ysolde: [ysolde, bob(ysolde, 9)],
+    merrin: [merrin, bob(merrin, 9)],
     rhosk: [rhosk, bob(rhosk, 13)],
     ansel: [ansel, bob(ansel, 11)],
     pennant: [pennant, bob(pennant, 13)],

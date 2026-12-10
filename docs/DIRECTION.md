@@ -1584,3 +1584,42 @@ The review is docs/CASSIEL_REVIEW.md. In short:
   - (b) a reason to return: Amaury Quell weighing found coin;
   - (c) accept that aggressive play loses Ysolde;
   - (d) Avel next.
+
+### Cassiel decisions a–d (2026-12-10, the director: "accept your recommendations for a, b, c and d")
+- **(a) Ysolde knows who is bought.** Once she has joined, any band that fights for pay (kind `deserters` or `sellswords`) can be answered with "Ysolde names their price": they go (fate `turned`). The code is bands.js `BOUGHT` and `ysoldePrice`, offered in game.js `bandChoices`. The officers named in Bain's ledgers are her second use; that waits on Avel.
+- **(b) Amaury Quell weighs found coin.** After the vault, she weighs the company's odd coin (morna.js `FACES`). There are six faces:
+  - Hob's penny, always;
+  - the torch-captain's purse;
+  - the lock-house toll token (the Tide-Key);
+  - the well-foot sun-disc (the descent);
+  - Petra Voss's silver (b7 met and answered);
+  - an Uncrowned Sovereign (the hoard).
+
+  Four or more, and she buys the oldest: +300 coin and the record entry "Amaury Quell's weighing". Before the vault she says she collects faces, so the player knows to come back.
+- **(c) Accepted:** a company that never talks loses Ysolde at the vault.
+- **(d) Avel is next.**
+
+## Avel built (2026-12-10)
+
+Decision (d) is done; the full review is docs/AVEL_REVIEW.md. The region order is fixed: Hollowwood → Cassiel → Avel.
+
+- **What was built:**
+  - *Sanctuary*: the College burns from the east, with four halls of accounts, and the scorch lines only Tamsin can read.
+  - *The Nine Lamps*: Merrin lights three lamps in the dark while the hunters keep coming.
+  - The hub (charter.js, avel.js), with three finds: the cistern wheel, the two officers' truce, Wenna's bar.
+  - Band b11, the Ashen guides.
+  - Merrin's recruit, letter and leverage.
+- **Engine:**
+  - `scenario.waves`: no rout while red reinforcements are due;
+  - errands go to the nearest target first;
+  - the company keeps off a wick only someone else can light.
+- **Fog is now drawn in battle** (tactics.js): unseen ground is shaded, and unseen foes are not drawn or shown under the cursor. It had only ever applied to the AI.
+- **Fixed:** the paymaster's talk was given to Ysolde, who is never fielded at Avel. Tamsin has it now.
+- **Measured:** 8 of 8 campaigns complete, with no forced wins.
+  - Merrin joins 8 of 8; the lamps are won by lighting in 6 of 8.
+  - Avel takes about 20–38 minutes and 65–74 pages: short of 45–60.
+- **Open, for the director** (AVEL_REVIEW.md section 4):
+  - (a) Merrin's out-of-battle role; recommended: he reads the carried accounts into leverage.
+  - (b) Accept the short time until (a) is built.
+  - (c) Soften the aggressive harbour (four tries with the adventure company).
+  - (d) Then sweep all of Act II.

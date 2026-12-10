@@ -6,6 +6,8 @@ import { drawGreywater, OY as GREY_Y, rows as GREY_ROWS } from './greywater.js';
 import { drawCamp, OY as CAMP_Y, rows as CAMP_ROWS, DEPLOY as CAMP_DEPLOY, KEEP as CAMP_KEEP } from './camp.js';
 import { drawCrownfall, OY as CROWN_Y, rows as CROWN_ROWS, ENTRIES as CROWN_ENTRIES } from './crownfall.js';
 import { drawCassiel, drawHarbour, OY as CS_Y } from './cassiel.js';
+import { drawAvel, drawLamps, OY as AV_Y } from './avel.js';
+import { ROWS as AV_ROWS, DEPLOY as AV_DEPLOY, KEEP as AV_KEEP, LAMP_ROWS as AVL_ROWS, LAMP_DEPLOY as AVL_DEPLOY, LAMP_KEEP as AVL_KEEP } from './rules/avmap.js';
 const px16 = (x) => x * 16;
 import { ROWS as CS_ROWS, DEPLOY as CS_DEPLOY, KEEP as CS_KEEP, CHAIN_ROWS, CHAIN_DEPLOY, CHAIN_KEEP } from './rules/csmap.js';
 import { drawHollowwood, drawHollowway, OY as HW_Y, rows as HW_ROWS, DEPLOY as HW_DEPLOY, KEEP as HW_KEEP, WAY_ROWS, WAY_DEPLOY, WAY_KEEP } from './hollowwood.js';
@@ -135,6 +137,24 @@ FIELDS.harbour = {
   places: { '16,3': 'The chain-house winch', '11,5': 'The mole', '11,3': 'The mole', '3,9': 'The harbour watch post', '12,5': 'A landing stage', '13,2': 'A landing stage', '1,7': 'The west quay steps', '18,7': 'The beach under the wall', '9,10': 'A counting house' },
   visitAt: {},
   caches: [],
+};
+
+// Avel (Act II): the College ruins at dusk, and the same ground the next night (avel.js)
+const AV_PLACES = { '5,1': 'The crown\'s hall', '14,1': 'The chapel-library', '5,7': 'The Veyrian hall', '14,7': 'The east hall', '10,1': 'The north lamp-plinth', '10,7': 'The south lamp-plinth',
+  '11,4': 'The reading room', '19,4': 'The stair-house', '0,4': 'The west gate', '12,4': 'The cistern wheel', '1,0': 'The north-west gate', '1,10': 'The south-west gate' };
+FIELDS.avel = {
+  name: 'Avel', rows: AV_ROWS, y0: AV_Y,
+  draw: (c) => drawAvel(c), front: () => {},
+  ambience: { wind: 0.4, smoke: [[px16(18), AV_Y + 20], [px16(18), AV_Y + 140]], lights: [{ x: px16(11) + 8, y: AV_Y + 72, r: 18, c: 'E', flicker: 0.3 }] },
+  deploy: AV_DEPLOY, keep: AV_KEEP, places: AV_PLACES, visitAt: {},
+  caches: [{ at: [8, 9], title: 'A fallen shelf', item: 'elixir', text: 'Under a shelf that fell twenty years ago: a physician\'s flask, still stoppered. The lantern finds what the fire missed.' }],
+};
+FIELDS.lamps = {
+  name: 'The Nine Lamps', rows: AVL_ROWS, y0: AV_Y,
+  draw: (c) => drawLamps(c), front: () => {},
+  ambience: { wind: 0.2, lights: [{ x: px16(11) + 8, y: AV_Y + 72, r: 14, c: 'E', flicker: 0.4 }] },
+  deploy: AVL_DEPLOY, keep: AVL_KEEP, places: { ...AV_PLACES, '19,4': 'The stair-house lamp', '10,1': 'The north lamp', '10,7': 'The south lamp' }, visitAt: {},
+  caches: [{ at: [3, 9], title: 'The porters\' niche', item: 'torch', text: 'A niche the College porters kept their torches in. Only a lamp held close shows the door of it.' }],
 };
 
 // the wick-room under the lamp-house, in the city with no name (the Zelda slice's guardian)

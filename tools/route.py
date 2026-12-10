@@ -16,6 +16,8 @@ ROUTE = [
   ('hollowwood', [('camp',), ('promote',), ('walk', 6, 25), ('walk', 6, 26), ('walk', 4, 21)]),
   # Act II's second region (morna.js): along the strand road past Corlis's old company (b9), the packet to Cassiel
   ('cassiel', [('camp',), ('promote',), ('walk', 25, 35), ('walk', 20, 35)]),
+  # Act II's third (charter.js): east past Crownfall and the old stone, by the guides on the Avel road (b10), to the College
+  ('avel', [('camp',), ('promote',), ('walk', 52, 22), ('walk', 55, 23)]),
 ]
 
 

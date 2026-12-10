@@ -103,3 +103,12 @@ test('the AI on the winch keeps it: a real action, from the winch tile, striking
   assert.equal(own.to, B.M.w * 4 + 4, 'it does not step off');
   assert.equal(own.kind, 'attack', 'it strikes the foe beside it');
 });
+
+test('Ysolde names the price of any band that fights for pay, and only those', async () => {
+  const { PEOPLE, BOUGHT, ysoldePrice, GONE } = await import('../bands.js');
+  const paid = Object.values(PEOPLE).filter((P) => BOUGHT.has(P.kind)).map((P) => P.title);
+  assert.ok(paid.includes("Odo's foragers") && paid.includes('Veyrian deserters'), paid.join());
+  assert.ok(!BOUGHT.has(PEOPLE.b3.kind) && !BOUGHT.has(PEOPLE.b5.kind), 'not protectors, not the Ferrier');
+  const o = ysoldePrice(PEOPLE.b7);
+  assert.ok(GONE.has(o.fate)); assert.ok(o.lines().every(([w, t]) => (w === null || w === 'ysolde') && t.length < 140));
+});
