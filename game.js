@@ -39,6 +39,10 @@ import { ROOM as AV_ROOM, GUIDES, dress as avDress, outcome as avOutcome, afterL
 ROOMS.avel = AV_ROOM;
 PEOPLE.b9 = SELLSWORDS;
 PEOPLE.b11 = GUIDES;
+import { ROOM as EX_ROOM, BOUNTY, dress as exDress, outcome as exOutcome, meeting as exMeeting, letter as exLetter, clue } from './exile.js';
+// Act II's fourth region: Thale's exile at the upper ferry, and the bounty men on the bank road
+ROOMS.exile = EX_ROOM;
+PEOPLE.b12 = BOUNTY;
 import { ROOM as LOCK_ROOM, addRumours, ENCOUNTER, LOCKKEEPERS, CREW, lock2Lines, lock2Open, TANSY, STAIR_FIELD } from './lockhouse.js';
 // the first optional adventure (docs/ADVENTURE_REVIEW.md): three leads at home, the lock-house under the cliff, Tansy Marrow
 ROOMS.lockhouse = LOCK_ROOM;
@@ -230,6 +234,7 @@ const places = {
   /** what the map remembers as seen: a place's id, and the version of what it has to say */
   seenKey: (pl) => {
     if (pl.id === 'lockdoor') return `lockdoor@${(save.found.leads || {}).lock ? 1 : 0}${save.found.lockdoor ? 1 : 0}`; // the pedlar's map changes what the cliff is
+    if (pl.id === 'exile') return `exile@${(save.found.leads || {}).thale ? 1 : 0}${save.flags.exile ? 1 : 0}`;
     if (pl.id === 'lock2') return `lock2@${save.found.lock2Open ? 'open' : carries('tidekey') ? 'key' : 'shut'}`; // come back with the key
     if (pl.hidden) return `${pl.id}@${(save.found || {})[pl.secret || pl.id] ? 1 : 0}`;
     const m = placeLines(pl.id, save); return m ? `${pl.id}@${m.key}${pl.id === 'shrine-hill' && !(save.found || {}).goat ? '+goat' : ''}${pl.id === 'mill' && (save.found || {}).millTurning ? '+turning' : ''}` : pl.id;
@@ -245,8 +250,8 @@ const places = {
     return MARKS[ps.id] || null;
   },
   /** the hidden places you can walk into: what to call going in, or null if it won't have you */
-  inside: (pl) => (pl.id === 'lockdoor' ? ((save.found.leads || {}).lock || save.found.lockdoor ? 'go down the cliff stair' : null) : pl.id === 'cassiel' ? (save.flags.hollowway ? 'take the packet to cassiel' : null) : pl.id === 'avel' ? (save.flags.harbour ? 'walk into the college' : null) : pl.id === 'hollowwood' ? ((save.found || {}).departed ? 'walk into the hollowwood' : null) : pl.id === 'wellcity' ? 'walk into the city' : pl.id === 'court' && fate('b5') === 'beaten' ? 'go down the stair' : pl.id === 'hollowmarch' ? 'walk into hollowmarch' : null),
-  enter: (pl) => enterRoom(pl.id === 'lockdoor' ? 'lockhouse' : pl.id === 'cassiel' ? 'cassiel' : pl.id === 'avel' ? 'avel' : pl.id === 'hollowwood' ? (((save.found.hwVia = save.found.hwVia || 'road')), 'hollowwood') : pl.id === 'wellcity' ? 'city' : pl.id === 'hollowmarch' ? 'hollowmarch' : 'court'),
+  inside: (pl) => (pl.id === 'exile' ? (((save.found.leads || {}).thale && !save.flags.exile) ? 'knock at the ferry-house' : null) : pl.id === 'lockdoor' ? ((save.found.leads || {}).lock || save.found.lockdoor ? 'go down the cliff stair' : null) : pl.id === 'cassiel' ? (save.flags.hollowway ? 'take the packet to cassiel' : null) : pl.id === 'avel' ? (save.flags.harbour ? 'walk into the college' : null) : pl.id === 'hollowwood' ? ((save.found || {}).departed ? 'walk into the hollowwood' : null) : pl.id === 'wellcity' ? 'walk into the city' : pl.id === 'court' && fate('b5') === 'beaten' ? 'go down the stair' : pl.id === 'hollowmarch' ? 'walk into hollowmarch' : null),
+  enter: (pl) => enterRoom(pl.id === 'exile' ? 'exile' : pl.id === 'lockdoor' ? 'lockhouse' : pl.id === 'cassiel' ? 'cassiel' : pl.id === 'avel' ? 'avel' : pl.id === 'hollowwood' ? (((save.found.hwVia = save.found.hwVia || 'road')), 'hollowwood') : pl.id === 'wellcity' ? 'city' : pl.id === 'hollowmarch' ? 'hollowmarch' : 'court'),
   /** what the march gives here, now (asked before the company's arrival changes what it has found) */
   gifts: (pl) => giftsAt(save, pl.id, { ...marchCtx(), fate, found: save.found || {}, flags: save.flags, revisit: !!(save.found || {})[pl.secret || pl.id] }),
   /** said once at a battle place before the march menu */
@@ -259,6 +264,7 @@ const places = {
   lines: (pl) => {
     if (pl.id === 'lockdoor') return (save.found.leads || {}).lock || save.found.lockdoor ? [[null, 'The cliffs above the strand. Where the pedlar\'s map put a door, there is ivy; behind the ivy, a door, standing a hand\'s width open.']] : [[null, 'Sheer cliffs above the strand, white with gulls. The tide comes right up to them.']];
     if (pl.id === 'lock2') return lock2Here();
+    if (pl.id === 'exile') return save.flags.exile ? [[null, 'The upper ferry. The rope is down, the house shut, the coat gone from the line.']] : (save.found.leads || {}).thale ? [[null, 'A ferry-house on the Hollow, under the mountains. Smoke from the chimney, and an oxblood coat on the line.']] : [[null, 'A shuttered ferry-house on the Hollow. The rope runs out over the water to nothing.']];
     if (pl.hidden) return hiddenLines(pl.id, { ...marchCtx(), fate, found: save.found || {}, flags: save.flags });
     if (pl.id === 'hollowmarch') return [[null, 'Hollowmarch. The wisteria over the gate, and the smoke of a dozen chimneys.']];
     if (pl.id === 'cassiel') return save.flags.hollowway ? [[null, 'A Morna packet-boat lies off the strand, taking passengers for Cassiel at the turn of the tide.']] : [[null, 'An empty jetty on the strand. Morna\'s packet-boats put in here, the fishermen say, when there is anyone to take.']];
@@ -405,7 +411,7 @@ const CHAPTER_COIN = { hollowwood: [300, "the torch-captain's purse"], smoke: [4
 /** coin won; where to spend it is said once, with the first purse */
 function earn(n, from) { save.coin = (save.coin || 0) + n; const f = (save.found = save.found || {}), first = !f.qmHint; f.qmHint = 1; return [[null, `(+${n} coin, from ${from}.${first ? ' The quartermaster in Hollowmarch will take it.' : ''})`]]; }
 const chapterCoin = (id) => (CHAPTER_COIN[id] ? earn(...CHAPTER_COIN[id]) : []);
-const CHAPTER_SHARE = { avel: 'Everyone who stood with the College', lamps: 'Everyone who lit the lamps', cassiel: 'Everyone who went up to the vault', harbour: 'Everyone who held the harbour chain', hollowway: 'Everyone who walked the way west', hollowwood: 'Everyone who stood with the village', smoke: 'Everyone who held the fords', greywater: 'Everyone who took Greywater', crownfall: 'Everyone who held the vale' };
+const CHAPTER_SHARE = { exile: 'Everyone who walked Thale down the river', avel: 'Everyone who stood with the College', lamps: 'Everyone who lit the lamps', cassiel: 'Everyone who went up to the vault', harbour: 'Everyone who held the harbour chain', hollowway: 'Everyone who walked the way west', hollowwood: 'Everyone who stood with the village', smoke: 'Everyone who held the fords', greywater: 'Everyone who took Greywater', crownfall: 'Everyone who held the vale' };
 /** a chapter won: everyone it deployed shares in it, fallen or not (after remember(), which writes their levels) */
 function chapterShare(id, B, specs) {
   if (!CHAPTER_SHARE[id]) return [];
@@ -424,7 +430,7 @@ function standing() { return CHAPTERS.find((c) => c.id === (save.flags.greywater
 function company() { return veterans(standing().blue); }
 
 // ---------------------------------------------------------------- the roaming bands of Grey Pennants
-const BAND_MOOD = { north: 'day', south: 'dusk', forest: 'deep', vale: 'day', hollow: 'deep', coast: 'dusk', lock: 'dusk', avel: 'dusk' };
+const BAND_MOOD = { north: 'day', south: 'dusk', forest: 'deep', vale: 'day', hollow: 'deep', coast: 'dusk', lock: 'dusk', avel: 'dusk', exile: 'dusk' };
 /** what the bands, the places and the camp need to know about the march so far */
 function marchCtx() {
   const s = stageOf(save.flags), beaten = Object.values(save.bands).filter((b) => b && b.beaten).length;
@@ -754,6 +760,7 @@ function fightChapter(id, fieldId, specs, way = null) {
   if (id === 'cassiel') chapter = csDress(chapter, save); // coin changed, the watch paid, Pell's word, the Hollowwood's leverage (morna.js)
   if (id === 'harbour') chapter = chainDress(chapter, save); // the purse, the strongroom and Ysolde, from the vault
   if (id === 'avel') chapter = avDress(chapter, save); // the cistern, the charter table, Wenna's bar, the guides, Bain's ledgers (charter.js)
+  if (id === 'exile') chapter = exDress(chapter, save); // Nell's rope, Cobb's beacon, the mule, the bounty men (exile.js)
   if (id === 'lamps') chapter = lampsDress(chapter, save); // the accounts carried out, the Inquisitor, from the first night
   chapter.intro = retold(id, chapter.intro); // a battle begun again doesn't tell its whole opening twice
   chapter.intro = [...chapter.intro, ...artCues(save, chapter.blue)]; // the newly promoted say what's changed
@@ -788,7 +795,7 @@ function fightChapter(id, fieldId, specs, way = null) {
     }
     if (who === 'blue' && id === 'hollowway') { // the way under the leaves: who got out, and a letter home
       const way = wayOutcome(B, save), gone = remember(B, specs); save.flags[id] = true; save.at = [4, 21];
-      startWorld(afterBattle([...wayAfter(way), ...gone, ...chapterShare(id, B, specs), ...hwLetter(save.found.hw || {}, way)])); return;
+      startWorld(afterBattle([...wayAfter(way), ...gone, ...chapterShare(id, B, specs), ...hwLetter(save.found.hw || {}, way), ...clue(save, 'hw', hasJoined(save, 'Rook') && !lost(save, 'Rook'))])); return;
     }
     if (who === 'blue' && id === 'cassiel') { // the vault: the strongroom, Ysolde, the purse; then the harbour, the same night
       const cs = csOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [20, 35];
@@ -797,7 +804,7 @@ function fightChapter(id, fieldId, specs, way = null) {
     }
     if (who === 'blue' && id === 'harbour') { // the chain: Ysolde joins if she held it with them; a letter home
       const chain = chainOutcome(B, save), gone = remember(B, specs); save.flags[id] = true; save.at = [20, 35];
-      startWorld(afterBattle([...chainAfter(chain), ...(chain.ysolde ? join(save, YSOLDE) : []), ...gone, ...chapterShare(id, B, specs), ...csLetter(save.found.cs || {}, chain)])); return;
+      startWorld(afterBattle([...chainAfter(chain), ...(chain.ysolde ? join(save, YSOLDE) : []), ...gone, ...chapterShare(id, B, specs), ...csLetter(save.found.cs || {}, chain), ...clue(save, 'cs')])); return;
     }
     if (who === 'blue' && id === 'avel') { // the College: which accounts came out; then the lamps, the next night
       const a = avOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [55, 23];
@@ -806,7 +813,11 @@ function fightChapter(id, fieldId, specs, way = null) {
     }
     if (who === 'blue' && id === 'lamps') { // the lamps: Merrin joins if he came through the night; a letter home
       const res = lampsOutcome(B, save), gone = remember(B, specs); save.flags[id] = true; save.at = [55, 23];
-      startWorld(afterBattle([...lampsAfter(res), ...(res.merrin ? join(save, MERRIN) : []), ...gone, ...chapterShare(id, B, specs), ...avLetter(save.found.av || {}, res)])); return;
+      startWorld(afterBattle([...lampsAfter(res), ...(res.merrin ? join(save, MERRIN) : []), ...gone, ...chapterShare(id, B, specs), ...avLetter(save.found.av || {}, res), ...clue(save, 'av', res.merrin)])); return;
+    }
+    if (who === 'blue' && id === 'exile') { // the upper ferry: Thale down the river, then Garran and Thale; a letter home
+      exOutcome(B, save); const gone = remember(B, specs); save.flags[id] = true; save.at = [46, 17];
+      startWorld(afterBattle([...gone, ...chapterShare(id, B, specs), ...exMeeting(marchCtx()), ...exLetter()])); return;
     }
     if (who === 'blue' && id === 'smoke') { const gone = remember(B, specs); save.flags[id] = true; save.at = [9, 5]; joryAmbush([...BATTLES.smoke.after, ...MILL.after(log), ...gone, ...chapterShare(id, B, specs), ...chapterCoin(id), ...spoils(save, 'chapter:smoke')]); return; }
     if (who === 'blue') { const gone = remember(B, specs); save.flags[id] = true; startWorld(afterBattle([...gone, ...BATTLES[id].after])); }
@@ -852,6 +863,11 @@ function enterRoom(id, before = null) {
       save.at = [55, 23];
       if (!save.flags.avel && how !== 'away') { startChapter('avel', 'avel'); return; }
       if (save.flags.avel && !save.flags.lamps) { startChapter('lamps', 'lamps'); return; } // the Ashen Hand come back the next night
+      startWorld(lines); return;
+    }
+    if (id === 'exile') { // the ferry-house: walk him down the river tonight, or back out first
+      save.at = [46, 17];
+      if (!save.flags.exile && how !== 'away') { startChapter('exile', 'exile'); return; }
       startWorld(lines); return;
     }
     if (id === 'hollowwood') { // the forty-seventh village: stand with it tonight, or go out to the road first

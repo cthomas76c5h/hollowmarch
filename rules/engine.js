@@ -6,6 +6,7 @@
 import * as HW from './hwmap.js';
 import * as CS from './csmap.js';
 import * as AV from './avmap.js';
+import * as TH from './thmap.js';
 export const RULES = {
   doubleAt: 4, // strike twice when your speed beats the foe's by this much (99 = never)
   triangle: true, // sword beats axe, axe beats lance, lance beats sword
@@ -564,6 +565,12 @@ MAPS.lamps = { // the nine lamps: the same ground the next night (rules/avmap.js
   note: 'A scenario: night in the ruins of Avel. Light the lamps.',
   rows: AV.LAMP_ROWS, deploy: AV.LAMP_DEPLOY, keep: AV.LAMP_KEEP,
   armies: { blue: ['duelist', 'arcanist', 'rider', 'archer', 'warden', 'reaver', 'mender', 'archer', 'duelist'], red: ['arcanist', 'duelist', 'reaver', 'archer', 'warden', 'duelist', 'archer', 'rider'] },
+};
+MAPS.exile = { // the upper ferry on the Hollow, where Thale keeps a ferry nobody uses (rules/thmap.js; painted by ferry.js)
+  name: 'The Upper Ferry',
+  note: 'A scenario: take an old man west along the river road, with the Ashen Hand behind.',
+  rows: TH.ROWS, deploy: TH.DEPLOY, keep: TH.KEEP,
+  armies: { blue: ['duelist', 'arcanist', 'rider', 'archer', 'warden', 'reaver', 'mender', 'archer', 'duelist'], red: ['duelist', 'reaver', 'archer', 'duelist', 'reaver', 'archer', 'rider'] },
 };
 MAPS.cassiel = { // the moneychangers' quarter (rules/csmap.js; painted by cassiel.js)
   name: "Cassiel",

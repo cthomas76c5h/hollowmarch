@@ -1659,3 +1659,20 @@ The director accepted the recommendations. For 1 and 4 the sweep had only asked 
 2. **Voice pass:** one epigram-speaker per region; everyone else speaks plainly.
 3. **The Hollowwood's unexplained references** are checked against Act I. Real callbacks stay; any with no setup anywhere are cut.
 4. **A shorter Act II is accepted** (about 1½–2 hours). Length comes from play, not padding.
+
+## Thale's exile built (2026-12-10)
+
+Full report: docs/EXILE_REVIEW.md.
+
+- **Built:** exile.js, ferry.js, rules/thmap.js, the `exile` chapter and band b12 (the bounty men).
+- **The way there:** a hidden place at the upper ferry. It goes on the map once two regions' pointers agree (Rook in the Hollowwood, Bain's sale-book in Cassiel, Merrin at Avel).
+- **The hub:** three finds, each through a different companion: Nell's rope (Rook), Cobb's beacon (Maud), the mule (Corlis).
+- **The battle:** an escort west along the bank road.
+- **After:** Garran and Thale's meeting, and `leverage.thale` for the capital.
+- **Sweep:** 8/8 complete, 0 forced, no errors. The exile is won on the first try, escape on turn 4–6. 9–14 min, about 60 pages.
+- **Retuned:** the rope now parts under the second boat, and the mule gives +1 movement. The re-run escapes on turn 5.
+- **Open, for the director:**
+  1. with all finds the battle is safe (accept; judge it in the Act II review);
+  2. the region is short (accept);
+  3. region order is still fixed (test two orders in the review);
+  4. the capital is next.

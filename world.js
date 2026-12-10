@@ -115,6 +115,7 @@ export const PLACES = {
   '16,35': { id: 'lockdoor', name: 'A door in the cliff', kind: 'hidden', hidden: true }, // the lock-house under the cliff, for whoever has the pedlar's map (lockhouse.js)
   '27,38': { id: 'lock2', name: 'The second lock-house', kind: 'hidden', hidden: true }, // at the end of the water-road
   '38,37': { id: 'lampcave', name: 'A cave in the Spine', kind: 'hidden', hidden: true },
+  '46,16': { id: 'exile', name: 'The upper ferry', kind: 'hidden', hidden: true }, // Thale's exile: a ferry nobody uses, found by following evidence (exile.js)
 };
 
 /** Who can walk where. Fords open once the Twin Fords are won; the checkpoint once Greywater has fallen. */
@@ -145,5 +146,6 @@ export const BANDS = [
   { id: 'b8', at: [6, 26], home: 'hollow', size: 4, still: true },
   { id: 'b10', at: [16, 35], home: 'lock', size: 4, still: true }, // never on the road: Tansy Marrow's smugglers, met at the lock-house's far door (lockhouse.js)
   { id: 'b9', at: [24, 35], home: 'coast', size: 4, still: true }, // Act II: Corlis's old company on the strand road, hired by Bain (morna.js), once the Folk are west // Act II: the Ashen outriders on the old forest road (hollowfolk.js), once the company has left home
-  { id: 'b11', at: [53, 22], home: 'avel', size: 4, still: true }, // Act II: the Avel road's guides, hired by the Ashen Hand (charter.js), once the harbour chain is up
+  { id: 'b11', at: [53, 22], home: 'avel', size: 4, still: true },
+  { id: 'b12', at: [47, 18], home: 'exile', size: 3, still: true }, // Act II: bounty men on the river road with the Chancellor's bill for Thale (exile.js), once the ferry is a lead // Act II: the Avel road's guides, hired by the Ashen Hand (charter.js), once the harbour chain is up
 ];

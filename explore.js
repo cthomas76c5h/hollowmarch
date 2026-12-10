@@ -30,6 +30,7 @@ export const LEADS = [
   { id: 'lock', name: 'a cliff door', at: [16, 35], done: 'lockdoor' },
   { id: 'stones', name: "the wheel's river", at: [9, 13], done: 'stones' },
   { id: 'bell', name: 'a bell at sea', at: [26, 36], done: 'bell' },
+  { id: 'thale', name: 'the upper ferry', at: [46, 16], done: 'exileIn' }, // Act II: two regions' clues point here (exile.js clue)
 ];
 /** is this secret way open? the lantern's roads open for the lantern; the rest once they are found */
 export const isOpen = (ps, found) => !!(found && (ps.lamp ? found.lamp : found[ps.id]));

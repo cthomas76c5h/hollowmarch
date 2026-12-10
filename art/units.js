@@ -325,6 +325,35 @@
     '.....KKKKK.KKKKK.KKK....',
   ];
 
+  // The old Lord Chamberlain in exile: stooped, white hair round a bald crown, an oxblood court coat under a grey cloak,
+  // the chamberlain's key glinting on his chest, and a ferryman's staff.
+  const thale = [
+    '........................',
+    '........................',
+    '........................',
+    '........................',
+    '.........KKKK...........',
+    '........KPPPPK..........',
+    '.......KwPpPpwK.........',
+    '.......KwPPPPwK.........',
+    '........KwwwwK.....KKK..',
+    '.......KiiwwiiK....KqK..',
+    '......KiissssiiK...KqK..',
+    '......KisrrrrrsiK..KqK..',
+    '.....KiisrYYrrsiK..KqK..',
+    '.....KiisrrrrrsiiKPPqK..',
+    '.....KiisrrYrrsiiK.KqK..',
+    '....KPKisrrrrrsiKK.KqK..',
+    '....KKKisrrrrrsiK..KqK..',
+    '......KisrrrrrsiK..KqK..',
+    '......KiisrrrsiiK..KqK..',
+    '.....KiiisrrsiiiK..KqK..',
+    '.....KiiiiKiiiiiK..KqK..',
+    '......KiiiKKiiiK...KqK..',
+    '......KkkkK.KkkkK..KqK..',
+    '......KKKKK.KKKKK..KqK..',
+  ];
+
   HM.units = {
     garran: [garran, bob(garran, 12)],
     'garran+': [garranPaladin, bob(garranPaladin, 12)], // promoted: sprites.js uses '<name>+' for the promoted form
@@ -333,6 +362,7 @@
     tamsin: [tamsin, bob(tamsin, 12)],
     ysolde: [ysolde, bob(ysolde, 9)],
     merrin: [merrin, bob(merrin, 9)],
+    thale: [thale, bob(thale, 9)],
     rhosk: [rhosk, bob(rhosk, 13)],
     ansel: [ansel, bob(ansel, 11)],
     pennant: [pennant, bob(pennant, 13)],

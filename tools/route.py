@@ -18,6 +18,8 @@ ROUTE = [
   ('cassiel', [('camp',), ('promote',), ('walk', 25, 35), ('walk', 20, 35)]),
   # Act II's third (charter.js): east past Crownfall and the old stone, by the guides on the Avel road (b10), to the College
   ('avel', [('camp',), ('promote',), ('walk', 52, 22), ('walk', 55, 23)]),
+  # Act II's fourth (exile.js): north up the Hollow past the bounty men (b12), to the upper ferry, once two regions point there
+  ('exile', [('camp',), ('promote',), ('walk', 47, 19), ('walk', 47, 18), ('walk', 46, 16)]),
 ]
 
 

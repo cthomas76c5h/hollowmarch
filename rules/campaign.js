@@ -8,7 +8,8 @@
 /** Who speaks: name, class and palette for the portrait. */
 import { FIRE_LINE as HW_FIRE, WAY_FIRE, WAY_FOLK, WAY_EXIT, WAYS } from './hwmap.js';
 import { LEDGERS, HOARD, COUNTING as CS_COUNTING, HILL_POST, HARBOUR_POST, WINCH, STAGES } from './csmap.js';
-import * as AV from './avmap.js'; // Avel: the College's halls, the fire, the lamps // Cassiel's quarter and harbour // where the Ashen Hand fire the wood; Rook's ways west
+import * as AV from './avmap.js';
+import * as TH from './thmap.js'; // Avel: the College's halls, the fire, the lamps // Cassiel's quarter and harbour // where the Ashen Hand fire the wood; Rook's ways west
 export const CAST = {
   garran: { name: 'Sir Garran Vale', cls: 'rider', look: 'garran', side: 'blue' },
   ysolde: { name: 'Dame Ysolde Marr', cls: 'warden', look: 'ysolde', side: 'blue' },
@@ -29,6 +30,7 @@ export const CAST = {
   calder: { name: 'Inquisitor Calder', cls: 'arcanist', look: 'ashen', side: 'red' },
   paymaster: { name: 'Paymaster Joss Arden', cls: 'duelist', look: 'ashen', side: 'red' },
   merrin: { name: 'Master Merrin Lisle', cls: 'arcanist', look: 'merrin', side: 'blue' },
+  oswin: { name: 'Oswin Thale', cls: 'folk', look: 'thale', side: 'blue' }, // the old Lord Chamberlain, in exile (exile.js); met, never recruited
   vesk: { name: 'Commodore Aurel Vesk', cls: 'duelist', look: 'veyr', side: 'red' },
   sergeant: { name: 'Sergeant Hobb Lattery', cls: 'warden', look: 'veyr', side: 'red' },
   bain: { name: 'Magister Orsolo Bain', cls: 'warden', look: 'morna', side: 'red' },
@@ -558,6 +560,55 @@ export const CHAPTERS = [
     ],
     rewards: [],
     lose: [[null, 'The company falls back to the old stone, and the dark closes over the College. (Try again: keep Merrin between the company and the lamps; his light shows him to the enemy as well.)']],
+  },
+  {
+    // Thale's exile (docs/ACT_II_PLAN.md, "Thale's exile": an escort under pursuit). The old Lord Chamberlain, who stopped
+    // King Aldren in the Throne Below twelve years ago and broke his oath to do it, has kept a ferry nobody uses on the
+    // upper Hollow ever since. The Ashen Hand have found him. The company takes him west along the bank road; the hub's
+    // finds (exile.js dress) cut the ferry rope, send the riders to the wrong beacon, and put him on his mule.
+    id: 'exile',
+    foeLevel: 10,
+    title: 'The Upper Ferry',
+    place: 'The upper Hollow, under the mountains, before dawn',
+    map: 'exile',
+    mood: 'dusk',
+    rules: { seize: 0, commander: true, economy: false, turnLimit: 12 },
+    scenario: {
+      foeGrowth: 3, leaderless: ['red'], // hunters sent for one old man, not an army: felling one ends nothing
+      escort: { at: [TH.HOUSE], exit: TH.EXIT, units: [{ cls: 'folk', name: 'Oswin Thale', look: 'thale', boost: { hp: 14, def: 4, res: 3, mov: -1 } }],
+        outNote: () => 'Thale is off the river road, and into the hills.' },
+      reinforce: [
+        { turn: 2, side: 'red', tag: 'ferry', at: TH.LANDING, note: 'The second boat grounds at the landing.', units: [{ cls: 'duelist', look: 'ashen' }, { cls: 'reaver', look: 'ashen' }] },
+        { turn: 3, side: 'red', tag: 'hunters', at: TH.PATH, note: 'More white coats, down the mountain path behind the house.', units: [{ cls: 'reaver', look: 'ashen' }, { cls: 'archer', look: 'ashen' }] },
+        { turn: 4, side: 'red', tag: 'bounty', at: [1, 9], note: 'Bounty men out of the alders to the south-west, with his description.', units: [{ cls: 'duelist', look: 'pennant' }, { cls: 'archer', look: 'pennant' }] },
+        { turn: 6, side: 'red', tag: 'riders', at: [0, 6], note: 'Riders on the bank road ahead, coming from the west!', units: [{ cls: 'rider', look: 'ashen' }, { cls: 'rider', look: 'ashen', items: ['lance', 'javelin'] }] },
+        { turn: 5, side: 'red', tag: 'ferry', at: TH.LANDING, note: 'Another boat at the landing.', units: [{ cls: 'archer', look: 'ashen' }, { cls: 'duelist', look: 'ashen' }] },
+        { turn: 6, side: 'red', tag: 'hunters', at: TH.PATH, note: 'The last of the hunters, down off the mountain.', units: [{ cls: 'duelist', look: 'ashen' }, { cls: 'reaver', look: 'ashen' }] },
+      ],
+      visits: [],
+    },
+    goal: 'Take Oswin Thale west along the bank road and off the field (the west edge). He is old and slow, and the Ashen Hand will go for him: if he falls, the battle is lost. Boats come over at the landing; hunters come down the mountain path behind the house. Wren must live.',
+    blue: [WREN2, GARRAN2, TAMSIN2, MAUD2, ANSEL2, CORLIS2, ROOK],
+    red: [
+      { cls: 'duelist', look: 'ashen' },
+      { cls: 'reaver', look: 'ashen' },
+      { cls: 'archer', look: 'ashen' },
+      { cls: 'duelist', look: 'ashen' },
+      { cls: 'reaver', look: 'ashen' },
+      { cls: 'archer', look: 'ashen' },
+      { cls: 'rider', look: 'ashen' },
+    ],
+    intro: [
+      [null, 'Before dawn at the upper ferry. Torches on the far bank, and a boat already coming over.'],
+      ['oswin', 'They have come for me, Sir Garran, not for you. Take the girl home.'],
+      ['garran', 'Not without you. You have things to answer for, and I mean to hear them. Walk.'],
+      ['wren', 'West along the bank road. Everyone stays between him and the river.'],
+    ],
+    win: [
+      [null, 'The bank road turns south under the hills, and the torches on the river fall behind.'],
+    ],
+    rewards: [],
+    lose: [[null, 'The old man goes down in the bracken by the river road. (Try again: keep the company between Thale and the boats, and don\'t let him walk the road alone.)']],
   },
   {
     // Cassiel (docs/ACT_II_PLAN.md, the template in DIRECTION.md): a battle of money. Every counting house pays whoever

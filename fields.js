@@ -7,6 +7,8 @@ import { drawCamp, OY as CAMP_Y, rows as CAMP_ROWS, DEPLOY as CAMP_DEPLOY, KEEP 
 import { drawCrownfall, OY as CROWN_Y, rows as CROWN_ROWS, ENTRIES as CROWN_ENTRIES } from './crownfall.js';
 import { drawCassiel, drawHarbour, OY as CS_Y } from './cassiel.js';
 import { drawAvel, drawLamps, OY as AV_Y } from './avel.js';
+import { drawFerry, OY as TH_Y } from './ferry.js';
+import { ROWS as TH_ROWS, DEPLOY as TH_DEPLOY, KEEP as TH_KEEP } from './rules/thmap.js';
 import { ROWS as AV_ROWS, DEPLOY as AV_DEPLOY, KEEP as AV_KEEP, LAMP_ROWS as AVL_ROWS, LAMP_DEPLOY as AVL_DEPLOY, LAMP_KEEP as AVL_KEEP } from './rules/avmap.js';
 const px16 = (x) => x * 16;
 import { ROWS as CS_ROWS, DEPLOY as CS_DEPLOY, KEEP as CS_KEEP, CHAIN_ROWS, CHAIN_DEPLOY, CHAIN_KEEP } from './rules/csmap.js';
@@ -155,6 +157,16 @@ FIELDS.lamps = {
   ambience: { wind: 0.2, lights: [{ x: px16(11) + 8, y: AV_Y + 72, r: 14, c: 'E', flicker: 0.4 }] },
   deploy: AVL_DEPLOY, keep: AVL_KEEP, places: { ...AV_PLACES, '19,4': 'The stair-house lamp', '10,1': 'The north lamp', '10,7': 'The south lamp' }, visitAt: {},
   caches: [{ at: [3, 9], title: 'The porters\' niche', item: 'torch', text: 'A niche the College porters kept their torches in. Only a lamp held close shows the door of it.' }],
+};
+
+// Thale's exile (Act II): the upper ferry on the Hollow, before dawn (ferry.js)
+FIELDS.exile = {
+  name: 'The Upper Ferry', rows: TH_ROWS, y0: TH_Y,
+  draw: (c) => drawFerry(c), front: () => {},
+  ambience: { wind: 0.5, lights: [{ x: px16(11) + 14, y: TH_Y + 30, r: 14, c: 'E', flicker: 0.3 }] },
+  deploy: TH_DEPLOY, keep: TH_KEEP, visitAt: {},
+  places: { '11,2': 'The ferry landing', '17,5': 'The ferry-house', '10,7': 'The beacon', '16,6': 'The byre', '17,9': 'The mountain path', '0,5': 'The river road west' },
+  caches: [{ at: [2, 9], title: 'A drowned skiff', item: 'elixir', text: 'Under the alders, a skiff the river took years ago, and in its locker a physician\'s flask. The lantern finds it.' }],
 };
 
 // the wick-room under the lamp-house, in the city with no name (the Zelda slice's guardian)
