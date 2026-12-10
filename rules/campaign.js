@@ -348,7 +348,7 @@ export const CHAPTERS = [
       fire: { turn: 1, at: HW_FIRE, burn: 2, dmg: 5, burnsOn: true, note: 'The Ashen Hand fire the wood behind them. The fire comes west through the trees, a tile a turn: nothing burns past open ground or water.' },
       // the battle is lost if nobody comes out of anywhere: every house, and the counting-house, burned with its people in it
       village: { titles: ["The weaver's house", "The smith's house", 'A house on the green', "The bee-keeper's house", 'The counting-house'] },
-      reinforce: [{ turn: 4, side: 'red', at: [18, 5], note: 'Ashen riders, up the road through the smoke!', units: [{ cls: 'rider', look: 'ashen' }, { cls: 'rider', look: 'ashen', items: ['lance', 'javelin'] }], tag: 'outriders' },
+      reinforce: [{ turn: 4, side: 'red', at: [18, 5], note: 'Ashen Hand riders, up the road through the smoke!', units: [{ cls: 'rider', look: 'ashen' }, { cls: 'rider', look: 'ashen', items: ['lance', 'javelin'] }], tag: 'outriders' },
         // the second line: round by the brook-head, behind the village, for whoever thought holding the long-house was enough
         { turn: 5, side: 'red', at: [1, 0], note: 'White coats at the brook-head, behind the village! They came round through the old wood.', units: [{ cls: 'reaver', look: 'ashen' }, { cls: 'duelist', look: 'ashen' }, { cls: 'archer', look: 'ashen' }] }],
       visits: [
@@ -388,7 +388,7 @@ export const CHAPTERS = [
       ['calder', 'Every house. Every cord. This place was never on the census: it will not be missed off it.'],
       [null, 'He turns his horse and rides east, out of the smoke. He does not stay to watch.'],
       ['ansel', 'I was taught by men in that coat.'],
-      ['rook', 'The counters won\'t leave. They say a count that walks out on its houses isn\'t a count. They might come for the one with the mark. Or for me.'],
+      ['rook', 'The counters won\'t leave their houses. The white coats might come for the one with the mark. Or for me.'],
       ['wren', 'Then we hold the brook, and we get them out, and we don\'t let the fire choose for us.'],
     ],
     win: [
@@ -419,7 +419,7 @@ export const CHAPTERS = [
           'Another way opens where Rook goes, straight through the holly to the old bridge.',
           'Over the bridge Rook finds the last way, running west under the yews to the steadings path.'][k] })),
       reinforce: [
-        { turn: 4, side: 'red', at: [19, 4], note: 'Ashen riders, out of the village behind you!', units: [{ cls: 'rider', look: 'ashen' }, { cls: 'rider', look: 'ashen', items: ['lance', 'javelin'] }] },
+        { turn: 4, side: 'red', at: [19, 4], note: 'Ashen Hand riders, out of the village behind you!', units: [{ cls: 'rider', look: 'ashen' }, { cls: 'rider', look: 'ashen', items: ['lance', 'javelin'] }] },
         { turn: 5, side: 'red', at: [1, 8], note: 'White coats in the south wood, cutting across to the steadings path!', units: [{ cls: 'reaver', look: 'ashen' }, { cls: 'duelist', look: 'ashen' }] },
         { turn: 6, side: 'red', at: [19, 5], note: 'The second column comes through the village, on foot and in no hurry.', units: [{ cls: 'warden', look: 'ashen' }, { cls: 'reaver', look: 'ashen' }, { cls: 'archer', look: 'ashen' }] },
       ],
@@ -438,11 +438,11 @@ export const CHAPTERS = [
       [null, 'Noon, and smoke still hangs over the forty-seventh village. A boy comes running down the east road: more white coats, on foot this time, and the Inquisitor with them.'],
       ['rook', 'We don\'t stay to be counted twice. The summer steadings are west, three days in. There\'s a way.'],
       ['wren', 'Through that? It\'s all holly and yew.'],
-      ['rook', 'That\'s why it\'s a way. Stay close to me, and it\'ll open. Stray, and it\'s just a wood.'],
+      ['rook', 'That\'s why nobody follows us through it. Stay close to me and I\'ll find the way.'],
       [null, 'The Hollow Folk shoulder what they carried out of the fire, and wait for the company to go first.'],
     ],
     win: [
-      ['rook', 'That\'s the steadings path. They won\'t follow us down it. Nobody ever finds it twice.'],
+      ['rook', 'That\'s the steadings path. They won\'t follow us down it.'],
     ],
     lose: [[null, 'The wood closes behind the company, and the Hollow Folk are not with them. (Try again: keep Rook ahead, so the ways open, and keep the company between the Folk and the white coats.)']],
   },
@@ -468,7 +468,7 @@ export const CHAPTERS = [
       reinforce: [
         { turn: 4, side: 'red', at: [1, 0], tag: 'guides', note: 'Torch-bearers at the north-west gate, behind you! Someone showed them the old way in.', units: [{ cls: 'duelist', look: 'ashen' }, { cls: 'reaver', look: 'ashen' }] },
         { turn: 4, side: 'red', at: [1, 10], tag: 'guides', units: [{ cls: 'duelist', look: 'ashen' }, { cls: 'archer', look: 'ashen' }] },
-        { turn: 6, side: 'red', at: [18, 4], tag: 'riders', note: 'Ashen riders, up the east road past the stair-house!', units: [{ cls: 'rider', look: 'ashen' }, { cls: 'rider', look: 'ashen', items: ['lance', 'javelin'] }] },
+        { turn: 6, side: 'red', at: [18, 4], tag: 'riders', note: 'Ashen Hand riders, up the east road past the stair-house!', units: [{ cls: 'rider', look: 'ashen' }, { cls: 'rider', look: 'ashen', items: ['lance', 'javelin'] }] },
       ],
       visits: [
         { at: AV.HALLS.chronicle, title: 'The Royal Chronicle', item: 'vulnerary', ev: { event: 'The Burning of Avel', source: 'The Royal Chronicle' }, lost: 'The crown\'s hall goes up. The Royal Chronicle burns with it, twice now.',
@@ -612,8 +612,8 @@ export const CHAPTERS = [
       { cls: 'mender', look: 'morna', price: 250 },
     ],
     intro: [
-      [null, 'Cassiel, Morna\'s great port, at night. Lanterns on every counting house, and the moon on the harbour. Here every crown in the world is a weight of metal, and every king\'s face is a stamp.'],
-      ['corlis', 'I\'ve been paid in Cassiel. They bite every coin, even their own. Half the swords in this town are for hire, and the other half are for hire tomorrow.'],
+      [null, 'Cassiel, Morna\'s great port, at night. Lanterns on every counting house, and the moon on the harbour.'],
+      ['corlis', 'I\'ve been paid in Cassiel. Half the swords in this town are for hire. Watch who\'s paying, not who\'s fighting.'],
       ['garran', 'The sceptre is in the vault on the hill. Morna bought it eleven years ago from a man who didn\'t know what it was.'],
       ['maud', 'Or knew exactly, and needed the money more.'],
       ['bain', 'Avarrans on my quay, and a forest girl wearing a ring she can\'t afford. Everything in my vault was bought and paid for. Everything in Cassiel is. Even you, if the price is right.'],
@@ -624,7 +624,7 @@ export const CHAPTERS = [
     win: [
       [null, 'In the strongroom, in a case lined with Morna velvet, lies a black sceptre cased in old gold.'],
       ['tamsin', 'That gold is older than Avarre\'s mint. Older than Avarre.'],
-      ['garran', 'A man with the queen\'s seal sold it here. There was only ever one man who carried that seal after she died. Oswin Thale.'],
+      ['garran', 'A man with the queen\'s seal sold it here. Only one man carried that seal after she died: the Lord Chamberlain, Oswin Thale.'],
     ],
     rewards: [{ to: 'Wren', item: 'sceptre' }],
     lose: [[null, 'Morna keeps what it bought. (Try again: hold the counting houses and the gold comes to you; spend it on Bain\'s own sellswords, and his army becomes yours.)']],

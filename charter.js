@@ -72,7 +72,7 @@ export const ROOM = {
       [null, 'Avel at dusk. Old stone foundations, unscorched, and on them the College\'s newer halls, in timber. Birch has grown up through everything else.'],
       [null, 'There is smoke beyond the east halls, and lantern-light on the stair-house steps: white coats.'],
       ['tamsin', 'Twenty years ago King Aldren burned this city. Five accounts of why are kept here, and no two of them agree.'],
-      ['tamsin', 'If the Ashen Hand are back, they\'ve come to burn the arguments.'],
+      ['tamsin', 'If the Ashen Hand are back, they\'ve come to burn the books that disagree with them.'],
       ['wren', 'Then tonight we find out who here will help us keep them.'],
     ];
   },
@@ -94,11 +94,11 @@ export const ROOM = {
       [null, 'Captain Daune and Captain Tull are playing cards for nothing. A Veyrian and an Avarran at one table. "Under the charter," says Tull.'],
     ] : [
       [null, 'A table on the old stone. At it, a Veyrian captain in violet and an Avarran captain in red, with a bottle between them and no blades.'],
-      [null, '"Mireille Daune, of Veyr. This is Brannoc Tull. We meet here when our masters need to talk without killing each other. It\'s the charter."'],
+      [null, '"Mireille Daune, of Veyr. This is Brannoc Tull. We meet here when our masters need to talk. Nobody draws a blade in Avel: the charter."'],
       ...(has(c, 'garran') || has(c, 'tamsin') ? [
         [has(c, 'tamsin') ? 'tamsin' : 'garran', has(c, 'tamsin') ? 'The charter forbids any blade inside the walls. The men on the stair-house have a great many.' : 'The charter you drink under. The white coats on the stair-house are breaking it.'],
         [null, 'The two captains look at each other for a long moment. "The east road," says Tull. "Nobody comes up it tonight." Daune nods.'],
-        [null, '(In the battle, the Ashen riders never come up the east road.)'],
+        [null, '(In the battle, the Ashen Hand\'s riders never come up the east road.)'],
       ] : [[null, '"Whatever is about to happen," says Daune, "is not our affair. That is also the charter."']]),
     ]), after: (c) => { if (has(c, 'garran') || has(c, 'tamsin')) c.found.avTruce = 1; } },
     { id: 'wenna', name: 'an old woman', npc: true, at: [1, 2], draw: person('mender', INK), when: (c) => !done(c), lines: () => [
@@ -177,7 +177,7 @@ export function dress(ch, save) {
   if (lev.ledgers) { // Bain paid the Ashen Hand's paymaster for years: whoever knows it can talk him out of the fight
     // Tamsin reads it to him: she is always on this field (Ysolde, who stood on Bain's gate, is not fielded here)
     red = red.map((u) => (u.name === 'Paymaster Joss Arden' ? { ...u, talk: { by: 'Tamsin Hale', wounded: false, lines: [['tamsin', 'Arden. Bain\'s ledgers have a page for you, Paymaster. Twelve years of Morna silver. Shall the Inquisitor read it?'], ['calder', '...'], [null, 'Joss Arden looks at the stair-house, and puts his sword down, and walks away down the Avel road.']] } } : u));
-    goal += ' Bain\'s ledgers name the Ashen paymaster, Joss Arden: Tamsin can talk him out of the fight.';
+    goal += ' Bain\'s ledgers name the Ashen Hand\'s paymaster, Joss Arden: Tamsin can talk him out of the fight.';
   }
   return { ...ch, intro, goal, red, scenario: { ...sc, reinforce, visits } };
 }
@@ -235,7 +235,7 @@ export function letter(av = {}, lamps = {}) {
   const books = (av.carried || []).filter((k) => k !== 'floor'), n = (av.carried || []).length, stone = (av.carried || []).includes('floor');
   return [
     [null, 'That night Wren writes to Hollowmarch, by a College lamp.'],
-    ['wren', `Hessa. Avel burned again, a little. ${n >= 3 ? `We saved ${W[n]} of the five accounts of the first fire: ${books.length === 1 ? 'one book' : `${W[books.length]} books`}${stone ? ', and what Tamsin read off the stones' : ''}. They disagree, which Tamsin says is the most useful thing a story can do.` : 'Most of what they kept burned. Tamsin hasn\'t spoken since.'}`],
+    ['wren', `Hessa. Avel burned again, a little. ${n >= 3 ? `We saved ${W[n]} of the five accounts of the first fire: ${books.length === 1 ? 'one book' : `${W[books.length]} books`}${stone ? ', and what Tamsin read off the stones' : ''}. They disagree with each other. Tamsin is delighted.` : 'Most of what they kept burned. Tamsin hasn\'t spoken since.'}`],
     ['wren', lamps.merrin ? 'An old man who keeps lamps has joined us. He trims the camp lantern every night whether it needs it or not.' : 'We lost someone here who kept a light going for twenty years. Light one for him.'],
     [null, 'A Veyrian captain takes the letter. She says the charter covers post.'],
   ];

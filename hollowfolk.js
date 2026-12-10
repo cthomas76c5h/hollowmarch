@@ -49,8 +49,9 @@ export const ROOM = {
     return [
       ...(c.found.hwVia === 'door' ? [[null, 'Behind the NOT YET door: a long root-stair up, and then a wood at dusk, and a village in it that is on no map.']]
         : [[null, 'The old forest road ends at a brook. Past it, where no map has anything, is a village: round houses with turf on their roofs, and a long-house of living wood.']]),
+      c.w.has('maud') ? ['maud', 'The march has forty-six villages on the rolls. I know every one. This would make forty-seven.'] : [null, 'The march has forty-six villages on its rolls. This would make forty-seven.'],
       ['rook', 'You\'re the one with the mark. The elders said you\'d come when the Star got bright. They didn\'t say tonight.'],
-      ['rook', 'I\'m Rook. There are men in white coats in the eastern wood, with torches. They\'ll come at first light.'],
+      ['rook', 'I\'m Rook. Men in white coats in the eastern wood, with torches: the Ashen Hand. They\'ll come at first light.'],
       ['wren', 'Then we have a night. Show us the village.'],
     ];
   },
@@ -116,7 +117,7 @@ export const OUTRIDERS = {
   kind: 'ashen', title: 'Ashen outriders', size: 4, level: 2,
   leader: { name: 'Brother Edric', cls: 'rider', items: ['lance', 'vulnerary'] }, troops: ['rider', 'archer', 'duelist'],
   meet: (c) => [
-    [null, 'On the forest road: four riders in white coats round a cold camp, and a stack of torches under oilcloth.'],
+    [null, 'On the forest road: four riders in white coats, Ashen Hand tokens on every one, round a cold camp and a stack of torches.'],
     ...(c.w.has('ansel') ? [['ansel', '...Edric? Edric Thorne. We were novices together, under the same roof.'],
       ['Brother Edric', 'Ansel. They told us you went to a village and stayed. The Inquisitor says the wood is to be cleansed by morning.'],
       ['ansel', 'Cleansed. That is the word we were given for it.']] : [['Brother Edric', 'Turn back. The wood is to be cleansed by morning.']]),
@@ -126,10 +127,10 @@ export const OUTRIDERS = {
     ['Brother Edric', '...The Inquisitor will ask where we were.'],
     ['ansel', 'Tell him the truth. Tell him you were asked to burn a village, and you went home instead.'],
     [null, 'The outriders put out their lanterns and ride west. They leave the torches.'],
-    [null, '(At the forty-seventh village, the Ashen riders will not come up the road behind the fire.)'],
+    [null, '(At the forty-seventh village, the Ashen Hand\'s riders will not come up the road behind the fire.)'],
   ] }],
   talk: { by: 'Brother Ansel', wounded: true, fate: 'turned', lines: [['ansel', 'Edric! Enough. Go home.'], ['Brother Edric', '...Home. All right. All right.']] },
-  win: 'The outriders break and scatter west. Their torches are still under the oilcloth, unlit. (At the forty-seventh village, the Ashen riders will not come up the road.)',
+  win: 'The outriders break and scatter west. Their torches are still under the oilcloth, unlit. (At the forty-seventh village, the Ashen Hand\'s riders will not come up the road.)',
   coin: 150,
 };
 /** dealt with, one way or another: the riders don't come to the fire */
@@ -238,7 +239,7 @@ export function letter(hw, way = null) {
   const counted = hw.counted === 'saved' && !(way && way.countLost);
   return [
     [null, 'That night Wren writes to Hollowmarch, on the back of a page of the counters\' spare cord-paper.'],
-    ['wren', `Hessa. We found the forty-seventh village. It was there all along: they just asked not to be counted. The Inquisitor's men burned ${4 - hw.standing ? `${4 - hw.standing} of their houses` : 'their wood but not their houses'}${way ? `, and we walked ${way.out.length === way.of ? 'all of them' : `${parties(way.out.length)} of them`} out through the fire to their steadings${way.fell.length ? `. ${way.fell.join(' and ')} did not come out` : ''}` : ''}. ${counted ? 'Their count came out whole.' : 'Their count is gone. They are starting again.'}`],
+    ['wren', `Hessa. We found the forty-seventh village. It was there all along: they just asked not to be counted. The Ashen Hand burned ${4 - hw.standing ? `${4 - hw.standing} of their houses` : 'their wood but not their houses'}${way ? `, and we walked ${way.out.length === way.of ? 'all of them' : `${parties(way.out.length)} of them`} out through the fire to their steadings${way.fell.length ? `. ${way.fell.join(' and ')} did not come out` : ''}` : ''}. ${counted ? 'Their count came out whole.' : 'Their count is gone. They are starting again.'}`],
     ['wren', 'Tell Maud\'s mother where her washing tune comes from. Tell Dav the stone is by the hawthorn. Leave the gate on the latch.'],
     [null, 'The carrier who takes it is a Hollow Folk boy. He says he will be at Hollowmarch by the hearing. He does not say how.'],
   ];

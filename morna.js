@@ -109,7 +109,7 @@ export const ROOM = {
     ] : [
       [null, 'A big man in a sea-green coat on the step of the harbour watch-post, eating an orange, peel and all.'],
       [null, '"Dace Orrin, the harbour watch. Bain pays the watch. Bain has not paid the watch since the spring, because he knows we have nowhere else to go."'],
-      ['corlis', 'Everyone has somewhere else to go. It\'s a question of who pays the fare.'],
+      ['corlis', 'Pay them once and they\'ll remember you did. I would.'],
       [null, `"Pay me what he owes, ${WATCH_WAGES} in honest coin, and when it starts, the harbour post is yours: its brazier, and anyone you hire there."`],
       coin(c) >= WATCH_WAGES ? null : [null, `(The company has ${coin(c)} coin. Orrin is owed ${WATCH_WAGES}.)`],
     ]), after: (c, I) => {
@@ -132,7 +132,7 @@ export const ROOM = {
     { id: 'clerk', name: 'a clerk', npc: true, at: [5, 4], draw: person('duelist', GREY), lines: (c) => (done(c) ? [
       [null, `The clerk is writing up the night's losses. "${(c.found.cs || {}).took === 'ledgers' ? 'They took the ledgers. Half the capital will sleep worse.' : (c.found.cs || {}).took === 'hoard' ? 'They took the sovereigns. Nobody will notice; nobody was ever going to spend them.' : 'They took nothing but the stick.'}"`],
     ] : [
-      [null, 'A young clerk with ink on his cuffs, eating his supper standing up. "Bain\'s men? Day-hire, mostly. A man stands next to one with a fatter purse, and the man changes his coat. It\'s not disloyal. It\'s Cassiel."'],
+      [null, 'A young clerk with ink on his cuffs, eating his supper standing up. "Bain\'s men? Day-hire, mostly. A man stands next to one with a fatter purse, and the man changes his coat. They all do it here."'],
     ]) },
   ],
   things: [
@@ -294,7 +294,7 @@ export function chainAfter(chain) {
   return [
     chain.how === 'chain' ? [null, 'The chain is up. The boats lie off outside it, and then turn back for the flagship, and the flagship puts about.']
       : [null, 'The marines who reached the quay are gone back into their boats. The flagship puts about before dawn.'],
-    ...(chain.ysolde ? [['ysolde', 'Twelve years I held a gate for a man who bought me. Tonight I held one for someone I\'d choose.'], ['ysolde', 'Garran. Is there room for an old soldier in this company?'], ['garran', 'There was always room. You just weren\'t in it.']] : []),
+    ...(chain.ysolde ? [['ysolde', 'Twelve years I held a gate for a man who bought me. Tonight I held one for someone I\'d choose.'], ['ysolde', 'Garran. Is there room for an old soldier in this company?'], ['garran', 'Yes.']] : []),
   ];
 }
 

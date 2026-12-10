@@ -82,3 +82,27 @@ The reader was given only the text, as mixed seed 1 shows it (all three regions)
 2. **Everyone talks in epigrams.** The clerk, Corlis, Ysolde, the counter's eldest and Merrin all speak in neat inversions. The reader suggests one epigram-speaker per region, with plain speech for the rest. That's a voice pass across all of Act II.
 3. **References without setup in the Hollowwood:** "the forty-seventh village" (of what?), "the census of the year 297", "Tell Dav the stone is by the hawthorn". Some of these are Act I callbacks a real player would have met; the reader didn't have Act I. Check them against Act I before cutting.
 4. **The charter-law press display** (an Answerer clue) reads as impenetrable. That may be intended, since it is evidence only.
+
+## 4. Decisions 1–4, built (2026-12-10)
+
+1. **One enemy name: the Ashen Hand.**
+   - Both possible first sightings now tie "white coats" to the name: Rook's warning ("Men in white coats… the Ashen Hand") and the forest-road outriders ("Ashen Hand tokens on every one").
+   - "Ashen riders", "the Inquisitor's men" and "the Ashen paymaster" now read "Ashen Hand riders", "the Ashen Hand" and "the Ashen Hand's paymaster".
+   - "White coats" stays as what people see. "Inquisitor" stays as Calder's title, and "the Church" as the institution.
+   - None of these terms appear in Act I.
+2. **Voice pass.** One epigram-speaker per region: the counters' eldest in the Hollowwood, Ysolde in Cassiel, Merrin in Avel (and Calder may sneer). Everyone else now speaks plainly:
+   - Rook: three lines. The counters' saying is no longer repeated.
+   - Corlis: two lines.
+   - The Cassiel clerk.
+   - The Cassiel opening narration.
+   - Garran's answer to Ysolde: now just "Yes."
+   - Tamsin's "burn the arguments".
+   - Daune.
+   - Wren's Avel letter.
+
+   The survivor's letter reading now names Wenna Tarle, whom the player met in the hub.
+3. **References checked against Act I.**
+   - **Kept as real callbacks:** Dav and the hawthorn, Maud's mother's washing tune, Hob, Saltmere, Crownfall, the Star, "is the child alive" (Wren, carried out in the prologue), and the census of 297 (explained in its own line).
+   - **Kept as a deliberate Answerer clue:** "the year the others handed theirs over".
+   - **Given a setup:** "the forty-seventh village" (Maud, or narration if she's absent: "The march has forty-six villages on the rolls… This would make forty-seven"), and Oswin Thale ("the Lord Chamberlain").
+4. **A shorter Act II is accepted**, at about 1½–2 hours. No padding.

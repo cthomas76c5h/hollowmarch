@@ -1651,3 +1651,11 @@ Full report: docs/ACT_II_SWEEP.md.
   2. an Act II voice pass (fewer epigrams);
   3. check the Hollowwood's unexplained references against Act I;
   4. Act II runs short. Is the act's target 3 × 45–60 minutes, or is a shorter middle act fine?
+
+## Act II sweep decisions 1–4 (2026-12-10)
+
+The director accepted the recommendations. For 1 and 4 the sweep had only asked a question, so the conservative option was taken, and is flagged as such:
+1. **One name for the enemy: the Ashen Hand.** "White coats" stays as what people see, tied to the name at first sight. "The Inquisitor" is Calder's title; "the Church" is the institution behind him. "Ashen riders", "the Inquisitor's men" and the like become the Ashen Hand. Act I keeps its own wording, since it was signed off; only its first sighting is checked.
+2. **Voice pass:** one epigram-speaker per region; everyone else speaks plainly.
+3. **The Hollowwood's unexplained references** are checked against Act I. Real callbacks stay; any with no setup anywhere are cut.
+4. **A shorter Act II is accepted** (about 1½–2 hours). Length comes from play, not padding.

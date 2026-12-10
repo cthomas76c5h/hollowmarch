@@ -221,7 +221,7 @@ const READINGS = {
   ],
   letter: [
     [null, 'Camp. Merrin has read the survivor\'s letter three times. He hasn\'t said anything.'],
-    ['merrin', 'She names the man on the wall. Not the king\'s men: the Captain of the Walls, who gave the order not to throw water.'],
+    ['merrin', 'Wenna Tarle\'s letter names the man on the wall: the Captain of the Walls, who ordered no water thrown.'],
     ['garran', 'There\'s still a Captain of the Walls.'],
     ['merrin', 'There\'s always a Captain of the Walls. This one wept, she says. That makes him the one who\'ll talk.'],
   ],
