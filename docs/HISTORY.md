@@ -92,6 +92,7 @@ Each region holds part of the truth in its own kind of record. **Rule for every 
 | **Thale's exile** | a witness | the night Aldren died; the ledger of nights | a key on the chamberlain's chain that fits no lock (`chainkey`); the queen's woman and the pass Thale signed (`queenswoman`) |
 | **The capital** | official history | the Keeper's pages; the survey | the relief of the Rebellion of the East, a handshake (`relief`); the Guard's memorial, WHO GOES DOWN? (`firstoath`, Garran only); the Regent's bill on Seraphine (`regentsbill`) |
 | **The cellars** (Act III, depth 2) | the crown's own paperwork, in a fire | (new) | the first roll, EDRIC, ASKED (`edricroll`); the second roll, scraped (`scraped`); Aldren's "Write him out" (`writehimout`); the physician's day-book, "entered as fever, as told" (`physician`); Avel's shelf-marks under the capital, Merrin only (`avelshelves`). The fire takes the stacks east to west: what the company keeps depends on what it reached, and on what it already knew |
+| **The city that left** (Act III, depth 3) | the place itself: houses, stone, a quay | (new) | every name over every door cut out (`namesgone`); the mason's yard, chisels worn to stubs, an iron chisel in a stone lap (`stonechisel`); the figures round the capped shaft, backs to it (`facingout`; Garran with Pell's custom); a knotted cord on the last of the empty boat-rings (`firstcord`). Paired houses: one packed bare, one with the table laid; one cloak on two pegs |
 
 ## The three-clue audit (after this pass)
 
@@ -103,7 +104,7 @@ Each region holds part of the truth in its own kind of record. **Rule for every 
 | Edric existed and was crowned | the Uncrowned Sovereign coins (coin); Bain's mint-roll (Merrin); the two gold knots one season apart (oral) | **met** |
 | The founding: the first king chose who was asked | the stone that faces the wood (custom); the eastern pay and its date (money); the edict with the hole (written); the relief (official) | **met**: four kinds, none sufficient alone |
 | The Guard was raised to keep the well shut | Pell's custom (veterans); the key on the chain (a witness's object); the memorial (official) | **met**, through Garran |
-| The Hollow Folk descend from those who refused | the star-door; FOR WHOEVER COMES; the water-road; the ring | **left short on purpose** |
+| The Hollow Folk descend from those who refused | the star-door; FOR WHOEVER COMES; the water-road; the ring; the knotted cord on the last boat-ring under the capital (`firstcord`; Rook: "We tie them like that") | **still short on purpose**: the cord says the leavers counted the way the counters do, and nothing more |
 
 **Knowledge unlocks actions** (rule 5), in the Square (square.js): the Hollow Folk's trust opens the water-road; Ysolde brings the Saltmere veterans; the first challenge lets Garran talk the Palace Guard's captain over; two founding fragments let Wren turn the crowd, so the watch never comes; three Avel accounts let Merrin talk the Warden of the Square over. With none of it, the rescue is a plain tactical one and still winnable. Lines name only what the company has recorded.
 

@@ -1897,3 +1897,27 @@ Records: `edricroll`, `scraped`, `writehimout`, `physician`, `avelshelves`. The 
 - **For final balancing (P2):** the battle is short (a rescue then a raid, two quick chapters in a row). If Act III wants a longer fight before the exploration at depth 3, the lever is the expedition's waves on the old stair, not foe level: foe level ±2 changed nothing in the probe.
 
 **Next:** depth 3, *The City That Left* (exploration, no battle).
+
+## Act III, depth 3: *The City That Left* (built 2026-12-10)
+
+An exploration with no battle and no boss (cityleft.js; a 36×20 walkable room, scrolling; from the capital after the cellars: "go down past the cellars"). Under the charter halls, the stair comes out in a street of the city that stood on the Night of the Answer. It shows, without ever saying so, that some people stayed and some left:
+
+| Where | What it shows | Record |
+|---|---|---|
+| the north street | a house packed bare, ash raked flat (Maud: "you don't rake the fire if you're running"); a child's room, chalk stick people holding hands round a blue-ringed well | |
+| the doors | every name over every door cut out, neatly (Tamsin: not looters) | `namesgone` |
+| the south row | a house with the table laid and a chair never pushed in (stayed); a house with one cloak on two pegs; a stone figure on a bench, an iron chisel in its lap | |
+| the mason's yard | the figures' pale stone, a hundred chisels worn to stubs | `stonechisel` |
+| the square | ordinary people in stone round the capped shaft, every one with its back to it (Garran, if he heard Pell: "you never face what you're keeping"); the cap: a blue ring with a blank circle in it | `facingout` |
+| the square | one figure knocked down, hammer marks, white-coat boot prints east: the expedition. This sets up depth 4's restraint | |
+| the square | a lamp burning, its wick trimmed (Merrin: lamplighters' marks). The answerer strand, evidence only | |
+| the quay | empty boat-rings, one child's shoe; Seraphine: "The ones in stone stayed. These went. I know which I'd have been." "Which?" "Ask me at the bottom." | |
+| the last ring | a knotted cord (Rook, if with the company: "We tie them like that"). It never says who the Hollow Folk are | `firstcord` |
+| the water-road | going west under the rock (Rook, with the forest way: it comes up under the Hollowwood) | |
+| the gate east | open onto the processional way, the expedition's lamps far down it; looking at it marks the city found (`flags.citythatleft`) | |
+
+The palette is the Night of the Answer's own: a pale limestone city gone grey in the dark; the stone figures are the palest thing in it; lapis only in the ring round the shaft; warm light only at the trimmed lamp. Figures: a woman with a basket, an old man with a staff, one holding a child's hand, one knocked flat.
+
+Tests: test/cityleft.test.mjs (5): everything reachable on foot from the stair; every line ≤ 115 characters with everyone present; the gate marks the city found; Garran and Rook speak only to what they have seen; each record comes once.
+
+**For depth 4 (not built):** the records here should change the processional way. A company that has read `facingout` or `stonechisel` knows the guardians are people, and can cross without breaking one.

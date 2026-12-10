@@ -42,8 +42,10 @@ PEOPLE.b11 = GUIDES;
 import { ROOM as CAP_ROOM, open as capitalOpen, dress as capDress, outcome as capOutcome, afterLines as capAfter, letter as capLetter } from './capital.js';
 // Act II's last chapter: the capital, and the Throne Below
 import { dress as sqDress, outcome as sqOutcome, afterLines as sqAfter, fieldFor as sqField } from './square.js'; // Act III opens in the square
+import { ROOM as CITY_LEFT } from './cityleft.js'; // Act III, depth 3: no battle
 import { dress as ceDress, outcome as ceOutcome, afterLines as ceAfter } from './genealogist.js'; // and goes down into the cellars
 ROOMS.capital = CAP_ROOM;
+ROOMS.citythatleft = CITY_LEFT;
 import { ROOM as EX_ROOM, BOUNTY, dress as exDress, outcome as exOutcome, meeting as exMeeting, letter as exLetter, clue } from './exile.js';
 // Act II's fourth region: Thale's exile at the upper ferry, and the bounty men on the bank road
 ROOMS.exile = EX_ROOM;
@@ -892,11 +894,13 @@ function enterRoom(id, before = null) {
       if (save.flags.avel && !save.flags.lamps) { startChapter('lamps', 'lamps'); return; } // the Ashen Hand come back the next night
       startWorld(lines); return;
     }
+    if (id === 'citythatleft') { save.at = [28, 1]; startWorld(lines); return; } // back up the stair, out into the square
     if (id === 'capital') { // the square: go down tonight, or back out to the road first
       save.at = [28, 1];
       if (!save.flags.throne && how !== 'away') { startChapter('throne', 'throne'); return; }
       if (save.flags.throne && !save.flags.square && how !== 'away') { startChapter('square', sqField(save)); return; } // Seraphine, on the palace steps
       if (save.flags.square && !save.flags.genealogist && how !== 'away') { startChapter('genealogist', 'genealogist'); return; } // down into the cellars
+      if (save.flags.genealogist && how !== 'away' && !save.flags.citythatleft) { enterRoom('citythatleft'); return; } // on down, into the city that left
       startWorld(lines); return;
     }
     if (id === 'exile') { // the ferry-house: walk him down the river tonight, or back out first

@@ -57,6 +57,11 @@ export const RECORD = {
   writehimout: { name: 'Aldren\'s letter to his genealogist', lore: '"Hollin. Write him out. He was asked and would not sit. If they remember him, they will ask why." In the king\'s own hand.' },
   physician: { name: 'the physician\'s day-book', lore: 'The royal physician, twelve years ago: called to the well-hall at night, nothing to be done, "entered as fever, as told".' },
   avelshelves: { name: 'Avel\'s shelves', lore: 'In the charter halls under the capital: books with Avel\'s shelf-marks, from its lower archive. Merrin says they were moved there before Avel burned.' },
+  // Act III, the city that left (cityleft.js): what stayed, and what went
+  namesgone: { name: 'the cut-out names', lore: 'In the city under the charter halls: over every door, a name cut and then cut out. Neat work, the whole street. Nobody hurried.' },
+  stonechisel: { name: 'the mason\'s yard', lore: 'In the city under the charter halls: blocks of the figures\' pale stone, and a hundred chisels worn to stubs. One figure has an iron chisel in its lap.' },
+  facingout: { name: 'the figures round the shaft', lore: 'Round the capped shaft in the city under the charter halls: ordinary people in stone, life-size. Every one has its back to the shaft.' },
+  firstcord: { name: 'the cord on the last ring', lore: 'On the quay of the water-road under the capital: a knotted cord on the last boat-ring, gone grey. Every other ring is empty.' },
   reed: { name: 'a twist of reed', lore: 'From the child the company carried home from the Ferrier\'s cart. It does not do anything. Wren keeps it in her sleeve.' },
 };
 
