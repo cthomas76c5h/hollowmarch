@@ -3,7 +3,7 @@
 // hand (progress.js). Nothing here changes the rules of battle; it only changes what people carry into the next one.
 import * as E from './rules/engine.js';
 import { Dialogue } from './dialogue.js';
-import { CARRY, KIT, RECORD, PROMOTE_LEVEL, nameOf, noteOf, canPromote, promote, promotionLines, initKit } from './progress.js';
+import { CARRY, KIT, RECORD, PROMOTE_LEVEL, nameOf, noteOf, canPromote, ranksFor, promote, promotionLines, initKit } from './progress.js';
 import { keyOf } from './chronicle.js';
 import { wrap } from './levelpanel.js';
 
@@ -72,10 +72,9 @@ export class CompanyView {
       packs.splice(packs.indexOf(it), 1); kit.push(it); this.setKit(spec, kit);
       if (SWORN[it.id] && !(this.save.sworn || {})[it.id]) (this.save.sworn = this.save.sworn || {})[it.id] = spec.name;
       this.refresh(); }, it.id]), () => this.personMenu(spec))]);
-    const pr = canPromote(this.save, spec.name, spec.cls);
-    if (pr.ok) items.push([`promote: ${E.CLASSES[pr.to].name.toLowerCase()}`, () => {
+    for (const rank of ranksFor(this.save, spec.name, spec.cls)) items.push([`promote: ${E.CLASSES[rank].name.toLowerCase()}`, () => {
       const before = this.stats(spec), from = spec.cls;
-      const to = promote(this.save, spec.name, spec.cls, kit); if (!to) return;
+      const to = promote(this.save, spec.name, spec.cls, kit, rank); if (!to) return;
       const after = this.stats({ ...spec, cls: to });
       // the ceremony: the badge pinned (their own words), then the change itself, stat by stat (levelpanel.js)
       this.talk = new Dialogue([...promotionLines(keyOf(spec.name), SHORT(spec.name), to).slice(0, -1),

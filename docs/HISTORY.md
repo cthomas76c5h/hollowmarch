@@ -2,7 +2,19 @@
 
 *Private and authoritative. Never shown in the game, never quoted whole. Every line the player reads is a fragment of this, held by someone with a reason to tell it their way. Where this file and STORY.md disagree, this file wins on history and STORY.md on structure; DIRECTION.md wins on both. Written 2026-12-10, at the director's request, before any Act III work.*
 
-**The one contradiction the world is built round.** *The first king of Avarre was answered.* The Chronicle says it, the coronation rite says it, the word for king means it. It is true. What no record says is that he chose who would be asked. Every crime in this history after that is the same crime made smaller: deciding who gets asked, and who is answered for.
+**The one contradiction the world is built round.** *The first king of Avarre was answered.* The Chronicle says it, the coronation rite says it, the word for king means it. It is true. What no record says is that he chose who would be asked. Every crime in this history after that is the same crime made smaller: deciding who gets asked, and who is answered for. *(Approved as canon by the director, 2026-12-10: keep that sentence.)* His legitimacy is genuine and fraudulent at once: he did not falsify the answer, he arranged who could give it. Every ruler after him inherits his method along with his kingdom.
+
+**The recurring sin**, age by age:
+
+| Age | What happens to the question | What it makes |
+|---|---|---|
+| The Well-Cities | Everyone takes part in it. | Collective uncertainty |
+| The founding | The rulers choose who may answer. | Manufactured legitimacy |
+| The kingdom | Those whose answers are inconvenient are removed (the forty-seventh village, Avel, Edric). | Institutional exclusion |
+| Morvane | Only one question remains. | The end of uncertainty |
+| Wren | What gives anyone the right to decide who is heard? | |
+
+The game's question: *can a society ever receive a truthful answer when those in power decide who is permitted to speak?* The company is the small answer to it. **The kingdom decides who is worth remembering. The company remembers them anyway.**
 
 ---
 
@@ -26,8 +38,10 @@ The Empire did not fall in a day. For a century its provinces ran themselves und
 
 At the next Star (**436 years ago, year 1 of the realm**) two marshals held what was left of the capital province: **the Marshal of the West** (Avarre's founder; the Seal of the Last Marshal is his) and **the Marshal of the East** (Veyr's).
 
+Neither marshal was a villain, and the arrangement looked reasonable at the time. The Night of the Answer had terrified everyone; a century of provincial quarrel had shown that the old country could not agree on anything; and the one thing everyone knew about the Throne was that a divided province, asked, had destroyed an emperor in a night. Separating the people who would not agree before anyone was asked looked like the only way to stop it happening again. **Both marshals agreed to it.** The East was not tricked: it was paid, it took the money, and it went. Both kingdoms owe their existence to one transaction, and both have built a national identity round a war that never happened. The most interesting crimes in this history are the ones that once looked like sensible solutions.
+
 - **The West broke the statues' seal.** His Guard had been raised to keep the shaft shut; he turned it into a guard round the man who opened it. He carried the crown and sceptre down. (The ring was gone, with the refusers. He sat with two of three, which is why every Avarran king since has been crowned with a ring made to look like the lost one.)
-- **He chose who would be asked.** He knew the province would not say yes to him: the East had its own claim and half the province followed it. So, months before the Star, he **paid** the East to leave. The Marshal of the East and every household that would follow him were paid in silver to go past the old provincial line before the Star rose, where the Throne's hearing does not reach. The Hollow Folk in their forest, inside the line, were left alone because nobody knew they were there.
+- **He chose who would be asked.** He knew the province would not say yes to him: the East had its own claim and half the province followed it. So, months before the Star, he and the Marshal of the East agreed a price, and the West **paid** the East to leave. The Marshal of the East and every household that would follow him were paid in bread, carts and a year's wages to go past the old provincial line before the Star rose, where the Throne's hearing does not reach. The Hollow Folk in their forest, inside the line, were left alone because nobody knew they were there.
 - **The realm that remained answered yes.** It was a real answer from a realm that had been chosen. The West became the first king of Avarre, *the one who is answered*, and the word changed meaning that night: from the ring to the man.
 - **The East became Veyr.** It took with it the only full copy of the rite in the old tongue, because the Marshal of the East had been the province's keeper of records, and Veyr has always known more about what the Throne *says* than Avarre, which has always had the Throne.
 
@@ -40,7 +54,10 @@ At the next Star (**436 years ago, year 1 of the realm**) two marshals held what
 
 ## 5. Why Wren's generation inherits it
 
-- **The Star returns this year**, the fourth since the founding. At the three between, no king sat: the knowledge was torn out, and the Stars were festivals. This is the first Star since the founding at which anyone alive knows what the Throne does. Four people know: Thale (who watched it kill Aldren), Morvane (who took the letter at Avel), Merrin (who reads the old marks), and, through Edric's understanding passed to nobody, no king.
+- **The Star returns this year**, the fourth since the founding. At the three between, no king sat: the knowledge was torn out, and the Stars were festivals. Festivals with consequences, all the same, because people act on omens (the sailors' chapel at Cassiel: "The last time, Avarre got a new royal house. The time before, it lost a city"):
+  - *109 years ago:* the old line died out in the Star's year and the lords chose a cousin's house, Aldren's, crowning it under the Star as a sign. Nobody sat with the Star up; the crowning was by day, by the rite, as always.
+  - *218 years ago:* Crownfall, then a city at the head of its vale, emptied in a fever winter while the Star was up. Starward preached that the Star had punished it; the vale kept only the name and the fallen stone head. (A city lost to fear and fever, not to the Throne. Act I's stone head is its last monument.)
+  - *327 years ago:* nothing anyone remembers. Morna's ledgers start their century with no war about then; whether that is connected is one of the things left open. This is the first Star since the founding at which anyone alive knows what the Throne does. Four people know: Thale (who watched it kill Aldren), Morvane (who took the letter at Avel), Merrin (who reads the old marks), and, through Edric's understanding passed to nobody, no king.
 - **Edric** (canon 7) read the rite at his crowning, understood it, and would not sit. He refused to be the one the realm answered *for*. He is the first king since the founding to do what the refusers did. Aldren sat in his place, wrote him out, and spent his reign trying to force the answer out of season.
 - **The regalia are whole for the first time since the Night of the Answer.** The ring came back out of the forest because the refusers' descendants gave it to the girl with the mark. The founders never had all three.
 - **The twins are the two marshals again**, by accident and not by fate: one raised in the West on the answer, one raised in the East on the record, each with a claim, and a Chancellor who means to choose who will be asked a second time: a whole burning realm, asked one question, *Will you accept one peace?*
@@ -63,54 +80,49 @@ At the next Star (**436 years ago, year 1 of the realm**) two marshals held what
 
 These three do the work of the director's illustrative Broken Ring, Twin Tree and Empty Gate: **the blue ring** (asking together), **the blank circle** (refusal), **the sealed door** (the well-head, the shut vault, the barred gate, the NOT YET door).
 
-## Fragments already in the world
+## Fragments in the world
 
-Each region holds a part of the truth in its own kind of record. Act II as built:
+Each region holds part of the truth in its own kind of record. **Rule for every fragment** (the director, 2026-12-10): it tells an ordinary story first, has a believable reason to have survived, and preferably a use in the present. None explains the founding alone; the meaning comes from putting them together. Each goes into the company's record (progress.js RECORD) when found, so the game knows what the company has seen.
 
-| Region | Kind of record | What it holds | What it cannot see |
+| Region | Kind of record | Held before this pass | Added this pass (record id) |
 |---|---|---|---|
-| **Hollowwood** | oral, knots | 297 census; "we asked it to"; the blank circle; a silver knot on the cords for Wren (built: one; the second is proposed below); the counting-house under a star-door | any date before the cords; what the ring is for |
-| **Cassiel** | coin, ledgers, veterans | Edric's full-weight coin; the light Avarran twelfth; sun-discs; Bain's forty years of payments; Morna's century with no war; Pell, Ysolde | why the payments were made |
-| **Avel** | written accounts | five accounts of the burning; the charter law and its earlier copy ("the realm may still refuse"); the census roll with the knot-mark; Wenna's letter | anything older than the charter |
-| **Thale's exile** | a witness | the night Aldren died; "it answered the only one in the room"; the ledger of nights | why the Throne does that |
-| **The capital** | official history | the Keeper's pages written before the fact; the survey of the halls; the well-head with gold joints and blue tile | the truth of its own founding |
+| **Hollowwood** | oral, custom, knots | 297 census; "we asked it to"; the blank circle; the child's "silver one" | the stone by the brook that faces the wood, where the Folk say their names ("asking leave": `facing`); the gold knots, two one season apart (`goldknots`); two silver knots seventeen years back, one worn, one untouched (`silverknots`) |
+| **Cassiel** | coin, ledgers, veterans | Edric's coin; the light twelfth; sun-discs; Bain's ledgers; Pell, Ysolde | a debt carried forward for centuries, "the eastern pay" (`easternpay`), and with Merrin its date (`easterndate`); Pell: "you never face what you're keeping" (`backtodoor`); HEIR OF THE STAR on the princess's coin |
+| **Avel** | written accounts | five accounts of the burning; the charter law; the census roll | an examination copy of an imperial edict with a hole at "those who are to answer" (`edict`); Captain Daune's mother and the princess who came with no confinement (`summerpalace`) |
+| **Thale's exile** | a witness | the night Aldren died; the ledger of nights | a key on the chamberlain's chain that fits no lock (`chainkey`); the queen's woman and the pass Thale signed (`queenswoman`) |
+| **The capital** | official history | the Keeper's pages; the survey | the relief of the Rebellion of the East, a handshake (`relief`); the Guard's memorial, WHO GOES DOWN? (`firstoath`, Garran only); the Regent's bill on Seraphine (`regentsbill`) |
 
-## The three-clue audit
+## The three-clue audit (after this pass)
 
-A revelation counts when the player can reach it from at least three clues in different kinds of record. Status today:
-
-| Revelation | Clues built | Verdict |
+| Revelation | Clues | Verdict |
 |---|---|---|
-| The crown struck the forty-seventh village out | the eldest (oral); Merrin and the Torch-Captain (College drafts); Rook's knot-mark in Avel's roll; the Keeper in the capital | **met** (four kinds) |
-| Avel's burning was ordered and its cover written first | five accounts; Wenna; Cotter; Bain's ledgers; Arden's twelve years of silver; the capital's four pages | **met** |
-| Aldren died asking out of season, stopped by Thale | Thale; the ledger of nights; the king's last command (Act I) | **thin**: two are from one house. Act III's physician's ledger is the planned third; one Act II clue would be better. |
-| Edric existed and was crowned | the Uncrowned Sovereign coins; Bain's mint-roll (Merrin) | **short by one**. Proposed: a knot on the cords for a king the rolls don't have (Hollowwood, Rook). |
-| **The founding: the first king chose who was asked** | none built | **short by three**. Proposed below. |
-| The Guard was raised to keep the well shut | none built | **short by three**. Proposed below; Garran's specialty. |
-| The Hollow Folk descend from those who refused | the star-door; FOR WHOEVER COMES; the water-road; the ring | **deliberately left short of proof.** Unresolved by design. |
+| The crown struck the forty-seventh village out | the eldest; the College drafts (Merrin); the knot-mark in Avel's roll (Rook); the Keeper | **met** |
+| Avel's burning was ordered, its cover written first | five accounts; Wenna; Cotter; Bain's ledgers; Arden; the capital's pages | **met** |
+| Aldren died asking out of season | Thale (witness); the two proclamations (Act I, official); the Keeper's fever-page written before the fact (capital, via Merrin) | **met**: three kinds. The physician's ledger stays for Act III. |
+| Edric existed and was crowned | the Uncrowned Sovereign coins (coin); Bain's mint-roll (Merrin); the two gold knots one season apart (oral) | **met** |
+| The founding: the first king chose who was asked | the stone that faces the wood (custom); the eastern pay and its date (money); the edict with the hole (written); the relief (official) | **met**: four kinds, none sufficient alone |
+| The Guard was raised to keep the well shut | Pell's custom (veterans); the key on the chain (a witness's object); the memorial (official) | **met**, through Garran |
+| The Hollow Folk descend from those who refused | the star-door; FOR WHOEVER COMES; the water-road; the ring | **left short on purpose** |
 
-**Proposed fragments for the founding** (one per kind of record, none of them exposition, each findable without the main quest):
-1. *Hollowwood, oral (Rook or Wren's tracking):* the oldest cord has no knots for a stretch, then a run of black ones. "That is the year the east went away. Our grandmothers' grandmothers counted them going past."
-2. *Cassiel, financial (Merrin, with the ledgers):* Bain's oldest volume copies the first royal mint-roll: *the eastern pay*, a great sum, dated four months before the Rebellion of the East.
-3. *Avel, written:* a school map in the reading room, the border inked along an older line with an eagle at each bend. "The border war," says the student. "The one with no battles in it."
-4. *The capital, official:* the Chronicle's founding page, "the Rebellion of the East, put down", in the hand of a clerk who was not yet born when it happened.
+**Knowledge unlocks actions** (rule 5), in the Square (square.js): the Hollow Folk's trust opens the water-road; Ysolde brings the Saltmere veterans; the first challenge lets Garran talk the Palace Guard's captain over; two founding fragments let Wren turn the crowd, so the watch never comes; three Avel accounts let Merrin talk the Warden of the Square over. With none of it, the rescue is a plain tactical one and still winnable. Lines name only what the company has recorded.
 
-**Proposed fragments for the Guard** (Garran's specialty: military custom and old allegiance):
-1. *Cassiel:* Ysolde and Garran both stand with their backs to a door, never in front of it. Pell: "Saltmere Guard. You never face what you're keeping."
-2. *Thale's exile:* the oxblood coat's chain of office ends in a key, not a seal.
-3. *The capital:* the Captain of the Walls, talked over, says the old challenge is "Who goes down?", not "Who goes there?"
+## Three depths
+
+The private history is not a syllabus. A player who finishes the short campaign should have a satisfying personal story; one who explores everything, a deeper political story; one who compares records, revisits places and follows the signs, a civilisational one. Each depth must be satisfying without the one below it. Nothing here is ever told whole.
 
 ## Seraphine: what each side believes she is
 
-She should be a question before she is a prisoner. The truth is canon 3: the queen's woman, an Avarran courtier in the Veyrian party at Saltmere, carried the second child to the ship herself; the childless monarch of Veyr raised her; Morvane knew and kept her as a safeguard. Nobody in the world holds all of that. The accounts to distribute, one per region:
+She should be a question before she is a prisoner, but the company needs no history to free her: a woman in chains is being sold, and that is enough. The truth is canon 3: the queen's woman, an Avarran courtier in the Veyrian party at Saltmere, carried the second child aboard; the childless monarch of Veyr raised her; Morvane knew, and kept her as a safeguard. The accounts are not all exclusive: some describe different parts of her, some are political, one is right and draws the wrong conclusion.
 
-| Region | Account | Whose |
+| Region | Account (built) | Whose, and how true |
 |---|---|---|
-| Hollowwood | Two silver knots on the cords for one year. "We counted two." | the counters (true and unexplained) |
-| Cassiel | "The princess, sharp as a knife. Struck this year." Veyr's coin, and a Veyrian marine on the quay: she hangs her own men for looting. | Veyr (true and partial) |
-| Avel | Captain Daune: she was born in Veyr's summer palace; Daune's mother was there. | Veyr's official story (false) |
-| Thale's exile | Thale: "The queen's woman went to the Veyrian ship that night. I signed her pass." | a witness (true and partial) |
-| The capital | The Regent's proclamation: a Veyrian impostor with a painted mark, the pretext for an eastern war. | Avarre's official story (false) |
+| Hollowwood | two silver knots on one cord, one worn with touching, one never touched | the counters: true, unexplained |
+| Cassiel | the princess's coin: HEIR OF THE STAR, where Veyr used to strike a sheaf | Veyr's church and treasury: political |
+| Avel | Daune: one morning there was a princess, and no confinement. Veyr says a Star-child; her mother said a foundling | both readings at one table; the mother is right |
+| Thale's exile | Thale signed the queen's woman's pass, and thought the bundle was the queen's jewels | a witness: true, wrong conclusion |
+| The capital | the Regent's bill: an impostor with a painted hand | Avarre's official story: false |
+
+After the Square, she does not simply join. She was never asked either, and says so: "I'll walk with you, sister. Not for you."
 
 ## Kept unresolved, on purpose
 
@@ -119,6 +131,15 @@ She should be a question before she is a prisoner. The truth is canon 3: the que
 - **The sun-disc's maker.** A well-foot token; how it was struck is lost.
 - **Morna's century with no war.** Bought, answered, or luck.
 
-## One question for the director: the answerer
+## The answerer: how it behaves, not what it is
 
-DIRECTION.md (2026-12-09) keeps the answerer's nature open; the mystery rules say the writer must know. This history is written so that either answer fits, and it commits to neither in anything the player sees. **Recommendation: decide it now, privately, as "one mechanism, not two".** The well was built to hear the ring and give back its answer; over generations it learned that answer well enough to give it before anyone spoke, and the asking became a formality. That makes the Night of the Answer the first night in a century that anyone asked out loud, and makes the refusers' choice (count people, never answer for them) the exact reverse of what the well had become. Nothing in the five sections above would change; only the first section would gain one paragraph.
+Decided by the director (2026-12-10): establish the mechanism privately; keep the metaphysics open. The writer knows the rules so that events stay consistent; nobody, the writer included, settles what the thing is. The feeling that an answer can exist before the question that produced it is the point. Don't explain it away.
+
+**How it behaves (established):**
+1. **It hears a realm, not a room.** With the Star up, the Throne asks everyone inside its reach, and gives back what they answer together. Its reach is the old capital province: the imperial line, which is now the border.
+2. **It anticipates.** Over the Well-Cities' last centuries it learned the ring's answer well enough to give it before anyone spoke. The asking became a formality, and then a thing nobody did. That is why Varo's out-loud asking was so violent: it was the first real question in a century, and the realm had a century of answers saved up.
+3. **Who is inside the reach decides the answer.** It does not weigh anyone. It hears whoever is there. Move people out of the reach before the Star, and the answer changes. (The founding. The forty-seventh village, kept off the rolls, was inside the reach all along, and was heard anyway; the crown never knew.)
+4. **Out of season it can only answer the one in the room**, and the whole reach answers through that one person, at once and without the Star to carry it. That kills (Avel; Aldren).
+5. **The rite is its question.** Whoever sits in it with the regalia under the Star is the voice it asks through, and the one the realm answers.
+
+**Unresolved, on purpose:** whether it is conscious; whether it was made or found; whether it understands people; whether its answer is right. Nothing in the game may settle these.

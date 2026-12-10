@@ -14,6 +14,9 @@
 // The Answerer strand (evidence only): the torn pages in the vaults, and the Star's light straight down the old well.
 import { HUB_ROWS, HUB, hubPicture } from './throne.js';
 import { lost } from './classic.js';
+import { note } from './progress.js';
+/** a line for the company's record, once (docs/HISTORY.md: the fragments) */
+const rec = (c, id) => [note(c.save, id)].filter(Boolean);
 import * as TB from './rules/tbmap.js';
 const HM = window.HM;
 const T = 16;
@@ -80,7 +83,10 @@ export const ROOM = {
       ['wren', 'Somebody has.'],
     ];
   },
-  farewell: (c) => (done(c) ? null : {
+  farewell: (c) => (done(c) ? (c.flags.square ? null : {
+    yes: 'go into the square for Seraphine', no: 'go back out to the road first', away: true,
+    lines: [[null, 'The crowd is thickest by the palace steps. Seraphine is still on them, in chains.']],
+  }) : {
     yes: 'go down the well-stair tonight', no: 'go back out to the road first', away: true,
     lines: [[null, 'The stair goes down inside the well-head, round and round. Far below, somebody is hammering at stone.']],
   }),
@@ -118,6 +124,30 @@ export const ROOM = {
     { id: 'gate', name: 'the palace gate', at: [[9, 2], [10, 2]], lines: (c) => [
       [null, 'The palace gate is barred and chained. Somebody has lit both its lamps tonight, and trimmed the wicks.'],
       ...(joined(c.save, MERRIN) ? [['merrin', 'Lamplighters\' marks on the post. The same hand as the lantern roads.']] : []),
+    ] },
+    // the official history, on the palace front; and the Guard's, under it (docs/HISTORY.md)
+    { id: 'relief', name: 'a carving on the palace front', at: [[4, 2], [5, 2]], lines: (c) => [
+      [null, 'A relief on the palace front: the first king and a marshal of the East at a table, hands clasped.'],
+      [null, 'Cut under it: THE REBELLION OF THE EAST, PUT DOWN.'],
+      ...(c.w.has('tamsin') ? [['tamsin', 'It\'s a handshake.']] : []),
+      ...rec(c, 'relief'),
+    ] },
+    { id: 'bill', name: 'a bill on the palace front', at: [[6, 2], [7, 2]], lines: (c) => [
+      [null, 'A fresh bill, pasted over an older one. The Regent\'s seal.'],
+      [null, '"The Veyrian woman in the Chancellor\'s train is no princess, but an impostor with a painted hand."'],
+      ...rec(c, 'regentsbill'),
+    ] },
+    { id: 'memorial', name: "the Guard's memorial", at: [[13, 2], [14, 2]], lines: (c) => [
+      [null, 'The Guard\'s memorial: a column of names by the palace steps. Under the oldest names, an older line.'],
+      [null, 'WHO GOES DOWN? NONE WHILE WE STAND.'],
+      ...(c.w.has('garran') ? [
+        ['garran', 'We were taught "Who goes there?" ...Who goes down. Down where?'],
+        ...rec(c, 'firstoath'),
+        ...(c.save.record && (c.save.record.backtodoor || c.save.record.chainkey) ? [ // only what he has seen himself
+          ['garran', [c.save.record.backtodoor && 'Backs to a door.', c.save.record.chainkey && 'A key nobody could use.'].filter(Boolean).join(' ')],
+          ['garran', '...We weren\'t keeping a king. We were keeping something from one.'],
+        ] : []),
+      ] : []),
     ] },
     { id: 'well', name: 'the well-head', at: [[9, 6], [10, 6]], lines: () => [
       [null, 'Gold in the joints of the stone, and a ring of blue tile round it. Down the shaft, very far, a little light.'],

@@ -8,6 +8,7 @@ import * as CS from './csmap.js';
 import * as AV from './avmap.js';
 import * as TH from './thmap.js';
 import * as TB from './tbmap.js';
+import * as SQ from './sqmap.js'; // the square above them
 export const RULES = {
   doubleAt: 4, // strike twice when your speed beats the foe's by this much (99 = never)
   triangle: true, // sword beats axe, axe beats lance, lance beats sword
@@ -235,7 +236,7 @@ export const WIELD = {
   duelist: ['sword'], warden: ['lance'], reaver: ['axe'], archer: ['bow'], arcanist: ['tome'], rider: ['lance', 'sword'], mender: ['staff'],
   // promoted classes
   folk: ['bare'], // nothing to strike with
-  blademaster: ['sword'], bastion: ['lance', 'axe'], ravager: ['axe', 'sword'], marksman: ['bow'], magister: ['tome'], paladin: ['lance', 'sword', 'axe'], hierarch: ['staff'],
+  blademaster: ['sword'], bastion: ['lance', 'axe'], ravager: ['axe', 'sword'], marksman: ['bow'], magister: ['tome'], paladin: ['lance', 'sword', 'axe'], hierarch: ['staff'], keeper: ['lance', 'sword'],
 };
 /** Starting kits: `basic` is the standard weapon alone; `full` adds a situational weapon and a vulnerary; `scout` is `full` plus a torch, flare or spyglass, for fog. */
 export const KITS = {
@@ -260,6 +261,8 @@ export const CLASSES = {
   marksman: { name: 'Marksman', tier: 2, feat: 'Bows reach three tiles.', reach: { bow: 1 }, w: 'bow', move: 'foot', mov: 6, hp: 24, str: 9, mag: 0, skl: 11, spd: 9, def: 6, res: 4, crit: 15, value: 14, cost: 900 },
   magister: { name: 'Magister', tier: 2, feat: 'Tomes reach three tiles.', reach: { tome: 1 }, w: 'tome', move: 'foot', mov: 6, hp: 22, str: 0, mag: 12, skl: 8, spd: 9, def: 4, res: 11, crit: 0, value: 15, cost: 1000 },
   paladin: { name: 'Paladin', tier: 2, feat: 'Rides further, and takes up axes.', w: 'lance', move: 'horse', mov: 8, hp: 29, str: 10, mag: 0, skl: 8, spd: 10, def: 8, res: 4, crit: 0, value: 14, cost: 1000 },
+  // a branch, not a promotion: Garran's, once he knows what the Guard first swore (progress.js BRANCH; docs/HISTORY.md)
+  keeper: { name: 'Keeper', tier: 2, feat: 'Allies beside him take 2 less damage.', ward: 2, w: 'lance', move: 'horse', mov: 7, hp: 30, str: 9, mag: 0, skl: 7, spd: 8, def: 10, res: 5, crit: 0, value: 15, cost: 1000 },
   hierarch: { name: 'Hierarch', tier: 2, feat: 'Heals from two tiles away.', healRange: 2, w: 'staff', move: 'foot', mov: 6, hp: 22, str: 0, mag: 10, skl: 7, spd: 8, def: 3, res: 11, crit: 0, value: 18, cost: 1000 },
 };
 /** Each base class's promotion. */
@@ -271,7 +274,9 @@ export const PROMOTED_IDS = CLASS_IDS.map((c) => PROMOTE[c]);
 /** Which classes a random army or a lab run draws from: 'base' (the default), 'promoted', or 'mixed' (all fourteen). */
 export const TIERS = { base: CLASS_IDS, promoted: PROMOTED_IDS, mixed: [...CLASS_IDS, ...PROMOTED_IDS] };
 /** The base class a class grew from (itself for a base class). */
-export const baseClass = (cls) => Object.keys(PROMOTE).find((b) => PROMOTE[b] === cls) || cls;
+/** Promotions some people can take instead of their class's own (keeper: Garran's, progress.js BRANCH). */
+export const BRANCH = { keeper: 'rider' };
+export const baseClass = (cls) => Object.keys(PROMOTE).find((b) => PROMOTE[b] === cls) || BRANCH[cls] || cls;
 /** Growth rates: the percent chance each stat rises by 1 on a level-up. */
 export const GROWTH = {
   duelist: { hp: 60, str: 40, mag: 5, skl: 55, spd: 60, def: 20, res: 25 },
@@ -284,6 +289,7 @@ export const GROWTH = {
 };
 GROWTH.folk = { hp: 0, str: 0, mag: 0, skl: 0, spd: 0, def: 0, res: 0 };
 for (const [b, p] of Object.entries(PROMOTE)) GROWTH[p] = GROWTH[b]; // a promoted unit keeps its growth rates
+for (const [p, b] of Object.entries(BRANCH)) GROWTH[p] = GROWTH[b];
 export const STATS = ['hp', 'str', 'mag', 'skl', 'spd', 'def', 'res'];
 /** 100 experience is a level; levels stop at 20; at level 10 a unit promotes. */
 export const LEVEL = { per: 100, cap: 20, promote: 10 };
@@ -591,6 +597,13 @@ MAPS.throne = { // the halls under the capital (rules/tbmap.js; painted by thron
   rows: TB.ROWS, deploy: TB.DEPLOY, keep: TB.KEEP,
   armies: { blue: ['warden', 'duelist', 'archer', 'rider', 'arcanist', 'mender', 'reaver', 'archer', 'duelist'], red: ['arcanist', 'archer', 'archer', 'warden', 'warden', 'mender', 'arcanist', 'arcanist', 'reaver', 'duelist', 'reaver', 'duelist'] },
 };
+MAPS.square = { // the capital's square by day (rules/sqmap.js; painted by throne.js drawSquare): Act III's first chapter
+  name: 'The Square',
+  note: 'A scenario: free a prisoner on the palace steps and get her out by the south street before the turns run out.',
+  rows: SQ.ROWS, deploy: SQ.DEPLOY, keep: SQ.KEEP, hold: ['red'],
+  armies: { blue: ['warden', 'duelist', 'archer', 'rider', 'arcanist', 'mender', 'reaver', 'archer', 'duelist'], red: ['warden', 'duelist', 'duelist', 'warden', 'warden', 'archer', 'archer', 'duelist', 'duelist', 'reaver', 'arcanist', 'archer'] },
+};
+MAPS.squarewell = { ...MAPS.square, keep: SQ.KEEP_WELL }; // the same square, with the water-road under the well-head
 // ---- end act II maps
 export function buildMap(id) {
   const def = MAPS[id];
@@ -723,7 +736,7 @@ export function newBattle({ map = 'ford', blue, red, rules = {}, seed = 1, first
   const M = buildMap(map);
   const R = { ...RULES, ...rules };
   if (R.economy === 'map') R.economy = !!MAPS[map].economy;
-  const B = { R, M, units: [], side: first, first, turn: 1, rng: makeRng(seed), dice: null, over: null, reason: null, cover: 0, ends: 0, cache: new Map(), threat: null, kf: {}, seizers: scenario.seizers || ['blue', 'red'], anySeize: scenario.anySeize || [], reinforce: scenario.reinforce || [], raze: scenario.raze === true ? 1 : scenario.raze || 0, razeLook: [].concat(scenario.razeLook || []), horn: scenario.horn && scenario.horn.units && scenario.horn.units.length ? scenario.horn : null, hornBlown: false, protect: scenario.protect || [], shifts: scenario.shifts || [], star: scenario.star || null, depth: scenario.depth || 0, fog: !!scenario.fog, clear: scenario.clear || [], memo: { blue: {}, red: {} }, levels: !!scenario.levels, foeLevel: scenario.foeLevel || 0, foeGrowth: scenario.foeGrowth || 0, lvRng: makeRng((seed ^ 0x5bd1e995) >>> 0), timeWin: scenario.timeWin || null, escort: scenario.escort || null, ways: scenario.ways ? scenario.ways.map((wy) => ({ ...wy, open: false })) : null, village: scenario.village || null, gone: [], hireGrowth: scenario.hireGrowth || 0, hireLevel: scenario.hireLevel || 0, hireLook: scenario.hireLook || null, winch: scenario.winch ? { ...scenario.winch, n: 0 } : null, waves: !!scenario.waves, bribed: 0, promoteAt: scenario.promoteAt ?? LEVEL.promote, visits: {}, gold: { blue: ECON.start, red: ECON.start }, own: {}, cap: {}, recruits: { blue: 0, red: 0 } };
+  const B = { R, M, units: [], side: first, first, turn: 1, rng: makeRng(seed), dice: null, over: null, reason: null, cover: 0, ends: 0, cache: new Map(), threat: null, kf: {}, seizers: scenario.seizers || ['blue', 'red'], seizeBy: scenario.seizeBy || null, anySeize: scenario.anySeize || [], reinforce: scenario.reinforce || [], raze: scenario.raze === true ? 1 : scenario.raze || 0, razeLook: [].concat(scenario.razeLook || []), horn: scenario.horn && scenario.horn.units && scenario.horn.units.length ? scenario.horn : null, hornBlown: false, protect: scenario.protect || [], shifts: scenario.shifts || [], star: scenario.star || null, depth: scenario.depth || 0, fog: !!scenario.fog, clear: scenario.clear || [], memo: { blue: {}, red: {} }, levels: !!scenario.levels, foeLevel: scenario.foeLevel || 0, foeGrowth: scenario.foeGrowth || 0, lvRng: makeRng((seed ^ 0x5bd1e995) >>> 0), timeWin: scenario.timeWin || null, escort: scenario.escort || null, ways: scenario.ways ? scenario.ways.map((wy) => ({ ...wy, open: false })) : null, village: scenario.village || null, gone: [], hireGrowth: scenario.hireGrowth || 0, hireLevel: scenario.hireLevel || 0, hireLook: scenario.hireLook || null, winch: scenario.winch ? { ...scenario.winch, n: 0 } : null, waves: !!scenario.waves, bribed: 0, promoteAt: scenario.promoteAt ?? LEVEL.promote, visits: {}, gold: { blue: ECON.start, red: ECON.start }, own: {}, cap: {}, recruits: { blue: 0, red: 0 } };
   Object.assign(B.gold, scenario.gold || {});
   // ground already held when the battle opens (scenario.own: [[x, y, side]]): Bain's counting houses, a watch post paid for
   for (const [x, y, side] of scenario.own || []) B.own[y * B.M.w + x] = side;
@@ -738,6 +751,7 @@ export function newBattle({ map = 'ford', blue, red, rules = {}, seed = 1, first
   }
   B.fire = scenario.fire ? { ...scenario.fire, age: {} } : null; // the Hollowwood: a fire lit on a turn, spreading through the trees
   // people the company is taking somewhere (the Hollow Folk going west): blue, unarmed, theirs to move, and gone off the map at an exit
+  for (const pr of scenario.prisoners || []) { const u = fromSpec(B, B.units.length, pr.side || 'blue', { ...pr, bound: true }, pr.at[0], pr.at[1]); u.post = [pr.at[0], pr.at[1]]; u.lead = false; B.units.push(u); } // in chains: freed by an ally beside them
   if (B.escort) (B.escort.units || []).forEach((sp, k) => { const at = B.escort.at[k]; if (!at) return; const u = fromSpec(B, B.units.length, 'blue', { ...sp, cls: sp.cls || 'folk', tag: 'folk' }, at[0], at[1]); u.post = [at[0], at[1]]; u.lead = false; B.units.push(u); });
   if (B.ways) wayfind(B); // whoever knows the ways may already be standing by one
   B.lampAtStart = lampReveal(B); // what the lantern shows from where the company stands
@@ -834,7 +848,7 @@ export const weaponOf = (u) => (u.items && WEAPONS[u.items[u.eq]?.id]) || WEAPON
 export const keepOf = (B, side) => B.M.keeps[side][1] * B.M.w + B.M.keeps[side][0];
 const other = (side) => (side === 'blue' ? 'red' : 'blue');
 /** Can u take a keep? Anyone, unless the commander rule is on. */
-export const canSeize = (B, u) => (!B.seizers || B.seizers.includes(u.side)) && (!B.R.commander || !!u.lead || (B.anySeize || []).includes(u.side));
+export const canSeize = (B, u) => (!B.seizers || B.seizers.includes(u.side)) && (B.seizeBy ? B.seizeBy.includes(u.name) : (!B.R.commander || !!u.lead || (B.anySeize || []).includes(u.side)));
 /** The enemy unit standing on the keep that `side` defends, if it could take it. */
 export const keepRaider = (B, side) => { const [x, y] = B.M.keeps[side], v = unitAt(B, x, y); return v && v.side !== side && canSeize(B, v) ? v : null; };
 /** The side's commander, if the rule is on and it is alive. */
@@ -983,11 +997,13 @@ export function triangle(B, a, d) {
 }
 /** Does a's weapon break d's kind (armour, horse)? */
 export const effective = (a, d) => { const e = weaponOf(a).eff; return !!e && (e === 'boss' ? !!(d.boss || d.lead) : e === CLASSES[d.cls].move); };
+/** A Keeper's ward: what an ally beside one is spared (CLASSES.keeper). */
+export const wardOf = (B, d) => (B && B.units ? Math.max(0, ...B.units.filter((v) => !v.dead && v !== d && v.side === d.side && CLASSES[v.cls].ward && manhattan(v.x, v.y, d.x, d.y) === 1).map((v) => CLASSES[v.cls].ward)) : 0);
 /** One strike by `a` on `d`, who stands on terrain `dCh`: damage, shown hit %, crit %. */
 export function strikeStats(B, a, d, dCh, dist = manhattan(a.x, a.y, d.x, d.y)) {
   const R = B.R, w = weaponOf(a), T = TERRAIN[dCh], tri = triangle(B, a, d), paid = isPaid(B, a) ? 1 : 0;
   const power = (w.magic ? a.mag : a.str) + w.mt * (effective(a, d) ? 3 : 1) + tri * R.triDmg;
-  const armour = (w.magic ? d.res : d.def) + T.def + relicBonus(B, d);
+  const armour = (w.magic ? d.res : d.def) + T.def + relicBonus(B, d) + wardOf(B, d);
   const raw = R.defMode === 'pct' ? Math.round((power * 20) / (20 + armour)) : power - armour;
   const mk = isMarked(B, d) ? 1 : 0; // Insight: Tamsin has shown everyone where it's weak
   const sum = raw + mk * ARTS.tamsin.dmg + paid * PAID.dmg, warded = dist >= 2 && carries(d, 'pavise'); // a pavise halves what comes from afar

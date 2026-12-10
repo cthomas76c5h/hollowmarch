@@ -37,6 +37,20 @@ export const RECORD = {
   head: { name: "the word on Crownfall's crown", lore: "Cut round the band of the fallen stone head at Crownfall, in the old tongue: 'the one who is answered'. Not a king's name. A king's title, from before there were kings." },
   stone: { name: 'the boundary stone', lore: "In Crownfall vale: an imperial mile-stone, Avarre's lion on one face, Veyr's star on the other, both over the eagle. The border crossed forty-one times in twelve years is a dead empire's tax line." },
   survey: { name: 'the imperial survey', lore: "From the palm of the Sunken Hand: the empire's map of the march. Its old roads, under Greywater's cliff and to Crownfall's watchtower, go unwatched. Where a battle has one, the company can march in by it." },
+  // Act II's fragments of the founding (docs/HISTORY.md): each an ordinary thing first, and only together a history
+  facing: { name: 'the stone that faces the wood', lore: 'By the brook at the forty-seventh village: an imperial marker, its eagle and number facing into the trees, not down the road. The Hollow Folk say their names to it before they cross. "Asking leave," they call it.' },
+  goldknots: { name: 'the gold knots', lore: 'On the counters\' cords: a gold knot whenever the crown\'s iron went to a new king\'s name. Thirty-odd years back, two gold knots one season apart.' },
+  silverknots: { name: 'two silver knots', lore: 'On one cord in the forty-seventh village, seventeen years back: two silver knots, tied side by side. One is worn smooth with touching. Nobody touches the other.' },
+  easternpay: { name: 'the eastern pay', lore: 'In a Cassiel counting house, carried forward on every page since before Morna had a king: a debt called the eastern pay. Bread, carts and a year\'s wages for households going east.' },
+  easterndate: { name: 'the date of the eastern pay', lore: 'Merrin read it: four months before the Rebellion of the East. "You don\'t buy carts for a rebellion. You buy them for a move."' },
+  backtodoor: { name: 'the Saltmere custom', lore: 'From Guardsman Pell at Cassiel: the Saltmere Guard stand with their backs to a door, never facing it. "You never face what you\'re keeping." Nobody ever told them why.' },
+  edict: { name: 'the edict with a hole in it', lore: 'An imperial edict, copied at Avel: "At the Star the province shall be asked, and those who are to answer shall be..." Every copy is cut at the same word.' },
+  summerpalace: { name: "Captain Daune's mother", lore: 'Captain Daune, at Avel: her mother laundered at Veyr\'s summer palace. One morning there was a princess, and there had been no confinement. Veyr says a Star-child. Her mother said a foundling.' },
+  chainkey: { name: 'the key on the chain', lore: 'Thale\'s oxblood coat, at the upper ferry: his chain of office ends in an iron key, worn smooth. No lock in the palace takes it. Garran says the old Guard captains wore one.' },
+  queenswoman: { name: "the queen's woman", lore: 'Thale, at the upper ferry: the night Saltmere burned, the queen\'s woman went aboard the Veyrian ship with a bundle in her arms. He signed her pass. He thought it was the queen\'s jewels.' },
+  firstoath: { name: 'the first challenge', lore: 'On the Guard\'s memorial in the capital, under the oldest names: WHO GOES DOWN? NONE WHILE WE STAND. Garran was taught "Who goes there?"' },
+  relief: { name: 'the Rebellion of the East', lore: 'On the palace front in the capital: the first king and a marshal of the East at a table, hands clasped. The inscription calls it the Rebellion of the East, put down.' },
+  regentsbill: { name: "the Regent's bill", lore: 'Pasted on the palace gate: the Veyrian woman in the Chancellor\'s train is no princess but an impostor with a painted hand, and the pretext for an eastern war.' },
   reed: { name: 'a twist of reed', lore: 'From the child the company carried home from the Ferrier\'s cart. It does not do anything. Wren keeps it in her sleeve.' },
 };
 
@@ -123,6 +137,14 @@ export function share(save, people, n, why) {
 }
 
 /** who can be promoted now, and how */
+/** Garran's branch (docs/HISTORY.md, the Guard): once he knows what the Guard first swore, he may rank as a Keeper instead */
+export const knowsOath = (save) => { const r = save.record || {}; return !!r.firstoath && !!(r.backtodoor || r.chainkey); };
+export const BRANCH = { 'Sir Garran Vale': { to: 'keeper', when: knowsOath } };
+/** every rank this person could take now (the first is the class's own) */
+export function ranksFor(save, name, cls) {
+  const c = canPromote(save, name, cls); if (!c.ok) return [];
+  const b = BRANCH[name]; return b && b.when(save) && E.BRANCH[b.to] === E.baseClass(cls) ? [c.to, b.to] : [c.to];
+}
 export function canPromote(save, name, cls) {
   const rec = save.roster[name] || {}, base = E.baseClass(cls);
   if (E.CLASSES[cls].tier || !E.PROMOTE[base]) return { ok: false, why: 'already promoted' };
@@ -133,8 +155,9 @@ export function canPromote(save, name, cls) {
   if (MILITIA.has(name) && !Object.entries(save.roster || {}).some(([n, r]) => r && r.cls && !MILITIA.has(n))) return { ok: false, why: 'the first badge goes to one of the company' };
   return { ok: true, to: E.PROMOTE[base] };
 }
-export function promote(save, name, cls, items) {
+export function promote(save, name, cls, items, choice = null) {
   const c = canPromote(save, name, cls); if (!c.ok) return null;
+  if (choice && ranksFor(save, name, cls).includes(choice)) c.to = choice;
   save.packs.splice(save.packs.findIndex((p) => p.id === 'insignia'), 1);
   const rec = (save.roster[name] = save.roster[name] || { level: 1, xp: 0, gains: {} });
   rec.cls = c.to; if (!rec.items) rec.items = items.map((it) => ({ ...it }));
@@ -145,13 +168,14 @@ export function promotionLines(key, short, to) {
   const cls = E.CLASSES[to].name.toLowerCase();
   const L = {
     wren: [['maud', 'Hold still.'], [null, 'Maud pins the badge on Wren crooked, then straightens it.'], ['wren', "Who's giving me this?"], ['maud', "We are. There's nobody else left to. Mind you deserve it."]],
+    garranKeeper: [[null, 'Wren holds out the badge. Garran turns it over, and scratches something into the back with his knife.'], ['wren', 'What does it say?'], ['garran', 'Who goes down. The old challenge. I\'m done keeping the man. I\'ll keep the door.']],
     garran: [[null, 'Wren holds out the badge. Garran looks at it a long time.'], ['garran', 'I took mine off the night Aldren died.'], ['wren', "Then this one isn't his. It's ours."], ['garran', '...Then I\'ll wear it.']],
     maud: [['maud', 'Rank. At my age. My mother will laugh herself sick.'], ['ansel', 'Your mother will pin it on herself, I think.'], ['maud', '...She will. Give it here.']],
     ansel: [['ansel', "I took vows against rank."], ['wren', "It isn't rank. It's a badge that says we'll follow you into a burning house."], ['ansel', "...That, I can carry."]],
     tamsin: [['tamsin', "For the record: the College doesn't recognise field promotions by a march."], ['garran', 'Noted.'], ['tamsin', "...I'll keep it anyway. For the record."]],
     corlis: [['corlis', "Me? I was a Pennant at the new moon."], ['maud', "And now you're not. That's what the badge says. Don't make me a liar."], [null, 'Corlis pins it on himself, very carefully, as if it might go off.']],
   };
-  return [...(L[key] || [[null, `Wren pins the old guard's badge on ${short}. The company says very little. It doesn't need to.`]]), [null, `${short} is now a ${cls}.`]];
+  return [...(L[key === 'garran' && to === 'keeper' ? 'garranKeeper' : key] || [[null, `Wren pins the old guard's badge on ${short}. The company says very little. It doesn't need to.`]]), [null, `${short} is now a ${cls}.`]];
 }
 
 // ---------------------------------------------------------------- the first battle after rank

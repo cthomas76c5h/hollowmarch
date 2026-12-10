@@ -10,6 +10,9 @@
 // The region's belief to test: that a community needs recognition to exist. Its Answerer strand (evidence only, never a
 // reveal): the Hollow Folk count everything they have, and refuse to count the answers.
 import { rows as FIELD, DITCH, SLUICE, picture } from './hollowwood.js';
+import { note } from './progress.js';
+/** a line for the company's record, once (docs/HISTORY.md: the fragments) */
+const rec = (c, id) => [note(c.save, id)].filter(Boolean);
 
 const HM = window.HM;
 const T = 16;
@@ -90,6 +93,11 @@ export const ROOM = {
       ['wren', 'Handed them to who?'],
       [null, '"Ask the others. They\'ve had a long time to wonder." She looks at the company. "Send whoever you send. If you sent them, we\'ll come out for them."'],
       [null, '(In the battle, the counters will come out for anyone of the company, not only for Wren and Rook.)'],
+      [null, 'Cords hang from the counting-house beam, a cord for every year. Here and there, a knot of gold.'],
+      [null, '"Gold is when the crown\'s iron went to a new name. Those two, thirty-odd years back: one season apart."'],
+      ...rec(c, 'goldknots'),
+      [null, 'On the cord for seventeen years ago: two silver knots, side by side. One is worn smooth. Nobody touches the other.'],
+      ...rec(c, 'silverknots'),
     ], after: (c) => { c.found.hwCounters = 1; } },
     { id: 'smith', name: 'the smith', npc: true, at: [9, 4], draw: folk('reaver', MOSS), when: (c) => !done(c), lines: () => [
       [null, 'The smith is sharpening hatchets on the step of his house, one after another, and laying them in a row.'],
@@ -103,6 +111,14 @@ export const ROOM = {
     ]) },
   ],
   things: [
+    // the founding, as the Hollow Folk keep it: a custom, not a history (docs/HISTORY.md)
+    { id: 'marker', name: 'the stone by the brook', at: [[2, 3]], lines: (c) => [
+      [null, 'By the brook, an imperial mile-stone. Its eagle and its number face into the wood, not down the road.'],
+      [null, 'A Hollow Folk woman stops at it, says her own name out loud, and crosses.'],
+      ['rook', 'Asking leave. Everyone does. It was here before we were.'],
+      ...(c.save.record && c.save.record.stone && c.w.has('tamsin') ? [['tamsin', 'Crownfall\'s stone faces the road. This one counts from the forest out.']] : []),
+      ...rec(c, 'facing'),
+    ] },
     { id: 'longhouse', name: "the elders' long-house", at: [[0, 5]], lines: () => [[null, 'A long-house of living wood: the walls are trees, grown close and bent over. Inside, the whole village could sleep, and tonight will.']] },
     { id: 'shrine', name: 'the star shrine', at: [[4, 4]], lines: () => [[null, 'A star cut over a low stone door, like the shrines at Saltmere and Crownfall. The door is barred from inside. Someone in there is praying, or counting.']] },
     { id: 'h1', name: "the weaver's house", at: [[6, 1]], lines: () => [[null, "A loom through the door, and a baby asleep in the warp. The weaver has rolled up the cloth she was making and is sitting on it, as if somebody might take it."]] },

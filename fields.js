@@ -9,7 +9,8 @@ import { drawCassiel, drawHarbour, OY as CS_Y } from './cassiel.js';
 import { drawAvel, drawLamps, OY as AV_Y } from './avel.js';
 import { drawFerry, OY as TH_Y } from './ferry.js';
 import { ROWS as TH_ROWS, DEPLOY as TH_DEPLOY, KEEP as TH_KEEP } from './rules/thmap.js';
-import { drawThrone, OY as TB_Y } from './throne.js';
+import { drawThrone, drawSquare, OY as TB_Y } from './throne.js';
+import { ROWS as SQ_ROWS, DEPLOY as SQ_DEPLOY, KEEP as SQ_KEEP, KEEP_WELL as SQ_KEEP_WELL } from './rules/sqmap.js';
 import { ROWS as TB_ROWS, DEPLOY as TB_DEPLOY, KEEP as TB_KEEP } from './rules/tbmap.js';
 import { ROWS as AV_ROWS, DEPLOY as AV_DEPLOY, KEEP as AV_KEEP, LAMP_ROWS as AVL_ROWS, LAMP_DEPLOY as AVL_DEPLOY, LAMP_KEEP as AVL_KEEP } from './rules/avmap.js';
 const px16 = (x) => x * 16;
@@ -180,6 +181,19 @@ FIELDS.throne = {
   places: { '0,5': 'The well-stair', '9,5': 'The old well', '19,5': 'The Throne', '1,1': 'The north-west vault', '1,9': 'The south-west vault', '18,1': 'The north-east vault', '18,9': 'The south-east vault' },
   caches: [{ at: [18, 9], title: 'A sapper\'s pack', item: 'elixir', text: 'A pack left in the south-east vault by somebody who meant to come back for it. A physician\'s flask in the bottom.' }],
 };
+
+// the square (Act III's first chapter: square.js), the next night: the hub's ground, the gate open, the carts out
+FIELDS.square = {
+  name: 'The Square', rows: SQ_ROWS, y0: 0,
+  draw: (c) => drawSquare(c), front: () => {},
+  ambience: { wind: 1 },
+  hold: ['red'], // the guard keeps its posts round the gate until somebody comes close
+  deploy: SQ_DEPLOY, keep: SQ_KEEP, visitAt: {},
+  places: { '9,3': 'The palace steps', '9,2': 'The palace gate', '9,6': 'The well-head', '10,10': 'The south street', '0,8': 'The west street (the way out)', '19,8': 'The east street' },
+  caches: [],
+};
+// the same square, when the Hollow Folk have shown the company the water-road under the well-head
+FIELDS.squarewell = { ...FIELDS.square, keep: SQ_KEEP_WELL };
 
 // the wick-room under the lamp-house, in the city with no name (the Zelda slice's guardian)
 FIELDS.lamphouse = {

@@ -6,6 +6,7 @@
 // Empire's squared stone, and under that the Well-City's, its joints run with gold; the old well in the great hall with
 // the Star's light coming straight down it; the Throne at the east end, a plain stone seat.
 import { ROWS } from './rules/tbmap.js';
+import { ROWS as SQ_ROWS } from './rules/sqmap.js';
 import * as K from './paintkit.js';
 const HM = window.HM;
 const { Pix } = HM;
@@ -49,6 +50,11 @@ function paintHub() {
   p.rect(140, 30, 40, 18, 'K'); p.rect(142, 32, 36, 16, 'k'); for (let X = 144; X < 178; X += 4) p.vline(X, 32, 47, 'I'); // the gate, barred
   for (const X of [128, 190]) K.lantern(p, X, 38);
   p.rect(100, 38, 6, 8, 'v'); p.rect(101, 39, 4, 1, 'x'); p.rect(101, 41, 3, 1, 'x'); // a proclamation, pasted over an older one
+  // the Rebellion of the East, in relief: two figures at a table, hands clasped (capital.js 'relief'; docs/HISTORY.md)
+  p.rect(66, 30, 28, 15, 'i'); p.rect(67, 31, 26, 13, 'l'); p.hline(70, 89, 40, 'I'); p.vline(72, 41, 43, 'I'); p.vline(87, 41, 43, 'I'); // the table
+  for (const [X, f] of [[73, 1], [85, -1]]) { p.rect(X - 1, 33, 3, 3, 'I'); p.rect(X - 1, 36, 3, 4, 'I'); p.hline(X + f, X + f * 3, 37, 'I'); } // two men, reaching
+  // the Guard's memorial: a column of names, and under the oldest, an older line (capital.js 'memorial')
+  p.rect(212, 26, 10, 22, 'l'); p.rect(211, 46, 12, 2, 'i'); for (let Y = 28; Y < 42; Y += 2) p.hline(214, 219, Y, 'I'); p.hline(213, 220, 44, 'k');
   // the Rolls-house (west) and the Starward chapel (east), facing each other across the square
   p.rect(0, 50, 64, 58, 'i'); for (let Y = 54; Y < 108; Y += 5) for (let X = ((Y / 5) | 0) % 2 * 4; X < 64; X += 9) p.hline(X, X + 7, Y, 'I');
   p.rect(44, 78, 12, 14, 'k'); p.rect(46, 80, 8, 10, 'y'); for (let X = 47; X < 54; X += 2) p.vline(X, 80, 89, 'q'); // a lit window, and shelves in it
@@ -117,5 +123,19 @@ const canvasOf = (key, make) => {
 let HPIC = null;
 /** the square above, as painted (the hub walks it: capital.js) */
 export const hubPicture = () => (HPIC = HPIC || paintHub());
+/** the square the next night, for the battle in it (square.js): the hub's picture, the palace gate open, the market's carts out */
+function paintSquare() {
+  const src = hubPicture(), p = new Pix(320, 180);
+  for (let y = 0; y < 180; y++) for (let x = 0; x < 320; x++) p.set(x, y, src.get(x, y));
+  p.rect(142, 32, 36, 16, 'K'); // the gate, standing open: dark inside
+  SQ_ROWS.forEach((r, ty) => [...r].forEach((ch, tx) => {
+    if (ch !== 'r' || (ty === 6 && (tx === 9 || tx === 10))) return; // the well-head's rim is already painted
+    const X = tx * T + 2, Y = ty * T + 4;
+    p.rect(X, Y, 12, 7, 'q'); p.hline(X, X + 11, Y, 'y'); p.rect(X + 1, Y + 2, 10, 1, 'k'); // a market cart, its cloth thrown back
+    for (const wx of [X + 2, X + 9]) { p.rect(wx - 1, Y + 7, 3, 3, 'K'); p.set(wx, Y + 8, 'I'); }
+  }));
+  return p;
+}
+export function drawSquare(c) { c.drawImage(canvasOf('square', paintSquare), 0, 0); }
 export function drawThrone(c) { c.drawImage(canvasOf('throne', () => paint(ROWS)), 0, 0); }
 export { ROWS };

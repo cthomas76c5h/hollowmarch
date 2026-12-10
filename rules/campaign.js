@@ -11,6 +11,7 @@ import { LEDGERS, HOARD, COUNTING as CS_COUNTING, HILL_POST, HARBOUR_POST, WINCH
 import * as AV from './avmap.js'; // Avel: the College's halls, the fire, the lamps
 import * as TH from './thmap.js'; // the upper ferry
 import * as TB from './tbmap.js'; // the halls under the capital
+import * as SQ from './sqmap.js'; // the square above them (Act III's first chapter)
 export const CAST = {
   garran: { name: 'Sir Garran Vale', cls: 'rider', look: 'garran', side: 'blue' },
   ysolde: { name: 'Dame Ysolde Marr', cls: 'warden', look: 'ysolde', side: 'blue' },
@@ -44,6 +45,8 @@ export const CAST = {
   seraphineB: { name: 'Princess Seraphine', cls: 'arcanist', look: 'seraphine', side: 'blue' },
   scout: { name: 'Rook', cls: 'archer', look: 'rook', side: 'blue' },
   chancellor: { name: 'Chancellor Aurel Morvane', cls: 'arcanist', look: 'chancellor', side: 'red' },
+  guardcaptain: { name: 'Captain of the Palace Guard', cls: 'warden', look: 'pennant', side: 'red' }, // the Square (square.js): Garran's first challenge
+  squarewarden: { name: 'Warden of the Square', cls: 'duelist', look: 'pennant', side: 'red' }, // the Square: Merrin's Avel account
   steyne: { name: 'Marshal Ivo Steyne', cls: 'warden', look: 'veyr', side: 'red' },
   crewe: { name: 'Hollin Crewe, Royal Genealogist', cls: 'arcanist', look: 'thale', side: 'red' },
   corve: { name: 'Lady Ines Corve', cls: 'rider', look: 'ashen', side: 'red' },
@@ -793,6 +796,60 @@ export const CHAPTERS = [
     ],
     rewards: [],
     lose: [[null, 'The seat gives. The Hand carry the crown up the vault stair, and the hall goes dark behind them. (Try again: the officers listen to whoever carries their page; the Throne is held from the dais.)']],
+  },
+  {
+    // Act III opens in the square (square.js; docs/HISTORY.md, docs/DIRECTION.md "the Square"). Seraphine in chains on
+    // the palace gateway; the company gets her out by the west street before the Star stands over the palace. What the
+    // company learned in Act II changes how (square.js dress): the Hollow Folk's water-road, the Saltmere veterans, the
+    // Guard's first challenge, the founding, Avel's accounts. With none of it, it is a plain rescue, and still winnable.
+    act: 3,
+    id: 'square',
+    foeLevel: 15,
+    title: 'The Square',
+    place: 'The capital of Avarre, the next night',
+    map: 'square',
+    mood: 'night',
+    rules: { seize: 1, commander: true, economy: false, turnLimit: 12 },
+    scenario: {
+      foeGrowth: 3, timeWin: 'red', seizers: ['blue'], seizeBy: ['Princess Seraphine'], leaderless: ['red'], waves: true,
+      protect: ['Princess Seraphine'],
+      prisoners: [{ ...SERA, at: SQ.SERA_AT }],
+      reinforce: [
+        { turn: 2, side: 'red', tag: 'veyr', at: SQ.GATE, note: 'Veyr\'s guard, out of the palace gate.', units: [{ cls: 'duelist', look: 'veyr' }, { cls: 'archer', look: 'veyr' }] },
+        { turn: 2, side: 'red', tag: 'watch', at: SQ.STREETS.west, note: 'The city watch, up the west street: the way out.', units: [{ cls: 'duelist', look: 'pennant' }, { cls: 'warden', look: 'pennant' }] },
+        { turn: 3, side: 'red', tag: 'hand', at: SQ.STREETS.east, note: 'White coats, from the east street.', units: [{ cls: 'rider', look: 'ashen' }, { cls: 'reaver', look: 'ashen' }] },
+        { turn: 5, side: 'red', tag: 'veyr', at: SQ.GATE, note: 'More of Veyr\'s guard, out of the gate.', units: [{ cls: 'warden', look: 'veyr' }, { cls: 'arcanist', look: 'veyr' }] },
+        { turn: 5, side: 'red', tag: 'watch', at: SQ.STREETS.west, note: 'And the watch again.', units: [{ cls: 'duelist', look: 'pennant' }, { cls: 'archer', look: 'pennant' }] },
+        { turn: 7, side: 'red', tag: 'hand', at: SQ.STREETS.east, note: null, units: [{ cls: 'duelist', look: 'ashen' }, { cls: 'reaver', look: 'ashen' }] },
+      ],
+      visits: [],
+    },
+    goal: 'Free Seraphine from her chains in the palace gateway (anyone beside her strikes them off: her two guards hold their ground), then get her out by the west street. Wren must live, and so must Seraphine once she is free. At the end of turn 12 the Star stands over the palace, and they take her in.',
+    blue: [WREN2, GARRAN2, TAMSIN2, MAUD2, ANSEL2, CORLIS2, ROOK],
+    red: [
+      { cls: 'warden', name: 'Captain of the Chancellor\'s Guard', look: 'veyr', items: ['lance', 'javelin', 'vulnerary'], boost: { hp: 10, def: 4, res: 3 }, stay: true, boss: true, quote: 'She stays chained until the Star. My orders, and hers to hate.' },
+      { cls: 'warden', look: 'veyr', items: ['lance', 'vulnerary'], boost: { hp: 6, def: 3, res: 2 }, stay: true },
+      { cls: 'duelist', look: 'veyr' },
+      { cls: 'warden', name: 'Captain of the Palace Guard', look: 'pennant', items: ['lance'], boost: { hp: 4, def: 1 } },
+      { cls: 'warden', look: 'pennant' },
+      { cls: 'archer', look: 'ashen' },
+      { cls: 'archer', look: 'ashen' },
+      { cls: 'duelist', name: 'Warden of the Square', look: 'pennant', items: ['sword'], boost: { hp: 4 } },
+      { cls: 'duelist', look: 'pennant' },
+      { cls: 'reaver', look: 'pennant' },
+      { cls: 'arcanist', look: 'ashen' },
+      { cls: 'warden', look: 'veyr', items: ['lance', 'vulnerary'], boost: { hp: 6, def: 3 }, stay: true }, // on the well-head, not knowing what's under it
+    ],
+    intro: [
+      [null, 'The next night. The square is full of Veyr\'s violet, and the crowd stands well back from it.'],
+      [null, 'In the palace gateway, in chains, between two of Veyr\'s guard: Seraphine.'],
+      ['chancellor', 'When the Star is over the palace, the princess goes in. Bring me the regalia before then, and she need not.'],
+      ['wren', 'He\'s selling her to us. In chains. ...No.'],
+      ['garran', 'Then we take her. Not trade for her.'],
+    ],
+    win: [[null, 'The west street closes behind the company, and the crowd closes behind it, and nobody follows.']],
+    rewards: [],
+    lose: [[null, 'The Star stands over the palace. Seraphine goes in through the gate, and it shuts.'], [null, '(Try again: free her early, and clear her road to the west street.)']],
   },
   // ---------------------------------------------------------------- Act III: The King's Star (the descent)
   {

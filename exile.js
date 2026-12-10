@@ -15,6 +15,8 @@
 import { ROWS, LANDING, BEACON, BYRE, HOUSE } from './rules/thmap.js';
 import { picture } from './ferry.js';
 import { note } from './progress.js';
+/** a line for the company's record, once (docs/HISTORY.md: the fragments) */
+const rec = (save, id) => (save ? [note(save, id)].filter(Boolean) : []);
 import { lost } from './classic.js';
 
 const HM = window.HM;
@@ -145,7 +147,10 @@ export const ROOM = {
       [null, 'The first page is older, in a younger hand: "It was asked out of season. It answered the only one in the room."'],
       ...(c.save.record && c.save.record.thalenotes ? [] : [note(c.save, 'thalenotes')].filter(Boolean)),
     ] },
-    { id: 'coat', name: 'a coat on a line', at: [[18, 5]], lines: () => [[null, 'An oxblood coat with a chain of office stitched in gold, hung out to air. It has not been worn in twelve years.']] },
+    { id: 'coat', name: 'a coat on a line', at: [[18, 5]], lines: (c) => [[null, 'An oxblood coat with a chain of office stitched in gold, hung out to air. It has not been worn in twelve years.'],
+      [null, 'The chain ends in an iron key, worn smooth. No lock in the palace takes it: Thale tried them all.'],
+      ...(c.w.has('garran') ? [['garran', 'The Guard captains wore a key like that, in the old paintings. I thought it was for show.']] : []),
+      ...rec(c.save, 'chainkey')] },
   ],
 };
 
@@ -207,6 +212,10 @@ export function meeting(c) {
     ] : [
       ['oswin', 'Aldren went down to wake the Throne out of season. I stopped him half-way. I knew it might kill him. It did.'],
     ]),
+    ['oswin', 'The night Saltmere burned, the queen\'s woman went aboard the Veyrian ship with a bundle. I signed her pass.'],
+    ['oswin', 'I thought it was the queen\'s jewels.'],
+    ...(g ? [['garran', '...The other cradle.']] : []),
+    ...rec(c.save, 'queenswoman'),
     ['wren', 'What does it do, the Throne, when nobody asks it anything?'],
     ['oswin', 'It waits. Asked out of season, it answers whoever is in the room. When the Star is up, it asks everyone.'],
     ['oswin', 'The Chancellor means to be in that room. When the Star is up, find me in the capital. I know the way down.'],

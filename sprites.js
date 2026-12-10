@@ -11,7 +11,7 @@ const FACTION_OF = {
   militia: 'militia', maud: 'militia', corlis: 'militia', rook: 'militia',
 };
 /** a promoted class wears its base class's sprite */
-const BASE = { blademaster: 'duelist', bastion: 'warden', ravager: 'reaver', marksman: 'archer', magister: 'arcanist', paladin: 'rider', hierarch: 'mender' };
+const BASE = { blademaster: 'duelist', bastion: 'warden', ravager: 'reaver', marksman: 'archer', magister: 'arcanist', paladin: 'rider', hierarch: 'mender', keeper: 'rider' };
 
 /** { frames, map } for a unit. */
 const MEMO = new Map();

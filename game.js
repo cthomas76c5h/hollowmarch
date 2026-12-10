@@ -41,6 +41,7 @@ PEOPLE.b9 = SELLSWORDS;
 PEOPLE.b11 = GUIDES;
 import { ROOM as CAP_ROOM, open as capitalOpen, dress as capDress, outcome as capOutcome, afterLines as capAfter, letter as capLetter } from './capital.js';
 // Act II's last chapter: the capital, and the Throne Below
+import { dress as sqDress, outcome as sqOutcome, afterLines as sqAfter, fieldFor as sqField } from './square.js'; // Act III opens in the square
 ROOMS.capital = CAP_ROOM;
 import { ROOM as EX_ROOM, BOUNTY, dress as exDress, outcome as exOutcome, meeting as exMeeting, letter as exLetter, clue } from './exile.js';
 // Act II's fourth region: Thale's exile at the upper ferry, and the bounty men on the bank road
@@ -381,7 +382,7 @@ const SURVEY = {
     lines: (who) => [[null, `By the survey's watch road, ${who} reach the old watchtower before dawn. It looks over the imperial bridge and the shepherds' road both.`]] },
 };
 /** who takes the surveyed road: never Wren (the company's colours stay with the column), the best suited first */
-const SURVEY_FIRST = ['archer', 'marksman', 'duelist', 'blademaster', 'reaver', 'ravager', 'arcanist', 'magister', 'warden', 'bastion', 'rider', 'paladin', 'mender', 'hierarch'];
+const SURVEY_FIRST = ['archer', 'marksman', 'duelist', 'blademaster', 'reaver', 'ravager', 'arcanist', 'magister', 'warden', 'bastion', 'rider', 'paladin', 'keeper', 'mender', 'hierarch'];
 function surveyMap(fieldId, blue) {
   const f = FIELDS[fieldId], sv = SURVEY[fieldId], base = E.MAPS['field-' + fieldId];
   const ok = blue.map((sp, i) => [sp, i]).filter(([sp, i]) => i > 0 && i < f.deploy.blue.length && sp.name && !sp.guest && !CITY.has(sp.name) && (!sv.foot || E.CLASSES[sp.cls].move === 'foot'));
@@ -416,7 +417,7 @@ const CHAPTER_COIN = { hollowwood: [300, "the torch-captain's purse"], smoke: [4
 /** coin won; where to spend it is said once, with the first purse */
 function earn(n, from) { save.coin = (save.coin || 0) + n; const f = (save.found = save.found || {}), first = !f.qmHint; f.qmHint = 1; return [[null, `(+${n} coin, from ${from}.${first ? ' The quartermaster in Hollowmarch will take it.' : ''})`]]; }
 const chapterCoin = (id) => (CHAPTER_COIN[id] ? earn(...CHAPTER_COIN[id]) : []);
-const CHAPTER_SHARE = { throne: 'Everyone who went down under the capital', exile: 'Everyone who walked Thale down the river', avel: 'Everyone who stood with the College', lamps: 'Everyone who lit the lamps', cassiel: 'Everyone who went up to the vault', harbour: 'Everyone who held the harbour chain', hollowway: 'Everyone who walked the way west', hollowwood: 'Everyone who stood with the village', smoke: 'Everyone who held the fords', greywater: 'Everyone who took Greywater', crownfall: 'Everyone who held the vale' };
+const CHAPTER_SHARE = { square: 'Everyone who went into the square', throne: 'Everyone who went down under the capital', exile: 'Everyone who walked Thale down the river', avel: 'Everyone who stood with the College', lamps: 'Everyone who lit the lamps', cassiel: 'Everyone who went up to the vault', harbour: 'Everyone who held the harbour chain', hollowway: 'Everyone who walked the way west', hollowwood: 'Everyone who stood with the village', smoke: 'Everyone who held the fords', greywater: 'Everyone who took Greywater', crownfall: 'Everyone who held the vale' };
 /** a chapter won: everyone it deployed shares in it, fallen or not (after remember(), which writes their levels) */
 function chapterShare(id, B, specs) {
   if (!CHAPTER_SHARE[id]) return [];
@@ -768,6 +769,7 @@ function fightChapter(id, fieldId, specs, way = null) {
   if (id === 'cassiel') chapter = csDress(chapter, save); // coin changed, the watch paid, Pell's word, the Hollowwood's leverage (morna.js)
   if (id === 'harbour') chapter = chainDress(chapter, save); // the purse, the strongroom and Ysolde, from the vault
   if (id === 'avel') chapter = avDress(chapter, save); // the cistern, the charter table, Wenna's bar, the guides, Bain's ledgers (charter.js)
+  if (id === 'square') chapter = sqDress(chapter, save); // what Act II taught: the water-road, Saltmere, the oath, the founding, Avel (square.js)
   if (id === 'throne') chapter = capDress(chapter, save); // every region's leverage, and the square's finds (capital.js)
   if (id === 'exile') chapter = exDress(chapter, save); // Nell's rope, Cobb's beacon, the mule, the bounty men (exile.js)
   if (id === 'lamps') chapter = lampsDress(chapter, save); // the accounts carried out, the Inquisitor, from the first night
@@ -829,9 +831,13 @@ function fightChapter(id, fieldId, specs, way = null) {
       save.campAt = save.steps || 0; // the act ends on its last line: no camp talk after it
       startWorld([stow(save, 'crown'), ...capAfter(res, save), ...gone, ...chapterShare(id, B, specs), ...capLetter(save), [null, 'End of Act II.']]); return;
     }
+    if (who === 'blue' && id === 'square') { // Seraphine out of the square: Act III's first chapter
+      const res = sqOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [28, 1];
+      startWorld(afterBattle([...sqAfter(res), ...gone, ...chapterShare(id, B, specs)])); return;
+    }
     if (who === 'blue' && id === 'exile') { // the upper ferry: Thale down the river, then Garran and Thale; a letter home
       exOutcome(B, save); const gone = remember(B, specs); save.flags[id] = true; save.at = [46, 17];
-      startWorld(afterBattle([...gone, ...chapterShare(id, B, specs), ...exMeeting(marchCtx()), ...exLetter()])); return;
+      startWorld(afterBattle([...gone, ...chapterShare(id, B, specs), ...exMeeting({ ...marchCtx(), save }), ...exLetter()])); return;
     }
     if (who === 'blue' && id === 'smoke') { const gone = remember(B, specs); save.flags[id] = true; save.at = [9, 5]; joryAmbush([...BATTLES.smoke.after, ...MILL.after(log), ...gone, ...chapterShare(id, B, specs), ...chapterCoin(id), ...spoils(save, 'chapter:smoke')]); return; }
     if (who === 'blue') { const gone = remember(B, specs); save.flags[id] = true; startWorld(afterBattle([...gone, ...BATTLES[id].after])); }
@@ -882,6 +888,7 @@ function enterRoom(id, before = null) {
     if (id === 'capital') { // the square: go down tonight, or back out to the road first
       save.at = [28, 1];
       if (!save.flags.throne && how !== 'away') { startChapter('throne', 'throne'); return; }
+      if (save.flags.throne && !save.flags.square && how !== 'away') { startChapter('square', sqField(save)); return; } // Seraphine, on the palace steps
       startWorld(lines); return;
     }
     if (id === 'exile') { // the ferry-house: walk him down the river tonight, or back out first

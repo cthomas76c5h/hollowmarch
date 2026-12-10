@@ -453,13 +453,13 @@ export function available(save, { onlyAfter = false } = {}) {
   const tops = members.filter((n) => lv(n) === best);
   const c = {
     s, w, chron, last: chron.last, roster, seen: (id) => !!heard[id],
-    flags, found: save.found || {},
+    flags, found: save.found || {}, record: save.record || {},
     fate: (id) => (save.bands && save.bands[id] && save.bands[id].fate) || null,
     beaten: Object.values(save.bands || {}).filter((b) => b && b.beaten).length,
     top: best > 1 && tops.length === 1 ? tops[0] : null,
     has: (n) => hasJoined(save, n) && !gone.has(n), // a recruit who has joined, and is at the fire
   };
-  const all = [...ROAD, ...BATTLE, ...ROADS, ...SIEGE_TALK, ...VALE_TALK, ...R_CAMP, ...personal(c), ...graves(save, gone)].map((t) => ({ ...t, lines: (cc) => t.lines(cc).filter(Boolean) }));
+  const all = [...ROAD, ...BATTLE, ...ROADS, ...SIEGE_TALK, ...VALE_TALK, ...R_CAMP, ...OATH, ...personal(c), ...graves(save, gone)].map((t) => ({ ...t, lines: (cc) => t.lines(cc).filter(Boolean) }));
   return all
     .filter((t) => !heard[t.id] && (!onlyAfter || t.after) && t.when(c))
     .filter((t) => !t.after || freshFrom(t, c)) // a battle's aftermath is only talked about until the next battle
@@ -471,6 +471,24 @@ export function available(save, { onlyAfter = false } = {}) {
     .filter((t, i, list) => !['fell:', 'mended:', 'read:'].some((k) => t.id.startsWith(k) && list.findIndex((o) => o.id.startsWith(k)) !== i)) // one reading a rest, too
     .map((t) => ({ id: t.id, lines: t.lines(c), then: t.then }));
 }
+// Garran and the Guard's first oath (docs/HISTORY.md): he finds out the oath he thinks he broke was broken long before
+// him. Knowing it opens his other rank (progress.js BRANCH); already a paladin, he becomes a keeper that night.
+const G = 'Sir Garran Vale';
+const OATH = [
+  { id: 'oath', pri: 9, major: true, when: (c) => !!c.record.firstoath && !!(c.record.backtodoor || c.record.chainkey), lines: (c) => {
+    const cls = (c.roster[G] || {}).cls;
+    return [
+      [null, 'Garran sits apart from the fire, turning his old badge over and over.'],
+      ['garran', 'Twelve years I thought I broke my oath the night Aldren died.'],
+      ['ansel', 'And now?'],
+      ['garran', 'Now I think the oath was broken first. Long before anyone handed it to me.'],
+      ['wren', 'Then what were you keeping, all that time?'],
+      ['garran', '...You. That part I chose.'],
+      ...(cls === 'paladin' ? [[null, 'In the morning there are three words scratched into the back of his badge: WHO GOES DOWN.'], [null, 'Garran is now a keeper.']]
+        : cls === 'rider' || !cls ? [[null, '(Garran can take rank as a keeper now, instead of a paladin.)']] : []),
+    ];
+  }, then: (save) => { const r = (save.roster || {})[G]; if (r && r.cls === 'paladin') r.cls = 'keeper'; } },
+];
 /** an after-battle conversation plays on the road only if the battle just fought raised it */
 function freshFrom(t, c) {
   const L = c.last; if (!L) return false;

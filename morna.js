@@ -14,6 +14,9 @@
 import { ROWS, HARBOUR_POST, FOREST_WAY } from './rules/csmap.js';
 import { picture } from './cassiel.js';
 import { note } from './progress.js';
+/** a line for the company's record, once (docs/HISTORY.md: the fragments) */
+const rec = (c, id) => [note(c.save, id)].filter(Boolean);
+const withMerrin = (save) => !!(save.joined || {})['Master Merrin Lisle'] && !((save.roster || {})['Master Merrin Lisle'] || {}).fallen;
 
 const HM = window.HM;
 const T = 16;
@@ -48,7 +51,7 @@ export const FACES = [
   { id: 'hand', has: (c) => !!c.flags.hollowwood, line: 'From the torch-captain\'s purse: old coins with the faces hammered flat. "The Ashen Hand won\'t carry a king. It strikes him out first."' },
   { id: 'toll', has: (c) => !!c.found.tidekey, line: 'A copper token from the lock-house, a wave struck on it. "Toll for the water-road. Paid before there were kings to pay it to."' },
   { id: 'sun', has: (c) => !!c.found.deep, line: 'A sun-disc from the well-foot, blank on the back. She weighs it three times. "Heavier than gold. Nobody alive strikes this."' },
-  { id: 'veyr', has: (c) => ['hired', 'fed', 'beaten'].includes(c.fate('b7')), line: 'Petra Voss\'s silver: the princess, sharp as a knife. "Struck this year. Veyr pays its soldiers in its own future."' },
+  { id: 'veyr', has: (c) => ['hired', 'fed', 'beaten'].includes(c.fate('b7')), line: 'Petra Voss\'s silver: the princess, and on the back HEIR OF THE STAR. "Veyr pays its soldiers in its future."' },
   { id: 'hoard', has: (c) => (c.found.cs || {}).took === 'hoard', line: 'An Uncrowned Sovereign. She doesn\'t weigh it. "I know what those weigh. That\'s why Bain kept buying them."' },
 ];
 export const WEIGH_SET = 4, WEIGH_PAY = 300;
@@ -125,6 +128,9 @@ export const ROOM = {
         ['garran', 'And what do they tell her?'],
         [null, '"That nobody knows. Go and tell her somebody does. You won\'t have to cut her down to get her to listen. Only to get past her."'],
         [null, '(In the battle, Garran can talk to Ysolde without wounding her first.)'],
+        [null, 'Pell looks at where Garran is standing: his back to the watch-post door.'],
+        [null, '"You still do that, sir. Saltmere Guard: you never face what you\'re keeping. Nobody ever told us why."'],
+        ...rec(c, 'backtodoor'),
       ] : [
         [null, '"The Dame on Bain\'s gate was Avarran Guard," he says. "Find her somebody from the old days. She\'ll listen to that."'],
       ]),
@@ -138,7 +144,17 @@ export const ROOM = {
   things: [
     { id: 'vault', name: 'the vault gate', at: [[15, 3]], lines: (c) => [[null, 'The vault gate, shut. A sun-disc is carved in the old stone over it.'], ...(done(c) ? [] : [[null, 'A tall woman in Morna\'s sea-green stands in front of it with a lance, as still as the stone. Garran stops walking.']])] },
     { id: 'chapel', name: 'the sailors\' chapel', at: [[7, 7]], lines: () => [[null, 'A star over the door, and candles for the drowned. A model ship hangs from the roof-beam, turning slowly in the heat of the candles.']] },
-    { id: 'counting', name: 'a counting house', at: [[3, 7]], lines: () => [[null, 'A counting house, its door open late. Inside, a clerk is stacking coin by weight, not by face. There are a dozen kings\' heads in the pile.']] },
+    { id: 'counting', name: 'a counting house', at: [[3, 7]], lines: (c) => [
+      [null, 'A counting house, its door open late. A clerk is stacking coin by weight, not by face: a dozen kings\' heads.'],
+      [null, 'At the top of every page of his book, carried forward, one old line: "the eastern pay". Bread, carts, wages.'],
+      [null, '"Older than Morna\'s kings," says the clerk. "Nobody ever paid it. Nobody ever wrote it off. So I copy it."'],
+      ...rec(c, 'easternpay'),
+      ...(withMerrin(c.save) ? [
+        ['merrin', 'The date is in the old reckoning. Four months before the Rebellion of the East.'],
+        ['merrin', 'You don\'t buy carts for a rebellion. You buy them for a move.'],
+        ...rec(c, 'easterndate'),
+      ] : []),
+    ] },
     { id: 'post', name: 'the hill watch-post', at: [[2, 1]], lines: () => [[null, 'A round stone watch-post with a brazier on top. Bain\'s men are on it.']] },
   ],
 };

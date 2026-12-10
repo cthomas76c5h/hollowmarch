@@ -14,6 +14,8 @@
 import { ROWS, CISTERN, READING } from './rules/avmap.js';
 import { picture } from './avel.js';
 import { note } from './progress.js';
+/** a line for the company's record, once (docs/HISTORY.md: the fragments) */
+const rec = (c, id) => [note(c.save, id)].filter(Boolean);
 
 const HM = window.HM;
 const T = 16;
@@ -102,6 +104,9 @@ export const ROOM = {
         [null, 'The two captains look at each other for a long moment. "The east road," says Tull. "Nobody comes up it tonight." Daune nods.'],
         [null, '(In the battle, the Ashen Hand\'s riders never come up the east road.)'],
       ] : [[null, '"Whatever is about to happen," says Daune, "is not our affair. That is also the charter."']]),
+      [null, 'Daune turns a Veyrian coin over: the princess. "My mother laundered at the summer palace, the year she came."'],
+      [null, '"One morning there was a princess, and no confinement. Veyr says a Star-child. My mother said a foundling."'],
+      ...rec(c, 'summerpalace'),
       ...(ysolde(c) && !c.found.avTull ? [ // Cassiel first: an old comrade from Saltmere, who otherwise keeps out of it
         ['ysolde', 'Brannoc Tull. You were on the middle pier at Saltmere, with a broken arm, holding a pike in the other one.'],
         [null, 'Tull puts his cards down. "Marr." A long pause. "My lads will stand with the College tonight. Charter be damned."'],
@@ -119,8 +124,16 @@ export const ROOM = {
     ] : [[null, '"It burned," says Wenna. "Well. I remember it. I\'ll write it again. I\'m good at that, now."']] },
     { id: 'clerk', name: 'a student', npc: true, at: [8, 4], draw: person('duelist', ROYAL), lines: (c) => (done(c) ? [
       [null, `A student with soot to the elbows. "${(av(c).carried || []).length} of the five. ${(av(c).carried || []).length >= 4 ? 'That\'s more than the College had before.' : 'We\'ll argue about the rest from memory. We\'re good at that.'}"`],
+      [null, 'She is copying an imperial edict for her examination, and has stopped where everyone stops.'],
+      [null, '"At the Star the province shall be asked, and those who are to answer shall be..." Cut out, in every copy.'],
+      [null, '"My examiner says copy the hole too."'],
+      ...rec(c, 'edict'),
     ] : [
       [null, 'A student, very young, in Veyrian boots and an Avarran scarf. "Everyone here is from somewhere else. That was the point of Avel."'],
+      [null, 'She is copying an imperial edict for her examination, and has stopped where everyone stops.'],
+      [null, '"At the Star the province shall be asked, and those who are to answer shall be..." Cut out, in every copy.'],
+      [null, '"My examiner says copy the hole too."'],
+      ...rec(c, 'edict'),
     ]) },
   ],
   things: [

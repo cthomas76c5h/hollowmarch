@@ -1802,3 +1802,44 @@ The note: build the world round one historical contradiction; history is vertica
 **Audit result:** two revelations meet the rule (the forty-seventh village; Avel's burning). Aldren's death is thin; Edric is one clue short; the founding and the Guard's oath have none yet. HISTORY.md proposes the missing fragments, one per region.
 
 **For the director:** the answerer's nature. The rules say the writer must know; DIRECTION (2026-12-09) keeps it open. HISTORY.md fits either answer and recommends deciding it privately as "one mechanism, not two".
+
+## The founding approved; clues and the Square (2026-12-10, the director)
+
+**Approved:** the founding contradiction as canon ("The first king of Avarre was answered, and he chose who would be asked": keep that sentence); the Well-Cities and the Night of the Answer; the fabricated border war; the answerer's *mechanism* (decided), with its nature left open (consciousness, origin, understanding, correctness: unresolved). Cassiel and Avel keep their regional identities.
+
+**Directions:**
+- Moral complexity: the western marshal is not a villain, the eastern marshal agreed and was paid, and both kingdoms' identities rest on a war that never happened. The best historical crimes once looked like reasonable solutions.
+- The recurring sin: everyone asks (Well-Cities); rulers choose who may answer (the founding); the inconvenient are removed (the kingdom); one question remains (Morvane); what gives anyone the right to decide who is heard? (Wren). Wren need not be a chosen one to matter.
+- Clues tell ordinary stories first: a reason to survive, a present use, and meaning only in combination.
+- Garran's discovery is personal: the oath he thinks he broke was corrupted long before him. A promotion that changes who he is, not just his numbers: **Keeper of the First Oath**.
+- Seraphine: the five accounts are not all exclusive. The company needs no history to free her; Act II knowledge changes *how*.
+- No exposition dump. Three depths: personal (short campaign), political (everything explored), civilisational (records compared, signs followed). Each satisfying alone.
+- New acceptance criterion: **historical knowledge stays coherent in any discovery order.** Nobody refers to evidence not yet found, and connections can be recognised later.
+
+**Built (Claude):** see [HISTORY.md](HISTORY.md) "Fragments in the world" and "The three-clue audit". Each clue is a record (progress.js RECORD) and lines check the record, so no one names unseen evidence:
+- **Founding:** the Hollowwood stone that faces the wood, where the Folk "ask leave" (`facing`); Cassiel's centuries-old debt "the eastern pay" and, with Merrin, its date (`easternpay`, `easterndate`); Avel's edict with a hole at "those who are to answer" (`edict`); the capital's relief of the Rebellion of the East, a handshake (`relief`).
+- **The Guard:** Pell's "you never face what you're keeping" (`backtodoor`); the key on Thale's chain (`chainkey`); the memorial's WHO GOES DOWN? (`firstoath`, read by Garran).
+- **Edric:** two gold knots one season apart (`goldknots`). **Aldren:** already met (Thale, the two proclamations, the Keeper's fever-page).
+- **Seraphine:** two silver knots (`silverknots`); HEIR OF THE STAR on Veyr's coin; Daune's mother and "no confinement" (`summerpalace`); Thale's pass for the queen's woman (`queenswoman`); the Regent's bill (`regentsbill`).
+- **Garran:** with the memorial and one other Guard clue, a camp talk ("...You. That part I chose."). A paladin Garran becomes a **Keeper** that night; an unpromoted one can choose keeper or paladin when ranked. Keeper: a new tier-2 class (lance and sword, mov 7, def 10) whose feat is that *allies beside him take 2 less damage*.
+- **The Square** (square.js, rules/sqmap.js; Act III's first chapter, from the capital hub after the Throne): free Seraphine from her chains in the palace gateway and get her out by the south street before turn 12. The Hollow Folk's forest way opens the water-road under the well-head as a nearer exit; Ysolde brings Pell and the Saltmere veterans; the first challenge lets Garran talk over the Palace Guard's captain; two founding fragments let Wren turn the crowd, so the watch never comes; three Avel accounts let Merrin talk over the Warden of the Square. Nothing learned: a plain rescue. Afterwards Seraphine does not simply join: "I'll walk with you, sister. Not for you."
+- Engine: `scenario.prisoners` (bound units placed at the start), `scenario.seizeBy` (only named units can take the way out), `CLASSES.keeper` and `wardOf`, `BRANCH` (an alternative promotion). Tests: test/square.test.mjs (6).
+
+## Remember: the director's note on personal stories (2026-12-10)
+
+The note, from Lucatiel of Mirrah (Dark Souls II): a personal, intimate story has to carry the mythology's weight. Hollowmarch's two scales should mirror each other: the kingdom erases a village, a survivor remembers its names; the Guard abandons its oath, Garran asks what his service meant; the Throne decides whose voices matter, Wren gives unwanted people a place. **The kingdom decides who is worth remembering. The company remembers them anyway.**
+
+**A fifth pillar: Remember.** Fight like Fire Emblem; explore like Zelda; discover like Dark Souls; return like Final Fantasy; *remember like Hollowmarch*: carry forward the people, places and promises the world would otherwise forget.
+
+**Proposed scope (a character-continuity pass, alongside the clues; Act III not interrupted, the campaign not rewritten):**
+- a short private history per major companion (public identity, private desire, fear, contradiction, attachment, breaking point, resolution);
+- three to five recurring camp interactions each (the cook everyone complains about, the evening game, the first watch, the song with more verses, the empty place at the fire);
+- one personal artifact each, whose description changes with the acts while its numbers don't (the director's example: Garran's old shield, colours scraped away);
+- relationships that change with shared experience, progressing by what has happened rather than by region order;
+- discoveries that land on individuals (Garran and the oath is the first);
+- personal resolutions independent of the plot, and bittersweet outcomes alongside victory;
+- an epilogue that remembers the actual journey.
+
+Garran is the model, not a new Lucatiel: Knight, Disgraced Man, Witness, Protector. His story can end in liberation, not tragedy: *who am I without the thing that has defined my life?* Merrin, Garran and Wren directions in the note are possibilities, not canon.
+
+**Status:** recorded; not built yet. Next after the Square's balance and the order sweeps.
