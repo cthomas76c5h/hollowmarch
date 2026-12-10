@@ -21,6 +21,8 @@ const T = 16;
 // the field's own ground, walked: woods, the brook and the houses are walls; the road east is the way out
 const GRID = FIELD.map((r, y) => [...r].map((c, x) => (x === 19 && y === 5 ? 'g' : c === 'f' ? '#' : c === 'v' ? 'C' : c === 'T' ? 'P' : c === 'F' ? 'L' : c === '-' || c === '=' || c === 's' ? '.' : c)).join(''));
 
+const MOTLEY = { r: 'A', R: 'Y', s: 'k' }; // the pedlar's coat, as at the gate at home (lockhouse.js)
+const BUCKLE = 6, UMBRELLA = 30;
 /** a person of the Hollow Folk (the militia's cut, recoloured: the same people as the court's) */
 function folk(cls, map) {
   return (c, X, Y, now, n) => {
@@ -71,14 +73,57 @@ export const ROOM = {
       ...(outridersGone(c.save) ? [] : [['rook', 'Their riders are camped on the forest road, west of here. If they\'re still there at dawn, they\'ll come up the east road behind the fire.']]),
       ['rook', 'And some of them will come round through the old wood, to the brook-head behind the long-house. I\'ll lay them false trails tonight. It won\'t stop them. It\'ll make them late.'],
     ], after: (c) => { c.found.hwRook = 1; } },
+    // docs/PROSE_DRAFTS.md II: a sister, a pot, and the question the region tests. The silver knots stay unexplained
     { id: 'eldest', name: 'the eldest', npc: true, at: [1, 4], draw: folk('mender', GREY), lines: (c) => (done(c) ? [
       [null, `"${hw(c).counted === 'saved' ? 'The count came out with you, and so we are still a village' : 'The count burned. We will start it again from what we remember, and it will be wrong, and it will be ours'}," says the eldest.`],
+      ...(c.found.hwPot ? [[null, 'Her sister came over the brook with everyone else. She is carrying a pot. Neither of them mentions it.']] : []),
+    ] : c.found.hwPot ? [
+      [null, 'The eldest is still looking for her pot. She has looked in her own house twice, to be fair to her sister.'],
     ] : [
-      [null, 'The eldest sits on the long-house step with a cord of knots across her knees.'],
-      [null, '"The census of the year 297 left us off. We asked it to. The crown agreed to forget us, and took a measure of iron every year for the forgetting."'],
-      ['wren', 'And you still pay?'],
-      [null, '"The crown stopped asking when the king died. We kept on counting. A village is the people who count it, not the people who tax it."'],
-    ]) },
+      [null, 'The eldest sits on the long-house step with a cord of knots across her knees, eating an apple off a small knife.'],
+      ['wren', 'What are all the cords?'],
+      [null, '"People."'],
+      ['wren', 'Dead people?'],
+      [null, '"Some." She lifts one cord. "This is my sister. Across the brook. We haven\'t spoken in nine years."'],
+      [null, '"She borrowed a pot, and says she gave it back."'],
+      [null, 'Another cord. "Her husband. A pleasant man. Terrible judgement in women."'],
+      [null, 'Wren laughs before she can help it. The eldest looks pleased.'],
+      [null, '"You thought I would tell you something important. My sister has my pot. I consider that important."'],
+      ['wren', "The crown says there are forty-six villages in the march. You're not on the rolls."],
+      [null, '"The census of 297 left us off. We asked it to. The crown forgot us, and took a measure of iron a year for it."'],
+      ['wren', "Doesn't that bother you?"],
+      [null, '"If a man you\'ve never met writes your name in a book, child, are you more yourself than you were yesterday?"'],
+      ['wren', 'No.'],
+      [null, '"And if he rubs it out?"'],
+      [null, 'Wren looks at the cords for a while.'],
+      [null, '"Come along," says the eldest. "You can help me look for that pot."'],
+    ]), after: (c) => { c.found.hwPot = 1; } },
+    // the fifteen scenes 3: the pedlar from Hollowmarch's gate (lockhouse.js PEDLAR), further from home than seems likely
+    { id: 'pedlar', name: 'a pedlar', npc: true, at: [8, 7], draw: folk('reaver', MOTLEY), when: (c) => !done(c), lines: (c) => [
+      [null, 'Under the big oak, on an upturned basket, a pedlar in a patched coat.'],
+      ...((c.found.leads || {}).lock || c.found.lockIn ? [[null, 'It is the pedlar from the gate at home. He does not seem to feel this needs explaining.']] : []),
+      [null, '"I sell things people have lost."'],
+      ['wren', 'Where do you find them?'],
+      [null, '"Mostly where people lose them."'],
+      ...(c.found.hwBuckle ? [] : [
+        ['wren', 'Is that my buckle?'],
+        [null, `"${BUCKLE} coin."`],
+        ['wren', "It's mine!"],
+        [null, '"Then you know its quality."'],
+      ]),
+      ...(c.found.umbrella ? [] : [
+        [null, `Beside the buckle, a furled umbrella of waxed silk. "${UMBRELLA} coin. Hardly used."`],
+        ['rook', "Don't buy the umbrella."],
+        ['wren', 'Why?'],
+        ['rook', 'It remembers the rain.'],
+      ]),
+      [null, `(The company has ${c.save.coin || 0} coin.)`],
+    ], after: (c, I) => {
+      const coin = c.save.coin || 0, items = [];
+      if (!c.found.hwBuckle && coin >= BUCKLE) items.push([`buy back the buckle (${BUCKLE} coin)`, () => { c.save.coin -= BUCKLE; c.found.hwBuckle = 1; I.say([[null, 'Wren buys her own buckle. The pedlar wishes her joy of it.']]); }]);
+      if (!c.found.umbrella && coin >= UMBRELLA) items.push([`buy the umbrella (${UMBRELLA} coin)`, () => { c.save.coin -= UMBRELLA; c.found.umbrella = 1; c.save.packs = c.save.packs || []; c.save.packs.push({ id: 'umbrella', uses: 1 }); I.say([[null, 'Wren buys the umbrella. Rook says nothing, very loudly.'], [null, '(In the packs: the Umbrella.)']]); }]);
+      if (I && items.length) I.menu = { i: 0, items: [...items, ['not today', () => {}]] };
+    } },
     { id: 'ditch', name: 'the ditch-keeper', npc: true, at: [9, 5], flip: true, draw: folk('warden', MOSS), when: (c) => !done(c), lines: () => [
       [null, 'An old man with a spade sits by the road where it goes into the trees.'],
       [null, '"After the last burning, my grandfather dug a ditch the length of the wood\'s edge, from the brook-head round. It\'s silted now. There is a sluice where the road goes in."'],

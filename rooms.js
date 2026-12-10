@@ -71,6 +71,16 @@ function drawLamplighter(c, X, Y, now, n) {
   p.draw(c, X - 4, Y - 13);
 }
 
+/** the garden's keeper: the lamplighter's make, with a trowel instead of a pole */
+function drawGardener(c, X, Y, now, n) {
+  const p = new HM.Pix(24, 30);
+  p.stamp(LAMPLIGHTER, 4, 10, { flip: n.flip });
+  p.set(18, 19, 'x'); p.set(18, 20, 'x'); p.set(18, 21, 'v');
+  c.fillStyle = 'rgba(31,28,42,0.4)'; c.fillRect(X + 3, Y + 13, 11, 2);
+  p.draw(c, X - 4, Y - 13);
+}
+const hasDaywheel = (c) => ((c.save && c.save.packs) || []).some((i) => i.id === 'daywheel');
+
 // ---------------------------------------------------------------- painting helpers
 function flags(p, X, Y, w, h, gold = true) { // gold-seamed flagstones
   for (let py = Y; py < Y + h; py++) for (let px = X; px < X + w; px++) {
@@ -292,7 +302,7 @@ const CITY = {
   startAt: (c) => (c.before && c.before.length ? [25, 9] : [13, 18]), // back up the stair from the wick-room: in the lamp-house
   solid: '#HWwbLDoXc', exits: 'g',
   paint: paintCity, anim: animCity, over: overCity,
-  setup(I, c) { if (c.found.lit) I.grid[9][24] = 'd'; flow(I, c.found.flow || 0); },
+  setup(I, c) { if (c.found.lit) I.grid[9][24] = 'd'; if (!c.found.garden) I.grid[16][16] = 'X'; flow(I, c.found.flow || 0); },
   onEnter: (c) => {
     c.found.cityIn = 1;
     if (c.found.lamp && c.save && !(c.save.got || {}).lantern) { c.save.got = c.save.got || {}; c.save.got.lantern = 1; stow(c.save, 'lantern'); } // a march that took the lantern before it was a thing to carry
@@ -324,6 +334,31 @@ const CITY = {
         ];
       },
       after: (c) => { c.found.lampq = 1; } },
+    // the fifteen scenes 12: nothing to do with the main story. The part it needs is in the lock-house (lockhouse.js)
+    { id: 'gardener', name: 'the gardener', npc: true, at: [15, 17], draw: drawGardener, lines: (c) => {
+      const t = c.w.has('tamsin') ? 'tamsin' : 'garran';
+      if (c.found.garden) return [[null, 'The gardener stands by its open gate. It has hung a sign on it: OPEN. It looks pleased, as far as bronze can.']];
+      if (hasDaywheel(c)) return [
+        [null, 'Wren holds up the little seven-faced wheel. The gardener looks at it for a long moment.'],
+        [null, 'It opens a hatch in its own chest, takes out a wheel worn smooth on one face, and fits the new one in.'],
+        [null, 'Something clicks. "Wednesday," it says, with enormous relief, and unlocks the gate.'],
+      ];
+      return [
+        [null, 'A servant of bronze and stone stands at a gate in a garden wall, holding a trowel.'],
+        [null, '"Visitors," it says, in a voice like a door. "Three hundred and four years overdue."'],
+        [t, "You're still working?"],
+        [null, '"The garden is closed on Tuesdays."'],
+        ['wren', 'What day is it?'],
+        [null, '"Tuesday."'],
+        [t, 'For three hundred and four years?'],
+        [null, '"There has been a scheduling difficulty."'],
+        [null, 'Behind a little window in its chest, a wheel of seven faces is stuck on one. That face is worn quite smooth.'],
+      ];
+    }, after: (c, I) => {
+      if (c.found.garden || !hasDaywheel(c)) return;
+      c.found.garden = 1; c.save.packs = c.save.packs.filter((i) => i.id !== 'daywheel');
+      if (I) { I.grid[16][16] = 'd'; if (I.repaint) I.repaint(); }
+    } },
   ],
   things: [
     { id: 'well', name: 'the well', at: [[13, 9], [14, 9], [13, 10], [14, 10]], lines: (c) => (c.found.echo ? [
@@ -427,6 +462,20 @@ const CITY = {
       ['garran', "Keepers. Like the lamplighter, but not given a job in a long while. They'll not thank us for waking them."],
       c.w.has('tamsin') ? ['tamsin', 'Those are the city\'s wicks. Light them and I think the keepers stand aside. Break the keepers and the lamps light anyway, in time.'] : ['ansel', 'There are lamps down there, unlit. I think that is what they are keeping.'],
     ]), after: (c, I) => { const items = c.descent ? c.descent() : !c.found.wick && c.guardian ? [['go down to the wick-room', () => c.guardian()], ['not yet', () => {}]] : null; if (items) I.menu = { i: 1, items }; } },
+    // inside the garden, once the gardener knows what day it is
+    { id: 'beds', name: 'a flower bed', at: [[17, 18], [18, 18]], when: (c) => !!c.found.garden, lines: (c) => [
+      [null, 'Beds of small blue flowers that close when you look straight at them, and open again when you look away.'],
+      c.w.has('maud') ? ['maud', "Mother would want a cutting. Mother would also want to know what they're for."] : null,
+    ] },
+    { id: 'sundial', name: 'a sundial', at: [[19, 16]], when: (c) => !!c.found.garden, lines: () => [
+      [null, 'A sundial, a long way under the mountain, telling the time correctly. Nobody can work out how.'],
+    ] },
+    { id: 'shed', name: 'a potting shelf', at: [[19, 17]], when: (c) => !!c.found.garden, lines: (c) => (c.found.gardenGift ? [
+      [null, 'Seed-jars, labelled in a hand nobody can read. One is labelled, newly, in chalk: WEDNESDAY.'],
+    ] : [
+      [null, 'A potting shelf. Among the seed-jars is a stoppered flask, and a tag tied to it in chalk: FOR VISITORS.'],
+      [null, `Received: ${nameOf('elixir')}. (In the packs.)`],
+    ]), after: (c) => { if (!c.found.gardenGift) { c.found.gardenGift = 1; stow(c.save, 'elixir'); } } },
     { id: 'overlook', name: 'the overlook', at: [[1, 9], [1, 10]], lines: (c) => (c.found.overlook ? [
       [null, 'The overlook. The march lies open below, as far as the sea.'],
     ] : [
@@ -708,6 +757,31 @@ const honour = (c) => {
 // The road comes to Hollowmarch: whoever the company was kind to, and whoever it got to in time, is on the green the night
 // before the capital. Nobody gives a speech. The leaving is chosen at the gate, and "not yet" is always an answer.
 const lastNight = (c) => c.s === 3;
+// Garran's step, the last night (docs/PROSE_DRAFTS.md I): he answers her question badly, the way he mends things
+const CLASP = [
+  [null, "Garran is on his step for the last time, mending the clasp of Wren's pack. Badly. His fingers are too broad for it."],
+  ['wren', 'You could ask Maud.'],
+  ['garran', 'I could.'],
+  ['wren', "She'd have finished by now."],
+  ['garran', 'Almost certainly.'],
+  [null, 'Across the green somebody is leading a cow to the common. The cow has other plans.'],
+  ['wren', "Did you think we'd stay here for ever?"],
+  ['garran', 'I had hoped to.'],
+  ['wren', 'I thought you missed it. Being a knight.'],
+  ['garran', 'The horses. Some of the men. A cook at Saltmere who made a very good onion pie.'],
+  ['garran', "The things I miss aren't the things I'd go back for."],
+  [null, 'Wren watches the cow win its argument.'],
+  ['wren', "Would you have stayed here, if it weren't for me?"],
+  [null, 'Garran stops working.'],
+  ['garran', "I don't know."],
+  ['garran', 'But I stayed after the first winter. And after you found you could climb onto the roof.'],
+  ['wren', 'The roof was perfectly safe.'],
+  ['garran', 'It was not.'],
+  ['wren', 'I never fell.'],
+  ['garran', 'You fell through the washing.'],
+  [null, 'He holds up the clasp. It is a little crooked. It works.'],
+  ['garran', "There. Say your goodbyes. I'll be at the gate."],
+];
 const GATHERED = [
   ['Ide Carrow', (c) => c.fate('b3') === 'spared'],
   ['Marta Quell', (c) => c.fate('b6') === 'sent'],
@@ -809,7 +883,7 @@ const HOLLOW = {
       ['wren', 'I know.'],
       [null, '"Then say so. That\'s all I want. That somebody says so."'],
     ] : [[null, '"He ploughs straighter than I do," says Ellin Fenwick. "Don\'t tell him."']]) },
-    { id: 'garran-home', name: 'Sir Garran Vale', npc: true, at: [4, 12], when: home('Sir Garran Vale'), draw: castAt('garran'), lines: (c) => (risen(c, 'Sir Garran Vale') ? [
+    { id: 'garran-home', name: 'Sir Garran Vale', npc: true, at: [4, 12], when: home('Sir Garran Vale'), draw: castAt('garran'), lines: (c) => (lastNight(c) ? CLASP : risen(c, 'Sir Garran Vale') ? [
       [null, 'Garran is on his step, facing the road. His new plume lies on the step beside him. Eleven people have told him it is very fine.'],
       ['garran', "It's for the far end of a field, so they know where to come. It isn't for here."],
     ] : c.s === 1 ? [
@@ -817,10 +891,7 @@ const HOLLOW = {
       ['garran', "You did well at the fords. Don't let them tell you so too often. It goes to the knees."],
     ] : c.s === 2 ? [
       ['garran', 'Twelve years I sat on this step waiting for the road to come for you. It came. I find I don\'t miss the waiting.'],
-    ] : [
-      [null, 'Garran is on his step for the last time, with nothing in his hands at all.'],
-      ['garran', "Say your goodbyes. Take your time over it. I'll be at the gate."],
-    ]) },
+    ] : CLASP) },
     { id: 'ansel-home', name: 'Brother Ansel', npc: true, at: [11, 5], when: home('Brother Ansel'), draw: castAt('ansel'), lines: (c) => (lastNight(c) ? [
       [null, "Brother Ansel has broken Lord Aubric's seal on the hall doors. Nobody stopped him. The trestle tables are out on the green for the first time in eleven years."],
       ['ansel', 'The seal was keeping the hall for an heir. I have decided, on its behalf, that the heir is whoever is hungry.'],

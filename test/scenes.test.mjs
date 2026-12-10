@@ -1,0 +1,136 @@
+// The people of Hollowmarch (DIRECTION.md, "Prose first"; docs/PROSE_DRAFTS.md): the director's five prose passages and
+// fifteen scenes, adapted. Each plays where it was put, fits one page a line, and Wren never calls Garran "father"
+// before the spring (endings.js, protected).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { CHAPTERS } from '../rules/campaign.js';
+globalThis.window = globalThis.window || {};
+window.HM = window.HM || { units: {}, tiles: {} };
+window.HM.Pix = window.HM.Pix || class {};
+window.HM.check = window.HM.check || ((n, rows) => rows);
+const CO = await import('../company.js');
+const { ROOMS } = await import('../rooms.js');
+const HF = await import('../hollowfolk.js');
+const LH = await import('../lockhouse.js');
+const EX = await import('../exile.js');
+const SH = await import('../shaft.js');
+const CL = await import('../cityleft.js');
+const EN = await import('../endings.js');
+const { placeLines } = await import('../march.js');
+
+const fits = (lines) => lines.filter(Boolean).forEach(([, l]) => assert.ok(typeof l === 'string' && l.length <= 115, l));
+const noFather = (lines) => lines.filter(Boolean).forEach(([who, l]) => assert.ok(who !== 'wren' || !/father/i.test(l), l));
+const check = (lines) => { assert.ok(lines.length); fits(lines); noFather(lines); return lines; };
+const camp = (o = {}) => ({ flags: { smoke: 1, greywater: 1 }, roster: {}, found: {}, record: {}, joined: {}, talks: {}, bands: {}, ...o });
+const LAST = { firsts: [], closeCalls: [], healedLow: [], fell: [], razed: 0, won: true };
+const talk = (sv, id) => CO.available({ chron: { firsts: {}, healedLow: {}, fell: {}, streak: 0, battles: 1, last: LAST }, ...sv }).find((t) => t.id === id);
+const room = (sv, w) => ({ save: sv, found: sv.found, flags: sv.flags, w: new Set(w), s: 0, fate: () => null });
+
+test('the road: riding, the stew and the bread are heard at camp, once the company is on the road', () => {
+  for (const id of ['ride', 'corlis-stew', 'bread']) check(talk(camp(), id).lines);
+  assert.ok(!talk(camp({ flags: {} }), 'bread'), 'not before the fords');
+  assert.ok(!talk(camp({ flags: { smoke: 1 } }), 'corlis-stew'), 'no Corlis before Greywater');
+  const bread = talk(camp(), 'bread').lines;
+  assert.ok(bread.some(([w, l]) => w === 'garran' && l === 'Pass the bread.'));
+});
+
+test('the sisters: after the square, with cheese, and a laugh only if Garran is there to snore', () => {
+  assert.ok(!talk(camp(), 'sisters'));
+  const t = check(talk(camp({ flags: { smoke: 1, greywater: 1, crownfall: 1, square: 1 } }), 'sisters').lines);
+  assert.ok(t.some(([, l]) => /cheese/.test(l)) && t.some(([, l]) => /ugly laugh/.test(l)));
+  const gone = camp({ flags: { smoke: 1, greywater: 1, crownfall: 1, square: 1 }, roster: { 'Princess Seraphine': { fallen: 1 } } });
+  assert.ok(!talk(gone, 'sisters'), 'not if she is gone');
+});
+
+test('Ysolde and Corlis: unresolved, and much later, a watch taken', () => {
+  const sv = camp({ flags: { smoke: 1, greywater: 1, crownfall: 1 }, joined: { 'Dame Ysolde Marr': 1 } });
+  check(talk(sv, 'ysolde-corlis').lines);
+  assert.ok(!talk(sv, 'ysolde-watch'));
+  sv.talks['ysolde-corlis'] = 1; sv.flags.exile = 1;
+  const w = check(talk(sv, 'ysolde-watch').lines);
+  assert.ok(!w.some(([, l]) => /Garrow|sorry/i.test(l)), 'nobody apologises');
+  check(talk(camp({ joined: { Rook: 1 } }), 'rook-stone').lines);
+});
+
+test('the umbrella drips only for whoever bought it, after the square', () => {
+  assert.ok(!talk(camp({ flags: { square: 1 } }), 'umbrella'));
+  check(talk(camp({ flags: { square: 1 }, found: { umbrella: 1 }, joined: { Rook: 1 } }), 'umbrella').lines);
+});
+
+test("Garran's step on the last night: the clasp, mended badly", () => {
+  const n = ROOMS.hollowmarch.npcs.find((x) => x.id === 'garran-home');
+  const sv = camp({ flags: { smoke: 1, greywater: 1, crownfall: 1 } });
+  const lines = check(n.lines({ ...room(sv, ['wren', 'garran']), s: 3 }));
+  assert.ok(lines.some(([, l]) => l === 'You fell through the washing.'));
+});
+
+test('the garden is shut on Tuesdays until someone brings the lock-house wheel', () => {
+  const g = ROOMS.city.npcs.find((x) => x.id === 'gardener');
+  const sv = camp({ packs: [] }), c = room(sv, ['wren', 'garran', 'tamsin']);
+  assert.ok(check(g.lines(c)).some(([, l]) => l === '"Tuesday."'));
+  g.after(c, null); assert.ok(!sv.found.garden, 'no wheel, no garden');
+  const niche = LH.ROOM.things.find((t) => t.id === 'niche');
+  check(niche.lines(c)); niche.after(c);
+  assert.ok(sv.packs.some((i) => i.id === 'daywheel'));
+  assert.ok(g.lines(c).some(([, l]) => /Wednesday/.test(l)));
+  const grid = Array.from({ length: 20 }, () => Array(28).fill('.'));
+  g.after(c, { grid }); assert.ok(sv.found.garden && grid[16][16] === 'd' && !sv.packs.some((i) => i.id === 'daywheel'));
+  const shed = ROOMS.city.things.find((t) => t.id === 'shed');
+  check(shed.lines(c)); shed.after(c); shed.after(c);
+  assert.equal(sv.packs.filter((i) => i.id === 'elixir').length, 1, 'the gift is given once');
+});
+
+test("Tamsin's wheel needs Tamsin and Garran both", () => {
+  const ch = LH.ROOM.things.find((t) => t.id === 'channel');
+  const sv = camp();
+  assert.equal(ch.lines(room(sv, ['wren', 'garran'])).length, 1);
+  check(ch.lines(room(sv, ['wren', 'garran', 'tamsin'])));
+});
+
+test('the forty-seventh village: the pot, the book, and the pedlar; the silver knots stay unexplained', () => {
+  const sv = camp({ flags: {}, coin: 40 }), c = room(sv, ['wren', 'garran']);
+  const eldest = HF.ROOM.npcs.find((n) => n.id === 'eldest');
+  const lines = check(eldest.lines(c));
+  assert.ok(lines.some(([, l]) => /pot/.test(l)) && !lines.some(([, l]) => /silver|seventeen/i.test(l)));
+  eldest.after(c); sv.flags.hollowwood = 1; sv.found.hw = { counted: 'saved' };
+  assert.ok(eldest.lines(c).some(([, l]) => /carrying a pot/.test(l)));
+  delete sv.flags.hollowwood;
+  const p = HF.ROOM.npcs.find((n) => n.id === 'pedlar');
+  check(p.lines(c));
+  const I = { say() {} }; p.after(c, I);
+  I.menu.items.find(([t]) => /umbrella/.test(t))[1]();
+  assert.ok(sv.found.umbrella && sv.coin === 10 && sv.packs.some((i) => i.id === 'umbrella'));
+});
+
+test('Thale and Garran: the evening, poor wine, only if Garran came', () => {
+  const sv = camp();
+  assert.deepEqual(EX.evening({ save: sv, w: new Set(['wren']) }), []);
+  const ev = check(EX.evening({ save: sv, w: new Set(['wren', 'garran', 'corlis']) }));
+  assert.ok(ev.some(([, l]) => /Corlis has said/.test(l)) && !ev.some(([, l]) => /Edric/.test(l)), 'Edric is the cellars\' to find');
+});
+
+test('the march: Maud and the blankets, the Veyrian priest, the girl and her Thursdays', () => {
+  const two = camp();
+  check(placeLines('hollowmarch', two).lines.filter(([w]) => w === 'maud' || w === 'wren'));
+  assert.ok(placeLines('hollowmarch', two).lines.some(([, l]) => /blankets/.test(l)));
+  assert.ok(placeLines('shrine-hill', two).lines.some(([w]) => w === 'the priest'));
+  assert.ok(!placeLines('shrine-hill', camp({ flags: {} })).lines.some(([w]) => w === 'the priest'));
+  assert.ok(placeLines('hamlet-east', two).lines.some(([, l]) => /Thursdays/.test(l)));
+  const sv = { flags: { ending: 'queen' }, found: { thursdays: 1 }, joined: {}, roster: {} };
+  assert.ok(EN.springIntro(sv).some(([, l]) => /Thursdays/.test(l)));
+  assert.ok(!EN.springIntro({ ...sv, flags: { ending: 'sister' } }).some(([, l]) => /Thursdays/.test(l)));
+});
+
+test('the sixth bowl, and Maud says leave it', () => {
+  const laid = CL.ROOM.things.find((t) => t.id === 'laid');
+  assert.ok(check(laid.lines(room(camp(), ['wren', 'maud']))).some(([, l]) => l === 'Leave it.'));
+});
+
+test("Morvane's argument at the floor of the shaft: he wins a part of it; the snares answer; no 'father'", () => {
+  const ch = CHAPTERS.find((c) => c.id === 'shaft');
+  const d = SH.dress(ch, { flags: { hollowway: 1, harbour: 1 }, found: {}, joined: {}, roster: {}, bands: {}, leverage: {}, record: {}, packs: [] });
+  check(d.intro);
+  const i = d.intro.findIndex(([, l]) => /check my snares/.test(l));
+  assert.ok(i > 0 && /starts across the floor/.test(d.intro[d.intro.length - 1][1]), 'the light moves last');
+  assert.ok(d.intro.some(([, l]) => l === 'What happens to them now?'));
+});

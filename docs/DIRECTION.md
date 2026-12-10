@@ -2274,3 +2274,38 @@ These are not new arcs. They make the existing people feel alive.
 **Don't make every scene profound.** The ending deserves "an entire adventure's worth of ordinary, imperfect, lovable people behind it."
 
 **Boundaries:** this is not the rejected Remember / character-continuity pass, and not new arcs. It edits the existing lines and adds small ordinary moments within the gameplay priorities above.
+
+## Prose first (director, Dec 10)
+
+Draft the most important scenes first as novel prose, then adapt them to short in-game dialogue. The prose is where we learn what a character thinks, withholds and sees in the other; the game keeps the result. The style: intimate, contemplative, sometimes funny, conscious of time passing. The world should feel old and its people alive.
+
+- **Narrator and characters are different voices.** The narrator may be contemplative. Characters speak by education, temperament, trade and circumstance. "The world can be profound without everyone inhabiting it being profound."
+- **Qualities to aim for:** subtext (Garran's love through actions); historical weight (Thale's ordinary refusals); emotional ambiguity (Seraphine loves the people who deceived her); whimsy (the Hollow Folk's pot); moral complexity (Morvane's real problems); material storytelling (clasp, wine, pot, blanket); silence (questions left unanswered because nobody knows).
+- **Literary identity:** the people of the past were as human as we are. The question is not whether Wren can rule better than the kings, but "whether she can remain an ordinary human being when the entire world insists that she become something more."
+- The director's five example passages are in docs/PROSE_DRAFTS.md. They are **exploratory, not canon**, and a canon check heads the file. Hard rule from it: Wren never calls Garran "father" before the spring.
+
+### The five passages and the fifteen scenes, adapted (Dec 10)
+
+All twenty were adapted to game lines of one page each (≤115 characters). Each follows the canon check in docs/PROSE_DRAFTS.md. test/scenes.test.mjs plays each one in its state and enforces the page limit. It also enforces that Wren never says "father" before the spring.
+
+| Scene | Where | When |
+|---|---|---|
+| I. The clasp | Garran's step (rooms.js `CLASP`) | the last night of Act I, replacing "nothing in his hands" |
+| II. The eldest's pot | the forty-seventh village, the eldest (hollowfolk.js) | before the fire; after it, her sister arrives with a pot. The silver knots stay unexplained |
+| III + 10. Poor wine, 32 silver | `evening()` in exile.js | after the meeting, only if Garran came. The king is unnamed: Edric is for the cellars to find |
+| IV + 9. The sisters, the cheese | camp talk `sisters` (company.js) | straight after the Square. She has slept "in the field", so she is still Veyr's veteran |
+| V + 14. Morvane's argument, the snares | the shaft intro (rules/campaign.js; shaft.js adds the snares last) | before the battle. Wren says "Garran made me check my snares" |
+| 1. Riding | camp `ride` | Act I, after the fords |
+| 2. Corlis's stew | camp `corlis-stew` | after Greywater. Tobin's `stew` already existed |
+| 3. Lost things, the umbrella | the pedlar from home's gate, in the forty-seventh village | buckle 6 coin, umbrella 30. After the Square, the umbrella drips at camp, never explained |
+| 4. The thousand-year wheel | the lock-house's uphill channel (lockhouse.js `channel`) | Tamsin and Garran both. "Eight hundred" became a thousand, the well-city age |
+| 5. Ysolde and Corlis | recruits.js `ysolde-corlis`, then `ysolde-watch` | Hew Garrow's band was paid to relieve the Saltmere bridge and never came. Several chapters later, the watch. No apology |
+| 6. Wren's mistake, blankets | Hollowmarch after Greywater (march.js), after the Pasks' barn | needs Maud |
+| 7. Rook's stone | recruits.js `rook-stone` | THE KING'S FOREST stone on the forest road |
+| 8. The Veyrian priest | the hill shrine (march.js) | from the fords on, with Ansel |
+| 11. The sixth bowl | the city that left, the laid table (cityleft.js) | replaces Garran's explaining line; needs Maud |
+| 12. The garden | the city with no name, the gardener at the south garden gate (rooms.js) | shut on Tuesdays; the Seven-Faced Wheel from the lock-house niche opens it ("Wednesday"). Inside: flowers, a sundial, an elixir |
+| 13. Thursdays | Wennick after Greywater (march.js; game.js sets `found.thursdays`) | the Queen's spring brings a letter from Wennick about Thursdays |
+| 15. Pass the bread | camp `bread` | Act I, from the fords. The spring line is untouched and recalls nothing |
+
+**Sims (5 campaigns):** no errors. Bots reached the clasp, the cheese, the snares, the bread, the bowl, Thursdays, the Tuesday gardener and the wheel niche in 4 of 5 runs, and the wine, the pot and the umbrella in 2 of 5. Bots camp about 11 times a campaign, so the lowest-priority camp talks (riding, the stew, Ysolde and Corlis, Rook's stone) didn't come up; a player can camp every 20 steps. Aggressive seed 3 fails at the fords on the committed code too. It was not in the earlier sweeps.

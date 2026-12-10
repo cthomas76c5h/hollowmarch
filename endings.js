@@ -210,6 +210,7 @@ export function springIntro(save) {
     [null, 'Hollowmarch, the next spring. The wisteria is out.'],
     [null, SPRING_LINE[k] || ''],
     ...(k === 'realm' ? [[null, 'Old Abner Rusk says the steward told him how to answer. He says it to anyone who\'ll listen.']] : []),
+    ...(k === 'queen' && (save.found || {}).thursdays ? [[null, 'A letter from Wennick, in very large letters, about the outstanding matter of Thursdays.']] : []),
     [null, here(save, 'seraphine') ? SERA_SPRING[k] || '' : ''],
     [null, MORVANE_SPRING[k] || ''],
     [null, (save.flags || {}).hollowwood ? 'The mill is rebuilt. The forty-seventh village has been added to the census, at its own request.' : 'The mill is rebuilt.'],

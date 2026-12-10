@@ -144,6 +144,90 @@ const ROAD = [
     ['garran', 'You could rebuild it. We could leave you there on the way back.'],
     ['ansel', "A chapel is wherever there's someone to mend the gate, Garran. Hand me the nails."],
   ] },
+  // the company before it was a company (DIRECTION.md, the director's fifteen scenes): Garran funny without meaning it
+  { id: 'ride', pri: 2, when: (c) => c.s >= 1 && c.s < 3, lines: () => [
+    [null, "Camp, in a stubble field. Garran is teaching Wren to ride his horse. The horse has opinions."],
+    ['wren', 'You said riding was easy.'],
+    ['garran', 'It is.'],
+    ['wren', "I've fallen off twice."],
+    ['garran', 'Three times.'],
+    ['wren', "The first one doesn't count."],
+    ['garran', "I'm sure the horse agrees."],
+    ['wren', 'Did you ever fall off?'],
+    ['garran', 'Once. In front of the king.'],
+    ['wren', 'What happened?'],
+    ['garran', 'He fell off laughing.'],
+    ['wren', 'Really?'],
+    ['garran', 'No. Get back on.'],
+  ] },
+  { id: 'corlis-stew', pri: 2, when: (c) => c.s >= 2, lines: () => [
+    [null, 'Camp. Corlis has cooked. Everyone is looking at the pot.'],
+    ['maud', 'What is it?'],
+    ['corlis', 'Stew.'],
+    ['maud', 'I know what you call it.'],
+    ['ansel', 'We should be grateful.'],
+    ['maud', "You haven't tasted it."],
+    ['ansel', 'Gratitude comes before understanding.'],
+    ['corlis', 'Finally. A man of faith.'],
+    ['garran', 'Give me another bowl.'],
+    ['wren', 'You actually like it?'],
+    ['garran', "It's warm."],
+  ] },
+  // the morning the spring's last line answers (endings.js father): nothing here explains it, and nothing there recalls it
+  { id: 'bread', pri: 3, when: (c) => c.s >= 1, lines: () => [
+    [null, 'Camp, early. Garran is cutting the bread.'],
+    ['wren', 'Garran?'],
+    ['garran', 'Mm.'],
+    ['wren', 'Did you ever want children?'],
+    ['garran', 'Pass the bread.'],
+    ['wren', "That's not an answer."],
+    ['garran', "It's getting cold."],
+    [null, 'She passes him the bread.'],
+  ] },
+];
+
+// ---------------------------------------------------------------- Act III: the sisters, and a few small things
+const SERA = 'Princess Seraphine';
+const LATER = [
+  // her first night out of the square (docs/PROSE_DRAFTS.md IV, and the fifteen scenes 9): nothing about thrones
+  { id: 'sisters', pri: 9.5, after: true, when: (c) => !!c.flags.square && !c.gone.has(SERA), lines: (c) => [
+    [null, 'Camp. Seraphine has slept in the field before: in a war, in a pavilion, on a carpet. She looks at the blanket.'],
+    ['seraphine', 'It smells of smoke.'],
+    ['wren', 'Most things do.'],
+    ['seraphine', 'Where does one change?'],
+    [null, 'Wren points at some trees.'],
+    ['seraphine', '...Oh, excellent.'],
+    [null, 'Later, with the fire low and the others asleep, the sisters sit up.'],
+    ['seraphine', 'Did you have a governess?'],
+    ['wren', 'Garran.'],
+    ['seraphine', 'A music master?'],
+    ['wren', 'Garran.'],
+    ['seraphine', 'Dancing?'],
+    ['wren', 'Old Nan tried.'],
+    ['seraphine', 'I had seventeen banquets last winter. I was not allowed to eat at any of them.'],
+    [null, 'Wren holds out a piece of bread.'],
+    ['seraphine', 'Is that all you have?'],
+    ['wren', "There's cheese somewhere."],
+    ['seraphine', "I'd like some cheese."],
+    [null, 'They find the cheese.'],
+    ['seraphine', 'My mother sat with me when I was ill. She told dreadful stories. She forgot everybody\'s names.'],
+    ['seraphine', 'When I learned she wasn\'t my mother, I spent a year deciding whether those nights were lies.'],
+    ['wren', 'Were they?'],
+    ['seraphine', 'No. But then men who knew my ancestors\' names began telling me what my childhood meant.'],
+    [null, 'Wren thinks of Garran, and of everything he never told her.'],
+    ['wren', 'Do you hate them? The ones who raised you?'],
+    ['seraphine', "That's the inconvenient thing. I love them. I miss them. And I'm furious with them."],
+    ...(c.w.has('garran') ? [
+      ['seraphine', '...Is your knight always that loud when he sleeps?'],
+      ['wren', 'Usually worse. Twelve years of practice.'],
+      [null, 'Seraphine laughs: a sudden, ugly laugh. She covers her mouth at once. Wren decides she likes it.'],
+    ] : [[null, 'Neither of them says anything else. Wren puts more wood on the fire, and they watch it.']]),
+  ] },
+  // the pedlar's umbrella (hollowfolk.js): never explained
+  { id: 'umbrella', pri: 3, when: (c) => !!c.found.umbrella && !!c.flags.square, lines: (c) => [
+    [null, "Camp. It hasn't rained for nine days. The umbrella on Wren's pack is dripping."],
+    c.has('Rook') ? ['rook', 'Told you.'] : [null, 'Nobody mentions it.'],
+  ] },
 ];
 
 // ---------------------------------------------------------------- raised by what happened in battle
@@ -458,8 +542,9 @@ export function available(save, { onlyAfter = false } = {}) {
     beaten: Object.values(save.bands || {}).filter((b) => b && b.beaten).length,
     top: best > 1 && tops.length === 1 ? tops[0] : null,
     has: (n) => hasJoined(save, n) && !gone.has(n), // a recruit who has joined, and is at the fire
+    gone,
   };
-  const all = [...ROAD, ...BATTLE, ...ROADS, ...SIEGE_TALK, ...VALE_TALK, ...R_CAMP, ...OATH, ...personal(c), ...graves(save, gone)].map((t) => ({ ...t, lines: (cc) => t.lines(cc).filter(Boolean) }));
+  const all = [...ROAD, ...LATER, ...BATTLE, ...ROADS, ...SIEGE_TALK, ...VALE_TALK, ...R_CAMP, ...OATH, ...personal(c), ...graves(save, gone)].map((t) => ({ ...t, lines: (cc) => t.lines(cc).filter(Boolean) }));
   return all
     .filter((t) => !heard[t.id] && (!onlyAfter || t.after) && t.when(c))
     .filter((t) => !t.after || freshFrom(t, c)) // a battle's aftermath is only talked about until the next battle

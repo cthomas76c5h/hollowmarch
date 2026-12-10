@@ -156,7 +156,10 @@ export const ROOM = {
     ] },
     { id: 'laid', name: 'a house, the table laid', at: [[16, 5]], lines: (c) => [
       [null, 'Five bowls on the table, the bread gone hard as stone. The fire raked flat. They took all they could carry.'],
-      ...(c.w.has('garran') ? [['garran', 'They meant to come back to it. Or they meant whoever came to see they hadn\'t run.']] : []),
+      [null, 'And a sixth, at the end, by a chair pulled out a little, the way you leave one for somebody late.'],
+      // the fifteen scenes 11: no further explanation
+      ...(c.w.has('maud') ? [['maud', "There's another bowl."], ['wren', 'I see it.'], ['maud', 'Someone was coming home.'],
+        ['wren', 'Should we move the chair?'], ['maud', 'Leave it.']] : []),
     ] },
     { id: 'bench', name: 'a figure on a bench', at: [[32, 6]], lines: () => [
       [null, 'A stone figure on the bench outside, a man in a long coat. A mason\'s chisel lies in his lap.'],

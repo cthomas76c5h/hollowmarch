@@ -53,7 +53,7 @@ ROOMS.citythatleft = CITY_LEFT;
 ROOMS.beforethecrown = BEFORE_CROWN;
 ROOMS.starnight = COUNCIL;
 ROOMS.spring = SPRING;
-import { ROOM as EX_ROOM, BOUNTY, dress as exDress, outcome as exOutcome, meeting as exMeeting, letter as exLetter, clue } from './exile.js';
+import { ROOM as EX_ROOM, BOUNTY, dress as exDress, outcome as exOutcome, meeting as exMeeting, evening as exEvening, letter as exLetter, clue } from './exile.js';
 // Act II's fourth region: Thale's exile at the upper ferry, and the bounty men on the bank road
 ROOMS.exile = EX_ROOM;
 PEOPLE.b12 = BOUNTY;
@@ -290,6 +290,7 @@ const places = {
     if (pl.id === 'mill' && fd.wheel != null && fd.wheel !== save.steps) fd.millTurning = 1; // come back another day: it turns
     const m = placeLines(pl.id, save);
     if (pl.id === 'mill' && marchCtx().w.has('corlis') && fd.wheel == null) fd.wheel = save.steps; // the wheel goes back up
+    if (m && pl.id === 'hamlet-east' && save.flags.greywater) fd.thursdays = 1; // the girl and her washing day (endings.js)
     if (m && pl.id === 'shrine-hill') return [...m.lines, ...goatLines({ found: save.found || {} })];
     if (m) return m.lines;
     if (LINES[pl.id]) return LINES[pl.id]();
@@ -866,7 +867,7 @@ function fightChapter(id, fieldId, specs, way = null) {
     }
     if (who === 'blue' && id === 'exile') { // the upper ferry: Thale down the river, then Garran and Thale; a letter home
       exOutcome(B, save); const gone = remember(B, specs); save.flags[id] = true; save.at = [46, 17];
-      startWorld(afterBattle([...gone, ...chapterShare(id, B, specs), ...exMeeting({ ...marchCtx(), save }), ...exLetter()])); return;
+      startWorld(afterBattle([...gone, ...chapterShare(id, B, specs), ...exMeeting({ ...marchCtx(), save }), ...exEvening({ ...marchCtx(), save }), ...exLetter()])); return;
     }
     if (who === 'blue' && id === 'smoke') { const gone = remember(B, specs); save.flags[id] = true; save.at = [9, 5]; joryAmbush([...BATTLES.smoke.after, ...MILL.after(log), ...gone, ...chapterShare(id, B, specs), ...chapterCoin(id), ...spoils(save, 'chapter:smoke')]); return; }
     if (who === 'blue') { const gone = remember(B, specs); save.flags[id] = true; startWorld(afterBattle([...gone, ...BATTLES[id].after])); }

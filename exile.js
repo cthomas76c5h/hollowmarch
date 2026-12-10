@@ -223,6 +223,37 @@ export function meeting(c) {
   ];
 }
 
+/** that evening: two old men and poor wine (docs/PROSE_DRAFTS.md III; the fifteen scenes 10). Garran's only */
+export function evening(c) {
+  if (!c.w.has('garran')) return [];
+  const laugh = c.w.has('corlis') ? 'Corlis' : c.w.has('maud') ? 'Maud' : 'Ansel';
+  return [
+    [null, 'That evening Thale pours the wine himself. It is poor wine. He apologises for it at length.'],
+    ['oswin', 'I heard you were dead.'],
+    ['garran', 'Several people have mentioned it.'],
+    ['oswin', 'I believed them.'],
+    ['garran', 'So did several people.'],
+    ['oswin', 'You still have that sword. I signed the order for it. Thirty-two silver. You complained about the grip.'],
+    ['garran', 'It was a poor grip.'],
+    [null, 'Thale laughs. His cup shakes, and he puts it down.'],
+    ['oswin', 'Did we serve a good man, Garran?'],
+    ['garran', 'Sometimes.'],
+    ['oswin', 'The king used to ask what became of the petitions we refused. I told him they were filed.'],
+    ['garran', 'Were they?'],
+    ['oswin', 'Some. Others I burned. There was a good reason every time. Often there was a war.'],
+    ['oswin', "I don't think I ever burned one believing myself a wicked man. That's what troubles me now."],
+    [null, 'Garran could tell him it was all a long time ago. He thinks of the villages, and doesn\'t.'],
+    ['garran', 'Some of them needed answering.'],
+    ['oswin', 'Yes.'],
+    [null, `Outside, Wren laughs at something ${laugh} has said. Thale looks toward the sound.`],
+    ['oswin', 'Does she know what you gave up?'],
+    ['garran', 'Very little.'],
+    ['oswin', 'Why?'],
+    ['garran', "Because I don't want her spending her life paying me back."],
+    [null, 'Thale pours what is left of the wine between their two cups.'],
+  ];
+}
+
 /** home, written to */
 export function letter() {
   return [

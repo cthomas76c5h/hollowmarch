@@ -33,7 +33,7 @@ const LEVEL = (roster, name) => (roster[name] && roster[name].level) || 1;
 
 const PLACES = {
   // ---------------------------------------------------------------- home
-  hollowmarch: ({ s, roster, fate, flags, gone }) => {
+  hollowmarch: ({ s, w, roster, fate, flags, gone }) => {
     const news = [
       fate('b1') === 'fed' ? [null, "Two of Jory Pask's foragers have turned up asking for harvest work. Maud has set them to the turnips, and counts the spoons."] : null,
       fate('b4') === 'joined' ? [null, "Bram Tolley's old guardsmen drill the militia on the green. The children have stopped playing Pennants and play road guard."] : null,
@@ -57,6 +57,17 @@ const PLACES = {
       ['Dav Rook', 'You said the north lane would keep, Wren. You took the last of the spears down the Greywater road.'],
       ['wren', 'I said it would keep.'],
       [null, 'Dav Rook nods, and goes back to helping the Pasks. He does not say anything else, which is worse.'],
+      // the fifteen scenes 6: wrong without being incompetent, and Maud has blankets to carry
+      ...(w.has('maud') ? [
+        ['wren', 'I thought we had enough time.'],
+        ['maud', "We didn't."],
+        ['wren', 'I was trying to save both.'],
+        ['maud', 'I know.'],
+        ['wren', 'What would you have done?'],
+        ['maud', "I don't know, Wren."],
+        ['wren', 'Everyone keeps asking me what to do. What if they stop following me?'],
+        ['maud', "Then sometimes you'll tell them you don't know. Come on. The Pasks need blankets."],
+      ] : []),
       ...news,
       ['corlis', "Old Nan won't sell me eggs; she remembers my face from the mill. She gave me them instead. She says that's different."],
       [null, "Tobin's sister is marrying the cooper's boy on the green. For one afternoon nobody says the word Pennant."],
@@ -96,10 +107,23 @@ const PLACES = {
     ['ansel', 'My church says the Star once punished a city for asking; the other, that it heard one. I went to learn which. I came back alone.'],
     w.has('tamsin') ? ['tamsin', 'A lid over a shaft, a star over the door, and a rite nobody can explain. The College would give a Lamp for this floor.'] : null,
   ],
-  'shrine-hill': () => [
+  'shrine-hill': ({ s, w }) => [
     [null, "A hill shrine. Offerings on the step: a twist of wool, a copper, a child's wooden sword."],
     ['maud', "You leave something you'd miss. Mother left her wedding ring, the spring the king died. You ask out loud, and never tell after."],
     [null, 'Tucked under the copper is a strip of bark with a tally scratched on it: a debt, paid off notch by notch. The last notch is fresh.'],
+    // the fifteen scenes 8: the other church, as one old man with a leaking roof
+    ...(s >= 1 && w.has('ansel') ? [
+      [null, "Inside, an old priest in Veyr's violet, washed nearly grey, is setting a bucket under a drip. He sees Ansel's sun."],
+      ['the priest', "You're Starward."],
+      ['ansel', 'I am.'],
+      ['the priest', "There's another bucket behind the door. The roof leaks in two places."],
+      [null, 'Ansel fetches the bucket.'],
+      ['the priest', 'Your church says the Star punished a city for asking. Do you believe that?'],
+      ['ansel', 'Some mornings.'],
+      ['the priest', 'And the others?'],
+      ['ansel', 'The others are difficult.'],
+      ['the priest', "Stay for supper. It's turnips. It is always turnips."],
+    ] : []),
   ],
 
   // ---------------------------------------------------------------- the Greywater road (open once the fords are held)
@@ -134,6 +158,15 @@ const PLACES = {
     s >= 1 ? [null, 'A new gallows on the green. "A man killed his neighbour over a boundary stone," says the reeve. "No lord, no judge, so we voted."'] : null,
     fate('b6') === 'sent' ? [null, "Marta Quell's families are living in the long barn. The granary is not full any more."] : null,
     s >= 2 && fate('b6') !== 'sent' ? ['maud', "They shut their gate on the Ashby families the fever winter. A king would have made someone else decide. That's what kings are for."] : null,
+    // the fifteen scenes 13: an outstanding matter (game.js notes it; the queen's spring answers it, endings.js)
+    ...(s >= 2 ? [
+      [null, 'A small girl plants herself in front of Wren. "My mother says you might be queen."'],
+      ['wren', 'I might.'],
+      [null, '"Can you make Thursdays against the law?"'],
+      ['wren', 'Why Thursdays?'],
+      [null, '"Washing."'],
+      ['wren', "I'll consider it."],
+    ] : []),
   ],
   // Architecture older than Avarre, and the Hollow Folk, who count what the census doesn't. (Chapter 4; the Empire.)
   hand: ({ fate, found }) => [

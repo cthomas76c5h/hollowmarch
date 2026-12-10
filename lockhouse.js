@@ -121,6 +121,33 @@ export const ROOM = {
         ...(carries(c, 'cog') ? [['tamsin', 'And there\'s a gap behind the dial the exact size of Dav\'s boy\'s wheel. This clock is missing its heart, and still keeping time.']] : []),
       ] : [[null, 'The needle twitches as you watch, as if it were thinking about moving.']]),
     ] },
+    // the fifteen scenes 4: a scholar who loves the world, and a knight who would like to be getting on
+    { id: 'channel', name: 'the uphill channel', at: [[9, 1], [10, 1]], lines: (c) => [
+      [null, 'Under the uphill channel, behind a grille, a wheel turns in the dark. It makes no sound at all.'],
+      ...(c.found.lockWheel || !c.w.has('tamsin') || !c.w.has('garran') ? [] : [
+        ['tamsin', 'Garran. Come here.'],
+        ['garran', 'Is it dangerous?'],
+        ['tamsin', 'Look at it.'],
+        ['garran', "It's a wheel."],
+        ['tamsin', "It's been turning for a thousand years. Nobody has oiled it. Nobody has had to."],
+        ['garran', "Then it doesn't need us."],
+        ['tamsin', 'A thousand years, Garran!'],
+        ['garran', "Yes. I imagine it's quite tired."],
+        ['tamsin', 'Wren, can we stay another hour?'],
+        ['garran', 'No.'],
+        ['wren', 'Half an hour.'],
+        ['tamsin', "I'll get my tools."],
+      ]),
+      ...(c.found.lockWheel && c.w.has('tamsin') ? [[null, 'Tamsin\'s chalk is all over the grille now: sums, arrows, and one word underlined three times: HOW.']] : []),
+    ], after: (c) => { if (c.w.has('tamsin') && c.w.has('garran')) c.found.lockWheel = 1; } },
+    // the part the garden's keeper needs, in the city with no name (rooms.js gardener)
+    { id: 'niche', name: 'a niche of spare parts', at: [[19, 5]], lines: (c) => (c.found.daywheel ? [
+      [null, 'The niche of spare parts. Pins and springs. Nothing anybody is missing yet.'],
+    ] : [
+      [null, 'A niche in the wall, full of spare parts: pins, springs, and a little bronze wheel with seven faces.'],
+      [null, 'A different flower is cut on each face. Wren pockets it. Somebody, somewhere, might be missing it.'],
+      [null, '(In the packs: the Seven-Faced Wheel.)'],
+    ]), after: (c) => { if (!c.found.daywheel) { c.found.daywheel = 1; c.save.packs = c.save.packs || []; c.save.packs.push({ id: 'daywheel', uses: 1 }); } } },
     { id: 'post', name: 'a mooring-post', at: [[16, 3]], lines: () => [[null, 'A brass mooring-post, polished where ropes have run. Fresh hemp in the grooves. Boats come in here, under the cliff.']] },
     { id: 'prints', name: 'boot-prints in the silt', at: [[10, 6], [11, 6]], floor: true, step: true, when: (c) => !c.found.lockPrints, lines: (c) => [
       ...(c.w.has('maud') ? [
