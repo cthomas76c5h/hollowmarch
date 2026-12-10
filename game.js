@@ -46,10 +46,13 @@ import { ROOM as CITY_LEFT } from './cityleft.js'; // Act III, depth 3: no battl
 import { dress as pwDress, outcome as pwOutcome, afterLines as pwAfter } from './processional.js'; // depth 4: the kings in stone
 import { ROOM as BEFORE_CROWN } from './beforecrown.js'; // depth 5: the Age of Banners, no battle
 import { dress as shDress, outcome as shOutcome, afterLines as shAfter, fieldFor as shField } from './shaft.js'; // depth 6: the King's Star
+import { COUNCIL, SPRING, EndCard, endingOf } from './endings.js'; // the council under the Star, the five endings, the spring
 import { dress as ceDress, outcome as ceOutcome, afterLines as ceAfter } from './genealogist.js'; // and goes down into the cellars
 ROOMS.capital = CAP_ROOM;
 ROOMS.citythatleft = CITY_LEFT;
 ROOMS.beforethecrown = BEFORE_CROWN;
+ROOMS.starnight = COUNCIL;
+ROOMS.spring = SPRING;
 import { ROOM as EX_ROOM, BOUNTY, dress as exDress, outcome as exOutcome, meeting as exMeeting, letter as exLetter, clue } from './exile.js';
 // Act II's fourth region: Thale's exile at the upper ferry, and the bounty men on the bank road
 ROOMS.exile = EX_ROOM;
@@ -108,7 +111,7 @@ const title = {
     p.draw(c, 0, 0);
   },
   i: 0,
-  items() { return [['continue', () => startWorld(resumeLines())], ['new game', () => { screen = modeSelect(); }]]; },
+  items() { return [['continue', () => (save.flags.ending ? enterRoom('spring') : startWorld(resumeLines()))], ['new game', () => { screen = modeSelect(); }]]; },
   confirm() { if (hasSave) this.items()[this.i][1](); else screen = modeSelect(); },
   cancel() {},
   move(dx, dy) { if (hasSave && dy) this.i = (this.i + dy + 2) % 2; },
@@ -263,7 +266,7 @@ const places = {
   },
   /** the hidden places you can walk into: what to call going in, or null if it won't have you */
   inside: (pl) => (pl.id === 'capital' ? (capitalOpen(save) ? 'walk into the capital' : null) : pl.id === 'exile' ? (((save.found.leads || {}).thale && !save.flags.exile) ? 'knock at the ferry-house' : null) : pl.id === 'lockdoor' ? ((save.found.leads || {}).lock || save.found.lockdoor ? 'go down the cliff stair' : null) : pl.id === 'cassiel' ? ((save.found || {}).departed ? 'take the packet to cassiel' : null) : pl.id === 'avel' ? ((save.found || {}).departed ? 'walk into the college' : null) : pl.id === 'hollowwood' ? ((save.found || {}).departed ? 'walk into the hollowwood' : null) : pl.id === 'wellcity' ? 'walk into the city' : pl.id === 'court' && fate('b5') === 'beaten' ? 'go down the stair' : pl.id === 'hollowmarch' ? 'walk into hollowmarch' : null),
-  enter: (pl) => enterRoom(pl.id === 'capital' ? 'capital' : pl.id === 'exile' ? 'exile' : pl.id === 'lockdoor' ? 'lockhouse' : pl.id === 'cassiel' ? 'cassiel' : pl.id === 'avel' ? 'avel' : pl.id === 'hollowwood' ? (((save.found.hwVia = save.found.hwVia || 'road')), 'hollowwood') : pl.id === 'wellcity' ? 'city' : pl.id === 'hollowmarch' ? 'hollowmarch' : 'court'),
+  enter: (pl) => enterRoom(pl.id === 'capital' ? (save.flags.shaft && !save.flags.ending ? 'starnight' : 'capital') : pl.id === 'exile' ? 'exile' : pl.id === 'lockdoor' ? 'lockhouse' : pl.id === 'cassiel' ? 'cassiel' : pl.id === 'avel' ? 'avel' : pl.id === 'hollowwood' ? (((save.found.hwVia = save.found.hwVia || 'road')), 'hollowwood') : pl.id === 'wellcity' ? 'city' : pl.id === 'hollowmarch' ? 'hollowmarch' : 'court'),
   /** what the march gives here, now (asked before the company's arrival changes what it has found) */
   gifts: (pl) => giftsAt(save, pl.id, { ...marchCtx(), fate, found: save.found || {}, flags: save.flags, revisit: !!(save.found || {})[pl.secret || pl.id] }),
   /** said once at a battle place before the march menu */
@@ -847,7 +850,7 @@ function fightChapter(id, fieldId, specs, way = null) {
     }
     if (who === 'blue' && id === 'shaft') { // the floor of the shaft, the Star overhead, and Morvane
       const res = shOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [28, 1];
-      startWorld(afterBattle([...shAfter(res, save), ...gone, ...chapterShare(id, B, specs)])); return;
+      enterRoom('starnight', afterBattle([...shAfter(res, save), ...gone, ...chapterShare(id, B, specs)])); return; // up into the square, under the Star
     }
     if (who === 'blue' && id === 'processional') { // down the way between the kings, and what the company did to them
       const res = pwOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [28, 1];
@@ -892,6 +895,8 @@ const camp = {
 function enterRoom(id, before = null) {
   initKit(save); writeSave();
   const ctx = { ...marchCtx(), fate, found: save.found, flags: save.flags, save, before, place: () => placeLines('hollowmarch', save), guardian: () => wickRoom(), descent: () => descentChoices(), deepDone, go: (to) => enterRoom(to),
+    choose: (lines, items) => { const s = screen; s.say(lines, () => { s.menu = { i: 0, items }; }); }, // a choice of more than two (the endings)
+    ending: (key) => { const e = endingOf(key), s = screen; save.flags.ending = key; writeSave(); s.say(e.lines(save), () => enterRoom('spring')); },
     shop: () => { const back = screen; screen = new Shop({ save, stage: stageOf(save.flags), members: company, done: () => { writeSave(); screen = back; } }); } };
   screen = new Interior({ room: ROOMS[id], ctx, onExit: (lines, how) => {
     if (id === 'hollowmarch' && !save.flags.smoke) { startChapter('smoke', 'ford'); return; } // the hearing is over: the smoke
@@ -913,6 +918,8 @@ function enterRoom(id, before = null) {
       if (save.flags.citythatleft && !save.flags.processional && how !== 'away') { startChapter('processional', 'processional'); return; }
       startWorld(lines); return;
     }
+    if (id === 'starnight') { save.at = [28, 1]; startWorld(lines); return; } // the Star stands all its season: there is time
+    if (id === 'spring') { writeSave(); screen = new EndCard({ ending: endingOf(save.flags.ending), done: () => { screen = title; } }); return; }
     if (id === 'beforethecrown') { // down the shaft to the floor, or back up every stair and out into the square
       save.at = [28, 1];
       if (save.flags.beforethecrown && !save.flags.shaft && how !== 'away') { startChapter('shaft', shField(save)); return; }

@@ -23,16 +23,16 @@ URL = 'http://127.0.0.1:8091/index.html'
 COMMON = ['walk into the city', 'go down the stair', 'walk into hollowmarch', 'walk into the hollowwood', 'take the packet to cassiel', 'walk into the college', 'knock at the ferry-house', 'walk into the capital', 'go down the well-stair tonight', 'go into the square for Seraphine', 'go down into the royal cellars', 'go down past the cellars', 'go on down the processional way', 'go down past the processional way', 'go down the shaft', 'stay the night at the ferry-house', 'march on the fords', 'lay siege', 'hold the vale']
 DOCTRINES = {
     # kills what is in front of it, never talks, takes every fight on the road
-    'aggressive': dict(policy='aggressive', hold=0, talk=False, spare=None, pref=['^fight$', 'order them off', *COMMON]),
+    'aggressive': dict(policy='aggressive', hold=0, talk=False, spare=None, pref=['^break the regalia', '^fight$', 'order them off', *COMMON]),
     # holds ground, talks when it can, will not land a blow likely to kill someone who could be talked down,
     # and answers bands with food and words; fights only where there is nothing to say (the Ferrier)
-    'restrained': dict(policy='cautious', hold=5, talk=True, errands=True, spare=0.25, pref=['give them food', 'leave them', 'Garran speaks', 'Ansel speaks', 'Corlis talks', 'Tamsin talks', '^change', 'pay the watch', *COMMON, '^fight$']),
+    'restrained': dict(policy='cautious', hold=5, talk=True, errands=True, spare=0.25, pref=['^ask everyone first', 'give them food', 'leave them', 'Garran speaks', 'Ansel speaks', 'Corlis talks', 'Tamsin talks', '^change', 'pay the watch', *COMMON, '^fight$']),
     # a sensible player with no creed: waits for the enemy to come to it, then commits; talks when it is handy,
     # makes peace with some bands and fights others
-    'mixed': dict(policy='aggressive', hold=5, talk=True, errands=True, spare=None, pref=['Garran speaks', 'Ansel speaks', 'leave them', 'pay them', '^change', 'pay the watch', *COMMON, '^fight$']),
+    'mixed': dict(policy='aggressive', hold=5, talk=True, errands=True, spare=None, pref=['^sit, and answer', 'Garran speaks', 'Ansel speaks', 'leave them', 'pay them', '^change', 'pay the watch', *COMMON, '^fight$']),
     # takes no fight it can decline (the director: "make the band fights optional"): answers bands with food and words,
     # slips away from the rest, and plays only the chapters and whatever the story makes it fight; fights as mixed does
-    'peaceful': dict(policy='aggressive', hold=5, talk=True, errands=True, spare=None, pref=['give them food', 'leave them', 'Garran speaks', 'Ansel speaks', 'Corlis talks', 'Tamsin talks', '^change', 'pay the watch', *COMMON, 'slip away', 'walk on']),
+    'peaceful': dict(policy='aggressive', hold=5, talk=True, errands=True, spare=None, pref=['^give the regalia to Seraphine', '^let the College', 'give them food', 'leave them', 'Garran speaks', 'Ansel speaks', 'Corlis talks', 'Tamsin talks', '^change', 'pay the watch', *COMMON, 'slip away', 'walk on']),
 }
 
 out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)

@@ -2070,3 +2070,68 @@ The floor of the shaft, which was the Well-City's square under open sky. Code: s
 | B restrained | unbroken, page known | Morvane talked down, turn 4 |
 
 The after-lines played in every run.
+
+## The five endings (built 2026-12-10)
+
+endings.js; rooms `starnight` (the council) and `spring` (the epilogue); `EndCard`. The archived chapter `star` keeps its old ending text, unused; nothing here comes from it unrevised.
+
+**The shape.**
+1. **The council.** Winning the shaft takes the company up into the square, under the Star. The company stands round the well-head, and Morvane sits on the palace steps, unguarded.
+   - Each companion says what they would do. Wren chooses at the well-head, from the endings this company can make, or "not yet".
+   - The Star stands all its season, so leaving is allowed. The capital leads back to the council until an ending is chosen.
+2. **The ending plays.** Then: Hollowmarch, the next spring, with one line for how the ending left it.
+3. **Garran is on his step:** "Father, then. Pass the bread." Then the end card.
+   - If Garran fell on the road (classic mode), Wren says it at his empty step.
+   - The village won't let her leave before this, so it happens in every ending (the **Protect** rule).
+4. **After the end card,** "continue" returns to the spring.
+
+**Who argues for what.** Every ending has a voice, and so does every cost:
+
+| Voice | Says |
+|---|---|
+| Garran | sit (the Guard kept it from kings; "I'd sooner it was you") |
+| Corlis | break them (Greywater managed without a king, badly) |
+| Seraphine | let her sit and answer "No one", and she won't come back up |
+| Tamsin | the College seals it; let the next Star's people decide |
+| Ansel | ask everyone first (the letter, or the ring that faced in) |
+| Maud | the cost of asking: "count who isn't free to say no" |
+| Merrin | the cost of anything: "it has to be chosen again. Every Star" |
+| Rook | the forty-seventh village was inside the line all along: "it's ours too" |
+| Thale | not too soon, not alone |
+| Morvane | "Ask them frightened and they will answer frightened" |
+
+**The endings and their costs:**
+
+| Ending | Needs | What it costs |
+|---|---|---|
+| The Asked Queen | — | Wren is asked through for life. Whether the realm's yes was free is left to the next Star. Morvane: "It is better than I hoped." |
+| The Unasked Realm | — | Years without a king, false crowns, villages burned, then councils. Seraphine: "nothing to stop the burning but each other" |
+| The Sister's Answer | Seraphine | "No one." A peace neither kingdom signed. Seraphine stays below |
+| The Buried Question | Tamsin or Merrin (the College) | Avarre goes on burning, and the page waits for the next Star. Morvane: "That is an answer too" |
+| The Realm Answers | evidence the ring asked out loud (`benchesin`, `weanswer` or `copyistletter`) | Some answer with their lord behind them, hungry or afraid. The answer is a council "by a margin nobody likes", not Wren's choice. Morvane: "I was not wrong" |
+
+**Guardrails kept:**
+- The Throne never speaks. The question "goes out through" whoever sits, in the rite's words.
+- No ending names an intelligence or asks anyone to obey one.
+- Nobody absent speaks: lines are filtered by who is alive and with the company.
+- Lines ≤115 characters.
+- Tests: test/endings.test.mjs (6).
+
+**Harness:** each doctrine now chooses an ending:
+- aggressive breaks the regalia;
+- mixed sits;
+- restrained asks everyone;
+- peaceful gives the regalia to Seraphine (or the College seals it).
+The run stops at the end card (`ending`, `father` metrics).
+
+**Campaign runs (adventure on, no forced wins), whole game to the end card:** order A with each doctrine, plus restrained in order B. 5 of 5 completed.
+
+| Run | Shaft won by | Ending | Father |
+|---|---|---|---|
+| A aggressive | felling Morvane | The Unasked Realm | yes |
+| A mixed | felling Morvane | The Asked Queen | yes |
+| A peaceful | felling Morvane | The Sister's Answer | yes |
+| A restrained | the seat | The Realm Answers | yes |
+| B restrained | the seat | The Realm Answers | yes |
+
+The Buried Question is covered by the tests and not by these runs. Peaceful takes the Sister's Answer first whenever Seraphine is there.
