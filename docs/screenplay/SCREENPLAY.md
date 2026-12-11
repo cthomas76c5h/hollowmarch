@@ -701,6 +701,279 @@ END OF ACT I.
 
 ---
 
+## Further scenes
+
+*Written after the eleven above. All five are in the game. The director approved 13 to 16 from their summaries, without reading the full text.*
+
+---
+
+## 12. THE FIRE AFTER GREYWATER — NEW
+
+*Belongs after scene 6. Now that the confession is private, the company has to hear it some other way. In the game as `told` in `company.js`.*
+
+| | |
+|---|---|
+| Wren wants | to tell them herself, before somebody else does |
+| The company wants | supper |
+| In the way | nothing. It changes nothing. |
+| Object | the pot |
+| Unsaid | that she is still theirs |
+
+EXT. CAMP — THE NIGHT AFTER GREYWATER
+
+*Wren stands up at the fire. She has never stood up to say anything.*
+
+**WREN**
+The lost princess, in the pedlars' song. That's me. Garran carried me out.
+
+*Nobody drops anything.*
+
+**ANSEL**
+We wondered.
+
+**WREN**
+All of you?
+
+**ANSEL**
+Some of us. Maud said it was none of our business.
+
+*Maud moves the pot away from the fire.*
+
+**MAUD**
+Still isn't.
+
+> *What is new.* That some of the march had wondered, and that Maud had ruled on it. The lines are the director's. A first draft had Maud say half the march could sing the song, meaning they knew. The director turned that down: if everyone knew, Wren's seven years of silence were guarding nothing. Suspected and left alone keeps the secret dangerous, and says the thing the act is about: she never needed to be anything other than Wren to belong there.
+
+---
+
+## 13. BEFORE THE GATE — REBUILT
+
+*Source: `rules/campaign.js`, the Greywater intro. Belongs between scenes 5 and 6. In the game two people join, the villain speaks his only line, and the theme question is asked, in seven lines. Vantry has two lines in the whole game and both define a crown. Around him, second-hand, he is a real man: a toll board that charges four coppers for a coffin, a gate-stone with his title misspelt, a clerk who would not burn the rolls.*
+
+| | |
+|---|---|
+| Wren wants | him to answer for the mill |
+| Vantry wants | to be sent a bill. He can pay a bill. |
+| In the way | he has no other way to understand what she is asking |
+| Object | the gate-stone; the crown |
+| Unsaid | that he thinks he is the honest one |
+
+EXT. GREYWATER — THE BRIDGE FOOT — RAIN
+
+*The drawbridge is up. Under Vantry's wall, in range of his archers, a woman in a College coat is copying something off a stone into a book. TAMSIN HALE does not look up.*
+
+**TAMSIN**
+Tamsin Hale, Third Lamp of the College. You're in my light.
+
+**WREN**
+What are you copying?
+
+**TAMSIN**
+His title. He has spelt Avarre with one R.
+
+**TAMSIN**
+His crown is melted coin. The old kings' faces are still stamped inside it.
+
+**TAMSIN**
+The true one has been gone since the night Aldren died.
+
+*A big man in a grey scarf has been standing off from the company, not sure he is allowed nearer. CORLIS takes the scarf off before he speaks.*
+
+**CORLIS**
+I rode with Brask's Pennants till the mill. I'm done burning villages.
+
+**CORLIS**
+My axe is yours, if you'll have a turncoat.
+
+**WREN**
+Fight beside us today, and you're not a turncoat. You're from Hollowmarch.
+
+*On the gatehouse, under an awning, so that the rain will not get at the gilt: LORD MERCER VANTRY. He has a clerk beside him with a book open.*
+
+**WREN**
+The fords burned. Odo Brask said the tax went to you.
+
+**VANTRY**
+It did. It is entered.
+
+**VANTRY**
+What my collectors do on the road is the reason the road wants a king.
+
+**VANTRY**
+That is all a crown is, girl: somebody who can be held to a promise.
+
+**WREN**
+Then I'm holding you to the mill.
+
+**VANTRY**
+Send me the bill for it. I pay what I owe. Ask any man on this wall.
+
+*The men on the wall look paid.*
+
+**WREN**
+It isn't a bill.
+
+*Vantry looks at his clerk. The clerk has nothing to write.*
+
+**VANTRY**
+Then I cannot help you.
+
+**TAMSIN**
+(quietly)
+He believes it. That is the trouble with the good forgeries.
+
+**WREN**
+How do you know a king when he isn't wearing a crown?
+
+**TAMSIN**
+Today, let's settle an easier one: how to tell when a crown has no king.
+
+> *What changed.* Vantry now wants something from Wren: a debt he can settle. His two lines are kept. Three short ones are added, and they make him a man who can only hear a grievance as an invoice. Tamsin is met doing the thing a later camp scene says she did (reading the gate-stone under his archers), and her lecture is cut into three lines.
+>
+> *What the game needs.* Wren's "You're from Hollowmarch" line is kept exactly: the code splices the siege briefing after it and Corlis quotes it back later. The four tactical lines stay in the siege's own intro.
+
+---
+
+## 14. THE CROWN SPLITS — REBUILT
+
+*Source: `rules/campaign.js`, the first lines of the Greywater win. Runs straight into scene 6. In the game Vantry has no line when he falls.*
+
+INT. GREYWATER KEEP — THE HALL — DAY
+
+*Vantry's crown splits on the flagstones. On its inner face, six kings stare up, stamped in silver.*
+
+*Vantry is on one knee beside it. He picks up the nearer half and weighs it in his hand, the way a man does who thinks he has been short-changed.*
+
+**VANTRY**
+I kept the roads.
+
+**MAUD**
+Four for a coffin.
+
+*He looks at her. He does not know what she means. He set a great many tolls.*
+
+**VANTRY**
+Somebody has to pay for a road.
+
+*Nobody answers him.*
+
+**TAMSIN**
+There. Coins hammered into a circle, and a man standing inside it.
+
+> *What changed.* He gets a last word, and it is not about crowns. Maud answers with his own toll board. He does not recognise it, which is the most damning thing in the scene and nobody has to say so.
+>
+> *A correction.* I first thought Maud's line needed the player to have read the toll board. It is the other way round. The board stands at a checkpoint the player reaches after Greywater, where Maud says "Four for a coffin. He charged the dead to go home." So her line here is the plant, and the board pays it.
+
+---
+
+## 15. CROWNFALL, IF THE VALE WAS HELD — REBUILT
+
+*Source: `vale.js`, `after.held`. The sisters never speak in this ending. In the game Tamsin reads the letter aloud, all of it. At the gate later the game says Wren "has read it so many times the folds have gone soft". This is the first reading.*
+
+| | |
+|---|---|
+| Wren wants | the letter to herself |
+| Tamsin wants | to read it, because reading is what she is for |
+| In the way | it begins "Sister" |
+| Object | the letter |
+| Unsaid | what else it says |
+
+EXT. CROWNFALL — THE FALLEN HEAD — NIGHT
+
+*A Veyrian rider leaves a letter on the stone and is gone before anyone can challenge him. On the outside, in a clerk's hand: the Captain of Hollowmarch. Tamsin has it open before Wren reaches her.*
+
+**TAMSIN**
+(reading)
+"Sister."
+
+*She stops. She holds it out.*
+
+*Wren reads it standing. Then she reads it again, sitting down on the stone king's ear.*
+
+**WREN**
+"The woman who carried me to Veyr was Agnet Fane, our mother's lady."
+
+**GARRAN**
+...Agnet Fane. I saw her on the back stair that night with a child wrapped in her cloak.
+
+**GARRAN**
+I thought it was her own.
+
+**WREN**
+Then you were both carrying one.
+
+*She goes back to the letter.*
+
+**WREN**
+"Find the regalia before he does, sister. Or before I must."
+
+**TAMSIN**
+Before who does?
+
+**WREN**
+Her Chancellor. He wants her in the Throne Below when the Star is over it.
+
+*Tamsin puts out her hand for the letter, to copy it. Wren folds it along its folds and puts it inside her coat.*
+
+> *What changed.* Tamsin reads one word and gives it up. Wren chooses which two sentences the company hears. Everything the player must know is still said: Agnet Fane, the Chancellor, the Throne, the regalia. The rest of the letter stays Wren's, which is what the gate scene later assumes.
+
+---
+
+## 16. CROWNFALL, IF SERAPHINE FELL — REBUILT
+
+*Source: `vale.js`, `after.fell`. In the game a Veyrian officer recites her whole message in one paragraph.*
+
+| | |
+|---|---|
+| Wren wants | to be told it was not her fault |
+| Garran wants | to tell her so |
+| In the way | she saw the hand before it started |
+| Object | a glove |
+| Unsaid | "sister", by anyone but Wren |
+
+EXT. CROWNFALL — THE FALLEN HEAD — NIGHT
+
+*Wren hasn't spoken since the pavilions.*
+
+**WREN**
+I put my sister on a stretcher.
+
+**GARRAN**
+You didn't know.
+
+**WREN**
+I knew. I saw her hand before it started.
+
+*A VEYRIAN OFFICER comes up the valley road under a white cloth, alone. He is carrying something small in both hands, as if it might spill.*
+
+**OFFICER**
+The princess lives. She says: well struck.
+
+*He holds it out. It is a glove, for a left hand.*
+
+*Wren takes it. She does not put it on.*
+
+**OFFICER**
+She says the woman who carried her to Veyr was Agnet Fane, your mother's lady.
+
+**GARRAN**
+...Agnet Fane. I saw her on the back stair that night with a child wrapped in her cloak.
+
+**GARRAN**
+I thought it was her own.
+
+**OFFICER**
+And she says: find the regalia before the Chancellor does. Or before she must.
+
+*He waits to be dismissed. Nobody has ever taught Wren how.*
+
+**WREN**
+Next time I'll talk first, Garran. Whatever it costs.
+
+> *What changed.* The message comes in three pieces with a glove in the middle. The glove is the one the parley put on her (scene 8). Nobody says what it means. A first draft had the officer explain it; the director asked for that to go, and it has.
+
+---
+
 ## Coda: what all of this is aimed at
 
 *Source: `endings.js`, the spring. Not Act I. Quoted because every scene above is built to make four words land.*

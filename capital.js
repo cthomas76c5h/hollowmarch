@@ -164,7 +164,7 @@ export const ROOM = {
         ...rec(c, 'firstoath'),
         ...(c.save.record && (c.save.record.backtodoor || c.save.record.chainkey) ? [ // only what he has seen himself
           ['garran', [c.save.record.backtodoor && 'Backs to a door.', c.save.record.chainkey && 'A key nobody could use.'].filter(Boolean).join(' ')],
-          ['garran', '...We weren\'t keeping a king. We were keeping something from one.'],
+          [null, 'He takes out his old badge and looks at the back of it, where nothing is written.'],
         ] : []),
       ] : []),
     ] },
@@ -237,7 +237,17 @@ export function outcome(B, log, save) {
 /** the crown, the regalia together, and the horns above */
 export function afterLines(res, save) {
   const ring = !!save.flags.hollowwood, sceptre = !!save.flags.cassiel, all = ring && sceptre;
+  const g = !lost(save, 'Sir Garran Vale');
   return [
+    // docs/screenplay, Act II scene 7: the crown gets a room, and Garran finishes a sentence
+    [null, 'Wren unwraps the crown the way one unwraps a loaf. She is left holding the cloak.'],
+    ...(g ? [
+      ['garran', 'She wore that in the cold months. She said it...'],
+      [null, 'He stops, from habit. Wren waits.'],
+      ['wren', 'Go on.'],
+      ['garran', "She said it itched. She wore it anyway. It had been her mother's."],
+    ] : []),
+    [null, 'Wren folds the cloak. She does not put it in the pack with the crown. She puts it in her own.'],
     all ? [null, 'For the first time in twelve years the regalia lie together: the Hollow Ring, the sceptre, the crown.']
       : [null, `The crown goes into the packs with ${ring ? 'the Hollow Ring' : sceptre ? 'the sceptre' : 'nothing else of the regalia'}. ${ring || sceptre ? 'One piece is still out in the world.' : ''}`.trim()],
     ...(res.talked.length ? [[null, `${res.talked.length === 1 ? res.talked[0] : 'The officers'} ${res.talked.length === 1 ? 'goes' : 'go'} up the stair first, carrying ${res.talked.length === 1 ? 'a page' : 'their pages'}.`]] : []),
@@ -246,7 +256,9 @@ export function afterLines(res, save) {
     [null, 'At the top of the stair, Veyr\'s violet fills the square. The Chancellor has come himself.'],
     [null, 'Behind his horse, in chains: Seraphine.'],
     ...(((save.leverage || {}).accounts || []).includes('veyrian') ? [['merrin', 'Veyr\'s envoy at Avel left an hour before the gates were barred. I have the page. So does he, now.']] : []),
-    ['wren', 'Then we go back up, and we bring her down.'],
+    [null, 'They have taken her gloves. Her hands are bound in front of her, where the whole square can see the left one.'],
+    [null, "Wren's left hand has been in her pocket since Crownfall. She takes it out."],
+    ['wren', 'Up.'],
   ];
 }
 /** home, written to */

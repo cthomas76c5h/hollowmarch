@@ -1,6 +1,6 @@
 # Act I, scene 4 — Three Sentences
 
-KEPT. The game's own lines; only the stage directions are new. Draft, not yet approved. Working notes: [../SCREENPLAY.md](../SCREENPLAY.md).
+KEPT. Approved 2026-12-11. The game's own lines; only the stage directions here are new. Working notes: [../SCREENPLAY.md](../SCREENPLAY.md).
 
 ---
 

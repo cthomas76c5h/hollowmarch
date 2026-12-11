@@ -1,6 +1,6 @@
 # Act II, scene 4 — Two Old Men
 
-KEPT. The game's own lines; only the stage directions are new. Draft, not yet approved. Working notes: [../SCREENPLAY_ACT_II.md](../SCREENPLAY_ACT_II.md).
+KEPT. Approved 2026-12-11. The game's own lines; only the stage directions here are new. Working notes: [../SCREENPLAY_ACT_II.md](../SCREENPLAY_ACT_II.md).
 
 ---
 

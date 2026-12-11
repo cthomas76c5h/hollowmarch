@@ -972,13 +972,17 @@ function enterRoom(id, before = null) {
 /** the first road of Act II: where the Hollowwood is (docs/ACT_II_PLAN.md: through the NOT YET door, or overland) */
 const ACT_II_OPENS = [
   [null, 'Act II. The Throne Below.'],
-  [null, 'At the first milestone past the gate, a Hollow Folk child is waiting with a twist of reed.'],
-  [null, '"The green door in the court says NOW," she says. "Or come the long way, by the old forest road past the Sunken Hand. There are torches in our wood."'],
-  [null, '"Men in white coats, burning what isn\'t counted. The Ashen Hand, they call themselves."'],
-  [null, '"Their Inquisitor is a man named Calder."'],
+  // docs/screenplay, Act II scene 1: evidence before names, and the first thing she does with her choice is turn aside
+  [null, 'At the first milestone past the gate, a Hollow Folk child is waiting. She holds out a twist of reed.'],
+  [null, 'Wren takes it. One end is burnt.'],
+  [null, '"There are torches in our wood," the child says. "Men in white coats. They burn what isn\'t counted."'],
+  [null, '"The Ashen Hand. Their Inquisitor is called Calder. He said it to us twice, so we\'d have it right."'],
+  [null, '"The green door in the court says NOW. Or there\'s the long way, by the forest road past the Sunken Hand."'],
+  [null, 'Wren looks north. The King\'s Road runs straight to the capital. She has been on it a quarter of an hour.'],
+  ['wren', 'The capital can wait a night.'],
+  [null, 'She puts the reed in her pocket, with the wire, and turns off the road.'],
   [null, '(The Hollowwood, the Morna packet on the strand and the Avel road east are all open now, in any order.)'],
   [null, '(Any two regions open the King\'s Road north, to the capital.)'],
-  ['wren', 'The capital can wait a night.'],
 ];
 function startWorld(intro = null) {
   sfx.ambience(['wind']);

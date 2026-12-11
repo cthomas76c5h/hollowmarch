@@ -1,6 +1,6 @@
 # Act II, scene 2 — Ysolde At The Vault Gate
 
-REBUILT. Differs from the game; the game is unchanged. Draft, not yet approved. Working notes: [../SCREENPLAY_ACT_II.md](../SCREENPLAY_ACT_II.md).
+REBUILT. Approved 2026-12-11 and adapted into the game the same day (uncommitted). The game's wording may differ slightly where a line had to work with or without a character present. Working notes: [../SCREENPLAY_ACT_II.md](../SCREENPLAY_ACT_II.md).
 
 ---
 

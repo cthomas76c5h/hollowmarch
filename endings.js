@@ -74,6 +74,8 @@ export const ENDINGS = [
     lines: (save) => said(save, [
       ['seraphine', 'Give them to me, sister. Veyr raised me for that seat. Let me use it once, for something nobody wanted.'],
       [null, 'Wren holds them out. Seraphine takes them, gently, and goes down. Wren goes with her as far as the light.'],
+      // the snare-wire from the morning (company.js `morning`), if they had one
+      (save.talks || {}).morning ? [null, 'At the edge of the light Seraphine takes a coil of wire from her left cuff, looks at it, and puts it back.'] : null,
       [null, 'Seraphine sits. The rite\'s old question goes out through her, to everyone inside the line: "Who answers for us?"'],
       ['seraphine', 'No one.'],
       [null, 'Across Avarre, everyone hears it, and finds they agree. Afterwards, some of them wonder whose agreeing it was.'],
@@ -82,17 +84,22 @@ export const ENDINGS = [
       ['seraphine', 'Go home, sister. Go up and live in the daylight. Don\'t come down here for me.'],
       ['chancellor', 'I raised her for that seat. ...I never once thought she would choose it.'],
       [null, 'Seraphine does not come back up. Once a year Wren goes down with a lamp and talks to her. Sometimes she answers.'],
+      (save.talks || {}).morning ? [null, 'There is a snare set at the foot of the stair. The loop is the right size. Nothing has ever been in it.'] : null,
     ]) },
   { key: 'buried', title: 'The Buried Question', label: 'let the College seal the shaft', open: (save) => here(save, 'tamsin') || here(save, 'merrin'),
     lines: (save) => { const lamp = here(save, 'tamsin') ? 'tamsin' : 'merrin';
       return said(save, [
         [lamp, 'The College has buried worse. We write all of it down, in every tongue, and bury the writing somewhere else.'],
         [null, 'They leave the regalia on the seat and climb. Behind them, the College brings the stair down, stratum by stratum.'],
-        [null, 'The banners. The emperors\' road. The city that left. The cellars. Under all that stone, the seat waits for no one.'],
+        // docs/screenplay, Act III scene 8: the gate Hessa Mott left on the latch (rooms.js FAREWELL)
+        [null, 'At the top there is a door, older than the palace, with a good latch. The masons are waiting with the mortar.'],
+        ['wren', 'Leave it on the latch.'],
+        [lamp, 'Wren. It will have forty feet of rubble behind it.'],
+        ['wren', 'I know.'],
+        [null, 'The masons mortar round the latch, and leave it.'],
         [null, 'The Star stands over a sealed well all its season, and goes. Avarre goes on as it was: lords, crossings, fires.'],
       [null, 'And nobody is asked through. In the march people plant, marry, and quarrel over fences, and never hear the Star.'],
         ['chancellor', 'You have left them burning so that nobody need answer. That is an answer too.'],
-        ['rook', 'The counters will remember where it is. We remember everything nobody wrote down.'],
         [null, 'In the College a page waits for the next Star. It begins: "We were asked, and did not answer."'],
       ]); } },
   { key: 'realm', title: 'The Realm Answers', label: 'ask everyone first, out loud', open: (save) => { const r = rec(save); return !!(r.copyistletter || r.weanswer || r.benchesin); },

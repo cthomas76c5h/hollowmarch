@@ -44,6 +44,14 @@ export function dress(ch, save) {
   const packed = REGALIA.filter((id) => (save.packs || []).some((i) => i.id === id)); // whatever no one holds, Wren bears
   let red = ch.red.map((u) => ({ ...u })), intro = [...ch.intro], goal = ch.goal, scenario = { ...ch.scenario }, map = ch.map;
   if (k.seat) intro.splice(2, 0, ['seraphine', 'Like the one under the banners. Facing out.']);
+  // docs/screenplay, Act III scenes 2 and 3: the back stair, paid without a line; and who is not looked at
+  if (!lost(save, SERA)) {
+    const at = intro.findIndex(([, l]) => /^By whoever sits/.test(l));
+    if (at >= 0) intro.splice(at + 1, 0, [null, 'Nobody looks at Seraphine. It takes some effort.']);
+    if (!lost(save, 'Sir Garran Vale')) intro.unshift(
+      [null, 'On the last stair Garran stands aside to let Seraphine pass. He did that once before, on another stair.'],
+      [null, 'This time he follows her down.']);
+  }
   if (k.unbroken) {
     map = 'shaftaside'; scenario.leave = true;
     // no one in stone between him and the company, so Morvane stands ready for it himself (ACT_III_REVIEW 4.1)
@@ -91,8 +99,8 @@ export function afterLines(res, save) {
   else out.push([null, 'Wren puts her hand on the seat and does not sit. Morvane looks at her, and lowers his hands.']);
   if (k.unbroken && !res.woken) out.push([null, 'The people in stone round the well stood aside for the company. They have not moved again.']);
   else if (n) out.push([null, `${n === 1 ? 'One of the people in stone lies' : `${n} of the people in stone lie`} broken in the gaps of the ring.`], ['garran', 'They stood here so nobody would have to. And we broke them to get in.']);
-  if (res.read.includes('weanswer')) out.push(['tamsin', 'WE ARE THE ANSWER. Not the seat. Not the king. Them.']);
-  if (res.read.includes('copyistletter')) out.push(['wren', 'The letter. "Ask the realm first, out loud." He had it twenty years.']);
+  if (res.read.includes('weanswer')) out.push(['tamsin', 'WE ARE THE ANSWER.']);
+  if (res.read.includes('copyistletter')) out.push(['wren', '"Ask the realm first, out loud." You\'ve had this twenty years.'], ...(res.morvane === 'fell' ? [] : [['chancellor', 'I read it in Avel, Highness. I could hear Avel while I read it.']]));
   if (res.read.includes('fifthpage')) out.push(['merrin', 'The page said whoever sits with all three is the one it asks through. Not crowned. Asked.']);
   out.push([null, 'The light has reached the floor. Far up, the Star will stand over the shaft all its season. There is time now.']);
   out.push(['wren', 'Then there\'s time. Up, first. I want to hear from everyone before anyone answers anything.']);

@@ -1,6 +1,6 @@
 # Act I, scene 9 — The Evening
 
-TRIMMED. Differs from the game; the game is unchanged. Draft, not yet approved. Working notes: [../SCREENPLAY.md](../SCREENPLAY.md).
+TRIMMED. Approved 2026-12-11 and adapted into the game the same day (uncommitted). The game's wording may differ slightly where a line had to work with or without a character present. Working notes: [../SCREENPLAY.md](../SCREENPLAY.md).
 
 ---
 

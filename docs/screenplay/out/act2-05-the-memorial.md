@@ -1,6 +1,6 @@
 # Act II, scene 5 — The Memorial
 
-TRIMMED. Differs from the game; the game is unchanged. Draft, not yet approved. Working notes: [../SCREENPLAY_ACT_II.md](../SCREENPLAY_ACT_II.md).
+TRIMMED. Approved 2026-12-11 and adapted into the game the same day (uncommitted). The game's wording may differ slightly where a line had to work with or without a character present. Working notes: [../SCREENPLAY_ACT_II.md](../SCREENPLAY_ACT_II.md).
 
 ---
 

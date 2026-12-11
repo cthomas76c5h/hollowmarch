@@ -1,10 +1,10 @@
-# Act III, scene 3 — Morvane's argument
+# Act III, scene 3 — Morvane's Argument
 
-Approved by the director on 2026-12-11 as a screenplay draft. Not yet adapted into the game; `rules/campaign.js` (the shaft intro) is unchanged. Working notes and the reasons for each change are in [../SCREENPLAY_ACT_III.md](../SCREENPLAY_ACT_III.md).
-
-Two passages differ from the game's text: Morvane's question and Wren's "I don't know", and the return of "Held by whom?". Every spoken line is 115 characters or fewer.
+REBUILT. Approved 2026-12-11 and adapted into the game the same day (uncommitted). The game's wording may differ slightly where a line had to work with or without a character present. Working notes: [../SCREENPLAY_ACT_III.md](../SCREENPLAY_ACT_III.md).
 
 ---
+
+*Source: `rules/campaign.js`, the shaft intro. The first half is the game's, word for word, and it is the best writing in the act. The second half changes in two places.*
 
 INT. THE FLOOR OF THE SHAFT — NIGHT
 

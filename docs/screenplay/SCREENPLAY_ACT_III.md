@@ -315,29 +315,27 @@ Then there's time. Up, first. I want to hear from everyone before anyone answers
 
 ---
 
-## 6. THE COUNCIL — one beat added
+## 6. THE COUNCIL — KEPT (my change withdrawn)
 
-*Source: `endings.js`, the bread nobody touches. Graded as good as anything in the game. One stage direction is added, and one spoken answer becomes something seen.*
+*Source: `endings.js`, the bread nobody touches.*
+
+I drafted a beat here in which Seraphine sits below Garran with her back to the well. I have withdrawn it. The game already places her: *"Seraphine sits on the palace steps with her boots up on the step above."* That pays the scene on the bench where she puts her boots up and waits for someone to tell her to take them down. It is a better payoff than mine, and my version would have overwritten it.
 
 EXT. THE OLD SQUARE — UNDER THE STAR
 
-*Somebody has brought bread up from the cellars. Nobody has touched it. Morvane sits further along the steps. Nobody guards him.*
+*Somebody has brought bread up from the cellars. Nobody has touched it.*
 
 *Garran stands by the well-head with his back to it, the way the Guard stood.*
 
-*Seraphine has sat down on the step below him. She also has her back to the well.*
+*Seraphine sits on the palace steps with her boots up on the step above.*
 
-*On the quay she told Wren to ask her at the bottom which she would have been: the ones who left, or the ones who stayed in stone. Wren looks at where her sister has chosen to sit, and does not need to ask.*
+*Morvane sits further along the steps. Nobody guards him.*
 
 **WREN**
 Does nobody have anything to say?
 
 **MAUD**
 We've been saying it for months.
-
-> *What changed.* In the game Seraphine answers the quay question in words: "The ones in stone. The ones who stayed." Here she answers by where she sits, and she sits next to the man who once let her go. It pays two threads without a line.
->
-> *What the game needs.* Before the choice, the player must hear what Seraphine's own ending would cost her. That line has to stay somewhere.
 
 ---
 

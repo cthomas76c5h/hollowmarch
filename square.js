@@ -96,7 +96,7 @@ export function afterLines(res) {
     [null, 'Seraphine rubs her wrists where the chains were.'],
     ['seraphine', 'You came for me. I didn\'t ask you to.'],
     ['wren', 'Nobody asked you anything. That seemed to be the trouble.'],
-    ['seraphine', 'Morvane wanted me in that chair. You want me out of it. Has anyone asked what I want?'],
+    ['seraphine', 'Has anyone asked what I want?'],
     ['wren', 'I\'m asking.'],
     ['seraphine', 'Then I\'ll tell you when I know. Until then I\'ll walk with you, sister. Not for you.'],
   ];

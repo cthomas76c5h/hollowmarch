@@ -63,6 +63,27 @@ const ROAD = [
     ['ansel', "There was rye flour on the latch. Nobody else in the march bakes with rye."],
     ['maud', '...Eat your stew, Brother.'],
   ] },
+  // the day Ansel counts in `unsaid` (docs/screenplay, Act I scene 3): she holds the door open, and he cannot walk through
+  { id: 'road', pri: 5, major: true, when: (c) => c.s === 1, lines: () => [
+    [null, 'The Greywater road. Garran leads his horse. Wren walks beside it.'],
+    ['wren', 'You said on the road.'],
+    ['garran', 'I did.'],
+    ['wren', 'This is the road.'],
+    ['garran', 'Before the march. When you were small. There was a...'],
+    [null, 'He stops. Nothing has stopped him.'],
+    ['garran', 'This girth wants looking at.'],
+    [null, 'It does not. He looks at it for the length of a field. Wren lets him.'],
+    [null, 'Later, on a rise, with Hollowmarch a smudge of smoke behind them:'],
+    ['garran', 'The night Saltmere burned, I was given...'],
+    ['garran', 'Maud! Is that smoke or cloud?'],
+    ['maud', 'Cloud.'],
+    ['garran', 'Looked like smoke.'],
+    [null, 'At dusk, by a stream, Wren fills her bottle, and then his. She takes her time over the second.'],
+    ['garran', 'If it goes badly tomorrow, you should know what...'],
+    [null, 'She waits. The stream goes on. He takes his bottle from her and caps it.'],
+    ['garran', "Walk, don't run."],
+    ['wren', 'You said.'],
+  ] },
   { id: 'unsaid', pri: 4, major: true, when: (c) => c.s === 1, lines: () => [
     [null, 'Camp. Wren has gone to walk the pickets. Ansel sits down beside Garran.'],
     ['ansel', "Three sentences to her today, and you finished none. You've carried this one twelve years. It's heavier than the lance."],
@@ -120,11 +141,22 @@ const ROAD = [
     ['tamsin', 'And then?'],
     ['garran', 'And then I reached the ship. Write that down.'],
   ] },
+  // the confession at Greywater is private now (docs/screenplay, Act I scene 6), so the company hears it from her. They had wondered; nobody had looked into it
+  { id: 'told', pri: 7.5, major: true, when: (c) => c.s === 2, lines: () => [
+    [null, 'Camp, the night after Greywater. Wren stands up at the fire. She has never stood up to say anything.'],
+    ['wren', "The lost princess, in the pedlars' song. That's me. Garran carried me out."],
+    [null, 'Nobody drops anything.'],
+    ['ansel', 'We wondered.'],
+    ['wren', 'All of you?'],
+    ['ansel', 'Some of us. Maud said it was none of our business.'],
+    [null, 'Maud moves the pot away from the fire.'],
+    ['maud', "Still isn't."],
+  ] },
   // Wren, in private, on what knowing has been like (docs/STORY_REVIEW.md, section 2). After Greywater, when it has been said.
   { id: 'heir', pri: 7, major: true, when: (c) => c.s >= 2, lines: () => [
     [null, 'Camp, past midnight. Maud has the watch. Wren has not gone to sleep, and Maud has not told her to.'],
     ['wren', 'I found out from a pedlar at the fords, singing of the lost princess with the silver hand. I was ten.'],
-    ['maud', 'And said nothing. Seven years.'],
+    ['maud', 'And said nothing.'],
     ['wren', "If I'd said it, he'd be the knight who carried a princess out of a fire. I wanted him to stay whatever he was on the step."],
     ['maud', 'And the crown?'],
     ['wren', "Everyone I've ever seen want it was the wrong person for it. I don't want it. I can't tell yet if that's a good reason or a coward's."],
@@ -174,7 +206,7 @@ const ROAD = [
     ['garran', "It's warm."],
   ] },
   // the morning the spring's last line answers (endings.js father): nothing here explains it, and nothing there recalls it
-  { id: 'bread', pri: 3, when: (c) => c.s >= 1, lines: () => [
+  { id: 'bread', pri: 3, major: true, when: (c) => c.s >= 1, lines: () => [
     [null, 'Camp, early. Garran is cutting the bread.'],
     ['wren', 'Garran?'],
     ['garran', 'Mm.'],
@@ -214,7 +246,6 @@ const LATER = [
     ['seraphine', 'When I learned she wasn\'t my mother, I spent a year deciding whether those nights were lies.'],
     ['wren', 'Were they?'],
     ['seraphine', 'No. But then men who knew my ancestors\' names began telling me what my childhood meant.'],
-    [null, 'Wren thinks of Garran, and of everything he never told her.'],
     ['wren', 'Do you hate them? The ones who raised you?'],
     ['seraphine', "That's the inconvenient thing. I love them. I miss them. And I'm furious with them."],
     ...(c.w.has('garran') ? [
@@ -222,6 +253,24 @@ const LATER = [
       ['wren', 'Usually worse. Twelve years of practice.'],
       [null, 'Seraphine laughs: a sudden, ugly laugh. She covers her mouth at once. Wren decides she likes it.'],
     ] : [[null, 'Neither of them says anything else. Wren puts more wood on the fire, and they watch it.']]),
+  ] },
+  // the morning the snare-wire was kept for (vale.js, rooms.js SISTER.parley; docs/screenplay, Act III scene 1): no moral
+  { id: 'morning', pri: 9.4, when: (c) => !!c.flags.square && !c.gone.has(SERA) && c.seen('sisters'), lines: () => [
+    [null, 'Before light. Wren is crouched at a gap in the hedge with the snare-wire. Seraphine comes up behind her.'],
+    ['wren', 'You walk like a dropped tray.'],
+    ['seraphine', 'I was taught to be heard coming. It is considered polite.'],
+    [null, 'Wren holds out the wire. Seraphine takes it the way one takes a document.'],
+    ['wren', "A loop. The size of your fist. A hand's width off the ground."],
+    [null, 'Seraphine makes a loop. It is the size of a serving dish.'],
+    ['wren', 'That would catch a calf.'],
+    ['seraphine', 'Then we shall have veal.'],
+    [null, 'She makes it again, and again. The fourth is nearly right. She looks round for somebody to tell.'],
+    [null, 'There is only Wren, who is looking at the hedge. They set it, and sit down in the wet grass.'],
+    ['seraphine', 'What happens now?'],
+    ['wren', 'Mostly nothing.'],
+    [null, 'Mostly nothing happens. Seraphine does not ask what time it is.'],
+    [null, 'When the sun is over the hedge the snare is empty. Wren coils the wire and holds it out.'],
+    [null, 'Seraphine puts it inside her cuff, on the left.'],
   ] },
   // the pedlar's umbrella (hollowfolk.js): never explained
   { id: 'umbrella', pri: 7, when: (c) => !!c.found.umbrella && c.s >= 2, // was gated on the square, after which there is no camp: unreachable (fourth-pass reach check)
@@ -575,10 +624,10 @@ const OATH = [
     const cls = (c.roster[G] || {}).cls;
     return [
       [null, 'Garran sits apart from the fire, turning his old badge over and over.'],
-      ['garran', 'Twelve years I thought I broke my oath the night Aldren died.'],
-      ['ansel', 'And now?'],
-      ['garran', 'Now I think the oath was broken first. Long before anyone handed it to me.'],
+      ['ansel', "You'll wear the words off."],
+      ['garran', "They're the wrong words. The oath was broken long before anyone handed it to me."],
       ['wren', 'Then what were you keeping, all that time?'],
+      [null, 'He turns the badge over once more. There is no order on the back of it.'],
       ['garran', '...You. That part I chose.'],
       ...(cls === 'paladin' ? [[null, 'In the morning there are three words scratched into the back of his badge: WHO GOES DOWN.'], [null, 'Garran is now a keeper.']]
         : cls === 'rider' || !cls ? [[null, '(Garran can take rank as a keeper now, instead of a paladin.)']] : []),
