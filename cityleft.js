@@ -6,7 +6,7 @@
 //   - houses: the table still laid, the fire raked flat (meant to come back); a child's chalk ring round a well
 //   - the lintels: every name over every door cut out, neatly (record `namesgone`)
 //   - the mason's yard: chisels worn to stubs, the same pale stone as the figures (record `stonechisel`)
-//   - the figures round the shaft, every one with its back to it (record `facingout`; Garran, if he knows Kester's custom)
+//   - the figures round the shaft, every one with its back to it (record `facingout`; Garran recognises the Guard's stance)
 //   - the quay: empty boat-rings, and a knotted cord on the last ring (record `firstcord`; Rook reads it as a count)
 //   - the Chancellor's expedition went through ahead: one figure knocked down, white-coat boot prints going east
 //   - a lamp in the square, burning, its wick trimmed (the answerer strand: evidence only, never explained)
@@ -23,6 +23,9 @@ const joined = (save, name) => !!(save.joined || {})[name] && !lost(save, name);
 const ROOK = 'Rook', MERRIN = 'Master Merrin Lisle', SERA = 'Princess Seraphine';
 // Seraphine's middle (DIRECTION.md, the fourth pass): time with her between the important things, nothing to tell
 const sera = (c) => !!c.flags.square && !absent(c.save).has(SERA);
+// the fifth pass (DIRECTION.md, "shared life"): the companions with each other, away from Wren, and the company together
+const BRYONY = 'Bryony Marrow', ODILE = 'Odile Pennywort';
+const two = (c) => joined(c.save, BRYONY) && joined(c.save, ODILE);
 
 // g: the stair back up · H: a house · D: its door · S: a stone figure · O: the capped shaft · M: the mason's yard
 // L: a lamp · X: a figure knocked down · r: the last boat-ring · ~: the water-road · P: the gate east
@@ -165,7 +168,35 @@ export const ROOM = {
         ['seraphine', 'It was much worse.'],
       ] : []),
     ] },
-    { id: 'lintels', name: 'the doors along the street', at: [[9, 3], [10, 3], [13, 3], [14, 3]], lines: (c) => [
+    // a schoolroom: Tamsin wants to know why it fell, Merrin who lived there (the director's schoolhouse, adapted)
+    { id: 'school', name: 'a schoolroom', at: [[13, 3]], lines: (c) => [
+      [null, 'A schoolroom. Benches in rows, and a box of slates by the teacher\'s chair.'],
+      ...(c.w.has('tamsin') && joined(c.save, MERRIN) ? [
+        [null, 'Tamsin spends a long time on the back wall. Merrin sits at the teacher\'s chair and goes through the slates.'],
+        ['tamsin', 'There was a second storey. The joists were cut out, not burned.'],
+        ['merrin', 'There was a girl called Elspeth.'],
+        ['tamsin', 'You aren\'t listening.'],
+        ['merrin', 'No. She was eight, I think. She was very bad at division.'],
+        [null, 'He holds up a slate. Somebody has scratched a horse on it, with five legs.'],
+        ['tamsin', 'That isn\'t evidence of anything.'],
+        ['merrin', 'It\'s evidence of a horse.'],
+        ['tamsin', 'A profoundly unsuccessful horse.'],
+        [null, 'Merrin laughs. After a moment, so does Tamsin. Merrin keeps the slate. Tamsin keeps a rubbing of the wall.'],
+      ] : [[null, 'On the top slate, somebody has scratched a horse with five legs.']]),
+    ], after: (c) => { if (c.w.has('tamsin') && joined(c.save, MERRIN)) c.found.slate = 1; } },
+    // a baker's: the company, together, in a city that left (and Morvane's baker, five hundred years early)
+    { id: 'bakery', name: 'a baker\'s', at: [[14, 3]], lines: (c) => [
+      [null, 'A baker\'s. The oven is sound; somebody swept it out before they left.'],
+      [null, 'On the oven door, at a child\'s height, somebody has scratched a horse with five legs.'],
+      ...(c.w.has('maud') ? [['maud', 'I\'ve still got Mother\'s flour. Somebody find me something that burns.']] : [[null, 'Ansel has flour in his pack. Somebody finds something that burns.']]),
+      [null, 'They bake in a city that left five hundred years ago. The loaves come out flat, and burnt on one side.'],
+      ...(joined(c.save, ROOK) && c.w.has('corlis') ? [[null, 'Rook is back before the bread is out, with mushrooms, most of them the kind you can eat.'],
+        ['corlis', 'On time.'], [null, 'Rook complains about the bread with everyone else.']] : []),
+      ...(c.w.has('garran') ? [['garran', 'Tastes like home.']] : []),
+      ...(c.w.has('maud') ? [['maud', 'It tastes like my mother\'s, which is not the same thing.']] : []),
+      [null, 'Everyone eats too much. For an hour the city is lived in again.'],
+    ] },
+    { id: 'lintels', name: 'the doors along the street', at: [[9, 3], [10, 3]], lines: (c) => [
       [null, 'Over every door a name was cut, and then cut out. Neat work, all the way down the street. Nobody hurried.'],
       ...rec(c, 'namesgone'),
     ] },
@@ -184,11 +215,23 @@ export const ROOM = {
     { id: 'yard', name: 'the mason\'s yard', at: tiles('M'), lines: (c) => [
       [null, 'A mason\'s yard: blocks of the figures\' pale stone, and a hundred chisels in rows, every one worn to a stub.'],
       ...rec(c, 'stonechisel'),
+      // Bryony and Odile, the difficult patient: two people equally bad at taking their own advice (the director's scene)
+      ...(two(c) ? [
+        [null, 'Odile has Bryony sitting on a block of the pale stone.'],
+        [ODILE, 'Give me your hand.'], [BRYONY, 'There are others.'], [ODILE, 'There are always others. Give me your hand.'],
+        [null, 'The cut runs nearly the length of Bryony\'s palm.'],
+        [ODILE, 'How long?'], [BRYONY, 'Since the cellars.'], [ODILE, 'The cellars were yesterday.'],
+        [BRYONY, 'It wasn\'t as bad yesterday.'], [ODILE, 'I expect the dead say something similar.'],
+        [null, 'Odile\'s fingers are not quite steady.'],
+        [BRYONY, 'Have you eaten?'], [ODILE, 'This is not about me.'], [BRYONY, 'Have you?'],
+        [null, 'Neither of them has. They go looking for Maud.'],
+      ] : []),
     ] },
     { id: 'ring', name: 'the figures round the shaft', at: RING, lines: (c) => [
       [null, 'Stone figures round the capped shaft: a woman with a basket, an old man, a boy holding a hand.'],
       [null, 'Every one of them stands with its back to the shaft.'],
-      ...(c.w.has('garran') && (c.save.record || {}).backtodoor ? [['garran', 'Backs to a door. Kester said it at Cassiel: you never face what you\'re keeping.']] : []),
+      // said once, at the memorial; here he only recognises it (fifth blind read: "laid on twice")
+      ...(c.w.has('garran') && (c.save.record || {}).backtodoor ? [[null, 'Garran stops in front of them for a long moment.'], ['garran', '...They stood the way we did.']] : []),
       ...rec(c, 'facingout'),
     ] },
     { id: 'lamp', name: 'a lamp', at: tiles('L'), lines: (c) => [ // the answerer strand: evidence only, never explained

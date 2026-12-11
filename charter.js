@@ -92,7 +92,6 @@ export const ROOM = {
       [null, '"Merrin Lisle. The College\'s lamp-keeper, which is to say the last one. Under the charter, a reading room is never dark."'],
       ['wren', 'They\'re going to burn the halls.'],
       [null, '"Again. Yes. The College had a fire-cistern, under the east walk. Nobody has turned the wheel in twenty years. I can show you where it is."'],
-      [null, '(In the battle, the cistern wheel stands by the reading-room door. Turn it, and the east walk floods: only a torch can burn the east halls then.)'],
     ]), after: (c) => { c.found.avCistern = 1; } },
     { id: 'officers', name: 'two officers at a table', npc: true, at: [10, 9], draw: person('duelist', VIOLET), when: (c) => !done(c), lines: (c) => (c.found.avTruce ? [
       [null, 'Captain Daune and Captain Tull are playing cards for nothing. A Veyrian and an Avarran at one table. "Under the charter," says Tull.'],
@@ -102,7 +101,6 @@ export const ROOM = {
       ...(has(c, 'garran') || has(c, 'tamsin') ? [
         [has(c, 'tamsin') ? 'tamsin' : 'garran', has(c, 'tamsin') ? 'The charter forbids any blade inside the walls. The men on the stair-house have a great many.' : 'The charter you drink under. The white coats on the stair-house are breaking it.'],
         [null, 'The two captains look at each other for a long moment. "The east road," says Tull. "Nobody comes up it tonight." Daune nods.'],
-        [null, '(In the battle, the Ashen Hand\'s riders never come up the east road.)'],
       ] : [[null, '"Whatever is about to happen," says Daune, "is not our affair. That is also the charter."']]),
       [null, 'Daune turns a Veyrian coin over: the princess. "My mother laundered at the summer palace, the year she came."'],
       [null, '"One morning there was a princess, and no confinement. Veyr says a Star-child. My mother said a foundling."'],
@@ -110,14 +108,12 @@ export const ROOM = {
       ...(ysolde(c) && !c.found.avTull ? [ // Cassiel first: an old comrade from Saltmere, who otherwise keeps out of it
         ['ysolde', 'Brannoc Tull. You were on the middle pier at Saltmere, with a broken arm, holding a pike in the other one.'],
         [null, 'Tull puts his cards down. "Marr." A long pause. "My lads will stand with the College tonight. Charter be damned."'],
-        [null, '(In the battle, Captain Tull\'s men come in by the west gate on the company\'s side.)'],
       ] : []),
     ]), after: (c) => { if (has(c, 'garran') || has(c, 'tamsin')) c.found.avTruce = 1; if (ysolde(c)) c.found.avTull = 1; } },
     { id: 'wenna', name: 'an old woman', npc: true, at: [1, 2], draw: person('mender', INK), when: (c) => !done(c), lines: () => [
       [null, 'An old woman selling ink by the west gate, from a tray round her neck. Her hands are scarred to the wrist.'],
       [null, '"Wenna Tarle. I was here, the first time. I wrote it down, after. My letter is in the east hall, if they haven\'t burned it already."'],
       [null, '"They barred the gates from outside, that night. The bar is still on the north-west gate. Shall I drop it?"'],
-      [null, '(In the battle, nobody comes in by the north-west gate.)'],
     ], after: (c) => { c.found.avBar = 1; } },
     { id: 'wenna2', name: 'Wenna Tarle', npc: true, at: [1, 2], draw: person('mender', INK), when: done, lines: (c) => (av(c).carried || []).includes('letter') ? [
       [null, 'Wenna holds her letter in both scarred hands. She doesn\'t read it. "Somebody carried it out of a fire. That\'s enough. That\'s the whole of it."'],
@@ -144,7 +140,6 @@ export const ROOM = {
       ...(rook(c) && !c.found.avKnot ? [ // the Hollowwood first: a hidden history only a counter can read
         [null, 'On the shelf below: the College\'s census roll of the march. Forty-six villages. Rook goes very still.'],
         ['rook', 'There\'s a counter\'s knot-mark in the margin. One of ours worked here once. It says: forty-seven, and struck out.'],
-        [null, '(In the battle, Rook can carry the census roll out of the reading room.)'],
       ] : []),
     ] },
     { id: 'stairhouse', name: 'the stair-house', at: [[19, 4]], lines: (c) => [[null, done(c) ? 'The stair-house: old stone, unscorched. Its door opens downward, onto a seal with three hollows in it.' : 'The stair-house: old stone, unscorched by any fire. Calder\'s white coats are on its steps.']] },
@@ -172,13 +167,13 @@ export const GUIDES = {
     { label: 'Tamsin talks to them', when: (c) => c.w.has('tamsin'), fate: 'turned', lines: () => [
       ['tamsin', 'The College didn\'t let him burn. The king did, and wrote that the College did it. The proof is in the halls you\'re leading them to.'],
       ['Hew Cotter', '...Then I\'d like to read it. Later.'],
-      [null, 'They throw the tokens in the fire. (In the battle, nobody comes in by the College\'s old gates.)']] },
+      [null, 'They throw the tokens in the fire.']] },
     { label: 'pay them to go home', coin: 200, fate: 'turned', lines: () => [
       ['Hew Cotter', 'Paid twice for one night and walking home. Best night\'s work in years.'],
-      [null, '(In the battle, nobody comes in by the College\'s old gates.)']] },
+      ] },
   ],
   talk: { by: 'Tamsin Hale', wounded: true, fate: 'turned', lines: [['tamsin', 'Cotter! Your father\'s name is in those halls.'], ['Hew Cotter', '...Then they\'d better not burn. All right.']] },
-  win: 'The guides scatter into the vale. (In the battle, nobody comes in by the College\'s old gates.)',
+  win: 'The guides scatter into the vale.',
   coin: 150,
 };
 const fateOf = (save, id) => ((save.bands || {})[id] || {}).fate || null;
@@ -197,6 +192,10 @@ export function dress(ch, save) {
     goal += ' The cistern wheel is by the reading-room door: turn it, and the east walk floods.';
   }
   if (f.avTruce) { reinforce = reinforce.filter((r) => r.tag !== 'riders'); intro.push(['garran', 'Daune and Tull hold the east road. Whatever comes, it won\'t come that way.']); }
+  // what the dialogue used to say in brackets is said here, in the goal, once (DIRECTION.md, the fifth pass: presentation)
+  if (f.avTull) goal += ' Captain Tull\'s men will come in by the west gate, on the College\'s side.';
+  if (f.avKnot) goal += ' Rook can carry the census roll out of the reading room.';
+  if (!guidesGone(save) && f.avBar) goal += ' Wenna\'s bar holds the north-west gate: nobody comes in by it.';
   if (f.avTull) { reinforce.push({ turn: 2, side: 'blue', tag: 'tull', at: [0, 4], note: 'Captain Tull\'s men in at the west gate, on the College\'s side!', units: [
     { cls: 'warden', name: 'Captain Brannoc Tull', look: 'pennant', guest: true, level: 9, items: ['lance', 'javelin'] },
     { cls: 'duelist', name: 'One of Tull\'s lads', look: 'pennant', guest: true, level: 8, items: ['sword'] }] }); }
@@ -224,9 +223,10 @@ export function outcome(B, log, save) {
   // but only once Merrin has read it at camp (READINGS, recruits.js CAMP): carried and unread, it's a book in a pack
   return res;
 }
-export function afterLines(av) {
+export function afterLines(av, save = {}) {
   const n = av.carried.length;
   return [
+    ...cotterAfter(save),
     av.calder === 'fell' ? [null, 'Inquisitor Calder lies on the stair-house steps. His white coats go out into the birch and do not come back.'] : [null, 'Calder goes down the stair-house steps backwards, and into the dark. The fire burns down to the old stone and stops.'],
     n >= 4 ? ['tamsin', 'A corruption, a heresy, a theft, a crime and a choice. They can\'t all be true. Now we can find out which.'] : n >= 2 ? ['tamsin', `${n} accounts. Enough to set one against another. Not enough to be sure.`] : ['tamsin', 'Ash. The crown\'s story wins by default again. That\'s how it won the first time.'],
     ['garran', 'I knew Aldren thirty years. He wept for days after Avel. I always thought it was grief.'],
@@ -253,6 +253,12 @@ export function lampsOutcome(B, save) {
   save.found = save.found || {}; save.found.avLamps = res;
   return res;
 }
+/** the guides' captain, if Tamsin turned him: his father's name, afterwards (the fifth pass: a later beat for each conversion) */
+const cotterAfter = (save) => (fateOf(save, 'b11') === 'turned' ? [
+  [null, 'After, Hew Cotter is in the reading room with a borrowed lamp, going down the porters\' roll with one finger.'],
+  ['Hew Cotter', 'Found him. Cotter, Aud. Porter, thirty years. ...They spelled it wrong.'],
+  ['Hew Cotter', 'Leave it. It\'s the only time they ever wrote him down.'],
+] : []);
 export function lampsAfter(res) {
   return res.how === 'kindle' ? [] : [
     [null, 'Dawn comes up over the old stone, and the white coats go with the dark.'],

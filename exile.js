@@ -106,6 +106,12 @@ export const ROOM = {
   farewell: (c) => (done(c) ? null : {
     yes: 'stay the night at the ferry-house', no: 'go back down the river road first', away: true,
     lines: [
+      // Rook and Corlis, someone waiting (fifth pass): Corlis counts heads because nobody counted him; answered at the City That Left
+      ...(has(c, 'rook') && c.w.has('corlis') ? [
+        [null, 'Rook comes in out of the rain after dark, with two rabbits. Corlis is sitting up by the door.'],
+        ['corlis', 'You\'re late.'], ['rook', 'Were you counting me?'],
+        [null, 'Corlis shrugs, and takes a rabbit to skin.'],
+      ] : []),
       // the pot drum (DIRECTION.md, the fourth pass): the night before the fight, where every route passes, not a camp slot
       [null, 'It rains on the ferry-house roof all evening. Somebody finds that the bottom of a cooking pot makes a fair drum.'],
       ['oswin', 'That is my pot.'],
@@ -129,7 +135,7 @@ export const ROOM = {
       [null, '"They\'ll use it to come over, won\'t they. It\'s the only rope this side of the mountains."'],
       ...(has(c, 'rook') ? [
         ['rook', 'Then let it part. I can unpick the splice so it goes at the second heavy pull. A rope is only a cord.'],
-        [null, '"Do it," says Nell. (In the battle, only the first boat gets over.)'],
+        [null, '"Do it," says Nell.'],
       ] : [[null, '"I can\'t cut it. Not the only rope there is."']]),
     ]), after: (c) => { if (has(c, 'rook')) c.found.thRope = 1; } },
     { id: 'cobb', name: 'a shepherd', npc: true, at: BEACON, draw: person('archer', HEATH), when: (c) => !done(c), lines: (c) => (c.found.thBeacon ? [
@@ -138,7 +144,7 @@ export const ROOM = {
       [null, 'An old shepherd by the beacon on the hill. "Amos. There\'s riders on the Crownfall road, paid to wait for my fire."'],
       ...(has(c, 'maud') ? [
         ['maud', 'Amos. Your sister married a Pask at Wennick. Light it early, and point them at the old fort.'],
-        [null, '"A Pask! ...Aye. They\'ll ride for the fort first." (In the battle, the riders come three turns late.)'],
+        [null, '"A Pask! ...Aye. They\'ll ride for the fort first."'],
       ] : [[null, '"I\'m paid to light it when the boats come over. Paid, mind."']]),
     ]), after: (c) => { if (has(c, 'maud')) c.found.thBeacon = 1; } },
     { id: 'mule', name: 'a grey mule', npc: true, at: BYRE, draw: mule, when: (c) => !done(c), lines: (c) => (c.found.thMule ? [
@@ -147,7 +153,7 @@ export const ROOM = {
       [null, 'In the hurdle pen, Thale\'s grey mule, ears back. It bites whoever comes near.'],
       ...(has(c, 'corlis') ? [
         ['corlis', 'I held horses for a living once. Mules are only horses with opinions.'],
-        [null, 'Ten minutes later the mule is saddled. (In the battle, Thale rides: he moves a tile further.)'],
+        [null, 'Ten minutes later the mule is saddled.'],
       ] : []),
     ]), after: (c) => { if (has(c, 'corlis')) c.found.thMule = 1; } },
   ],
@@ -171,18 +177,19 @@ export const BOUNTY = {
   meet: () => [
     [null, 'On the river road: three men with a printed bill. An old man\'s face on it, and a sum.'],
     ['Sim Bracken', 'Chancellor\'s paper. Fifty crowns for an old ferryman. Easiest money in the march.'],
+    ['Sim Bracken', 'Fifty crowns puts the roof back on at home. You\'ve seen what the winter does up here.'],
   ],
   options: [
     { label: 'Garran speaks to them', when: (c) => c.w.has('garran'), fate: 'turned', lines: () => [
       ['garran', 'That ferryman was the old king\'s chamberlain. You\'d sell him to the men who burned Avel?'],
       ['Sim Bracken', '...For fifty crowns? No. Not for fifty.'],
-      [null, 'He tears the bill in four. (In the battle, no bounty men come out of the alders.)']] },
+      [null, 'He tears the bill in four.'], ['garran', 'Go home, Bracken. Mend your roof.']] },
     { label: 'pay them to go home', coin: 150, fate: 'turned', lines: () => [
       ['Sim Bracken', 'Three times fifty for a walk home. The Chancellor can find his own ferryman.'],
-      [null, '(In the battle, no bounty men come out of the alders.)']] },
+      ] },
   ],
   talk: { by: 'Sir Garran Vale', wounded: true, fate: 'turned', lines: [['garran', 'Bracken! That old man stopped a king from burning another city.'], ['Sim Bracken', '...Then keep him. Keep your fifty.']] },
-  win: 'The bounty men scatter down the river road. (In the battle, no bounty men come out of the alders.)',
+  win: 'The bounty men scatter down the river road.',
   coin: 120,
 };
 const fateOf = (save, id) => ((save.bands || {})[id] || {}).fate || null;
@@ -194,9 +201,10 @@ export function dress(ch, save) {
   const f = save.found || {}, sc = ch.scenario;
   let reinforce = [...(sc.reinforce || [])], escort = sc.escort, intro = [...ch.intro], goal = ch.goal;
   if (f.thRope) { const first = Math.min(...reinforce.filter((r) => r.tag === 'ferry').map((r) => r.turn)); reinforce = reinforce.filter((r) => r.tag !== 'ferry' || r.turn === first); intro.push(['rook', 'The rope will part under the second boat. Whoever\'s over first is all that\'s coming that way.']); }
-  if (f.thBeacon) { reinforce = reinforce.map((r) => (r.tag === 'riders' ? { ...r, turn: r.turn + 3, note: 'Riders on the bank road ahead, back from the old fort, and late!' } : r)); intro.push(['maud', 'Cobb\'s fire is lit, and pointing at the old fort. The riders will be late.']); }
+  if (f.thBeacon) { reinforce = reinforce.map((r) => (r.tag === 'riders' ? { ...r, turn: r.turn + 3, note: 'Riders on the bank road ahead, back from the old fort, and late!' } : r)); intro.push(['maud', 'Amos\'s fire is lit, and pointing at the old fort. The riders will be late.']); }
   if (f.thMule) { escort = { ...escort, units: escort.units.map((u) => ({ ...u, boost: { ...u.boost, mov: (u.boost.mov || 0) + 1 } })) }; intro.push(['corlis', 'He\'s on the mule. It\'s still deciding about it.']); goal += ' Thale rides his mule.'; }
-  if (bountyGone(save)) reinforce = reinforce.filter((r) => r.tag !== 'bounty');
+  if (bountyGone(save)) { reinforce = reinforce.filter((r) => r.tag !== 'bounty'); goal += ' No bounty men will come out of the alders.'; }
+  if (fateOf(save, 'b12') === 'turned') intro.push([null, 'On the far bank road, Sim Bracken and his two are walking home. He lifts a hand, and does not stop.']); // was a bracketed note in the talk (fifth pass)
   return { ...ch, intro, goal, scenario: { ...sc, reinforce, escort } };
 }
 

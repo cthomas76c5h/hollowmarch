@@ -30,9 +30,10 @@ test('the gate east marks the city found', () => {
   g.after(c); assert.equal(c.flags.citythatleft, true);
 });
 
-test('Garran names Kester\'s custom only if he heard it; Rook reads the cord only if he is with the company', () => {
-  assert.doesNotMatch(JSON.stringify(say('ring', ctx())), /Kester/);
-  assert.match(JSON.stringify(say('ring', ctx({ save: { record: { backtodoor: 1 } } }))), /Kester/);
+test('Garran knows the stance only if he heard Kester\'s custom, and does not explain it twice; Rook reads the cord only if he is with the company', () => {
+  assert.doesNotMatch(JSON.stringify(say('ring', ctx())), /stood the way we did/);
+  assert.match(JSON.stringify(say('ring', ctx({ save: { record: { backtodoor: 1 } } }))), /stood the way we did/);
+  assert.doesNotMatch(JSON.stringify(say('ring', ctx({ save: { record: { backtodoor: 1 } } }))), /Backs to a door/);
   assert.doesNotMatch(JSON.stringify(say('cord', ctx())), /We tie them/);
   assert.match(JSON.stringify(say('cord', ctx({ save: { joined: { Rook: 1 } } }))), /We tie them/);
 });

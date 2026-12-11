@@ -127,53 +127,39 @@ export const COUNCIL = {
   onEnter: (c) => { c.found.councilIn = (c.found.councilIn || 0) + 1; },
   intro: (c) => [...(c.before || []), ...(c.found.councilIn > 1 ? [[null, 'The Star is still over the square. The company is still round the well-head.']] : [
     [null, 'The square, the same night. The Star stands over it, small and white, and its light goes straight down the well.'],
-    [null, 'The company stands round the well-head, and waits for Wren. Morvane sits on the palace steps. Nobody guards him.'],
+    // the fifth pass: no round of advisers. By now the player knows what each of them fears and wants; the director's
+    // gathering instead (DIRECTION.md, "The fifth pass: shared life"). One line each if Wren walks over, none of them a thesis
+    // the company, together: the long climb out (fifth pass)
+    ...(here(c.save, 'garran') ? [
+      [null, 'All the way up the stair from the cellars, the company argued about whether Garran snores. He said he did not.'],
+      [null, 'On the last landing he sat down for a moment, and settled it.'],
+      ...(here(c.save, 'maud') ? [['maud', 'Leave him five minutes. He\'s earned it.']] : []),
+    ] : []),
+    [null, 'Somebody has brought bread up from the cellars. Nobody has touched it.'],
+    ...(here(c.save, 'garran') ? [[null, 'Garran stands by the well-head with his back to it, the way the Guard stood.']] : []),
+    ...(((c.save.joined || {})['Kit Sallow'] && !lost(c.save, 'Kit Sallow')) ? [[null, 'Kit has been turning the same coin over for an hour.']] : []),
+    ...(here(c.save, 'seraphine') ? [[null, 'Seraphine sits on the palace steps with her boots up on the step above.']] : []),
+    [null, 'Morvane sits further along the steps. Nobody guards him.'],
     ...(missing(c.save).length ? [['chancellor', `${list(missing(c.save)).replace(/^t/, 'T')} I found myself. ${missing(c.save).length > 1 ? 'They are' : 'It is'} on the seat. The rest I needed you for.`]] : []),
-    ['wren', 'Everyone. One at a time. Then I\'ll go to the well.'],
+    ['wren', 'Does nobody have anything to say?'],
+    ...(here(c.save, 'maud') ? [['maud', "We've been saying it for months."], ['maud', "Whatever you do, Wren, count who isn't free to say no."]]
+      : [[null, 'Nobody does. They have been saying it for months.']]),
   ])],
   npcs: [
-    voice('garran', 'garran', [8, 7], (c) => [
-      ['garran', 'Somebody has to stand at the front. You\'ve done it since the fords. Sit, and be asked.'],
-      ...(rec(c.save).firstoath ? [['garran', 'The Guard kept it from kings for four hundred years. I\'d sooner it was you than the next one.']] : []),
-    ], { name: 'Garran' }),
-    voice('corlis', 'corlis', [12, 7], () => [
-      ['corlis', 'Break them. All of it. A crown, a stick and a ring, and look how many people they\'ve killed.'],
-      ['corlis', 'Greywater never had a king worth the name. We managed. Badly. But we managed.'],
-    ], { name: 'Corlis', flip: true }),
+    voice('garran', 'garran', [8, 7], () => [['garran', 'Go on. I\'m here.']], { name: 'Garran' }),
+    voice('corlis', 'corlis', [12, 7], () => [['corlis', 'Whatever you do, do it before the bread goes hard.']], { name: 'Corlis', flip: true }),
     voice('seraphine', 'seraphine', [11, 5], (c) => [
-      ['seraphine', 'Thirty-three crossings since your king died. A realm with nobody to answer for it burns. I\'ve watched it.'],
-      ['seraphine', 'Let me sit. I was raised for it. I\'d answer "No one", and mean it, and both kingdoms would have to live with it.'],
+      ['seraphine', 'I\'d sit, if you asked. When it asks who answers for us, I\'d say "No one", and mean it.'],
       ['seraphine', 'I wouldn\'t come back up. Don\'t pretend that isn\'t the price.'],
       ...((c.found || {}).askmeatbottom ? [['seraphine', 'You asked me which I\'d have been, at the quay. The ones in stone. The ones who stayed.']] : []),
     ], { name: 'Seraphine', flip: true }),
-    voice('tamsin', 'tamsin', [7, 5], () => [
-      ['tamsin', 'The College would seal it. Every stair, every stratum. And write all of it down, this time.'],
-      ['tamsin', 'Nobody alive is ready to be asked through. So let the people alive at the next Star decide. They\'ll know more.'],
-    ], { name: 'Tamsin' }),
-    voice('ansel', 'ansel', [9, 8], (c) => [
-      ...(rec(c.save).copyistletter ? [['ansel', 'The letter from Avel: ask the realm first, out loud. Then it has nothing to listen for but what was said.']]
-        : [['ansel', 'The ring round the well faced in. Everyone could see everyone. That was the whole of their law.']]),
-      ['ansel', 'Ask them. All of them. Starward and Veyr\'s church both say the Star speaks. Let the people speak first.'],
-    ], { name: 'Ansel' }),
-    voice('maud', 'maud', [10, 8], () => [
-      ['maud', 'I\'ve seen the green give the mill to the loudest family. Ask a whole realm, and the loudest is a lord.'],
-      ['maud', 'Whatever you do, Wren, count who isn\'t free to say no. Somebody always isn\'t.'],
-    ], { name: 'Maud', flip: true }),
-    voice('rook', 'rook', [6, 7], () => [
-      ['rook', 'The counters were inside that line all along. Nobody asked us. It heard us anyway.'],
-      ['rook', 'Whatever you choose, it\'s ours too. Say your name before you cross it. That\'s all I ask.'],
-    ], { name: 'Rook' }),
-    voice('merrin', 'merrin', [13, 5], () => [
-      ['merrin', 'The Well-Cities asked out loud for centuries. Then the answer came before anyone spoke, and they stopped asking.'],
-      ['merrin', 'Whatever you choose, it has to be chosen again. Every Star. Nothing here stays done.'],
-    ], { name: 'Merrin', flip: true }),
-    voice('thale', 'oswin', [11, 6], () => [
-      ['oswin', 'I watched it answer through Aldren out of season. Whatever you do, don\'t do it too soon, and don\'t do it alone.'],
-    ], { name: 'Thale', look: 'thale' }),
-    voice('morvane', 'chancellor', [9, 3], () => [
-      ['chancellor', 'Ask them frightened and they will answer frightened. I won\'t stop you now. Only remember I said it.'],
-      ['chancellor', 'And if one of you sits, at least somebody will have to answer for what the realm says.'],
-    ], { name: 'Morvane' }),
+    voice('tamsin', 'tamsin', [7, 5], () => [['tamsin', 'I\'m writing all of it down. I\'ve run out of paper twice.']], { name: 'Tamsin' }),
+    voice('ansel', 'ansel', [9, 8], () => [['ansel', 'I\'ve prayed. It wasn\'t much use. I feel better.']], { name: 'Ansel' }),
+    voice('maud', 'maud', [10, 8], () => [['maud', 'Go on. We\'ll be here after, whichever it is.']], { name: 'Maud', flip: true }),
+    voice('rook', 'rook', [6, 7], () => [['rook', 'Say your name before you cross it. That\'s all I ask.']], { name: 'Rook' }),
+    voice('merrin', 'merrin', [13, 5], () => [[null, 'Merrin is trimming a lamp nobody needs.'], ['merrin', 'It smokes if you don\'t.']], { name: 'Merrin', flip: true }),
+    voice('thale', 'oswin', [11, 6], () => [['oswin', 'I watched it answer through Aldren. Don\'t do it too soon, and don\'t do it alone.']], { name: 'Thale', look: 'thale' }),
+    voice('morvane', 'chancellor', [9, 3], () => [['chancellor', 'Ask them frightened and they will answer frightened. I won\'t stop you now.']], { name: 'Morvane' }),
   ],
   things: [
     { id: 'well', name: 'the well-head', at: [[9, 6], [10, 6]], lines: (c) => [

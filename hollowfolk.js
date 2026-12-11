@@ -128,7 +128,6 @@ export const ROOM = {
       [null, 'An old man with a spade sits by the road where it goes into the trees.'],
       [null, '"After the last burning, my grandfather dug a ditch the length of the wood\'s edge, from the brook-head round. It\'s silted now. There is a sluice where the road goes in."'],
       [null, '"Open it and the ditch fills. Fire won\'t cross water. It will cost whoever opens it a walk to the trees."'],
-      [null, '(In the battle, the fire-ditch sluice stands where the road enters the wood. Whoever stops there floods the ditch.)'],
     ], after: (c) => { c.found.hwDitch = 1; } },
     { id: 'counter', name: 'the head counter', npc: true, at: [10, 2], flip: true, draw: folk('arcanist', SOOT), when: (c) => !done(c), lines: (c) => [
       [null, 'At the end of the path into the trees, a woman with ink to the elbow, and the counting-house behind her.'],
@@ -137,7 +136,6 @@ export const ROOM = {
       [null, '"What we have. Who is born, who dies, how many loaves. Not what we are owed. Not the answers: those, our grandmothers\' grandmothers stopped counting, the year the others handed theirs over to be kept."'],
       ['wren', 'Handed them to who?'],
       [null, '"Ask the others. They\'ve had a long time to wonder." She looks at the company. "Send whoever you send. If you sent them, we\'ll come out for them."'],
-      [null, '(In the battle, the counters will come out for anyone of the company, not only for Wren and Rook.)'],
       [null, 'Cords hang from the counting-house beam, a cord for every year. Here and there, a knot of gold.'],
       [null, '"Gold is when the crown\'s iron went to a new name. Those two, thirty-odd years back: one season apart."'],
       ...rec(c, 'goldknots'),

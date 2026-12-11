@@ -269,7 +269,7 @@ export const CAMP = [
   // the fifteen scenes 5: left unresolved on purpose. Several chapters on, Corlis takes her watch, and nobody says why
   { id: 'ysolde-corlis', pri: 6, when: (c) => c.has('Dame Ysolde Marr') && c.w.has('corlis'), lines: () => [
     [null, 'Camp. Ysolde has been watching Corlis deal cards for an hour. She is not watching the cards.'],
-    ['ysolde', 'You rode with Hew Lasker.'],
+    ['ysolde', 'You rode with Wat Lasker.'],
     ['corlis', 'Lots of people rode with Lasker.'],
     ['ysolde', 'The first winter after Saltmere?'],
     ['corlis', '...Yes.'],

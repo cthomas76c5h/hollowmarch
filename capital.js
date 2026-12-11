@@ -118,7 +118,6 @@ export const ROOM = {
       [null, 'Thale is sitting on the well-head with his stick across his knees, as if he had never left.'],
       ['oswin', 'I sealed the crown into the seat of the Throne myself, twelve years ago. They have found it.'],
       ['oswin', 'The seal holds until the Star stands over the well. Longer than they think. I made it so.'],
-      [null, '(In the battle, the seat holds two turns longer.)'],
     ]), after: (c) => { c.found.tbHour = 1; } },
     { id: 'clerk', name: 'the night clerk', npc: true, at: HUB.rolls, draw: person('arcanist', INK), when: (c) => !done(c), lines: (c) => (c.found.tbSurvey ? [
       [null, '"The survey goes back on its shelf by morning," says the clerk. "Or I do."'],
@@ -127,7 +126,6 @@ export const ROOM = {
       ...(joined(c.save, MERRIN) ? [
         ['merrin', 'Master Merrin Lisle, of the College. The survey of the halls under the square, please.'],
         [null, 'The clerk brings it out on a board, and holds the lamp while Wren copies it.'],
-        [null, '(In the battle, the company can see the whole of the halls.)'],
       ] : [[null, '"No seal, no roll. Come back with a master of the College."']]),
     ]).concat(unread(c.save).length ? finishLines(c.save) : []), after: (c) => { if (joined(c.save, MERRIN)) { c.found.tbSurvey = 1; finish(c.save); } } },
     { id: 'novice', name: 'a Starward novice', npc: true, at: HUB.chapel, draw: person('mender', STAR), when: (c) => !done(c), lines: (c) => (c.found.tbChapel ? [
@@ -137,7 +135,7 @@ export const ROOM = {
       [null, '"The Precentor went down the well tonight with the white coats. He blessed their hammers."'],
       ...(c.w.has('ansel') ? [
         ['ansel', 'Then he will hear a brother of his own church. Tell me his house-word, sister.'],
-        [null, 'She tells him. (In the battle, Ansel can talk the Precentor over.)'],
+        [null, 'She tells him.'],
       ] : []),
     ]), after: (c) => { if (c.w.has('ansel')) c.found.tbChapel = 1; } },
   ],

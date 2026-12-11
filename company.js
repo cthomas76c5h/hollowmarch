@@ -259,7 +259,7 @@ const BATTLE = [
   ] },
   { id: 'hew', pri: 9, major: true, after: true, when: (c) => c.chron.firsts.corlisFellPennant && c.w.has('corlis'), lines: () => [
     [null, 'After the fight. Corlis is standing over one of the Pennant dead.'],
-    ['corlis', 'Hew Lasker. He taught me to throw an axe.'],
+    ['corlis', 'Wat Lasker. He taught me to throw an axe.'],
     ['wren', "You didn't have to fight him."],
     ['corlis', "He didn't have to be here. We both chose. I chose later, that's all."],
     ['maud', "I'll help you bury him."],

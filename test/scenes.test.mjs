@@ -192,3 +192,38 @@ test('the regalia are not Hob\'s to buy: no crown, sceptre or ring can be sold (
   const { canSell } = await import('../shop.js');
   for (const id of ['crown', 'sceptre', 'ring']) assert.equal(canSell({ id }), false, id);
 });
+
+test('shared life (fifth pass): the companions with each other away from Wren, and the company together', async () => {
+  const CITY = (await import('../cityleft.js')).ROOM, BC = (await import('../beforecrown.js')).ROOM;
+  const M = 'Master Merrin Lisle', B = 'Bryony Marrow', O = 'Odile Pennywort';
+  const ctx = (joined, w = ['wren', 'garran', 'maud', 'ansel', 'tamsin', 'corlis'], flags = { citythatleft: true }) => {
+    const save = { flags, found: {}, joined, roster: {}, bands: {}, leverage: {}, record: {}, packs: [] };
+    return { w: new Set(w), save, found: save.found, flags: save.flags };
+  };
+  const say = (R, c, id) => R.things.find((t) => t.id === id).lines(c).filter(Boolean);
+  const all = { Rook: 1, [M]: 1, [B]: 1, [O]: 1 };
+  const full = ctx(all), thin = ctx({}, ['wren', 'garran']);
+  // Tamsin and Merrin: the schoolroom, then the slate's new frame
+  const school = check(say(CITY, full, 'school'));
+  assert.ok(school.some(([w]) => w === 'tamsin') && school.some(([w]) => w === 'merrin') && school.some(([, l]) => /unsuccessful horse/.test(l)));
+  CITY.things.find((t) => t.id === 'school').after(full);
+  assert.ok(full.found.slate);
+  const down = ctx(all, undefined, { square: 0, beforethecrown: true }); down.found.slate = 1;
+  assert.ok(BC.farewell(down).lines.some(([, l]) => /bootlace/.test(l)), 'the slate frame');
+  assert.ok(!say(CITY, thin, 'school').some(([w]) => w === 'merrin' || w === 'tamsin'));
+  // Rook and Corlis: late at the ferry-house, on time at the bakery
+  const night = check(EX.ROOM.farewell({ w: new Set(['wren', 'corlis']), save: { flags: {}, found: {}, joined: { Rook: 1 }, roster: {} }, flags: {}, found: {} }).lines);
+  assert.ok(night.some(([, l]) => l === "You're late.") && night.some(([, l]) => /counting me/.test(l)));
+  const bake = check(say(CITY, full, 'bakery'));
+  assert.ok(bake.some(([, l]) => l === 'On time.') && bake.some(([, l]) => /Tastes like home/.test(l)) && bake.some(([, l]) => /lived in again/.test(l)));
+  assert.ok(check(say(CITY, thin, 'bakery')).some(([, l]) => /lived in again/.test(l)), 'the bakery plays with anyone');
+  // Bryony and Odile: the difficult patient, then the bowl
+  const yard = check(say(CITY, full, 'yard'));
+  assert.ok(yard.some(([w, l]) => w === O && /dead say/.test(l)) && yard.some(([w, l]) => w === B && /eaten/.test(l)));
+  assert.ok(!say(CITY, ctx({ [B]: 1 }), 'yard').some(([w]) => w === O || w === B), 'only with both');
+  const cards = check(BC.intro({ ...ctx(all, undefined, { square: 1 }), before: [] }));
+  assert.ok(cards.some(([, l]) => /Hand of Crowns/.test(l)) && cards.some(([, l]) => /There are always others/.test(l)));
+  // the council: Garran settles the snoring
+  const council = check(EN.COUNCIL.intro({ ...ctx({}, ['wren', 'garran', 'maud'], { square: 1 }), before: [] }));
+  assert.ok(council.some(([, l]) => /snores/.test(l)));
+});

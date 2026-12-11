@@ -415,9 +415,19 @@ const TOLLEY = { cls: 'warden', name: 'Sergeant Bram Tolley', look: 'guard', ite
 function remember(B, specs) {
   keep(save, B, specs); const gone = bury(save, B, specs); setAbsent(absent(save));
   const found = kitFinds(B); // recruits.js: Kit Sallow finds things
-  if (found) { save.coin = (save.coin || 0) + found; gone.push([null, `Kit Sallow comes off the field with a purse he says he found. Nobody asks where. (+${found} coin.)`]); }
+  if (found) { // the same line five times a game was wallpaper by the fifth (fifth blind read): it changes as the habit does
+    save.coin = (save.coin || 0) + found; const f = (save.found = save.found || {}), n = (f.kitPurses = (f.kitPurses || 0) + 1);
+    gone.push([null, `${KIT_PURSE[n === 1 ? 0 : 1 + ((n - 2) % (KIT_PURSE.length - 1))]} (+${found} coin.)`]);
+  }
   return gone;
 }
+const KIT_PURSE = [
+  'Kit Sallow comes off the field with a purse he says he found. Nobody asks where.',
+  'Kit has found another purse. Maud counts it, and says nothing, which is new.',
+  'Another purse. Kit says the field was full of them, and somebody ought to pick them up.',
+  'Kit hands Maud a purse before anyone asks. Everyone is a little alarmed.',
+  'Kit tips a purse out on the drum-head and sorts it by country. He is getting quicker.',
+];
 /** in classic, what someone says as they fall (classic.js) */
 const lastWords = (u) => (isClassic(save) && u.side === 'blue' && u.name && !u.guest && u.name !== 'Wren' ? LAST_WORDS[u.name] || null : null);
 /** the company as it stands, for a share: named, not guests */
@@ -825,7 +835,7 @@ function fightChapter(id, fieldId, specs, way = null) {
     }
     if (who === 'blue' && id === 'cassiel') { // the vault: the strongroom, Ysolde, the purse; then the harbour, the same night
       const cs = csOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [20, 35];
-      const lines = [...csAfter(cs), ...grant(save, chapterOf(id)), ...gone, ...chapterShare(id, B, specs)];
+      const lines = [...csAfter(cs, save), ...grant(save, chapterOf(id)), ...gone, ...chapterShare(id, B, specs)];
       writeSave(); screen = interlude(lines, () => startChapter('harbour', 'harbour')); return;
     }
     if (who === 'blue' && id === 'harbour') { // the chain: Ysolde joins if she held it with them; a letter home
@@ -834,7 +844,7 @@ function fightChapter(id, fieldId, specs, way = null) {
     }
     if (who === 'blue' && id === 'avel') { // the College: which accounts came out; then the lamps, the next night
       const a = avOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [55, 23];
-      const lines = [...avAfter(a), ...gone, ...chapterShare(id, B, specs)];
+      const lines = [...avAfter(a, save), ...gone, ...chapterShare(id, B, specs)];
       writeSave(); screen = interlude(lines, () => startChapter('lamps', 'lamps')); return;
     }
     if (who === 'blue' && id === 'lamps') { // the lamps: Merrin joins if he came through the night; a letter home

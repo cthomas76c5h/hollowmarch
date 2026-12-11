@@ -21,6 +21,7 @@ const rec = (c, id) => [note(c.save, id)].filter(Boolean);
 // Corlis read as positions. One ordinary moment each, nothing to tell (DIRECTION.md, the fourth pass)
 const sera = (c) => !!c.flags.square && !absent(c.save).has('Princess Seraphine');
 const joined = (save, name) => !!(save.joined || {})[name] && !lost(save, name);
+const BRYONY = 'Bryony Marrow', ODILE = 'Odile Pennywort';
 const carries = (save, id) => (save.packs || []).some((i) => i.id === id) || Object.values(save.roster || {}).some((r) => (r.items || []).some((i) => i.id === id));
 
 // g: the stair up · A: a barrow · B: a banner pole · R: the blue benches · Q: the seat · W: the well
@@ -120,11 +121,23 @@ export const ROOM = {
     [null, 'Below the processional way the squared stone stops. Rough rock, trodden earth, iron, rotten timber.'],
     [null, 'Mounds with poles on them. In the middle, a ring of blue benches round a well.'],
     ['wren', '...This is older than the emperors.'],
+    // the company, together (fifth pass): cards on a bench before the crown
+    [null, 'They make camp by the benches. Corlis turns out a pack of cards and teaches everyone Hand of Crowns.'],
+    ...(sera(c) ? [[null, 'Seraphine wins nine hands running, and apologises after every one.']] : [[null, 'Corlis wins nine hands running, and does not apologise.']]),
+    [null, 'They play until somebody remembers where they are, and then a little longer.'],
+    ...(joined(c.save, BRYONY) && joined(c.save, ODILE) ? [
+      [null, 'Bryony puts a bowl in Odile\'s hands without a word.'], [BRYONY, 'Eat. There are always others.'],
+      [null, 'Odile eats.'],
+    ] : []),
   ])],
   onEnter: (c) => { c.found.bannersIn = (c.found.bannersIn || 0) + 1; },
   farewell: (c) => (done(c) && !c.flags.shaft ? {
     yes: 'go down the shaft', no: 'go back up the stair', away: true,
-    lines: [[null, 'The well\'s stair goes on down, round and round the shaft, toward the lamps. Far up, the Star.']],
+    lines: [
+      // Tamsin and Merrin (fifth pass): the slate from the schoolroom, and neither of them mentions it
+      ...(c.found.slate && c.w.has('tamsin') && joined(c.save, 'Master Merrin Lisle') ? [[null, 'Merrin\'s slate has a new frame of split cane, bound with a bootlace. Tamsin\'s boot is laced with string.']] : []),
+      [null, 'The well\'s stair goes on down, round and round the shaft, toward the lamps. Far up, the Star.'],
+    ],
   } : null),
   npcs: [],
   things: [
@@ -133,8 +146,11 @@ export const ROOM = {
       [null, 'Benches of blue stone in a ring round the well. Every one faces in. They are worn smooth where people sat close.'],
       ...(c.w.has('ansel') ? [['ansel', 'Like the green at home, on a hearing day. Everyone where they can see everyone.']] : []),
       ...(sera(c) ? [
-        [null, 'Seraphine sits down on a bench and puts her boots up on the one in front. Nobody in Veyr ever let her.'],
-        [null, 'Wren sits beside her and does the same. For a minute they sit like that, and say nothing.'],
+        // the director's prose: the absence of the reprimand, not an explanation of it
+        [null, 'Seraphine sits down on a bench and puts her boots up on the one in front.'],
+        [null, 'She looks at them for a moment, as if somebody might come and tell her to take them down.'],
+        [null, 'Nobody does.'],
+        [null, 'Wren sits beside her and puts hers up too. They stay like that for some time.'],
       ] : []),
       ...rec(c, 'benchesin'),
     ] },
@@ -182,7 +198,7 @@ export const ROOM = {
       [null, 'The stump of a great tree, turned to stone. Iron nails all over it, some with a rag of cloth still under the head.'],
       ...(joined(c.save, 'Rook') ? [['rook', 'Our oak has nails like these. Nobody pulls them. Nobody knows why they\'re there.']] : []),
       ...(joined(c.save, 'Master Merrin Lisle') ? [[null, 'Merrin tears a strip from his cuff and ties it under a free nail.'],
-        ['merrin', 'For the lamp-men at Avel. They would have liked a tree.']] : []),
+        ['merrin', 'For the lamp-keepers at Avel. They would have liked a tree.']] : []),
       ...rec(c, 'meetingtree'),
     ] },
   ],

@@ -127,7 +127,6 @@ export const ROOM = {
         [null, '"She came to in a Morna hospital with her sword sold to pay for it. Bain bought the debt. She\'s worked it off on his gate for twelve years. She doesn\'t talk about the fire. She asks every new man from Avarre one thing: is the child alive."'],
         ['garran', 'And what do they tell her?'],
         [null, '"That nobody knows. Go and tell her somebody does. You won\'t have to cut her down to get her to listen. Only to get past her."'],
-        [null, '(In the battle, Garran can talk to Ysolde without wounding her first.)'],
         [null, 'Kester looks at where Garran is standing: his back to the watch-post door.'],
         [null, '"You still do that, sir. Saltmere Guard: you never face what you\'re keeping. Nobody ever told us why."'],
         ...rec(c, 'backtodoor'),
@@ -182,21 +181,22 @@ export const SELLSWORDS = {
       ['Ulla Hask', '...Corlis. They said you ran north and got religion.'],
       ['corlis', 'I ran north and got a village. Ulla, those chits are Bain\'s.'],
       ['Ulla Hask', 'Bain pays by the day and doesn\'t ask what we did in the march. Tomorrow we stand on his east quay. Unless somebody pays better.'],
+      ['Ulla Hask', 'Fourteen of mine, Corlis, and nobody\'s paid them since the spring. They eat what I find.'],
     ] : [['Ulla Hask', 'Bain\'s hire, from tomorrow. Unless somebody pays better.']]),
   ],
   options: [
     { label: 'pay them to fight for the company tomorrow', coin: 300, fate: 'hired', lines: () => [
       ['Ulla Hask', 'Paid tonight. Bain can whistle for us.'],
-      [null, '(In the battle for the vault, Ulla Hask\'s company comes up the west quay steps on the company\'s side, on the third turn. Bain\'s east-quay hire never comes.)']] },
+      ] },
     { label: 'Corlis talks to them', when: (c) => c.w.has('corlis'), fate: 'turned', lines: () => [
       ['corlis', 'You know what Bain wants a hundred sellswords for, in a town with no war? He\'s holding something somebody will come for. You\'ll be the ones between it and them.'],
       ['corlis', 'Go up the coast. There are farms that need walls. Nobody will ask what you did in the march: they\'ll be glad you\'re there.'],
       ['Ulla Hask', '...You always did talk like a priest when you were frightened. All right. All right.'],
       [null, 'They tear up the chits and throw them on the fire.'],
-      [null, '(In the battle for the vault, Bain\'s east-quay hire never comes.)']] },
+      ] },
   ],
   talk: { by: 'Corlis', wounded: true, fate: 'turned', lines: [['corlis', 'Ulla! It\'s Bain\'s money. It isn\'t worth it.'], ['Ulla Hask', '...It never is. All right. All right.']] },
-  win: 'The sellswords scatter along the strand. Bain\'s hiring-chits blow about the road. (In the battle for the vault, Bain\'s east-quay hire never comes.)',
+  win: 'The sellswords scatter along the strand. Bain\'s hiring-chits blow about the road.',
   coin: 200,
 };
 const fateOf = (save, id) => ((save.bands || {})[id] || {}).fate || null;
@@ -264,8 +264,13 @@ export function outcome(B, log, save) {
   if (took === 'hoard') save.coin = (save.coin || 0) + HOARD_COIN;
   return cs;
 }
-export function afterLines(cs) {
+/** Ulla Hask, if she was bought or talked off Bain's quay: Corlis's old comrade, afterwards (the fifth pass) */
+const corlisHere = (save) => !(((save.roster || {}).Corlis || {}).fallen);
+const haskAfter = (save) => (fateOf(save, 'b9') === 'hired' ? (corlisHere(save) ? [['Ulla Hask', 'Paid and fed, for once. Corlis. You still owe me an axe.'], ['corlis', 'I\'ll owe you it a while yet.']] : [['Ulla Hask', 'Paid and fed, for once.']])
+  : fateOf(save, 'b9') === 'turned' && corlisHere(save) ? [[null, 'On the strand road, Ulla Hask\'s company is walking north. She stops to shout something rude at Corlis, fondly.']] : []);
+export function afterLines(cs, save = {}) {
   return [
+    ...haskAfter(save),
     cs.how === 'commander' ? [null, 'With Bain down, his sellswords stop being his. Most of them sit on the vault steps and wait to see who pays now.']
       : [null, 'The company holds the strongroom. Bain is taken out of a back door by his own house guard, protesting about contracts.'],
     ...(cs.bribed ? [[null, `${cs.bribed} of Bain's sellswords changed their coats for the company's gold tonight. None of them seems embarrassed.`]] : []),
@@ -300,7 +305,8 @@ export function chainDress(ch, save) {
     lines = [intro[0], [null, 'A harbour watchman runs up the quay: there\'s a chain across the harbour mouth, and a winch at the end of the mole. Turn it and nothing gets in till morning.'],
       ['garran', 'The mole is one stone wide. Somebody has to hold the winch.'], ...intro.filter(([who], k) => k > 0 && who !== 'ysolde')];
     goal = goal.replace(' Ysolde holds the line: a marine beside her can strike only her.', '');
-    win = [[null, 'The chain is up. The boats lie off outside it till dawn.'], ['garran', 'She would have held the mole alone. ...We held it.']];
+    win = [[null, 'The chain is up. The boats lie off outside it till dawn.'], ['garran', cs.ysolde === 'fell' ? 'She would have held the mole alone. ...We held it for her.'
+      : 'She would have held the mole alone. She put her lance down instead. ...We held it.']];
     // the first boat waits for a lamp from the vault gate that nobody is left to show (docs/DIRECTION.md, Avel decision c)
     const first = Math.min(...reinforce.filter((r) => r.tag === 'boats').map((r) => r.turn));
     reinforce = reinforce.filter((r) => !(r.tag === 'boats' && r.turn === first));
@@ -328,7 +334,10 @@ export function letter(cs = {}, chain = {}) {
   return [
     [null, 'That night Wren writes to Hollowmarch, on the back of one of Bain\'s hiring-chits.'],
     ['wren', `Hessa. We have the sceptre. It was in a moneychanger's vault, bought and paid for. ${cs.took === 'ledgers' ? 'We have his ledgers too: Tamsin says they will frighten half the capital.' : cs.took === 'hoard' ? 'We have a chest of the old faceless coins: Corlis says we could hire an army with them, and he is looking at me as if I should.' : 'We took nothing else. I wanted to.'}`],
-    ['wren', chain.ysolde ? 'Garran found someone he thought he had lost at Saltmere. She is with us now. He has started humming.' : 'Garran is very quiet. He found someone here, and then he didn\'t.'],
+    ['wren', chain.ysolde ? 'Garran found someone he thought he had lost at Saltmere. She is with us now. He has started humming.'
+      : cs.ysolde === 'fell' ? 'Garran is very quiet. Ysolde, who held Saltmere with him, held Bain\'s gate for Morna. She fell there.'
+        : cs.ysolde === 'talked' ? 'Garran is very quiet. Ysolde, who held Saltmere with him, came over to us. She fell on the mole.'
+          : 'Garran is very quiet. Ysolde, who held Saltmere with him, put down her lance here, and would not come.'],
     ['wren', 'Tell Hob his coin is honest but light. Leave the gate on the latch.'],
     [null, 'A Morna packet-captain takes it for the price of the paper. He says it will be at Hollowmarch in nine days, by the coast.'],
   ];

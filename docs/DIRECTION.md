@@ -2472,3 +2472,141 @@ The priorities, in order:
    - Tamsin: the well's edge (above).
    - Corlis at the moulds: "My mother cast pots in Greywater. She said moulds were for people who couldn't make a thing twice." / "...She'd have stolen these."
    - Merrin at the stone tree: he ties a strip of his cuff under a free nail. "For the lamp-men at Avel. They would have liked a tree."
+
+### The director on the fourth pass (2026-12-10)
+
+**Kept, almost all of it.** "The changes are becoming smaller in length but larger in characterization." Morvane now has a motive rather than a philosophy ("You, or your sister. I do not mind which."; "I am not good at this. I will do it anyway."). "Let it ask one thing. Peace. Only that." stays until the next blind read. Morvane should not become less eloquent, only more recognisable as a person.
+
+**Acted on:**
+- **Seraphine's boots, after the director's prose.** The absence of the reprimand, not an explanation of it: she looks at her boots "as if somebody might come and tell her to take them down." / "Nobody does." "Nobody in Veyr ever let her" is cut. This adds to her middle but doesn't complete it: she still needs to make decisions, misjudge people, and have relationships that don't run through Wren.
+- **Merrin's strip of cloth stays his alone and must not become a motif.** Checked on every route: Merrin only joins after the Avel night, where he calls himself "the College's lamp-keeper, which is to say the last one", so the gesture is always earned. "Lamp-men" became "lamp-keepers", his own word, so it can't be mistaken for the lamplighter (the answerer strand). Technical reach and narrative appropriateness are checked separately.
+- **Corlis's mother stays.** Through one contradiction (pride in casting things, and she'd have stolen these), Greywater gains an industry, a family and a working culture.
+
+**New direction:**
+1. **Cultural archaeology.** Ancient people who were ordinary, and remarkably like the company. Not every discovery reveals a terrible secret; the most unsettling one may be that the vanished lived perfectly ordinary lives. Examples:
+   - children's height marks on a buried doorway;
+   - a mould Corlis recognises;
+   - a drainage channel under a temple;
+   - a melody the company knows, carved on an instrument;
+   - an unfinished letter in a wall;
+   - a present-day superstition in an ancient mural;
+   - a kitchen under a royal chamber.
+
+   Build the ancient on the ordinary; don't abandon the ancient. "The greatest dark fantasy worlds feel ancient because generations of ordinary people have lived in them."
+2. **Emotional rhythm: contrast, not unbroken escalation of suffering.** The pot drum before the dawn fight is the model: joy just before danger gives the player something to lose tomorrow, and it belongs to a particular person (Thale's pot).
+3. **The companions' social life.** Next, develop the relationships between companions rather than each one's with Wren:
+   - who Maud dislikes travelling with;
+   - whom Corlis seeks out when he can't sleep;
+   - who makes Thale laugh;
+   - whom Merrin misunderstands;
+   - what Seraphine tells someone that she would never tell Wren.
+
+   This is Fire Emblem's supports with a novel's subtlety: friendships, grievances and loyalties emerging through repeated ordinary encounters. "A company should have a social life that continues when its protagonist leaves the room." (Scenes, not a support system: no new mechanics, and not the rejected companion-remembering system.)
+4. **The next blind read asks different questions**, of complete play-throughs, before readers see any score or learn which scenes changed:
+   - Which companion would you most enjoy an evening with?
+   - Which character would you least want to lose?
+   - Describe Seraphine without mentioning her royal status.
+   - What does Morvane actually want?
+   - What do you remember about Avel?
+   - When did the company last seem genuinely happy?
+   - Which character could you recognise from dialogue alone?
+   - Which place would you return to after the ending?
+   - Which small moment stayed with you?
+   - What do you imagine these people doing ten years later?
+
+**Fifth blind read (Dec 10): complete play-throughs, the director's ten questions.** Three new readers, one whole game each (routes ending unasked, queen and sister). No scores, nothing about what changed. Packets had system noise and repeated room visits stripped.
+- **An evening with:** Maud, all three. Practical love shown in acts: the haircut, the boots she let someone else take credit for.
+- **Least want to lose:** Garran, all three ("If he died, the last page couldn't happen").
+- **Seraphine without the crown:** all three could do it at length. Starved for ordinary things (the banquets, the cheese), the ugly laugh, loves and is furious with the people who raised her, "Who cuts your hair?" at the parley, would choose to stay with the ones in stone. One named the boots ("waits to be told off"). Her middle now exists for readers.
+- **What Morvane wants:** all three answered: peace, asked once of a realm too tired to refuse, and he is tired too. All believe him. "And when they're rested?" read as the real answer. Still open: what he wants for himself, and why he chained Seraphine if he loves her.
+- **Avel:** remembered vividly as a place (the charter against blades, the five accounts, Merrin's lamp, the captains at cards, "copy the hole too"), "a set more than a place I lived in".
+- **Last genuinely happy:** the pot drum at the ferry-house, all three, with the same quote ("For a whole evening, the morning doesn't come up"). After it, happiness comes in pairs (the sisters), not as a company.
+- **Recognisable by voice:** Garran, Maud, Kit, Seraphine, Nan, Hob, sometimes Thale and Ansel. Not: Tamsin and Merrin ("one scholarly voice"), Corlis, Rook. Bryony and Odile "join and then nearly disappear" (Bryony never speaks after Act I).
+- **Return to:** Hollowmarch's green (2), the Hollow Folk court (1). Close behind: the city with no name and its Tuesday gardener.
+- **Small moments:** the sixth bowl, the gate left on the latch, the buckle, Nan's shawl "the right way round", "You fell through the washing", "Pass the bread".
+- **Ten years on:** every reader imagined lives (Garran called father on his step, Maud an elder who still cuts hair, Tamsin failing to get the College to file the tally post, Morvane above the bakery).
+- **Shared complaints:**
+  - The advisers before the choice read "like position papers".
+  - The ending's three years pass too fast.
+  - Mechanics intrude: coin totals, bracketed battle notes, Kit's purse line verbatim five times.
+  - Act II's one-line conversions (Hew, Sim, Ulla) feel like a mechanic.
+  - "Backs to a door" is told twice.
+  - Aphorisms: "Nothing here stays done", "the trouble with the good forgeries", "You were both just busy", "Somebody always ends up writing it down".
+- **Slips:**
+  - "Cobb's fire is lit" (exile.js): the Amos rename had missed an escaped apostrophe. Fixed.
+  - Odile's past tense about Nan plays before Nan's death is shown.
+  - Ysolde's beat at Cassiel is unclear (died, left or refused).
+  - An "After the fight… we let them burn it" scene with no battle the reader could place.
+  - An unattributed "'Jory says…' she says".
+  - Split "(In the… packs.)" pages: long receipt lines spill over a page.
+- **Harness gaps, not the game:** the Hollow Ring's and Rook's arrivals after Hollowwood happen in after-battle lines the transcript doesn't log.
+
+### The fifth pass: shared life (2026-12-10)
+
+The director's note on the fifth read: three readers independently found the game's strength in **the experience of belonging to a company of people** (the haircut, the boots, the sixth bowl, the pot drum, the gate on the latch), not in the mythology. The governing principle of the next pass is not more lore, tragedy or philosophy, but **more shared life**. Morvane's peace is more interesting once the player has felt what peace is like. The company should increasingly embody the alternative to his solution: imperfect people who keep choosing to live together without being compelled to. The goal: **make the player miss the company after the game ends.** "Return like Final Fantasy" means coming back because you wonder how someone is doing.
+
+- **Relationships, not dialogue.** The weak companions need relationships that don't run through Wren. Wren should sometimes be a guest in somebody else's friendship: arguments she doesn't settle, jokes she doesn't get, memories she wasn't there for.
+- **Distinguish companions by what they notice, value and misunderstand** (proposed developments, not established canon):
+
+| Character | Defining quality | Contradiction |
+|---|---|---|
+| Tamsin | wants to understand | cannot tolerate uncertainty |
+| Merrin | wants to preserve | knows some things deserve forgetting |
+| Corlis | understands obligation | resents being depended on |
+| Rook | values independence | secretly enjoys being expected |
+| Bryony | notices others' needs | dislikes being cared for |
+| Odile | believes in healing | cannot forgive certain injuries |
+
+- **The director's three scenes** (Tamsin and Merrin at an abandoned schoolhouse; Rook and Corlis, someone waiting; Bryony and Odile, the difficult patient) are examples to adapt.
+- **The company after the ferry-house.** Darker without being uniformly miserable; happiness grows more valuable as things get worse. Ideas: a birthday, Kit's disastrous card tournament, Garran asleep during an argument about him, cooking something that tastes of home.
+- **Avel should be lived in, not a set:** routines, revisits, changing inhabitants, environmental familiarity.
+- **The advisers' round goes.** Keep Maud's. By the choice, the player already knows what everyone fears and wants. The director's model: "Nobody had touched the bread… 'We've been saying it for months.'"
+- **The ending needs time, not words:** the first morning, the first spring, three years later, the last page. Leave some futures to the imagination.
+- **A narrative relationship test** beside the engine and campaign tests: who speaks with whom away from Wren, which relationships develop across acts, which recruits disappear.
+
+| Priority | Work |
+|---|---|
+| P0 | Continuity (Nan, Ysolde, the unplaced battle, the unnamed speaker); presentation (no intrusive battle metadata, duplicate lines or overflowing item lists) |
+| P1 | A relationship outside Wren for each of the six weaker companions; at least three communal scenes after the ferry-house; Hew, Sim and Ulla given motives and later interactions; the final choice without position papers |
+| P2 | Avel revisits; the epilogue as playable returns; repeat blind reads across routes, testing recognition |
+
+### The fifth pass, built: P0 and P1 (2026-12-10)
+
+**P0, continuity and presentation**
+- **Nan:** Odile's lichen line plays only after Wren has passed Nan's door (an `after` hook sets it). Otherwise Odile sends her there first.
+- **Ysolde:** her letter line in Morna follows the actual outcome (she fell; talked but fell at the mole; she stood).
+- **Jory's forager** is named as the speaker. The "unplaced" burned-village battle turned out to be a gap in the transcript, not in the game.
+- **Battle notes:** all 23 bracketed "(In the battle…)" notes are gone from dialogue. Each one is now stated in that chapter's goal or intro.
+- **Repeats:** Kit's purse line rotates through five variants, and "Backs to a door" is said only once. The overflowing item lists came from the packet builder, not the game.
+
+**P1, company life**
+- **The advisers' round** is replaced by the gathering under the Star: bread nobody touches; Garran, Kit, Seraphine and Morvane each placed; one human line each. Maud's line is kept.
+- **Hew Cotter, Sim Bracken and Ulla Hask** now have motives and a later beat: Hew finds his father in the porters' roll; Sim walks home to mend his roof; Ulla feeds fourteen. Hew Lasker is now Wat Lasker.
+- **Companions away from Wren:**
+  - Tamsin and Merrin at the schoolroom (Elspeth, the five-legged horse). Before the shaft, the slate has a new frame bound with Tamsin's bootlace; neither of them mentions it.
+  - Rook and Corlis: "You're late." / "Were you counting me?" at the ferry-house, then "On time." at the bakery.
+  - Bryony and Odile, the difficult patient, in the mason's yard. Before the crown, Bryony hands Odile a bowl: "Eat. There are always others."
+- **Communal scenes after the ferry-house:**
+  - the bakery in the City That Left ("Tastes like home." / "It tastes like my mother's, which is not the same thing.");
+  - cards before the crown (Hand of Crowns; Seraphine wins nine hands running and apologises for every one);
+  - the climb to the council, where Garran settles the snoring argument by falling asleep on the landing.
+
+  These scenes are placed in rooms every route passes through, not in camp slots, so they don't push out Merrin's readings.
+
+**The relationship test** (`tools/relations.py`) checks each act for two things: which companion pairs both speak in a scene where Wren doesn't, and who goes quiet.
+
+On the sweep, counting runs with at least one such scene (of 10):
+
+| Companion | Before (Act II / Act III) | After (Act II / Act III) |
+|---|---|---|
+| Merrin | 0 / 8 | 0 / 10 |
+| Corlis | 0 / 0 | 8 / 8 |
+| Bryony | 0 / 0 | 0 / 10 |
+| Odile | 0 / 0 | 0 / 10 |
+
+- **Act II still gap:** Merrin, Bryony and Odile still have no companion scene in Act II. That is the next gap if the company is to feel shared before the capital.
+- **Balance:** unchanged (216 attempts, 487 casualties, 10/10 complete).
+- **Invariants:** 0 findings.
+- **Reach:** every new scene plays in 10/10 runs, except Rook's late return (8/10, only the runs with Rook).
+
+**P2** (Avel revisits, the epilogue as returns, repeat blind reads) is recorded, not built.

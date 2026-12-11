@@ -939,7 +939,8 @@ const HOLLOW = {
       ['Kit Sallow', 'Nice village. Nobody locks anything. I find that very relaxing, and slightly insulting.'],
     ]) },
     { id: 'odile-home', name: 'Odile Pennywort', npc: true, at: [22, 12], when: settled('Odile Pennywort'), draw: castAt('odile'), lines: (c) => (lastNight(c) ? [
-      ['Odile Pennywort', "The children still call the lichen on Nan's wall by her name. She'd have said it was the ugly one. It is. It's also the oldest thing in the march that's still alive."],
+      ...(c.found.nanDoor ? [['Odile Pennywort', "The children still call the lichen on Nan's wall by her name. She'd have said it was the ugly one. It is. It's also the oldest thing in the march that's still alive."]]
+        : [['Odile Pennywort', "Have you been past Nan's door yet? ...Go and look. Then come back, and I'll show you her lichen."]]),
     ] : [
       [null, 'Odile Pennywort is lying on her front by a cottage wall, looking at it through her lens.'],
       ['Odile Pennywort', "Your village has a lichen that's never been named. I've named it after Old Nan Ebbe. She says it's the first thing anyone's named after her that wasn't a cough."],
@@ -994,12 +995,12 @@ const HOLLOW = {
       [null, 'She went two nights ago, in her chair, between one complaint and the next. Hessa had told her she was too old for the capital. She had been going anyway.'],
     ] : [
       ['Old Nan Ebbe', "I'm told I'm too old for the next one. I'm told that by Hessa. I'm going anyway."],
-    ]) },
+    ]), after: (c) => { if (lastNight(c)) c.found.nanDoor = 1; } }, // Odile speaks of her only once the door has (fifth blind read)
     { id: 'tobin', name: 'Tobin the Drover', npc: true, at: [14, 15], when: home('Tobin the Drover'), draw: villager('rider', HOMESPUN), lines: (c) => [
       [null, c.s === 1 ? '"I saw the smoke first," says Tobin. "Me. Put that in whatever gets written. Somebody will write it. Somebody always ends up writing it down."' : '"The goat is not a war-goat," says Tobin, to the green at large, in the tone of a man who has had to say it before.'],
     ] },
     { id: 'jory', name: 'one of Jory\'s people', npc: true, at: [16, 14], when: (c) => c.s >= 1 && c.fate('b1') === 'fed', draw: villager('archer', HOMESPUN), lines: (c) => (lastNight(c) ? [
-      [null, `"Jory says if the capital keeps you, he'll come down and fetch you back," she says. "He says it like a joke. It isn't one."`],
+      ["Jory's forager", "Jory says if the capital keeps you, he'll come down and fetch you back. He says it like a joke. It isn't one."],
     ] : [
       [null, "One of the foragers from the road, in a borrowed shirt, pulling turnips. She doesn't look up."],
       [null, '"Maud counts the spoons," she says, at last. "Every night. In front of us. I\'d do the same."'],
