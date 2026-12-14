@@ -3,3 +3,6 @@
 __pycache__/
 builds/
 storybeats/
+
+# art experiments (sprite studies and their paint tools): kept out of git until something is approved
+experiments/
