@@ -13,6 +13,8 @@ Any static server works. ES modules need http, not `file://`.
 
 Keys: arrows (or WASD) move, z confirms, x goes back. M turns all sound off and on; N turns just the music off and on. Both choices are remembered. Sound and music start at your first key press or click.
 
+On the battlefield the camera moves like a map. The mouse wheel zooms about the pointer. Drag with any button, or one finger, to pan. Pinch with two fingers, or on a trackpad, to zoom. A press only counts as a click if it didn't drag, so moving the camera never selects or attacks. Keys: + and − zoom, 0 shows the whole field, C centres on the cursor or the selected unit, shift+arrows look around, Tab (shift+Tab) jumps to the next unit still to act, T shows every enemy's reach at once, and E turns edge scrolling on or off (off by default, remembered). The camera respects reduced motion (the calm setting).
+
 ## Layout
 
 | Path | What it is |

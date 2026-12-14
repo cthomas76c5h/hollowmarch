@@ -171,7 +171,7 @@ export class Lights {
       ...this.lights.map((l) => { const f = l.follow && l.follow(); return { x: f ? f[0] : l.x, y: f ? f[1] : l.y, r: l.r, c: l.c, k: 1 - l.age / l.dur }; }),
     ];
     if (this.veil > 0) {
-      const W = ctx.canvas.width, H = ctx.canvas.height;
+      const W = 320, H = 180; // the field's size, not the canvas's: the canvas may be drawn at the screen's resolution
       if (!this.cv) { this.cv = document.createElement('canvas'); this.cv.width = W; this.cv.height = H; }
       const v = this.cv.getContext('2d');
       v.globalCompositeOperation = 'source-over'; v.clearRect(0, 0, W, H);

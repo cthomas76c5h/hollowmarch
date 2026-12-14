@@ -213,12 +213,12 @@ export class Stage {
   /** effects and light over the units, and the weather over everything */
   drawOver(ctx, now) { this.fx.draw(ctx, now); this.lights.draw(ctx, now); this.amb.drawSky(ctx, now); }
   /** rising numbers, on the UI layer (a Pix), so they do not shake */
-  drawPopups(p) {
+  drawPopups(p, toScreen = (x, y) => [x, y]) { // toScreen: the player's camera (view.js), from the field to the screen
     for (const q of this.popups) {
       const k = q.t / q.dur, rise = q.big ? ease.outBack(Math.min(1, k * 3)) * 10 : ease.outCubic(k) * 8;
       const jit = q.big && k < 0.25 ? (Math.floor(q.t / 30) % 2 ? 1 : -1) : 0;
       if (k > 0.8 && Math.floor(q.t / 40) % 2) continue; // blink out
-      const [zx, zy] = this.zoomed(q.x, q.y), x = zx + this.cam.x, y = zy + this.cam.y; // the numbers sit where the zoomed field puts the unit
+      const [zx, zy] = toScreen(...this.zoomed(q.x, q.y)), x = zx + this.cam.x, y = zy + this.cam.y; // the numbers sit where the zoomed field puts the unit
       if (q.size === 2) { bigText(p, q.text, Math.round(x) + jit, Math.round(y - rise * 1.4), q.col); continue; }
       const w = HM.textWidth(q.text);
       HM.text(p, q.text, Math.round(x - w / 2) + jit, Math.round(y - rise), q.col, 'K');

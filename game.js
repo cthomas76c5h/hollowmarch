@@ -7,6 +7,8 @@ import { FIELDS, registerField } from './fields.js';
 import { Tactics } from './tactics.js';
 import { Dialogue, setAbsent } from './dialogue.js';
 import { Overworld } from './overworld.js';
+import { Gestures } from './stage/gesture.js';
+import { wheelIntent } from './stage/view.js';
 import { sfx } from './stage/audio.js';
 import { music } from './stage/music.js';
 import { placeLines, stageOf } from './march.js';
@@ -71,10 +73,15 @@ const HM = window.HM;
 const cv = document.getElementById('screen'), ctx = cv.getContext('2d');
 ctx.imageSmoothingEnabled = false;
 
-// whole-number scaling to the window
+// whole-number scaling to the window. The canvas is drawn at the screen's own resolution (BACK device px to each of
+// the picture's px), so a camera zoom between whole numbers stays crisp; every screen still draws in 320×180.
+let BACK = 1;
 function fit() {
   const s = Math.max(1, Math.floor(Math.min(innerWidth / 320, innerHeight / 180)));
   cv.style.width = 320 * s + 'px'; cv.style.height = 180 * s + 'px';
+  BACK = Math.max(1, Math.min(8, Math.round(s * (devicePixelRatio || 1))));
+  if (cv.width !== 320 * BACK) { cv.width = 320 * BACK; cv.height = 180 * BACK; }
+  ctx.imageSmoothingEnabled = false; // a resized canvas forgets this
 }
 addEventListener('resize', fit); fit();
 
@@ -1046,6 +1053,15 @@ addEventListener('keydown', (e) => {
     else if (['x', 'X', 'Escape', 'Backspace'].includes(e.key)) godPanel.cancel();
     e.preventDefault(); return;
   }
+  // the battlefield's camera (tactics.js, stage/view.js): shift+arrows look around, +/- zoom, 0 the whole field,
+  // c centres, Tab goes to the next of the company still to act, t shows every foe's reach, e edge scrolling
+  if (screen.view) {
+    const cam = { '+': () => screen.zoomStep(1), '=': () => screen.zoomStep(1), '-': () => screen.zoomStep(-1), '_': () => screen.zoomStep(-1),
+      '0': () => screen.fitView(), c: () => screen.centerView(), C: () => screen.centerView(), t: () => screen.toggleThreat(), T: () => screen.toggleThreat(),
+      e: () => screen.toggleEdge(), E: () => screen.toggleEdge(), Tab: () => screen.nextUnit(e.shiftKey ? -1 : 1) }[e.key];
+    if (e.shiftKey && KEYS[e.key] && e.key.startsWith('Arrow')) { screen.panView(...KEYS[e.key]); e.preventDefault(); return; }
+    if (cam) { cam(); e.preventDefault(); return; }
+  }
   if (KEYS[e.key]) { screen.move(...KEYS[e.key]); e.preventDefault(); }
   else if (CONFIRM.includes(e.key)) { if (!e.repeat) screen.confirm(); screen.hold && screen.hold(true); e.preventDefault(); }
   else if (['x', 'X', 'Escape', 'Backspace'].includes(e.key)) { screen.cancel(); e.preventDefault(); }
@@ -1058,19 +1074,47 @@ addEventListener('keyup', (e) => {
   if (KEYS[e.key] && screen.release) screen.release(...KEYS[e.key]);
   if (CONFIRM.includes(e.key) && screen.hold) screen.hold(false);
 });
+// Pointers: mouse, pen and touch alike. Off the battlefield a press acts at once, as it always has. On it, a press is
+// only a tap if it neither travelled nor met a second finger (stage/gesture.js): a drag pans the camera, two fingers
+// pinch-zoom it, the wheel zooms about the mouse, and none of these can select, move or strike.
 const toScreen = (e) => { const r = cv.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * 320, ((e.clientY - r.top) / r.height) * 180]; };
-cv.addEventListener('mousemove', (e) => { const [x, y] = toScreen(e); screen.point && screen.point(x, y); });
-cv.addEventListener('mousedown', (e) => {
-  if (godPanel) return; // the god panel is worked from the keys
-  sfx.unlock(); screen.hold && screen.hold(true); // a held button hurries a performance along
-  const [x, y] = toScreen(e);
-  if (e.button === 2) { screen.cancel(); return; }
+function tapAt(x, y, button) {
+  if (button === 2) { screen.cancel(); return; }
   if (screen.pointMenu && screen.pointMenu(x, y)) { screen.confirm(); return; }
   screen.point && screen.point(x, y);
   if (screen.click && screen.click()) return;
   screen.confirm();
+}
+const gest = new Gestures({
+  tap: (x, y, b) => { if (screen.view) tapAt(x, y, b); },
+  pan: (dx, dy) => { if (screen.view) screen.view.panBy(dx, dy); },
+  pinch: (x, y, f) => { if (screen.view) screen.view.zoomAt(x, y, f, true); },
+  hover: (x, y) => { screen.point && screen.point(x, y); },
+}, () => 5 * 320 / cv.getBoundingClientRect().width); // five CSS pixels of wander still counts as a tap
+cv.addEventListener('pointerdown', (e) => {
+  if (godPanel) return; // the god panel is worked from the keys
+  sfx.unlock(); screen.hold && screen.hold(true); // a held button hurries a performance along
+  const [x, y] = toScreen(e);
+  if (!screen.view) { tapAt(x, y, e.button); return; }
+  if (e.pointerType !== 'mouse') screen.hover && screen.hover(null); // a finger doesn't rest anywhere
+  try { cv.setPointerCapture(e.pointerId); } catch {}
+  gest.down(e.pointerId, x, y, e.button);
 });
-cv.addEventListener('mouseup', () => { screen.hold && screen.hold(false); });
+cv.addEventListener('pointermove', (e) => {
+  const [x, y] = toScreen(e);
+  if (!screen.view) { screen.point && screen.point(x, y); return; }
+  if (e.pointerType === 'mouse' && screen.hover) screen.hover(x, y);
+  gest.move(e.pointerId, x, y);
+});
+cv.addEventListener('pointerup', (e) => { screen.hold && screen.hold(false); if (screen.view) gest.up(e.pointerId, ...toScreen(e)); });
+cv.addEventListener('pointercancel', (e) => { screen.hold && screen.hold(false); gest.cancel(e.pointerId); });
+cv.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && screen.hover) screen.hover(null); });
+cv.addEventListener('wheel', (e) => {
+  e.preventDefault(); // the page itself never scrolls or zooms under the game
+  if (!screen.view || godPanel) return;
+  const [x, y] = toScreen(e), w = wheelIntent(e);
+  if (w.zoom) screen.view.zoomAt(x, y, w.zoom, e.ctrlKey); else screen.view.panBy(...w.pan);
+}, { passive: false });
 cv.addEventListener('contextmenu', (e) => e.preventDefault());
 
 // ---------------------------------------------------------------- the music (stage/music.js)
@@ -1099,7 +1143,7 @@ function frame(now) {
   const dt = Math.min(100, now - last); last = now;
   screen.update(dt);
   const sc = scoreFor(screen); if (sc) music.want(...sc);
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.setTransform(BACK, 0, 0, BACK, 0, 0);
   screen.draw(ctx, now);
   drawGodMark(ctx);
   if (godPanel) godPanel.draw(ctx, now);

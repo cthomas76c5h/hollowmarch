@@ -2774,3 +2774,24 @@ A chapter's `foeLevel` sets only what a foe is worth in experience. Its numbers 
 - A unit cannot carry both a staff and a tome (the Wayfarer heals; the Spellrider attacks).
 - Crownfall under reckless play is the weakest point in the curve.
 - Classic mode and save/load round trips were tested in the unit tests (`keep`/`fielded` carry weapon experience and rank), not in a classic-mode campaign sweep.
+
+## Modern battlefield interaction (2026-12-14, the engineering direction)
+
+The director's engineering direction: GBA Fire Emblem's rules, a modern strategy game's interface, and no rewrite. It asked for an assessment, then a bounded improvement to battlefield navigation.
+
+**Assessment against the direction**
+
+- *Already implemented:* a deterministic, event-emitting rules engine (rules/engine.js: apply(B, action) → events, seeded dice, AI policies, forecasts) used by play, tests and headless sims alike; per-unit movement and strike ranges; combat forecast (damage, hit, crit, doubling, triangle); kill chance on talk-down targets; animation speeds (normal/fast/instant), replay of the last action, hold to hurry; reduced motion ("calm"); permadeath (classic); muster.
+- *Implemented but needs improvement:* threat display (one enemy at a time, until this pass); forecast explanations (numbers shown, reasons not); autosave/suspend (between battles only); scalable text (the game scales by whole numbers only).
+- *Missing before this pass:* camera, zoom, pan, touch, pinch, wheel, high-DPI rendering, click/drag separation, unit cycling.
+- *Intentionally deferred:* minimap (every field fits the screen at fit zoom, so a minimap shows nothing a single key doesn't); semantic zoom tiers (there's no zoom below fit to give them meaning until a field is larger than the screen); rewind and difficulty modifiers (rule changes, not interface changes); dialogue history; inventory sorting and side-by-side comparisons (Phase III).
+
+**Built**
+
+- `stage/view.js`: the camera as a pure object (no DOM, clock, dice or rules). Screen↔world transforms, cursor-anchored zoom that stays anchored while it eases, drag-pan, bounds, fit, keep-in-view, edge scroll, and `wheelIntent` (wheel zooms, ctrl+wheel is a trackpad pinch, sideways scroll pans). Fields larger than the screen will fit by zooming below 1 with no further change.
+- `stage/gesture.js`: tap, drag and pinch told apart. A press that travels more than 5 CSS px, or that ever shares the screen with a second finger, can never become a tap.
+- `tactics.js`: the field layer, overlays and units are drawn through the view. The cursor, info panels, menus, forecast and damage numbers are placed through it but stay at interface size. The cursor follows the keys and the enemy's actions; a resting mouse re-points as the field slides under it. Added: Tab/shift+Tab unit cycling, T for every enemy's reach at once (hatched as well as tinted, so it doesn't rely on colour), C, 0, +/−, shift+arrows, and E for edge scrolling (a stored setting).
+- `game.js`: pointer events (mouse, pen, touch) replace mouse events, plus a non-passive wheel handler. The canvas is now drawn at the screen's own resolution (whole-number CSS scale × devicePixelRatio), so fractional zoom stays crisp. Every screen still draws in 320×180 through a base transform. Off the battlefield a press acts at once, exactly as before.
+- `stage/fx.js`: the dusk veil was sized from the canvas; it's now the field's 320×180.
+
+**Checked:** `npm test` passes 255/255, 21 of them new (test/view.test.mjs). They cover the transforms, anchored zoom, bounds, pinch, click versus drag, right-click, edge scroll, purity of the camera modules, and a battle played with and without camera movement between actions giving the same result. In the browser (Playwright at 1.5× device pixel ratio, prologue): wheel zoom on a unit, a drag that didn't select, Tab then a tap selecting a unit at 2.7× zoom, a two-finger touch pinch that didn't tap, the threat overlay, fit, and a move-and-menu at zoom. The battle state was identical before and after the camera work. Title and room screens render correctly at the new resolution.
