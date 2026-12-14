@@ -2610,3 +2610,14 @@ On the sweep, counting runs with at least one such scene (of 10):
 - **Reach:** every new scene plays in 10/10 runs, except Rook's late return (8/10, only the runs with Rook).
 
 **P2** (Avel revisits, the epilogue as returns, repeat blind reads) is recorded, not built.
+
+## Historical and thematic foundations: an exploratory pass (2026-12-14)
+
+From the brief "Historical and Thematic Foundations" (a narrative development pass modelled on the structure of a Dark Souls II retelling, without its content). **Exploratory. Nothing is adopted, nothing in the game changed, and the freeze of 2026-12-10 stands.**
+
+The documents are in [foundations/](foundations/README.md). The pass leaves the mythology alone and works only on the hundred and nine years of Aldren's house, which HISTORY.md covers in a sentence.
+
+- **The question proposed for the family story:** when you love something, what gives you the right to decide for it? It is the kingdom's question ("who decides who gets asked") at the size of a house.
+- **The main proposals:** a motive for Aldren (his house was chosen by eleven lords and never answered; feeding a street against his council taught him not to ask); a cost for Edric (he left his brother with it); a name and a country for the queen; the Guard's practice door, and Garran's step read as a guard post.
+- **Awaiting the director:** the open questions in foundations/06-LEDGER.md, section E, and the canon loose ends in section C (where Aldren died against where Saltmere is; what Garran knew about Edric).
+- **For an independent reader:** 02 and 05 can be read cold; 07 is the key, to be withheld until afterwards.
