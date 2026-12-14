@@ -12,6 +12,12 @@ const HM = window.HM;
 /** the wall: price, the stage of the march it appears at (0 from the start), and what Hob says about it */
 export const WARES = [
   { id: 'vulnerary', price: 100, at: 0, says: 'Three swallows. Tastes of nettles. Works.' },
+  // the plain weapons: they wear out now (engine.js wear), so the wall has to have them
+  { id: 'sword', price: 250, at: 0, says: 'Plain steel. It will break one day. They all do.' },
+  { id: 'lance', price: 250, at: 0, says: 'Ash and iron. I have a shed of them.' },
+  { id: 'axe', price: 250, at: 0, says: 'It splits wood as well. Bring it back sharp or not at all.' },
+  { id: 'bow', price: 250, at: 0, says: 'Yew. Strings are extra. No, they are not. Take it.' },
+  { id: 'tome', price: 300, at: 0, says: 'Forty pages. Do not ask me what happens on the forty-first.' },
   { id: 'javelin', price: 350, at: 0, says: 'Throw it, or hold it. Old guard issue: there were crates of them.' },
   { id: 'handaxe', price: 400, at: 0, says: 'Woodsmen throw these at things that annoy them. So should you.' },
   { id: 'shortbow', price: 450, at: 0, says: 'Light, true, and nobody will ever write a song about it.' },
@@ -32,7 +38,8 @@ const UNIQUE = new Set(['oathblade', 'gilded', 'lamplight', 'mercy', 'refusal', 
 const HOB_ON_VANTRY = [['Hob Pellam', "Greywater, is it. Vantry pays his garrison by the hour, in his new coin. Men fight hard beside the man who pays them."],
   ['Hob Pellam', "Draw them off him and they're just tired men in the rain. That's not advice. Advice costs extra."]];
 export const priceOf = (id) => (WARES.find((w) => w.id === id) || {}).price || 300;
-export const sellPrice = (id) => Math.floor(priceOf(id) / 2);
+/** half its price, less its wear: a sword with half its uses left fetches a quarter */
+export const sellPrice = (it) => { const id = it.id || it, full = E.fullUses(id), left = it.uses ?? full; return Math.floor((priceOf(id) / 2) * (full ? left / full : 1)); };
 export const canSell = (it) => !UNIQUE.has(it.id) && !KIT[it.id] && !(E.ITEMS[it.id] || {}).regalia; // the regalia are not Hob's to buy
 
 export class Shop {
@@ -67,7 +74,7 @@ export class Shop {
       this.i = Math.min(this.i, this.rows().length - 1);
     } else {
       const [it, k] = rows[this.i];
-      this.save.packs.splice(k, 1); this.save.coin += sellPrice(it.id); sfx.play('coin');
+      this.save.packs.splice(k, 1); this.save.coin += sellPrice(it); sfx.play('coin');
       this.i = Math.max(0, Math.min(this.i, this.rows().length - 1));
     }
   }
@@ -92,9 +99,10 @@ export class Shop {
     p.vline(150, 20, 162, 'x');
     const rows = this.rows();
     if (!rows.length) HM.text(p, this.tab === 'buy' ? 'the wall is bare' : 'nothing he will buy', 12, 40, 'v');
-    rows.slice(0, 11).forEach((r, k) => {
-      const y = 38 + k * 11, on = k === this.i, id = this.tab === 'buy' ? r.id : r[0].id;
-      const price = this.tab === 'buy' ? r.price : sellPrice(id), dear = this.tab === 'buy' && price > this.save.coin;
+    const top = Math.max(0, this.i - 10); // the wall is longer than the panel now: it scrolls with the choice
+    rows.slice(top, top + 11).forEach((r, k) => {
+      const y = 38 + k * 11, on = k + top === this.i, id = this.tab === 'buy' ? r.id : r[0].id;
+      const price = this.tab === 'buy' ? r.price : sellPrice(r[0]), dear = this.tab === 'buy' && price > this.save.coin;
       if (on) p.rect(6, y - 2, 140, 11, 'w');
       const uses = this.tab === 'sell' && r[0].uses != null ? ` ${r[0].uses}` : '';
       HM.text(p, nameOf(id) + uses, 10, y, dear ? 'v' : on ? 'K' : 'k');

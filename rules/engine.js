@@ -13,6 +13,7 @@ import * as CE from './cemap.js'; // the royal cellars under it
 import * as KG from './kgmap.js'; // the processional way, further down
 import * as SH from './shmap.js'; // the floor of the shaft, at the bottom
 export const RULES = {
+  wear: true, // a weapon loses a use each time it lands a blow (a tome each time it is cast); at none it breaks (docs/DESIGN_BIBLE.md, 4)
   doubleAt: 4, // strike twice when your speed beats the foe's by this much (99 = never)
   triangle: true, // sword beats axe, axe beats lance, lance beats sword
   triHit: 15, // hit bonus (and penalty) from the triangle
@@ -35,6 +36,7 @@ export const RULES = {
 };
 
 export const RULE_INFO = {
+  wear: { label: 'Weapons wear out', values: [false, true] },
   doubleAt: { label: 'Double attack at speed lead', values: [2, 3, 4, 5, 6, 99], fmt: (v) => (v === 99 ? 'never' : `+${v}`) },
   triangle: { label: 'Weapon triangle', values: [false, true] },
   triHit: { label: 'Triangle hit bonus', values: [0, 10, 15, 25] },
@@ -98,38 +100,38 @@ export const costOf = (u) => (u.woodwise ? WOODWISE : COST[CLASSES[u.cls].move])
  * Thunder breaks Ember. The first six are the classes' standard issue.
  */
 export const WEAPONS = {
-  sword: { name: 'Steel Sword', kind: 'sword', mt: 5, hit: 90, crit: 0, rng: [1, 1], note: 'Reliable. Beats axes.' },
-  lance: { name: 'Iron Lance', kind: 'lance', mt: 7, hit: 80, crit: 0, rng: [1, 1], note: 'Beats swords.' },
-  axe: { name: 'War Axe', kind: 'axe', mt: 8, hit: 70, crit: 0, rng: [1, 1], note: 'Heavy. Beats lances.' },
-  bow: { name: 'Longbow', kind: 'bow', mt: 6, hit: 85, crit: 0, rng: [2, 2], note: 'Range 2 only.' },
-  tome: { name: 'Ember Tome', kind: 'tome', elem: 'ember', mt: 5, hit: 85, crit: 0, rng: [1, 2], magic: true, note: 'Fire. Beats Gale.' },
+  sword: { name: 'Steel Sword', kind: 'sword', mt: 5, hit: 90, crit: 0, rng: [1, 1], uses: 46, note: 'Reliable. Beats axes.' },
+  lance: { name: 'Iron Lance', kind: 'lance', mt: 7, hit: 80, crit: 0, rng: [1, 1], uses: 45, note: 'Beats swords.' },
+  axe: { name: 'War Axe', kind: 'axe', mt: 8, hit: 70, crit: 0, rng: [1, 1], uses: 45, note: 'Heavy. Beats lances.' },
+  bow: { name: 'Longbow', kind: 'bow', mt: 6, hit: 85, crit: 0, rng: [2, 2], uses: 45, note: 'Range 2 only.' },
+  tome: { name: 'Ember Tome', kind: 'tome', elem: 'ember', mt: 5, hit: 85, crit: 0, rng: [1, 2], uses: 40, magic: true, note: 'Fire. Beats Gale.' },
   staff: { name: 'Mend Staff', kind: 'staff', heal: true, rng: [1, 1], note: 'Heals an adjacent ally.' },
   bare: { name: 'Nothing', kind: 'bare', mt: 0, hit: 0, crit: 0, rng: [1, 0], note: 'Carries what they could carry, and no weapon.' },
-  armorslayer: { name: 'Armorslayer', kind: 'sword', mt: 4, hit: 75, crit: 0, rng: [1, 1], eff: 'armor', note: 'Triple might against armour.' },
-  killing: { name: 'Killing Edge', kind: 'sword', mt: 5, hit: 80, crit: 30, rng: [1, 1], note: '+30 critical.' },
-  javelin: { name: 'Javelin', kind: 'lance', mt: 5, hit: 65, crit: 0, rng: [1, 2], note: 'Thrown: range 1-2.' },
-  horseslayer: { name: 'Horseslayer', kind: 'lance', mt: 4, hit: 70, crit: 0, rng: [1, 1], eff: 'horse', note: 'Triple might against cavalry.' },
-  hammer: { name: 'Hammer', kind: 'axe', mt: 4, hit: 55, crit: 0, rng: [1, 1], eff: 'armor', note: 'Triple might against armour.' },
-  handaxe: { name: 'Hand Axe', kind: 'axe', mt: 6, hit: 60, crit: 0, rng: [1, 2], note: 'Thrown: range 1-2.' },
-  shortbow: { name: 'Shortbow', kind: 'bow', mt: 4, hit: 95, crit: 5, rng: [2, 2], note: 'Light and accurate.' },
-  gale: { name: 'Gale Tome', kind: 'tome', elem: 'gale', mt: 4, hit: 95, crit: 5, rng: [1, 2], magic: true, note: 'Wind. Beats Thunder.' },
-  thunder: { name: 'Thunder Tome', kind: 'tome', elem: 'thunder', mt: 7, hit: 70, crit: 10, rng: [1, 2], magic: true, note: 'Lightning. Beats Ember.' },
-  silver: { name: 'Silver Sword', kind: 'sword', mt: 9, hit: 85, crit: 0, rng: [1, 1], note: 'A knight\'s blade.' },
-  gilded: { name: 'Gilded Lance', kind: 'lance', mt: 10, hit: 75, crit: 5, rng: [1, 1], note: 'Plated with melted royal coin.' },
-  mercy: { name: 'Veyrian Mercy', kind: 'sword', mt: 4, hit: 90, crit: 0, rng: [1, 1], mercy: true, note: 'Never deals a killing blow: leaves the foe at 1 HP.', // mt 4, lighter than steel: restraint costs something
+  armorslayer: { name: 'Armorslayer', kind: 'sword', mt: 4, hit: 75, crit: 0, rng: [1, 1], uses: 18, eff: 'armor', note: 'Triple might against armour.' },
+  killing: { name: 'Killing Edge', kind: 'sword', mt: 5, hit: 80, crit: 30, rng: [1, 1], uses: 20, note: '+30 critical.' },
+  javelin: { name: 'Javelin', kind: 'lance', mt: 5, hit: 65, crit: 0, rng: [1, 2], uses: 20, note: 'Thrown: range 1-2.' },
+  horseslayer: { name: 'Horseslayer', kind: 'lance', mt: 4, hit: 70, crit: 0, rng: [1, 1], uses: 16, eff: 'horse', note: 'Triple might against cavalry.' },
+  hammer: { name: 'Hammer', kind: 'axe', mt: 4, hit: 55, crit: 0, rng: [1, 1], uses: 20, eff: 'armor', note: 'Triple might against armour.' },
+  handaxe: { name: 'Hand Axe', kind: 'axe', mt: 6, hit: 60, crit: 0, rng: [1, 2], uses: 20, note: 'Thrown: range 1-2.' },
+  shortbow: { name: 'Shortbow', kind: 'bow', mt: 4, hit: 95, crit: 5, rng: [2, 2], uses: 35, note: 'Light and accurate.' },
+  gale: { name: 'Gale Tome', kind: 'tome', elem: 'gale', mt: 4, hit: 95, crit: 5, rng: [1, 2], uses: 35, magic: true, note: 'Wind. Beats Thunder.' },
+  thunder: { name: 'Thunder Tome', kind: 'tome', elem: 'thunder', mt: 7, hit: 70, crit: 10, rng: [1, 2], uses: 30, magic: true, note: 'Lightning. Beats Ember.' },
+  silver: { name: 'Silver Sword', kind: 'sword', mt: 9, hit: 85, crit: 0, rng: [1, 1], uses: 20, note: 'A knight\'s blade.' },
+  gilded: { name: 'Gilded Lance', kind: 'lance', mt: 10, hit: 75, crit: 5, rng: [1, 1], uses: 25, note: 'Plated with melted royal coin.' },
+  mercy: { name: 'Veyrian Mercy', kind: 'sword', mt: 4, hit: 90, crit: 0, rng: [1, 1], uses: 30, mercy: true, note: 'Never deals a killing blow: leaves the foe at 1 HP.', // mt 4, lighter than steel: restraint costs something
     lore: 'Under the old laws of Veyr, a man who turned his back had surrendered his honour, not his life. The law was repealed in the last year of King Oderic\'s reign. The smiths kept making the blades.' },
-  wardlance: { name: 'Marshal\'s Lance', kind: 'lance', mt: 9, hit: 80, crit: 0, rng: [1, 1], note: 'A heavy lance of the western marshals.',
+  wardlance: { name: 'Marshal\'s Lance', kind: 'lance', mt: 9, hit: 80, crit: 0, rng: [1, 1], uses: 25, note: 'A heavy lance of the western marshals.',
     lore: 'Issued to the marshals of western Avarre, who were permitted to disobey their king but never to abandon their men. Only one marshal came home from the northern campaign. This is not his lance.' },
-  lamplight: { name: 'Lamplight', kind: 'tome', elem: 'ember', mt: 8, hit: 90, crit: 5, rng: [1, 2], magic: true, note: 'Fire. Beats Gale. A Lamp of the College\'s own.',
+  lamplight: { name: 'Lamplight', kind: 'tome', elem: 'ember', mt: 8, hit: 90, crit: 5, rng: [1, 2], uses: 25, magic: true, note: 'Fire. Beats Gale. A Lamp of the College\'s own.',
     lore: 'The College lit nine lamps for the nine kingdoms whose scholars studied at Avel. Seven of the kingdoms no longer exist. The College still trims all nine wicks every night.' },
-  refusal: { name: 'Edric\'s Refusal', kind: 'sword', mt: 4, hit: 85, crit: 0, rng: [1, 1], eff: 'boss', note: '×3 might against anyone who would be king: bosses and commanders.',
+  refusal: { name: 'Edric\'s Refusal', kind: 'sword', mt: 4, hit: 85, crit: 0, rng: [1, 1], uses: 20, eff: 'boss', note: '×3 might against anyone who would be king: bosses and commanders.',
     lore: 'The sword of the king who was asked and would not sit. Its grip was never wrapped; it was never carried at a coronation. Somebody hid it in the cellars rather than melt it down, which is the nearest anyone came to remembering him.' },
   // tenth pass: things that add a verb, not a number
-  boathook: { name: 'Boathook', kind: 'lance', mt: 5, hit: 85, crit: 0, rng: [1, 1], pull: 1, note: 'Drags the foe it hits back one tile, as the bearer steps away.',
+  boathook: { name: 'Boathook', kind: 'lance', mt: 5, hit: 85, crit: 0, rng: [1, 1], uses: 30, pull: 1, note: 'Drags the foe it hits back one tile, as the bearer steps away.',
     lore: "An ash pole with an iron hook, from the ferry at the Twin Fords. Odo's men used it to fish people out of the river. It works just as well the other way." },
-  oathblade: { name: 'Oathblade', kind: 'sword', mt: 8, hit: 90, crit: 10, rng: [1, 1], note: 'Garran\'s sword, sworn to Aldren III.' },
+  oathblade: { name: 'Oathblade', kind: 'sword', mt: 8, hit: 90, crit: 10, rng: [1, 1], uses: 25, note: 'Garran\'s sword, sworn to Aldren III.' },
   // the second lock-house (lockhouse.js): the Boathook's elder, for whoever kept the gate turning
-  tidepike: { name: 'Tide-Pike', kind: 'lance', mt: 6, hit: 80, crit: 0, rng: [1, 2], pull: 1, note: 'Reaches two tiles, and drags whoever it bites to the bearer, over whatever lay between: a ditch, a moat, a wall.',
+  tidepike: { name: 'Tide-Pike', kind: 'lance', mt: 6, hit: 80, crit: 0, rng: [1, 2], uses: 25, pull: 1, note: 'Reaches two tiles, and drags whoever it bites to the bearer, over whatever lay between: a ditch, a moat, a wall.',
     lore: 'A hooked pike on a long haft wound with tarred cord, from a sealed lock-house on a rock in the sea. The plate under it said FOR WHOEVER KEEPS IT TURNING.' },
 };
 /** Things a unit carries that aren't weapons. Using one is the unit's action. */
@@ -173,6 +175,8 @@ export const ITEMS = {
 };
 /** Every item's display data, weapon or not. */
 export const itemInfo = (id) => WEAPONS[id] || ITEMS[id];
+/** How many uses a new one has: null for what never runs out (a staff, a relic, a tool). */
+export const fullUses = (id) => (WEAPONS[id] || ITEMS[id] || {}).uses ?? null;
 const carries = (u, id) => u.items.some((it) => it.id === id) || (u.bears || []).includes(id); // bears: regalia borne openly, outside the five slots
 /** Relics that change a unit's numbers while it fights: the sceptre on its bearer, the Seal on the bearer's neighbours. */
 function relicBonus(B, u) {
@@ -695,7 +699,7 @@ function makeUnit(id, side, cls, x, y, extra = [], items = null) {
     id, side, cls, x, y, hp: c.hp, maxhp: c.hp, str: c.str, mag: c.mag, skl: c.skl, spd: c.spd, def: c.def, res: c.res, mov: c.mov,
     moved: false, dead: false, st: { dealt: 0, taken: 0, kills: 0, healed: 0 }, level: 1, xp: 0, gains: {},
     // an item is an id (full uses) or { id, uses } (carried over from an earlier battle)
-    items: ids.map((k) => (typeof k === 'object' ? { id: k.id, uses: k.uses ?? null } : { id: k, uses: ITEMS[k]?.uses ?? null })),
+    items: ids.map((k) => (typeof k === 'object' ? { id: k.id, uses: k.uses ?? fullUses(k.id) } : { id: k, uses: fullUses(k) })), // a weapon saved before weapons wore comes back whole
     eq: Math.max(0, ids.findIndex((k) => isWeapon(typeof k === 'object' ? k.id : k) && WIELD[cls]?.includes(WEAPONS[typeof k === 'object' ? k.id : k].kind))),
   };
 }
@@ -704,7 +708,7 @@ function fromSpec(B, id, side, spec, x, y) {
   const o = typeof spec === 'string' ? { cls: spec } : spec;
   const u = makeUnit(id, side, o.cls, x, y, o.extra || KITS[B.R.kits]?.[o.cls] || KITS[B.R.kits]?.[baseClass(o.cls)] || [], o.items || null); // a promoted class takes its base class's kit
   for (const [k, v] of Object.entries(o.boost || {})) { u[k] += v; if (k === 'hp') u.maxhp += v; }
-  for (const k of ['name', 'look', 'boss', 'quote', 'tag', 'stay', 'talk', 'guest', 'bound', 'pays', 'woodwise', 'price', 'holds', 'lamp', 'rooted', 'stone', 'wakeLook', 'bears']) if (o[k] != null) u[k] = o[k];
+  for (const k of ['name', 'look', 'boss', 'quote', 'tag', 'stay', 'talk', 'guest', 'bound', 'pays', 'woodwise', 'price', 'holds', 'lamp', 'rooted', 'stone', 'wakeLook', 'bears', 'unarmed']) if (o[k] != null) u[k] = o[k];
   if (u.bound) u.moved = true; // in chains: can't act until an ally reaches them
   if (o.level != null) u.level = o.level;
   else if (side === 'red' && B.foeLevel) u.level = B.foeLevel + (o.boss ? 3 : 0);
@@ -869,7 +873,27 @@ export function view(B, side) {
   return { ...B, units, cache: new Map(), threat: null, kf: {}, rumors, sight: mask, real: B };
 }
 export const unitAt = (B, x, y) => B.units.find((v) => !v.dead && v.x === x && v.y === y);
-export const weaponOf = (u) => (u.items && WEAPONS[u.items[u.eq]?.id]) || WEAPONS[CLASSES[u.cls].w];
+export function weaponOf(u) {
+  if (u.unarmed) { // its last weapon broke: bare hands, until it is handed something it can wield
+    const k = u.items.findIndex((it) => isWeapon(it.id) && WIELD[u.cls].includes(WEAPONS[it.id].kind));
+    if (k < 0) return WEAPONS.bare;
+    u.unarmed = false; u.eq = k;
+  }
+  return (u.items && WEAPONS[u.items[u.eq]?.id]) || WEAPONS[CLASSES[u.cls].w];
+}
+/** One blow struck with what u holds: it loses a use if it landed (a tome, cast, loses one either way). At none it
+ *  breaks: u takes up the next weapon it carries and can wield, or is left unarmed. Returns the break event, or null. */
+export function wear(B, u, hit) {
+  const it = u.items[u.eq], w = it && WEAPONS[it.id];
+  if (!B.R.wear || !w || it.uses == null || weaponOf(u) !== w || !(hit || w.magic)) return null;
+  if (--it.uses > 0) return null;
+  u.items.splice(u.eq, 1);
+  const next = weaponSlots(u);
+  u.eq = next.length ? next[0] : 0;
+  if (!next.length) u.unarmed = true;
+  B.threat = null; B.cache.clear();
+  return { type: 'break', uid: u.id, item: it.id, next: next.length ? u.items[u.eq].id : null };
+}
 /** The keep `side` defends, as a tile index. */
 export const keepOf = (B, side) => B.M.keeps[side][1] * B.M.w + B.M.keeps[side][0];
 const other = (side) => (side === 'blue' ? 'red' : 'blue');
@@ -1086,10 +1110,11 @@ export function odds(B, f, aHp, dHp) {
 /** Roll an exchange for real. Returns strike and death events. */
 export function exchange(B, a, d, f) {
   if (fogOn(B)) a.exposed = d.exposed = true; // fighting gives a unit away until its side moves again
-  const ev = [];
+  const ev = [], broke = new Set();
   for (const who of sequence(f)) {
     if (a.dead || d.dead) break;
     const [s, src, dst] = who === 'A' ? [f.A, a, d] : [f.D, d, a];
+    if (broke.has(src)) continue; // the forecast was made with the weapon that has just broken
     const hit = rollHit(B, s.hit);
     const crit = hit && s.crit > 0 && d100(B) < s.crit;
     const dmg = hit ? Math.min(s.mercy ? Math.max(0, dst.hp - 1) : dst.hp, crit ? Math.floor(s.dmg * B.R.critMult) : s.dmg) : 0;
@@ -1098,6 +1123,8 @@ export function exchange(B, a, d, f) {
     dst.st.taken += dmg;
     const wk = weaponOf(src); // for the presentation layer only: how the blow is drawn and heard
     ev.push({ type: 'strike', src: src.id, dst: dst.id, hit, crit, dmg, hp: dst.hp, kind: wk.kind, elem: wk.elem || null, magic: !!wk.magic, from: [src.x, src.y], to: [dst.x, dst.y] });
+    const gone = wear(B, src, hit);
+    if (gone) { broke.add(src); ev.push(gone); }
     if (dst.hp <= 0) {
       dst.dead = true;
       src.st.kills++;
@@ -1105,7 +1132,7 @@ export function exchange(B, a, d, f) {
     }
   }
   // the Boathook: if the attacker's hook bit, it steps back a tile and drags the foe into the tile it left
-  if (weaponOf(a).pull && !a.dead && !d.dead && ev.some((e) => e.type === 'strike' && e.src === a.id && e.hit)) {
+  if (!broke.has(a) && weaponOf(a).pull && !a.dead && !d.dead && ev.some((e) => e.type === 'strike' && e.src === a.id && e.hit)) {
     const bx = a.x + Math.sign(a.x - d.x), by = a.y + Math.sign(a.y - d.y), ok = (u, x, y) => x >= 0 && y >= 0 && x < B.M.w && y < B.M.h && !unitAt(B, x, y) && COST[CLASSES[u.cls].move][tileAt(B, x, y)] !== Infinity;
     if (ok(a, bx, by) && COST[CLASSES[d.cls].move][tileAt(B, a.x, a.y)] !== Infinity) {
       const from = [d.x, d.y], to = [a.x, a.y];

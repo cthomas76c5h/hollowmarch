@@ -82,7 +82,7 @@ export const RECORD = {
 
 export const nameOf = (id) => (KIT[id] || RECORD[id] || E.itemInfo(id) || {}).name || id;
 export const noteOf = (id) => { const i = KIT[id] || E.itemInfo(id) || RECORD[id] || {}; return i.lore || i.note || ''; };
-const usesOf = (id) => (E.ITEMS[id] ? E.ITEMS[id].uses ?? null : null);
+const usesOf = E.fullUses; // weapons wear out too (engine.js wear)
 
 /** make sure the save has the kit fields */
 export function initKit(save) {
@@ -114,8 +114,29 @@ export function fielded(spec, rec, save) {
     for (const id of spec.items || []) if (!issued.has(id)) { if (items.length < CARRY) items.push({ id, uses: usesOf(id) }); else if (save) stow(save, id); issued.add(id); }
     rec.issued = [...issued];
     sp.items = items;
+    if (rec.unarmed) sp.unarmed = true; // their last weapon broke (engine.js weaponOf clears it once they carry one)
   }
   return sp;
+}
+/** What a plain weapon costs bought on the road, away from Hob's wall: dearer than his. */
+export const FIELD_PRICE = 350;
+/** Before a battle: anyone whose last weapon broke takes one they can wield from the packs; failing that the company
+ *  buys their class's plain weapon on the road, if it has the coin. Returns the lines that say so. Nobody is armed
+ *  twice: a battle lost is fought again from the same save, and the weapon is already in their hands. */
+export function rearm(save, specs) {
+  initKit(save); const lines = [];
+  for (const sp of specs) {
+    const rec = save.roster[sp.name]; if (!rec || !rec.unarmed || !rec.items || sp.guest) continue;
+    const cls = rec.cls || sp.cls, can = (id) => E.isWeapon(id) && E.WIELD[cls].includes(E.WEAPONS[id].kind);
+    if (rec.items.some((it) => can(it.id))) { delete rec.unarmed; continue; }
+    if (rec.items.length >= CARRY) { lines.push([null, `${sp.name} has no weapon, and no room to carry one.`]); continue; }
+    const k = save.packs.findIndex((it) => can(it.id)), plain = E.CLASSES[E.baseClass(cls)].w;
+    if (k >= 0) { const [it] = save.packs.splice(k, 1); rec.items.unshift(it); lines.push([null, `${sp.name} takes the ${nameOf(it.id)} from the packs.`]); }
+    else if ((save.coin || 0) >= FIELD_PRICE) { save.coin -= FIELD_PRICE; rec.items.unshift({ id: plain, uses: usesOf(plain) }); lines.push([null, `${sp.name}'s hands are empty. A ${nameOf(plain)}, bought on the road: ${FIELD_PRICE} coin.`]); }
+    else { lines.push([null, `${sp.name} has nothing to fight with, and the company cannot pay for a ${nameOf(plain)}.`]); continue; }
+    delete rec.unarmed;
+  }
+  return lines;
 }
 /** after a battle the company won: each member keeps their level, rank and what they still carry */
 export function keep(save, B, specs) {
@@ -129,6 +150,7 @@ export function keep(save, B, specs) {
       ...(E.CLASSES[u.cls].tier ? { cls: u.cls } : {}),
       items: u.items.filter((it) => it.uses == null || it.uses > 0).map((it) => ({ id: it.id, uses: it.uses })),
       issued: [...new Set([...(was.issued || []), ...(spec.items || [])])],
+      ...(u.unarmed && !E.weaponSlots(u).length ? { unarmed: true } : {}),
     };
   }
 }

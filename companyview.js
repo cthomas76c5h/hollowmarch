@@ -27,7 +27,7 @@ export class CompanyView {
   }
   rec(name) { return this.save.roster[name] || null; }
   /** what a person carries right now: their saved kit, or the chapter's issue if they have not fought yet */
-  kit(spec) { return (spec.items || []).map((it) => (typeof it === 'object' ? it : { id: it, uses: E.ITEMS[it] ? E.ITEMS[it].uses ?? null : null })); }
+  kit(spec) { return (spec.items || []).map((it) => (typeof it === 'object' ? it : { id: it, uses: E.fullUses(it) })); }
   setKit(spec, items) {
     const r = (this.save.roster[spec.name] = this.save.roster[spec.name] || { level: spec.level || 1, xp: 0, gains: {} });
     r.items = items; r.issued = [...new Set([...(r.issued || []), ...(spec.items || []).map((it) => (typeof it === 'object' ? it.id : it))])];

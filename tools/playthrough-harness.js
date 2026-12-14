@@ -75,6 +75,17 @@ window.H = (() => {
     s.rule = (evs) => { for (const e of evs) { if (e.type === 'visit') notes.push(['visit', `${e.title}. ${e.text}`]); if (e.type === 'talk') notes.push(['talk', (e.lines || []).map((l) => l.join(': ')).join(' / ')]); if (e.type === 'raze') notes.push(['raze', e.title]); if (e.type === 'shift' && e.note) notes.push(['shift', e.note]); if (e.type === 'arrive' && e.note) notes.push(['arrive', e.note]); } return rule(evs); };
     let n = 0; const blue0 = B.units.filter((u) => u.side === 'blue' && u.tag !== 'folk').map((u) => u.name || u.cls);
     const tries = (autoBattle.tries[name] = (autoBattle.tries[name] || 0) + 1);
+    const breaks = [];
+    // the matchup as the battle opens (the progression curve, docs/TACTICS_III.md): the share of a foe's health one of the company's
+    // attacks takes off on open ground, on average over every pairing, and the same the other way; and each side's mean numbers
+    const matchup = (() => {
+      const fighters = (side) => B.units.filter((u) => !u.dead && u.side === side && u.tag !== 'folk' && !u.stone && !E.weaponOf(u).heal && E.weaponOf(u).mt > 0);
+      const blow = (as, ds) => { let t = 0, n = 0; for (const a of as) for (const d of ds) { const f = E.forecastAt(B, a, '.', d, '.', E.weaponOf(a).rng[0]).A; t += Math.min(1, (f.dmg * f.n * f.hit) / 100 / d.maxhp); n++; } return n ? +(t / n).toFixed(3) : null; };
+      const mean = (us, f) => (us.length ? +(us.reduce((n, u) => n + f(u), 0) / us.length).toFixed(1) : null);
+      const side = (us) => ({ n: us.length, level: mean(us, (u) => u.level || 1), hp: mean(us, (u) => u.maxhp), atk: mean(us, (u) => (E.weaponOf(u).magic ? u.mag : u.str) + E.weaponOf(u).mt), def: mean(us, (u) => u.def), res: mean(us, (u) => u.res), spd: mean(us, (u) => u.spd), mov: mean(us, (u) => u.mov), tier2: mean(us, (u) => (E.CLASSES[u.cls].tier ? 1 : 0)) });
+      const bl = fighters('blue'), rd = fighters('red');
+      return { blue: side(bl), red: side(rd), dealt: blow(bl, rd), taken: blow(rd, bl) };
+    })();
     if (D.snapshot === name && tries === 1) snapshot = JSON.parse(JSON.stringify(G.save));
     // the prologue is Garran's night, not the company's: every kind of player plays it the same way, until it is won
     const pro = name === 'prologue', pol = (!pro && D.policy) || ['tactician', 'aggressive', 'cautious'][(tries - 1) % 3];
@@ -98,6 +109,7 @@ window.H = (() => {
       if (a && spare != null && B.side === 'blue' && a.kind === 'attack' && B.units[a.target].talk && B.units.some((v) => !v.dead && v.side === 'blue' && v.name === B.units[a.target].talk.by) && killChance(B, a) > spare) a = { ...a, kind: 'wait' }; // hold back, if the one it would listen to is here to talk
       if (a && B.side === 'blue') acts++; // one of the player's own moves: a decision
       const evs = a ? E.apply(B, a) : E.endPhase(B);
+      for (const e of evs) if (e.type === 'break' && B.units[e.uid].side === 'blue') breaks.push([B.units[e.uid].name || B.units[e.uid].cls, e.item, e.next]); // weapons worn out (engine.js wear)
       if (a && B.side === 'blue' && E.artOf(B.units[a.uid])) { const k = `${E.artOf(B.units[a.uid])}:${a.kind}`; artActs[k] = (artActs[k] || 0) + 1; } // what the promoted six actually do
       for (const e of evs) { const k = e.type === 'heal' && e.by === 'sanctuary' ? 'sanctuary' : ['rally', 'mark', 'breach', 'pull', 'horn'].includes(e.type) ? e.type : null; if (k) arts[k] = (arts[k] || 0) + 1; }
       for (const e of evs) if (e.type === 'die' && B.units[e.uid].side === 'red') { kills.red++; if (B.units[e.uid].boss) { bossFell = { phase: B.side, turn: B.turn, by: a ? (B.units[a.uid] || {}).name || null : null }; snap(`${title}: ${B.units[e.uid].name || 'their captain'} falls, turn ${B.turn}${bossFell.by ? `, to ${bossFell.by}` : ''}`, 'boss'); } }
@@ -114,7 +126,7 @@ window.H = (() => {
     ev('battle', { name, attempt: tries, policy: pol, goal: s.ch.goal, result: B.over, reason: B.reason, turns: B.turn, limit: B.R.turnLimit,
       blueStart: blue0.length, blueDown: blue.filter((u) => u.dead).map((u) => u.name || u.cls), redTotal: red.length, redDown: red.filter((u) => u.dead).length,
       lowHp: blue.filter((u) => !u.dead && u.hp * 3 <= u.maxhp).map((u) => u.name || u.cls), notes, redKilled: kills.red,
-      talked: notes.filter(([k]) => k === 'talk').length, blueActs: acts, blueNames: blue0, bossFell,
+      talked: notes.filter(([k]) => k === 'talk').length, blueActs: acts, blueNames: blue0, bossFell, matchup, breaks, coin: G.save.coin || 0,
       levels: Object.fromEntries(blue.filter((u) => u.name).map((u) => [u.name.split(' ').slice(-1)[0], u.level])) }); // as the battle ends
     s.finish(); s.update(5000); // the victory banner, then the closing lines
     if (s.talk) s.talk.t = 1e9; // the closing line, typed out
@@ -256,7 +268,7 @@ window.H = (() => {
       const k = (sv.packs || []).findIndex((it) => it.id === id); if (k < 0) continue;
       for (const n of names) {
         const sp = G.company().find((x) => x.name === n); if (!sp) continue;
-        const kit = (sp.items || []).map((it) => (typeof it === 'object' ? { ...it } : { id: it, uses: E.ITEMS[it] ? E.ITEMS[it].uses ?? null : null }));
+        const kit = (sp.items || []).map((it) => (typeof it === 'object' ? { ...it } : { id: it, uses: E.fullUses(it) }));
         if (kit.length >= P.CARRY || (E.WEAPONS[id] && !E.WIELD[sp.cls].includes(E.WEAPONS[id].kind))) continue;
         kit.push(sv.packs.splice(k, 1)[0]);
         const r = (sv.roster[n] = sv.roster[n] || { level: sp.level || 1, xp: 0, gains: {} });

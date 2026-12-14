@@ -442,7 +442,7 @@ export class Tactics {
       row('crit', `${f.A.crit}`, f.D ? `${f.D.crit}` : '-', 3);
       const tri = E.triangle(B, u, t);
       if (tri) HM.text(p, tri > 0 ? '▲' : '▼', X + 88, 35, tri > 0 ? 'T' : 'R');
-      HM.text(p, `${E.weaponOf(u).name}${E.weaponOf(u).pull ? ': drags' : ''}`, X + 8, 70, E.weaponOf(u).pull ? 'T' : 'x');
+      HM.text(p, `${E.weaponOf(u).name}${u.items[u.eq] && E.WEAPONS[u.items[u.eq].id] === E.weaponOf(u) && u.items[u.eq].uses != null ? ` ${u.items[u.eq].uses}` : ''}${E.weaponOf(u).pull ? ': drags' : ''}`, X + 8, 70, E.weaponOf(u).pull ? 'T' : 'x');
     } else if (T.kind === 'heal') {
       HM.text(p, `heal ${nm(t)}`, X + 8, 11, 'k'); HM.text(p, `+${E.healAmount(B, u, t)} hp`, X + 8, 24, 'T');
     } else if (T.kind === 'rally') {

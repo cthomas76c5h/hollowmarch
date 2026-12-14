@@ -2621,3 +2621,50 @@ The documents are in [foundations/](foundations/README.md). The pass leaves the 
 - **The main proposals:** a motive for Aldren (his house was chosen by eleven lords and never answered; feeding a street against his council taught him not to ask); a cost for Edric (he left his brother with it); a name and a country for the queen; the Guard's practice door, and Garran's step read as a guard post.
 - **Awaiting the director:** the open questions in foundations/06-LEDGER.md, section E, and the canon loose ends in section C (where Aldren died against where Saltmere is; what Garran knew about Edric).
 - **For an independent reader:** 02 and 05 can be read cold; 07 is the key, to be withheld until afterwards.
+
+## The design bible (2026-12-14, the director: "this is priority and takes precedence over all else")
+
+[DESIGN_BIBLE.md](DESIGN_BIBLE.md) now governs. It was written from the narrative manuscripts and not from the game, as an 18-map tactics campaign in the Game Boy Advance tradition. Where it disagrees with anything above (the narrative freeze, "enemy stat changes are not authorized", Garran cannot fall, no supernatural presence), it wins. Story, dialogue and lore work are stopped (the director, the same day: "we will pivot to Fire Emblem gameplay").
+
+Hollowmarch takes the genre's mechanics and keeps its own name, cast, maps, art and item names.
+
+**What the bible asks for against what exists**
+
+| Bible | In the game today |
+|---|---|
+| 18 main maps | 16 chapter battles under other names. Missing: The King's Toll (ch. 2), The City That Left and Before the Crown as battles (ch. 14, 16; both are walked scenes now). The cellars battle is not in the bible. |
+| 4 gaiden chapters | none of the four; the lamp-house and its descent are the nearest thing |
+| 26–30 recruits | about 17 who can be fielded |
+| 24–30 classes, branching promotions | 7 base, 7 promoted, one branch (Garran's Keeper) |
+| Deployment 6, then 12–14 | 6 to 11 |
+| 20 levels + 20 promoted | one track of 20; rank given at level 4 with an insignia; the level is not reset |
+| Weapon durability | **built today** (below) |
+| Weapon ranks, luck, build and rescue | none |
+| Supports C/B/A | none; the camp scenes are the material |
+| Enemy levels 1–7, 8–17, promoted | the label climbs to 18; the numbers do not (below) |
+| Permadeath for all but a few | classic mode exists; Wren, Garran and Tamsin cannot be lost |
+| Endings from what the player holds | all five are a menu at the well-head |
+
+**Measured the same day: the foe does not grow.** Eight campaigns (four styles, two seeds, no forced wins), each battle's opening matchup logged by the harness (`matchup`: the share of a foe's health one of the company's attacks removes on open ground, averaged over every pairing, and the same the other way).
+
+| Battle | Company level | Company attack / speed | Foe attack / speed | Foes promoted | Dealt : taken |
+|---|---|---|---|---|---|
+| The fords | 1.8 | 13.6 / 8.6 | 15.2 / 6.8 | 0% | 0.9 |
+| Greywater | 3.5 | 15.5 / 7.7 | 14.9 / 6.5 | 0% | 1.2 |
+| Crownfall | 4.8 | 16.2 / 10.3 | 15.3 / 7.3 | 0% | 1.8 |
+| Avel | 10.2 | 19.1 / 12.1 | 16.9 / 10.3 | 0% | 1.9 |
+| The capital | 13.0 | 20.7 / 12.6 | 16.2 / 8.0 | 0% | 3.5 |
+| The cellars | 15.5 | 22.1 / 13.4 | 15.3 / 8.7 | 0% | 5.5 |
+| The shaft | 16.3 | 21.9 / 13.7 | 16.3 / 8.2 | 0% | 4.0 |
+
+A chapter's `foeLevel` sets only what a foe is worth in experience. Its numbers come from `foeGrowth`, which is 3 or 6 levels in every chapter from the Hollowwood to the shaft. So the company gains sixteen levels and a promotion while the enemy stands still, and from the Hollowwood on every battle but the harbour is won at the first try. This is the cause the tactical-depth pass was looking for. The bible's section 9 is the fix: foes whose numbers follow their level, and promoted foes in Act III.
+
+**Built: weapons wear out (bible, section 4).**
+- Every weapon but the staff has uses (`WEAPONS[id].uses`, from the bible's table: 46 for the plain sword, 16 for the Horseslayer, 25 for the Oathblade). A blow that lands costs one; a tome costs one each time it is cast. At none the weapon breaks, its bearer strikes no more in that exchange, and takes up the next weapon they carry and can wield. With none, they are unarmed until handed one (`engine.js` `wear`, `weaponOf`; the rule is `wear`, on by default).
+- Uses carry from battle to battle in the save. A weapon saved before this comes back whole.
+- Hob sells the five plain weapons (250, the tome 300), buys worn ones for less, and his wall scrolls. Away from him, anyone unarmed before a battle takes a weapon from the packs, or the company buys a plain one on the road for 350 (`progress.js` `rearm`); the battle's opening lines say so.
+- On the field a break shows over the bearer, and the unit panel shows the uses left.
+- Tests: `test/wear.test.mjs` (6); 201 pass. Eight campaigns complete with it on: 2 to 7 weapons break in each, 1 to 4 times somebody is left unarmed, and the company always has the coin. Garran's Oathblade breaks around the Hollowwood in every run.
+- Not done: the bible's iron, steel and silver tiers and weapon ranks; the campaign bot does not save a good weapon for when it matters.
+
+**Next, in order:** foes that grow with their level and promoted foes in Act III; the two-track levels and branching promotions; supports; the larger roster and deployment; the missing chapters and the gaiden; who can be lost.

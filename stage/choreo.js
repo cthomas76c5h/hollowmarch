@@ -89,6 +89,8 @@ export function choreograph(S, e, opts = {}) {
       return [{ dur: 300, start: () => { S.sfx.play('cast', { pan: S.pan(a), pitch: 0.8 }); const [x, y] = S.chest(a); S.lights.flash(x, y - 6, 14, 'U', 500); }, tick: (k) => { a.lift = 2 * ease.arc(k); }, end: () => { a.lift = 0; } },
         { dur: 560, start: () => { const [x, y] = S.feet(d); S.lights.flash(x, y - 8, 22, 'U', 900); S.fx.burst(x, y - 10, 'gold', S.rand(61), { n: 8 }); S.popup(d, 'marked', 'U', 1100); } }];
     }
+    // a weapon gives out (engine.js wear)
+    case 'break': return [{ dur: 420, start: () => { const a = S.actor(e.uid); S.sfx.play('hit-blunt', { pan: S.pan(a), pitch: 1.5 }); S.popup(a, e.next ? 'broke!' : 'unarmed!', 'R', 1200); } }];
     // the Boathook: the bearer steps back and the hook drags the foe after it
     case 'pull': return [{ dur: 160, start: () => { S.sfx.play('hit-blunt', { pan: S.pan(S.actor(e.dst)) }); S.popup(S.actor(e.dst), 'hooked!', 'Y', 800); } },
       ...walk(S, S.actor(e.src), [e.step], true), ...walk(S, S.actor(e.dst), [e.to], true)];

@@ -19,7 +19,7 @@ import { VALE, RIDERS } from './vale.js';
 import { hiddenLines, visit, goatLines, earlyLines, PASSES } from './explore.js';
 import { Interior } from './interior.js';
 import { ROOMS } from './rooms.js';
-import { fielded, keep, spoils, giftsAt, stow, grant, initKit, note, share, SHARE, artCues } from './progress.js';
+import { fielded, keep, spoils, giftsAt, stow, grant, initKit, note, share, SHARE, artCues, rearm } from './progress.js';
 const chapterOf = (id) => CHAPTERS.find((c) => c.id === id);
 import { CompanyView } from './companyview.js';
 import { Shop } from './shop.js';
@@ -504,7 +504,7 @@ function startBand(band, opts = {}) {
 const lampCaches = (f) => (f.caches || []).map((c) => ({ ...c, hidden: true }));
 function fightBand(band, opts, specs) {
   const def = BANDS.find((b) => b.id === band.id), P = PEOPLE[def.id], id = 'camp-' + BAND_MOOD[def.home], f = FIELDS[id], map = registerField(id);
-  const army = bandArmy(def.id, regionOf(def.at[0], def.at[1]).level);
+  const army = bandArmy(def.id, regionOf(def.at[0], def.at[1]).level), arm = rearm(save, specs);
   save.bands[def.id] = save.bands[def.id] || { x: def.at[0], y: def.at[1] };
   const talker = P.talk && specs.some((sp) => sp.name === P.talk.by); // only someone on the field can talk the leader down
   const chapter = {
@@ -517,6 +517,7 @@ function fightBand(band, opts, specs) {
   };
   chapter.intro = [...chapter.intro, ...artCues(save, chapter.blue)]; // the newly promoted say what's changed
   const log = battleLog('band', def.id), then = opts.then || ((lines) => startWorld(afterBattle(lines)));
+  if (arm.length) chapter.intro = [...arm, ...(chapter.intro || [])];
   screen = new Tactics({ field: f, map, chapter, seed: 23 + BANDS.indexOf(def), onEvents: listen(log), onEnd: (who, B) => {
     const s = save.bands[def.id];
     commit(save.chron, log, who === 'blue', B);
@@ -573,7 +574,7 @@ function wickRoom() {
   muster(standing().blue, f.deploy.blue.length, 'The wick-room', (specs) => fightWick(specs), () => enterRoom('city'));
 }
 function fightWick(specs) {
-  const f = FIELDS.lamphouse, map = registerField('lamphouse');
+  const f = FIELDS.lamphouse, map = registerField('lamphouse'); rearm(save, specs);
   const chapter = {
     id: 'wick', blue: raise(specs), red: WICK.red, foeLevel: 3,
     rules: { seize: 0, commander: true, economy: false, turnLimit: 15 },
@@ -619,7 +620,7 @@ function carried(B, specs, was) {
 /** a chamber below the wick-room, fought by whoever is still standing, as hurt as they are */
 function chamber(level, specs, carry) {
   const name = DEEP.fields[level], f = FIELDS[name], map = registerField(name);
-  const going = specs.filter((sp) => !carry.out.includes(sp.name) && !lost(save, sp.name));
+  const going = specs.filter((sp) => !carry.out.includes(sp.name) && !lost(save, sp.name)); rearm(save, going);
   const blue = raise(going).map((sp) => (carry.wounds[sp.name] ? { ...sp, wound: carry.wounds[sp.name] } : sp));
   const chapter = {
     id: 'deep' + level, blue, red: DEEP.red[level], foeLevel: DEEP.foeLevel[level],
@@ -775,7 +776,7 @@ function fightChapter(id, fieldId, specs, way = null) {
   const visits = [...(ch.scenario.visits || []).map((v) => ({ ...v, at: f.visitAt[v.title] || v.at })), ...lampCaches(f)];
   // and its columns, onto this field's own passes and roads
   const reinforce = (ch.scenario.reinforce || []).map((r, k) => ({ ...r, at: (f.reinforceAt || [])[k] || r.at }));
-  const log = battleLog('chapter', id);
+  const log = battleLog('chapter', id), arm = rearm(save, specs);
   let chapter = { ...ch, fall: lastWords, restart: () => startChapter(id, fieldId), blue: raise(specs), scenario: { ...ch.scenario, visits, reinforce, promoteAt: Infinity }, rules: { ...ch.rules } };
   if (id === 'smoke') { // the village has already seen the smoke; the mill's people are still over the water
     const rest = ch.intro.slice(2), odo = rest.findIndex(([who]) => who === 'odo'); // Odo's 'burn the rest of it' lands on the cottages
@@ -806,6 +807,7 @@ function fightChapter(id, fieldId, specs, way = null) {
   { const units = HORN_AT[id] ? friends(id) : []; if (units.length) chapter.scenario = { ...chapter.scenario, horn: { at: HORN_AT[id], units, note: hornNote(units) } }; }
   // the deserters the company paid on the vale road (bands.js b7): down a sheep-track behind the castle on the third turn
   if (id === 'crownfall' && fate('b7') === 'hired') chapter.scenario = { ...chapter.scenario, reinforce: [...chapter.scenario.reinforce, HIRED] };
+  if (arm.length) chapter.intro = [...arm, ...(chapter.intro || [])];
   screen = new Tactics({ field: f, map, chapter, seed: 11, onEvents: listen(log), onEnd: (who, B) => {
     commit(save.chron, log, who === 'blue', B);
     if (who === 'blue' && id === 'greywater') { // the march remembers how the company got in
