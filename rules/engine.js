@@ -89,7 +89,11 @@ export const COST = {
   foot: { '.': 1, f: 2, h: 3, F: 1, '~': X, '=': 1, s: 3, M: 4, '^': X, v: 1, '-': 1, C: 1, '#': X, d: 2, o: 1, r: 2, T: 1, m: 2, b: X, a: 1 },
   armor: { '.': 1, f: 3, h: X, F: 1, '~': X, '=': 1, s: 4, M: X, '^': X, v: 1, '-': 1, C: 1, '#': X, d: 3, o: 1, r: 3, T: 1, m: 3, b: X, a: 1 },
   horse: { '.': 1, f: 3, h: X, F: 1, '~': X, '=': 1, s: X, M: X, '^': X, v: 1, '-': 1, C: 1, '#': X, d: 3, o: 1, r: 4, T: 1, m: 3, b: X, a: 1 },
+  // fliers (the fen-heron riders): over water, wood, hill and mountain alike; never through a wall, a peak or a fire
+  fly: { '.': 1, f: 1, h: 1, F: 1, '~': 1, '=': 1, s: 1, M: 1, '^': X, v: 1, '-': 1, C: 1, '#': X, d: 1, o: 1, r: 1, T: 1, m: 1, b: X, a: 1 },
 };
+/** what a flier gets from the ground under it: nothing (the GBA games' rule; it is not standing on it) */
+const AIR = { name: 'Air', def: 0, avo: 0 };
 /** the woodwise (Rook, born in the Hollowwood): a wood is a road to them, and they know the ways under a burning one */
 export const WOODWISE = { ...COST.foot, f: 1, b: 2 };
 /** what it costs u to cross each kind of ground */
@@ -165,6 +169,16 @@ export const WEAPONS = {
 export const ITEMS = {
   vulnerary: { name: 'Vulnerary', heal: 10, uses: 3, note: 'Restores 10 HP. Using it ends the unit\'s action.' },
   elixir: { name: 'Elixir', heal: 99, uses: 1, note: 'Restores all HP.' },
+  // stat boosters (Phase 3, the economy's late sink; the GBA games' Seraph Robe and its kin): used at camp from the
+  // company screen, once, for good. Each adds to one stat, past the level-up caps (progress.js useBooster; veteran)
+  heartbread: { name: 'Hearth Bread', booster: { hp: 5 }, uses: 1, camp: true, note: 'A loaf from a king\'s ovens, baked to last a campaign. +5 max HP, for good.' },
+  oxgall: { name: 'Oxgall Draught', booster: { str: 2 }, uses: 1, camp: true, note: 'Bitter as a quarrel. +2 strength, for good.' },
+  starwort: { name: 'Starwort', booster: { mag: 2 }, uses: 1, camp: true, note: 'Picked under the new star, if the seller is honest. +2 magic, for good.' },
+  hawkeye: { name: 'Hawk\'s Eye', booster: { skl: 2 }, uses: 1, camp: true, note: 'Drops from the College\'s old physic garden. +2 skill, for good.' },
+  hareleaf: { name: 'Hare\'s Leaf', booster: { spd: 2 }, uses: 1, camp: true, note: 'Chewed raw. Makes the legs forget they are tired. +2 speed, for good.' },
+  luckpenny: { name: 'Lucky Penny', booster: { lck: 2 }, uses: 1, camp: true, note: 'A Sovereign with a hole in it, worn on a string. +2 luck, for good.' },
+  oakbark: { name: 'Oak Bark', booster: { def: 2 }, uses: 1, camp: true, note: 'Steeped in vinegar and drunk hot. +2 defence, for good.' },
+  chapelsalt: { name: 'Chapel Salt', booster: { res: 2 }, uses: 1, camp: true, note: 'Salt from a star-shrine\'s font. +2 resistance, for good.' },
   // for fog: light and distance
   torch: { name: 'Torch', torch: 3, uses: 3, note: 'Lit: +3 sight until the end of your next phase. The enemy can see the bearer too. Lighting it ends the unit\'s action.' },
   flare: { name: 'Signal Flare', flare: 4, reach: 6, uses: 1, note: 'Fired toward the enemy keep, it bursts 6 tiles out and lights everything within 4 tiles of the burst until the end of your next phase, for both sides. Forests still hide. Firing it ends the unit\'s action.' },
@@ -271,17 +285,18 @@ export const inStar = (B, x, y) => { const b = starBand(B); if (!b) return false
 export const isWeapon = (id) => !!WEAPONS[id];
 /** What each class can wield. */
 export const WIELD = {
-  duelist: ['sword'], warden: ['lance'], reaver: ['axe'], archer: ['bow'], arcanist: ['tome'], rider: ['lance', 'sword'], mender: ['staff'],
+  duelist: ['sword'], warden: ['lance'], reaver: ['axe'], archer: ['bow'], arcanist: ['tome'], rider: ['lance', 'sword'], mender: ['staff'], fenwing: ['lance'],
   // promoted classes
   folk: ['bare'], // nothing to strike with
   blademaster: ['sword'], bastion: ['lance', 'axe'], ravager: ['axe', 'sword'], marksman: ['bow'], magister: ['tome'], paladin: ['lance', 'sword', 'axe'], hierarch: ['staff'], keeper: ['lance', 'sword'],
   marcher: ['sword', 'bow'], vanguard: ['lance', 'sword', 'axe'], housecarl: ['axe', 'bow'], outrider: ['bow', 'sword'], spellrider: ['tome'], banneret: ['lance', 'sword'], wayfarer: ['staff'],
+  stormwing: ['lance', 'sword'], harrier: ['lance', 'axe'],
 };
 /** Starting kits: `basic` is the standard weapon alone; `full` adds a situational weapon and a vulnerary; `scout` is `full` plus a torch, flare or spyglass, for fog. */
 export const KITS = {
   basic: {},
-  full: { duelist: ['armorslayer', 'vulnerary'], warden: ['javelin', 'vulnerary'], reaver: ['hammer', 'vulnerary'], archer: ['vulnerary'], arcanist: ['thunder', 'vulnerary'], rider: ['javelin', 'vulnerary'], mender: ['vulnerary'] },
-  scout: { duelist: ['armorslayer', 'vulnerary', 'torch'], warden: ['javelin', 'vulnerary', 'torch'], reaver: ['hammer', 'vulnerary', 'torch'], archer: ['vulnerary', 'spyglass'], arcanist: ['thunder', 'vulnerary', 'flare'], rider: ['javelin', 'vulnerary', 'spyglass'], mender: ['vulnerary', 'torch'] },
+  full: { duelist: ['armorslayer', 'vulnerary'], warden: ['javelin', 'vulnerary'], reaver: ['hammer', 'vulnerary'], archer: ['vulnerary'], arcanist: ['thunder', 'vulnerary'], rider: ['javelin', 'vulnerary'], mender: ['vulnerary'], fenwing: ['javelin', 'vulnerary'] },
+  scout: { duelist: ['armorslayer', 'vulnerary', 'torch'], warden: ['javelin', 'vulnerary', 'torch'], reaver: ['hammer', 'vulnerary', 'torch'], archer: ['vulnerary', 'spyglass'], arcanist: ['thunder', 'vulnerary', 'flare'], rider: ['javelin', 'vulnerary', 'spyglass'], mender: ['vulnerary', 'torch'], fenwing: ['javelin', 'vulnerary', 'spyglass'] },
 };
 export const CLASSES = {
   // lck: luck (half of it to hit; all of it to avoid, and to turn aside a critical). con: build, the weight a unit
@@ -292,6 +307,9 @@ export const CLASSES = {
   archer: { name: 'Archer', w: 'bow', move: 'foot', mov: 5, hp: 20, str: 7, mag: 0, skl: 8, spd: 7, lck: 4, def: 4, res: 2, con: 7, crit: 0, value: 10, cost: 300 },
   arcanist: { name: 'Arcanist', w: 'tome', move: 'foot', mov: 5, hp: 18, str: 0, mag: 9, skl: 6, spd: 7, lck: 4, def: 2, res: 8, con: 5, crit: 0, value: 11, cost: 400 },
   rider: { name: 'Rider', w: 'lance', move: 'horse', mov: 7, hp: 24, str: 8, mag: 0, skl: 6, spd: 8, lck: 5, def: 6, res: 2, con: 9, crit: 0, value: 10, cost: 400 },
+  // the fen-heron riders: great grey-white herons of the Hollow's marshes, ridden light. They cross anything but walls,
+  // take nothing from the ground, and every bow is their bane (effective, x3). Fast, frail, hard to curse.
+  fenwing: { name: 'Fenwing', w: 'lance', move: 'fly', mov: 7, hp: 18, str: 6, mag: 2, skl: 8, spd: 11, lck: 7, def: 4, res: 7, con: 5, crit: 0, value: 11, cost: 450 },
   mender: { name: 'Mender', w: 'staff', move: 'foot', mov: 5, hp: 18, str: 0, mag: 7, skl: 5, spd: 6, lck: 6, def: 2, res: 8, con: 5, crit: 0, value: 14, cost: 350 },
   // people, not soldiers: the Hollow Folk going west (scenario.escort). They fight nobody and are never recruited.
   folk: { name: 'Hollow Folk', npc: true, w: 'bare', move: 'foot', mov: 4, hp: 24, str: 0, mag: 0, skl: 4, spd: 6, lck: 5, def: 4, res: 4, con: 6, crit: 0, value: 16, cost: 0 },
@@ -311,13 +329,15 @@ export const CLASSES = {
   banneret: { name: 'Banneret', tier: 2, feat: 'Allies beside her strike and dodge better: +10 hit, +10 avoid.', banner: 10, w: 'lance', move: 'horse', mov: 7, hp: 28, str: 9, mag: 0, skl: 8, spd: 9, lck: 6, def: 8, res: 5, con: 11, crit: 0, value: 15, cost: 1000 },
   // a branch, not a promotion: Garran's, once he knows what the Guard first swore (progress.js BRANCH; docs/HISTORY.md)
   keeper: { name: 'Keeper', tier: 2, feat: 'Allies beside him take 2 less damage.', ward: 2, w: 'lance', move: 'horse', mov: 7, hp: 30, str: 9, mag: 0, skl: 7, spd: 8, lck: 5, def: 10, res: 5, con: 12, crit: 0, value: 15, cost: 1000 },
+  stormwing: { name: 'Stormwing', tier: 2, feat: 'Flies further, and takes up swords as well as lances.', w: 'lance', move: 'fly', mov: 8, hp: 22, str: 8, mag: 2, skl: 11, spd: 14, lck: 7, def: 6, res: 10, con: 6, crit: 0, value: 15, cost: 1000, caps: { spd: 28, res: 27 } },
+  harrier: { name: 'Harrier', tier: 2, feat: 'A heavier bird and a heavier hand: takes up axes as well as lances.', w: 'lance', move: 'fly', mov: 7, hp: 26, str: 11, mag: 0, skl: 9, spd: 11, lck: 6, def: 9, res: 6, con: 8, crit: 0, value: 15, cost: 1000, caps: { str: 28, def: 26 } },
   hierarch: { name: 'Hierarch', tier: 2, feat: 'Heals from two tiles away.', healRange: 2, w: 'staff', move: 'foot', mov: 6, hp: 22, str: 0, mag: 10, skl: 7, spd: 8, lck: 6, def: 3, res: 11, con: 6, crit: 0, value: 18, cost: 1000, caps: { mag: 28, res: 30 } },
   wayfarer: { name: 'Wayfarer', tier: 2, feat: 'Rides: heals where the fighting is.', w: 'staff', move: 'horse', mov: 7, hp: 23, str: 0, mag: 9, skl: 6, spd: 9, lck: 7, def: 4, res: 10, con: 7, crit: 0, value: 18, cost: 1000, caps: { mag: 25, res: 27, spd: 25 } },
 };
 /** Each base class's two promotions (docs/DESIGN_BIBLE.md, 3): the first is the default (an enemy of rank, the Lab). */
 export const PROMOTIONS = {
   duelist: ['blademaster', 'marcher'], warden: ['bastion', 'vanguard'], reaver: ['ravager', 'housecarl'], archer: ['marksman', 'outrider'],
-  arcanist: ['magister', 'spellrider'], rider: ['paladin', 'banneret'], mender: ['hierarch', 'wayfarer'],
+  arcanist: ['magister', 'spellrider'], rider: ['paladin', 'banneret'], mender: ['hierarch', 'wayfarer'], fenwing: ['stormwing', 'harrier'],
 };
 /** Each base class's default promotion. */
 export const PROMOTE = Object.fromEntries(Object.entries(PROMOTIONS).map(([b, [p]]) => [b, p]));
@@ -343,6 +363,7 @@ export const GROWTH = {
   arcanist: { hp: 45, str: 5, mag: 55, skl: 40, spd: 40, lck: 25, def: 15, res: 45 },
   rider: { hp: 65, str: 45, mag: 5, skl: 40, spd: 40, lck: 35, def: 30, res: 20 },
   mender: { hp: 50, str: 0, mag: 55, skl: 30, spd: 40, lck: 45, def: 15, res: 50 },
+  fenwing: { hp: 55, str: 35, mag: 10, skl: 45, spd: 55, lck: 45, def: 15, res: 40 },
 };
 GROWTH.folk = { hp: 0, str: 0, mag: 0, skl: 0, spd: 0, lck: 0, def: 0, res: 0 };
 for (const [b, ps] of Object.entries(PROMOTIONS)) for (const p of ps) GROWTH[p] = GROWTH[b]; // a promoted unit keeps its growth rates
@@ -889,6 +910,62 @@ export const weaponSlots = (u) => u.items.map((it, k) => k).filter((k) => wields
 export const CARRY = 5;
 export const tradeable = (it) => !!it && !(WEAPONS[it.id] && WEAPONS[it.id].mercy);
 export const tradePartners = (B, u, x, y) => B.units.filter((v) => !v.dead && v !== u && v.side === u.side && !v.guest && !v.stone && manhattan(x, y, v.x, v.y) === 1);
+// ---------------------------------------------------------------- formation (the GBA games' preparations: swap starting places)
+/** who may be moved before the battle: the company's own, not guests, the Folk, the chained or a post that holds */
+const formable = (u) => u.side === 'blue' && !u.dead && !u.guest && u.tag !== 'folk' && !u.bound && !u.stay && !u.rooted && !CLASSES[u.cls].npc;
+/** formation is open on the company's first phase, until anyone has acted */
+export const canForm = (B) => !B.over && B.turn === 1 && B.side === 'blue' && !B.units.some((u) => u.side === 'blue' && u.moved && !u.recruit && !CLASSES[u.cls].npc && u.tag !== 'folk');
+/** the starting places the company can be set on: where its own stand at the start, and the map's free blue slots */
+export function formSlots(B) {
+  if (!B.formSlots) {
+    const w = B.M.w, set = new Set(B.units.filter(formable).map((u) => u.y * w + u.x));
+    for (const [x, y] of (B.M.deploy && B.M.deploy.blue) || []) { const i = y * w + x; if (!unitAt(B, x, y) && COST.foot[B.M.t[i]] !== Infinity) set.add(i); }
+    B.formSlots = [...set].sort((a, b) => a - b);
+  }
+  return B.formSlots;
+}
+/** move u to slot i before the battle; whoever of the company stands there takes u's place */
+export function form(B, uid, i) {
+  const u = B.units[uid];
+  if (!canForm(B) || !u || !formable(u) || !formSlots(B).includes(i)) return [];
+  const x = i % B.M.w, y = (i / B.M.w) | 0, v = unitAt(B, x, y);
+  if (v && !formable(v)) return [];
+  if (v) { v.x = u.x; v.y = u.y; }
+  u.x = x; u.y = y; B.threat = null; B.cache.clear();
+  return [{ type: 'form', uid: u.id, at: [x, y], swap: v ? v.id : null }];
+}
+
+// ---------------------------------------------------------------- rescue (the GBA games' Rescue, Drop, Give and Take)
+/** How much build a unit can carry: on foot, its own build less one; a rider, 25 less its build; a flier, 20 less. */
+export const aidOf = (u) => { const m = CLASSES[u.cls].move; return m === 'horse' ? 25 - (u.con || 0) : m === 'fly' ? 20 - (u.con || 0) : Math.max(0, (u.con || 0) - 1); };
+/** who can be carried at all: the company's own soldiers (not the Folk, the chained, the stone or a rooted post) */
+const carriable = (t) => !CLASSES[t.cls].npc && t.tag !== 'folk' && !t.bound && !t.stone && !t.rooted && t.carrying == null;
+const beside = (B, u, x, y) => B.units.filter((v) => v !== u && !v.dead && v.side === u.side && manhattan(x, y, v.x, v.y) === 1);
+/** allies u could pick up standing at (x, y) */
+export const rescueTargets = (B, u, x = u.x, y = u.y) => (u.carrying != null || CLASSES[u.cls].npc ? [] : beside(B, u, x, y).filter((t) => carriable(t) && (t.con || 0) <= aidOf(u)));
+/** allies u, carrying someone, could hand them to from (x, y) */
+export const giveTargets = (B, u, x = u.x, y = u.y) => { if (u.carrying == null) return []; const t = B.units[u.carrying]; return beside(B, u, x, y).filter((v) => v.carrying == null && !CLASSES[v.cls].npc && v.tag !== 'folk' && (t.con || 0) <= aidOf(v)); };
+/** allies carrying someone u could take from them at (x, y) */
+export const takeTargets = (B, u, x = u.x, y = u.y) => (u.carrying != null || CLASSES[u.cls].npc ? [] : beside(B, u, x, y).filter((v) => v.carrying != null && (B.units[v.carrying].con || 0) <= aidOf(u)));
+/** the tiles beside (x, y) where u could set down whoever it carries */
+export function dropTiles(B, u, x = u.x, y = u.y) {
+  if (u.carrying == null) return [];
+  const t = B.units[u.carrying], out = [];
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const nx = x + dx, ny = y + dy;
+    if (nx < 0 || ny < 0 || nx >= B.M.w || ny >= B.M.h || unitAt(B, nx, ny)) continue;
+    if (costOf(t)[tileAt(B, nx, ny)] === Infinity) continue;
+    out.push(ny * B.M.w + nx);
+  }
+  return out;
+}
+/** pick t up: t leaves the field (dead, like the Folk who got out, but `carried`) and rides with u */
+function pickUp(B, u, t) { t.dead = true; t.carried = u.id; u.carrying = t.id; t.x = u.x; t.y = u.y; B.threat = null; B.cache.clear(); }
+/** set t down at tile i */
+function setDown(B, u, i) { const t = B.units[u.carrying]; t.dead = false; t.carried = null; u.carrying = null; t.x = i % B.M.w; t.y = (i / B.M.w) | 0; t.moved = true; B.threat = null; B.cache.clear(); return t; }
+/** the battle is over: whoever is still being carried is set back on their feet (nobody is lost for having been carried) */
+function releaseAll(B) { for (const u of B.units) if (u.carrying != null) { const t = B.units[u.carrying]; t.dead = false; t.carried = null; u.carrying = null; t.x = u.x; t.y = u.y; } }
+
 export function trade(B, a, b, give, take, ax = a.x, ay = a.y) {
   if (!a || !b || a.side !== b.side || a.dead || b.dead || manhattan(ax, ay, b.x, b.y) !== 1) return [];
   const g = give == null ? null : a.items[give], t = take == null ? null : b.items[take];
@@ -904,7 +981,7 @@ export function trade(B, a, b, give, take, ax = a.x, ay = a.y) {
 }
 /** may u blow the marching horn: carried, not yet blown this battle, and somebody out there to answer it */
 export const canHorn = (B, u) => !!(B.horn && !B.hornBlown && u.side === 'blue' && u.items.some((it) => ITEMS[it.id] && ITEMS[it.id].horn));
-export const itemSlots = (u) => u.items.map((it, k) => k).filter((k) => ITEMS[u.items[k].id] && !ITEMS[u.items[k].id].relic && !ITEMS[u.items[k].id].tool && u.items[k].uses > 0);
+export const itemSlots = (u) => u.items.map((it, k) => k).filter((k) => ITEMS[u.items[k].id] && !ITEMS[u.items[k].id].relic && !ITEMS[u.items[k].id].tool && !ITEMS[u.items[k].id].camp && u.items[k].uses > 0);
 /**
  * scenario (optional, for story chapters): { seizers: sides that may take a keep, anySeize: sides whose every unit may (not just the commander), gold: starting gold by side,
  * reinforce: [{ turn, side, at: [x, y], units: [spec...] }] that arrive at the start of that side's phase and act the next,
@@ -1040,7 +1117,9 @@ export function weaponOf(u) {
 }
 /** Attack speed: speed, less whatever of the weapon's weight the bearer's build cannot carry. It decides who strikes
  *  twice, and how well a unit dodges (docs/DESIGN_BIBLE.md: luck, constitution and weapon weight). */
-export const speedOf = (u, w = weaponOf(u)) => u.spd - Math.max(0, (w.wt || 0) - (u.con || 0));
+export const speedOf = (u, w = weaponOf(u)) => (u.carrying != null ? u.spd >> 1 : u.spd) - Math.max(0, (w.wt || 0) - (u.con || 0)); // carrying someone halves speed
+/** skill, halved while carrying someone (rescue) */
+export const sklOf = (u) => (u.carrying != null ? u.skl >> 1 : u.skl);
 /** One blow struck with what u holds: it loses a use if it landed (a tome, cast, loses one either way). At none it
  *  breaks: u takes up the next weapon it carries and can wield, or is left unarmed. Returns the break event, or null. */
 export function wear(B, u, hit) {
@@ -1206,7 +1285,7 @@ export function triangle(B, a, d) {
   return BEATS[A] === D ? 1 : BEATS[D] === A ? -1 : 0;
 }
 /** Does a's weapon break d's kind (armour, horse)? */
-export const effective = (a, d) => { const e = weaponOf(a).eff; return !!e && (e === 'boss' ? !!(d.boss || d.lead) : e === CLASSES[d.cls].move); };
+export const effective = (a, d) => { const w = weaponOf(a), e = w.eff; if (w.kind === 'bow' && CLASSES[d.cls].move === 'fly') return true; /* every bow brings a flier down */ return !!e && (e === 'boss' ? !!(d.boss || d.lead) : e === CLASSES[d.cls].move); };
 /** A Keeper's ward: what an ally beside one is spared (CLASSES.keeper). */
 /** A Banneret's colours: what an ally beside one gains to hit and to avoid (CLASSES.banneret). */
 export const bannerOf = (B, u) => (B && B.units ? Math.max(0, ...B.units.filter((v) => !v.dead && v !== u && v.side === u.side && CLASSES[v.cls].banner && manhattan(v.x, v.y, u.x, u.y) === 1).map((v) => CLASSES[v.cls].banner)) : 0);
@@ -1223,7 +1302,7 @@ export function bondOf(B, u) {
   return Math.min(BOND.cap, n);
 }
 export function strikeStats(B, a, d, dCh, dist = manhattan(a.x, a.y, d.x, d.y)) {
-  const R = B.R, w = weaponOf(a), T = TERRAIN[dCh], tri = triangle(B, a, d), paid = isPaid(B, a) ? 1 : 0;
+  const R = B.R, w = weaponOf(a), T = CLASSES[d.cls].move === 'fly' ? AIR : TERRAIN[dCh], tri = triangle(B, a, d), paid = isPaid(B, a) ? 1 : 0;
   const power = (w.magic ? a.mag : a.str) + w.mt * (effective(a, d) ? 3 : 1) + tri * R.triDmg;
   const armour = (w.magic ? d.res : d.def) + T.def + relicBonus(B, d) + wardOf(B, d);
   const raw = R.defMode === 'pct' ? Math.round((power * 20) / (20 + armour)) : power - armour;
@@ -1233,8 +1312,8 @@ export function strikeStats(B, a, d, dCh, dist = manhattan(a.x, a.y, d.x, d.y)) 
   return {
     mercy: !!w.mercy,
     dmg: Math.max(R.minDmg, warded ? Math.floor(sum / 2) : sum),
-    hit: clamp(w.hit + a.skl * 2 + ((a.lck || 0) >> 1) + tri * R.triHit + crownBonus(B, a) + bannerOf(B, a) + mk * ARTS.tamsin.hit + paid * PAID.hit + BOND.hit * ba - BOND.avo * bd - (B.wet && w.kind === 'bow' ? WET_BOW : 0) - (speedOf(d) * 2 + (d.lck || 0) + T.avo + bannerOf(B, d)), 0, 100),
-    crit: clamp(w.crit + (CLASSES[a.cls].crit || 0) + (a.skl >> 1) - (d.lck || 0), 0, 100),
+    hit: clamp(w.hit + sklOf(a) * 2 + ((a.lck || 0) >> 1) + tri * R.triHit + crownBonus(B, a) + bannerOf(B, a) + mk * ARTS.tamsin.hit + paid * PAID.hit + BOND.hit * ba - BOND.avo * bd - (B.wet && w.kind === 'bow' ? WET_BOW : 0) - (speedOf(d) * 2 + (d.lck || 0) + T.avo + bannerOf(B, d)), 0, 100),
+    crit: clamp(w.crit + (CLASSES[a.cls].crit || 0) + (sklOf(a) >> 1) - (d.lck || 0), 0, 100),
     quick: !!w.quick,
   };
 }
@@ -1306,6 +1385,7 @@ export function tradePlan(B, u) {
 export function runCommand(B, c, policy) {
   if (c.end) return endPhase(B);
   if (c.t) { const [a, b, give, take, x, y] = c.t; return trade(B, B.units[a], B.units[b], give, take, x, y); }
+  if (c.f) return form(B, c.f[0], c.f[1]); // formation, before the battle
   if (c.ai) { aiAction(B, policy); return apply(B, c.ai); }
   return apply(B, c.a);
 }
@@ -1334,6 +1414,7 @@ export function exchange(B, a, d, f) {
       dst.dead = true;
       src.st.kills++;
       ev.push({ type: 'die', uid: dst.id });
+      if (dst.carrying != null) { const t = setDown(B, dst, dst.y * B.M.w + dst.x); ev.push({ type: 'drop', src: dst.id, dst: t.id, at: [t.x, t.y], fell: true }); } // whoever it carried is set down where it fell
     }
   }
   // the Boathook: if the attacker's hook bit, it steps back a tile and drags the foe into the tile it left
@@ -1359,9 +1440,10 @@ export const healAmount = (B, m, t) => Math.min(t.maxhp - t.hp, m.mag + (weaponO
 // ---------------------------------------------------------------- levels and experience
 /** Experience for one exchange against foe: more for a stronger foe, much more for felling it, most for a boss or
  *  commander. Levels are compared on one scale (effLevel), so a promoted unit learns less from an unpromoted foe. */
-/** M1.5 experiment knob, off by default (campaign.py --catchup=<k>, like --foe): a unit three or more levels behind the
- *  average of the company on the field learns (1 + k) times as fast, so a benched unit can still catch up. 0: no change. */
-export const TUNE = { catchUp: 0 };
+/** Catch-up experience (Milestone 1.5's experiment, adopted provisionally by the director): a unit three or more levels
+ *  behind the average of the company on the field learns (1 + catchUp) times as fast in combat, so a benched unit can
+ *  still catch up. campaign.py --catchup=<k> overrides it for sweeps; 0 turns it off. */
+export const TUNE = { catchUp: 1 };
 export function catchUpMul(B, u) {
   if (!TUNE.catchUp || u.side !== 'blue' || !B) return 1;
   const field = B.units.filter((v) => v.side === 'blue' && !v.dead && v.name && v.cls !== 'folk');
@@ -1436,11 +1518,12 @@ export function gainWexp(B, u, kind, n) {
  *  A spec's actGrowth is the growth the story assumes between acts. It is a floor on the total: a unit that has earned
  *  fewer points is topped up to it, in the act's proportions, and every point earned beyond it is kept where it was earned. */
 export function veteran(spec, rec) {
-  if (!rec || !rec.gains) return spec;
+  if (!rec || (!rec.gains && !rec.boosted)) return spec;
+  if (!rec.gains) rec = { ...rec, gains: {} };
   const base = spec.boost || {}, act = spec.actGrowth || {}, boost = {};
   const sum = (o) => STATS.reduce((n, k) => n + (o[k] || 0), 0), tAct = sum(act), short = Math.max(0, tAct - sum(rec.gains));
   for (const k of STATS) {
-    const v = (base[k] || 0) - (act[k] || 0) + (rec.gains[k] || 0) + (tAct ? Math.round(((act[k] || 0) * short) / tAct) : 0);
+    const v = (base[k] || 0) - (act[k] || 0) + (rec.gains[k] || 0) + ((rec.boosted || {})[k] || 0) + (tAct ? Math.round(((act[k] || 0) * short) / tAct) : 0); // boosted: stat boosters, kept apart from level gains
     if (v) boost[k] = v;
   }
   const ranked = !!(rec.cls && CLASSES[rec.cls] && CLASSES[rec.cls].tier); // on the promoted track, their own level stands
@@ -1449,7 +1532,8 @@ export function veteran(spec, rec) {
 
 // ---------------------------------------------------------------- turn flow
 /** act = { uid, to: tile index, kind: 'attack' | 'heal' | 'item' | 'wait', target: unit id, weapon: item slot to attack with, item: item slot to use } */
-export function apply(B, act) {
+export function apply(B, act) { const ev = applyAct(B, act); if (B.over) releaseAll(B); return ev; }
+function applyAct(B, act) {
   if (act.kind === 'recruit') {
     const side = B.side, w = B.M.w;
     if (!canRecruit(B, side, act.cls, act.to)) return [];
@@ -1545,6 +1629,22 @@ export function apply(B, act) {
       u.items.splice(u.eq, 1); const next = weaponSlots(u); u.eq = next.length ? next[0] : 0;
       ev.push({ type: 'break', uid: u.id, item: it.id, next: next.length ? u.items[u.eq].id : null });
     }
+  }
+  else if (act.kind === 'rescue' && rescueTargets(B, u).includes(B.units[act.target])) {
+    const t = B.units[act.target]; pickUp(B, u, t);
+    ev.push({ type: 'rescue', src: u.id, dst: t.id });
+  }
+  else if (act.kind === 'drop' && dropTiles(B, u).includes(act.at)) {
+    const t = setDown(B, u, act.at);
+    ev.push({ type: 'drop', src: u.id, dst: t.id, at: [t.x, t.y] });
+  }
+  else if (act.kind === 'give' && giveTargets(B, u).includes(B.units[act.target])) {
+    const v = B.units[act.target], t = B.units[u.carrying]; u.carrying = null; v.carrying = t.id; t.carried = v.id; t.x = v.x; t.y = v.y; B.threat = null;
+    ev.push({ type: 'give', src: u.id, dst: v.id, carried: t.id });
+  }
+  else if (act.kind === 'take' && takeTargets(B, u).includes(B.units[act.target])) {
+    const v = B.units[act.target], t = B.units[v.carrying]; v.carrying = null; u.carrying = t.id; t.carried = u.id; t.x = u.x; t.y = u.y; B.threat = null;
+    ev.push({ type: 'take', src: u.id, dst: v.id, carried: t.id });
   }
   else if (act.kind === 'horn' && canHorn(B, u)) { // the marching horn: whoever the company was kind to, at the field's edge
     B.hornBlown = true;
@@ -1742,7 +1842,8 @@ function arrive(B, r) {
   B.cache.clear();
   return ev;
 }
-export function endPhase(B) {
+export function endPhase(B) { const ev = endPhaseOf(B); if (B.over) releaseAll(B); return ev; }
+function endPhaseOf(B) {
   if (B.side === 'blue' && B.levels) { // supports: the company's own turn ends; whoever stands side by side has spent it together
     const us = B.units.filter((u) => u.side === 'blue' && !u.dead && u.name && !u.guest); B.near = B.near || {};
     for (let i = 0; i < us.length; i++) for (let j = i + 1; j < us.length; j++) if (manhattan(us[i].x, us[i].y, us[j].x, us[j].y) === 1) { const k = [us[i].name, us[j].name].sort().join('|'); B.near[k] = (B.near[k] || 0) + 1; }

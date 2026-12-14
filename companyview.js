@@ -4,9 +4,10 @@
 import * as E from './rules/engine.js';
 import { bondLine } from './supports.js';
 import { Dialogue } from './dialogue.js';
-import { CARRY, KIT, RECORD, PROMOTE_LEVEL, nameOf, noteOf, canPromote, ranksFor, promote, promotionLines, initKit, canWield } from './progress.js';
+import { CARRY, KIT, RECORD, PROMOTE_LEVEL, nameOf, noteOf, canPromote, ranksFor, promote, promotionLines, initKit, canWield, boostersIn, useBooster } from './progress.js';
 import { keyOf } from './chronicle.js';
 import { wrap } from './levelpanel.js';
+import { sfx } from './stage/audio.js';
 
 const HM = window.HM;
 const STAT = E.STATS; // hp str mag skl / spd lck def res
@@ -76,6 +77,11 @@ export class CompanyView {
       packs.splice(packs.indexOf(it), 1); kit.push(it); this.setKit(spec, kit);
       if (SWORN[it.id] && !(this.save.sworn || {})[it.id]) (this.save.sworn = this.save.sworn || {})[it.id] = spec.name;
       this.refresh(); }, it.id]), () => this.personMenu(spec))]);
+    for (const id of boostersIn(this.save)) items.push([`use ${E.ITEMS[id].name.toLowerCase()}`, () => { /* a stat booster: once, for good */
+      const g = useBooster(this.save, spec.name, id); if (!g) return;
+      sfx.play('level'); this.refresh();
+      this.talk = new Dialogue([[null, `${SHORT(spec.name)}: ${Object.entries(g).map(([k, n]) => `${k} +${n}`).join(', ')}, for good.`]], { dim: 0.6 }); /* darker than the house 0.2: it sits over the stat panel */
+    }, id]);
     for (const rank of ranksFor(this.save, spec.name, spec.cls)) items.push([`promote: ${E.CLASSES[rank].name.toLowerCase()}`, () => {
       // the badge costs an insignia and can't be taken back: say yes twice
       this.menu = { title: `${SHORT(spec.name)}: ${E.CLASSES[rank].name.toLowerCase()}?`, items: [[`pin the badge`, () => this.doPromote(spec, kit, rank), null, this.preview(spec, rank)], ['not yet', () => this.personMenu(spec), null, this.preview(spec, rank)]], i: 0, back: () => { this.personMenu(spec); return this.menu; } };

@@ -108,7 +108,7 @@ export function note(save, id) { initKit(save); if (save.record[id]) return null
  *  goes to them if they have room, else to the packs. */
 export function fielded(spec, rec, save) {
   if (!spec.name || spec.guest) return spec;
-  let sp = rec && rec.gains ? E.veteran(spec, rec) : { ...spec };
+  let sp = rec && (rec.gains || rec.boosted) ? E.veteran(spec, rec) : { ...spec };
   if (rec && rec.cls && E.CLASSES[rec.cls] && E.CLASSES[rec.cls].tier) sp.cls = rec.cls;
   if (save) { const b = bondsFor(save, spec.name); if (Object.keys(b).length) sp.bonds = b; } // supports heard (supports.js)
   if (rec && rec.items) {
@@ -211,6 +211,19 @@ export const BRANCH = { 'Sir Garran Vale': { to: 'keeper', when: knowsOath } };
 export function ranksFor(save, name, cls) {
   const c = canPromote(save, name, cls); if (!c.ok) return [];
   const b = BRANCH[name]; return [...E.promotionsOf(E.baseClass(cls)), ...(b && b.when(save) && E.BRANCH[b.to] === E.baseClass(cls) ? [b.to] : [])];
+}
+/** the stat boosters in the packs (engine.js ITEMS: booster), one entry per kind */
+export const boostersIn = (save) => [...new Set((save.packs || []).map((p) => p.id).filter((id) => E.ITEMS[id] && E.ITEMS[id].booster))];
+/** use a booster from the packs on someone, for good: it is kept on their record apart from what levels gave them
+ *  (rec.boosted; engine.js veteran adds it). Returns the gains, or null if there is none to use. */
+export function useBooster(save, name, id) {
+  const k = (save.packs || []).findIndex((p) => p.id === id), I = E.ITEMS[id];
+  if (k < 0 || !I || !I.booster) return null;
+  save.packs.splice(k, 1);
+  const rec = (save.roster[name] = save.roster[name] || { level: 1, xp: 0, gains: {} });
+  rec.boosted = rec.boosted || {};
+  for (const [s, n] of Object.entries(I.booster)) rec.boosted[s] = (rec.boosted[s] || 0) + n;
+  return { ...I.booster };
 }
 export function canPromote(save, name, cls) {
   const rec = save.roster[name] || {}, base = E.baseClass(cls);

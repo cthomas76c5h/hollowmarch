@@ -37,7 +37,7 @@ import { ROOM as HW_ROOM, OUTRIDERS, dress as hwDress, outcome as hwOutcome, aft
 // Act II's first region (docs/ACT_II_PLAN.md): the forty-seventh village's hub, and the outriders on its road
 ROOMS.hollowwood = HW_ROOM;
 PEOPLE.b8 = OUTRIDERS;
-import { ROOM as CS_ROOM, SELLSWORDS, dress as csDress, outcome as csOutcome, afterLines as csAfter, chainCast, chainDress, chainOutcome, chainAfter, letter as csLetter, YSOLDE } from './morna.js';
+import { ROOM as CS_ROOM, SELLSWORDS, dress as csDress, outcome as csOutcome, afterLines as csAfter, chainCast, chainDress, chainOutcome, chainAfter, letter as csLetter, YSOLDE, HESPER } from './morna.js';
 // Act II's second region: Cassiel's moneychangers' quarter, and Corlis's old company on the strand road
 ROOMS.cassiel = CS_ROOM;
 import { ROOM as AV_ROOM, GUIDES, dress as avDress, outcome as avOutcome, afterLines as avAfter, lampsDress, lampsOutcome, lampsAfter, letter as avLetter, MERRIN, MARKS } from './charter.js';
@@ -901,7 +901,7 @@ function fightChapter(id, fieldId, specs, way = null) {
     }
     if (who === 'blue' && id === 'harbour') { // the chain: Ysolde joins if she held it with them; a letter home
       const chain = chainOutcome(B, save), gone = remember(B, specs); save.flags[id] = true; save.at = [20, 35];
-      startWorld(afterBattle([...chainAfter(chain), ...(chain.ysolde ? join(save, YSOLDE) : []), ...gone, ...chapterShare(id, B, specs), ...csLetter(save.found.cs || {}, chain), ...clue(save, 'cs')])); return;
+      startWorld(afterBattle([...chainAfter(chain), ...(chain.ysolde ? join(save, YSOLDE) : []), ...(chain.hesper ? join(save, HESPER) : []), ...gone, ...chapterShare(id, B, specs), ...csLetter(save.found.cs || {}, chain), ...clue(save, 'cs')])); return;
     }
     if (who === 'blue' && id === 'avel') { // the College: which accounts came out; then the lamps, the next night
       const a = avOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [55, 23];

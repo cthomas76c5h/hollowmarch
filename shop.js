@@ -51,6 +51,10 @@ export const ARMOURY = {
     { id: 'thunder', price: 650, says: 'Loud.' }, { id: 'wildfire', price: 1000, says: 'Keep it away from the ledgers.' }, { id: 'squall', price: 1000, says: 'Wind in a book. Don\'t open it on the quay.' }, { id: 'restore', price: 1100, says: 'For when a bandage is a lie.' },
     { id: 'killing', price: 1300, says: 'A duellist\'s edge. They tend not to need a second one.' }, { id: 'keenlance', price: 1300, says: 'Barbed. Unkind.' }, { id: 'keenaxe', price: 1300, says: 'A bearded axe. The beard is for hooking.' }, { id: 'keenbow', price: 1300, says: 'Hunters\' work.' },
     { id: 'insignia', price: 3000, says: 'Old Guard tin. Somebody pawned it. I won\'t ask who if you won\'t.' },
+    // stat boosters (Phase 3): the port's luxuries, for a company with money and nothing left to buy
+    { id: 'luckpenny', price: 700, says: 'One of the faceless coins, holed. Sailors swear by them. Sailors swear by most things.' },
+    { id: 'heartbread', price: 1000, says: 'Ship\'s bread from the old royal bakery. Keeps for years. So will you.' },
+    { id: 'hareleaf', price: 1200, says: 'The couriers chew it. The couriers are very thin.' }, { id: 'oakbark', price: 1200, says: 'The shipwrights drink it. I\'ve seen one walk off a fall.' },
   ] },
   capital: { keeper: 'Wenna Coyle', title: 'the palace armoury', hello: "The Guard's own armoury. Nobody's drawn from it in twelve years, so I sell it. Somebody has to keep the doors open.", wares: [
     { id: 'vulnerary', price: 100, says: 'Palace issue.' }, { id: 'elixir', price: 450, says: 'Palace issue. Better.' },
@@ -59,6 +63,11 @@ export const ARMOURY = {
     { id: 'quicksword', price: 2200, says: 'Light enough to strike twice. Most men can\'t.' }, { id: 'quicklance', price: 2200, says: 'Two thrusts for one.' }, { id: 'quickaxe', price: 2200, says: 'You\'ll be tired. They\'ll be worse.' }, { id: 'quickbow', price: 2200, says: 'Two arrows on the string.' },
     { id: 'stormcall', price: 2400, says: 'The College\'s. It was never meant to be sold. It was never meant to be stolen either.' }, { id: 'restore', price: 1100, says: 'The royal physician\'s.' },
     { id: 'insignia', price: 3000, says: 'Old Guard. Somebody ought to be wearing them.' },
+    // stat boosters (Phase 3): the palace stores, sold off with everything else
+    { id: 'heartbread', price: 1000, says: 'The palace ovens. Twelve years cold, and the bread still keeps.' }, { id: 'oxgall', price: 1200, says: 'The Guard\'s drill-sergeants swore by it.' },
+    { id: 'starwort', price: 1200, says: 'From the College\'s glasshouse, before the fire.' }, { id: 'hawkeye', price: 1200, says: 'The Guard\'s archers had it in their kit. Their aim was famous.' },
+    { id: 'hareleaf', price: 1200, says: 'Courier\'s stores.' }, { id: 'oakbark', price: 1200, says: 'The Guard\'s winter tonic.' },
+    { id: 'chapelsalt', price: 1200, says: 'From the palace chapel\'s font. Nobody will miss it. Nobody prays here now.' }, { id: 'luckpenny', price: 700, says: 'Found down the back of the throne. Truly.' },
   ] },
 };
 const UNIQUE = new Set(['tobinsword', 'oathblade', 'gilded', 'lamplight', 'mercy', 'refusal', 'sovereign', 'insignia']); // never bought back
@@ -68,6 +77,22 @@ const HOB_ON_VANTRY = [['Hob Pellam', "Greywater, is it. Vantry pays his garriso
 export const priceOf = (id) => ([...WARES, ...Object.values(ARMOURY).flatMap((a) => a.wares)].find((w) => w.id === id) || {}).price || 300;
 /** half its price, less its wear: a sword with half its uses left fetches a quarter */
 export const sellPrice = (it) => { const id = it.id || it, full = E.fullUses(id), left = it.uses ?? full; return Math.floor((priceOf(id) / 2) * (full ? left / full : 1)); };
+/** Repair (Phase 3, durability and the economy): a worn weapon is made whole again for what its missing uses cost at the
+ *  wall's price; a weapon nobody sells (the Oathblade, the Lamplight, the Gilded Lance) at 30 a use, since nobody else can
+ *  make it again. Broken is broken: only what still has uses can be mended. */
+export const REPAIR_UNIQUE = 30;
+export function repairCost(it) {
+  const id = it.id, full = E.fullUses(id), left = it.uses;
+  if (!E.WEAPONS[id] || E.WEAPONS[id].heal || !full || left == null || left >= full || left <= 0) return 0;
+  return (full - left) * (UNIQUE.has(id) ? REPAIR_UNIQUE : Math.max(1, Math.ceil(priceOf(id) / full)));
+}
+/** everything the company carries that the smith could mend: [owner's name or null for the packs, item] */
+export function repairable(save, names) {
+  const out = [];
+  for (const n of names) for (const it of (((save.roster || {})[n] || {}).items || [])) if (repairCost(it)) out.push([n, it]);
+  for (const it of save.packs || []) if (repairCost(it)) out.push([null, it]);
+  return out;
+}
 export const canSell = (it) => !UNIQUE.has(it.id) && !KIT[it.id] && !(E.ITEMS[it.id] || {}).regalia; // the regalia are not Hob's to buy
 
 export class Shop {
@@ -85,11 +110,11 @@ export class Shop {
   }
   wares() { return this.at ? this.at.wares : WARES.filter((w) => w.at <= this.stage && !(w.one && this.save.bought[w.id])); }
   sellable() { return this.save.packs.map((it, k) => [it, k]).filter(([it]) => canSell(it)); }
-  rows() { return this.tab === 'buy' ? this.wares() : this.sellable(); }
+  rows() { return this.tab === 'buy' ? this.wares() : this.tab === 'sell' ? this.sellable() : repairable(this.save, this.members().filter((s) => s.name && !s.guest).map((s) => s.name)); }
 
   move(dx, dy) {
     if (this.talk) return;
-    if (dx) { this.tab = this.tab === 'buy' ? 'sell' : 'buy'; this.i = 0; sfx.play('ui-move'); return; }
+    if (dx) { const tabs = ['buy', 'sell', 'repair']; this.tab = tabs[(tabs.indexOf(this.tab) + (dx > 0 ? 1 : 2)) % 3]; this.i = 0; sfx.play('ui-move'); return; }
     const n = this.rows().length; if (n) { this.i = (this.i + dy + n) % n; sfx.play('ui-move'); }
   }
   confirm() {
@@ -102,6 +127,11 @@ export class Shop {
       sfx.play('coin');
       this.talk = new Dialogue([[null, `${nameOf(w.id)}, into the packs. (Hand it out from the company screen: x on the road.)`]], { dim: 0.2 });
       this.i = Math.min(this.i, this.rows().length - 1);
+    } else if (this.tab === 'repair') {
+      const [, it] = rows[this.i], cost = repairCost(it);
+      if (this.save.coin < cost) { sfx.play('ui-back'); this.talk = new Dialogue([[this.keeper, "Mending's paid for before it's done. Come back with the coin."]], { dim: 0.2 }); return; }
+      this.save.coin -= cost; it.uses = E.fullUses(it.id); sfx.play('coin');
+      this.i = Math.max(0, Math.min(this.i, this.rows().length - 1));
     } else {
       const [it, k] = rows[this.i];
       this.save.packs.splice(k, 1); this.save.coin += sellPrice(it); sfx.play('coin');
@@ -137,29 +167,36 @@ export class Shop {
     // the purse: a gold pip and the count (a shadowed gold 0 reads as a 9 in this font, so the number is plain ink)
     const coin = `${this.save.coin}`, cx = 310 - HM.textWidth(coin); HM.text(p, coin, cx, 8, 'K');
     p.rect(cx - 9, 9, 5, 5, 'K'); p.rect(cx - 8, 10, 3, 3, 'Y'); p.set(cx - 8, 10, 'F');
-    ['buy', 'sell'].forEach((t, k) => { const x = 10 + k * 40; HM.text(p, t, x, 22, this.tab === t ? 'K' : 'x'); if (this.tab === t) p.hline(x, x + HM.textWidth(t), 31, 'K'); });
+    ['buy', 'sell', 'repair'].forEach((t, k) => { const x = 10 + k * 40; HM.text(p, t, x, 22, this.tab === t ? 'K' : 'x'); if (this.tab === t) p.hline(x, x + HM.textWidth(t), 31, 'K'); });
     p.vline(150, 20, 162, 'x');
     const rows = this.rows();
-    if (!rows.length) HM.text(p, this.tab === 'buy' ? 'the wall is bare' : 'nothing he will buy', 12, 40, 'v');
+    if (!rows.length) HM.text(p, this.tab === 'buy' ? 'the wall is bare' : this.tab === 'sell' ? 'nothing he will buy' : 'nothing worn to mend', 12, 40, 'v');
+    const itemOf = (r) => (this.tab === 'buy' ? { id: r.id } : this.tab === 'sell' ? r[0] : r[1]); /* a row's item, whichever tab */
     const top = Math.max(0, this.i - 10); // the wall is longer than the panel now: it scrolls with the choice
     rows.slice(top, top + 11).forEach((r, k) => {
-      const y = 38 + k * 11, on = k + top === this.i, id = this.tab === 'buy' ? r.id : r[0].id;
-      const price = this.tab === 'buy' ? r.price : sellPrice(r[0]), dear = this.tab === 'buy' && price > this.save.coin;
+      const y = 38 + k * 11, on = k + top === this.i, it = itemOf(r), id = it.id;
+      const price = this.tab === 'buy' ? r.price : this.tab === 'sell' ? sellPrice(it) : repairCost(it), dear = this.tab !== 'sell' && price > this.save.coin;
       if (on) p.rect(6, y - 2, 140, 11, 'w');
-      const uses = this.tab === 'sell' && r[0].uses != null ? ` ${r[0].uses}` : '';
+      const uses = this.tab === 'sell' && it.uses != null ? ` ${it.uses}` : this.tab === 'repair' ? ` ${it.uses}/${E.fullUses(id)}` : '';
       HM.text(p, nameOf(id) + uses, 10, y, dear ? 'v' : on ? 'K' : 'k');
       HM.text(p, `${price}`, 144 - HM.textWidth(`${price}`), y, dear ? 'v' : 'x');
     });
     // the detail: what it does, who could use it, and what Hob says about it
     const r = rows[this.i];
     if (r) {
-      const id = this.tab === 'buy' ? r.id : r[0].id, X = 158, w = E.WEAPONS[id], info = E.itemInfo(id) || KIT[id] || {};
+      const id = itemOf(r).id, X = 158, w = E.WEAPONS[id], info = E.itemInfo(id) || KIT[id] || {};
       HM.text(p, nameOf(id), X, 38, 'K');
       if (w) {
         HM.text(p, w.heal ? `${w.kind} ${w.rank || 'E'}   heals ${w.pow || 10}+` : `${w.kind} ${w.rank || 'E'}   might ${w.mt}   hit ${w.hit}`, X, 51, 'x');
         if (!w.heal) HM.text(p, `crit ${w.crit}   wt ${w.wt || 0}   range ${w.rng[0] === w.rng[1] ? w.rng[0] : w.rng.join('-')}`, X, 62, 'x');
       } else if (info.uses) HM.text(p, `${info.uses} use${info.uses > 1 ? 's' : ''}`, X, 51, 'x');
       wrapText(p, info.note || '', X, 76, 150, 'k', 3);
+      if (this.tab === 'repair') { // whose it is, and what mending buys
+        const [who, it] = r, full = E.fullUses(id);
+        HM.text(p, 'held by:', X, 112, 'x'); HM.text(p, who ? who.split(' ').find((x) => !['Sir', 'Brother', 'Old', 'Sergeant', 'Dame', 'Master', 'Captain'].includes(x)) : 'the packs', X + 40, 112, 'k');
+        HM.text(p, `${it.uses} uses left of ${full}`, X, 124, 'x'); HM.text(p, `mended: ${full}, for ${repairCost(it)}`, X, 135, 'T');
+        HM.text(p, 'z  mend   left/right  tab   x  leave', 10, 168, 'x'); p.draw(c, 0, 0); if (this.talk) this.talk.draw(c, now); return;
+      }
       HM.text(p, 'for:', X, 112, 'x'); wrapText(p, this.users(id), X + 22, 112, 128, 'k', 2);
       const cmp = this.compare(id); if (cmp) wrapText(p, cmp, X, 132, 150, 'T', 2);
       const cmpLines = cmp ? (HM.textWidth(cmp) > 150 ? 2 : 1) : 0; // the quote takes whatever room the comparison leaves

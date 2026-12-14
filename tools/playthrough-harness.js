@@ -322,6 +322,17 @@ window.H = (() => {
     const hob = st < 3 ? SHOP.WARES.filter((w) => w.at <= st && !w.one) : [], walls = [hob, /* Hob while the march is near home (Act I) */ ...(found.csIn ? [SHOP.ARMOURY.cassiel.wares] : []), ...(found.capitalIn ? [SHOP.ARMOURY.capital.wares] : [])];
     const wares = new Map(); for (const wall of walls) for (const w of wall) if (!wares.has(w.id) || wares.get(w.id).price > w.price) wares.set(w.id, w);
     const reserve = 400;
+    // Phase 3: mend before buying. A weapon nobody sells (the Oathblade) as soon as it is below three-fifths; anything else
+    // once a third or less is left. D.repair === false turns it off, for a matched comparison
+    if (D.repair !== false && SHOP.repairCost) for (const sp of people) {
+      const kit = kitOf(sp); let changed = false;
+      for (const it of kit) {
+        const cost = SHOP.repairCost(it), full = E.fullUses(it.id); if (!cost) continue;
+        const unique = !SHOP.WARES.some((w) => w.id === it.id) && !Object.values(SHOP.ARMOURY).some((a) => a.wares.some((w) => w.id === it.id));
+        if ((unique ? it.uses < full * 0.6 : it.uses * 3 <= full) && (sv.coin || 0) - cost >= reserve) { sv.coin -= cost; it.uses = full; changed = true; ev('repair', { name: sp.name, id: it.id, cost, coin: sv.coin }); }
+      }
+      if (changed) setKit(sp, kit);
+    }
     for (const sp of people) {
       const kit = kitOf(sp), kinds = E.WIELD[sp.cls].filter((k) => k !== 'bare'), main = kinds[0];
       const now = bestHeld(sp, kit, main);
@@ -331,6 +342,16 @@ window.H = (() => {
     }
     const ins = wares.get('insignia'), ready = people.some((sp) => !E.CLASSES[sp.cls].tier && (recOf(sp).level || 1) >= P.PROMOTE_LEVEL) && !sv.packs.some((p) => p.id === 'insignia');
     if (ins && ready && (sv.coin || 0) - ins.price >= reserve) { sv.coin -= ins.price; sv.packs.push({ id: 'insignia', uses: null }); ev('buy', { id: 'insignia', coin: sv.coin }); }
+    // Phase 3: boosters are the late sink. Only out of a surplus (1,500 kept back), one a visit, to the highest-level
+    // person least boosted so far: magic for those who cast, speed or strength for the rest. D.boost === false turns it off
+    if (D.boost !== false && P.useBooster) {
+      const surplus = 1500, best = people.map((sp) => [sp, recOf(sp)]).sort((a, b) => Object.keys(a[1].boosted || {}).length - Object.keys(b[1].boosted || {}).length || (b[1].level || 1) - (a[1].level || 1))[0];
+      if (best) {
+        const [sp] = best, magic = E.WIELD[sp.cls].some((k) => /tome|anima|light|staff|magic/.test(k)), want = magic ? ['starwort', 'hareleaf'] : ['hareleaf', 'oxgall', 'oakbark'];
+        const b = want.map((id) => wares.get(id)).find((w) => w && (sv.coin || 0) - w.price >= surplus);
+        if (b) { sv.coin -= b.price; sv.packs.push({ id: b.id, uses: 1 }); P.useBooster(sv, sp.name, b.id); ev('boost', { name: sp.name, id: b.id, cost: b.price, coin: sv.coin }); }
+      }
+    }
   }
   /** what a player does with a new find: hand it to someone who can use it (the tenth pass's items with verbs) */
   function kitUp() {
@@ -384,7 +405,7 @@ window.H = (() => {
       promoted: Object.entries(R).filter(([, r]) => r.cls).map(([n, r]) => `${n}:${r.cls}`), firstPromotable,
       ranks: Object.fromEntries(Object.entries(R).filter(([, r]) => r.wexp).map(([n, r]) => [n, Object.entries(r.wexp).map(([k, v]) => `${k}${E.rankOfPoints(v)}`).join(' ')])), // Milestone 1: weapon ranks reached
       levels2: Object.fromEntries(Object.entries(R).map(([n, r]) => [n, r.cls ? `${r.ranked || '?'}+${r.level}` : `${r.level}`])), // base level, or ranked-at + promoted level
-      buys: log.filter((e) => e.type === 'buy').map((e) => e.id), coinEnd: sv.coin,
+      buys: log.filter((e) => e.type === 'buy').map((e) => e.id), repairs: log.filter((e) => e.type === 'repair').map((e) => [e.id, e.cost]), boosts: log.filter((e) => e.type === 'boost').map((e) => [e.name, e.id]), coinEnd: sv.coin,
       insignia: (sv.packs || []).filter((i) => i.id === 'insignia').length,
       items: [...new Set([...(sv.packs || []).map((i) => i.id), ...carried])].filter((i) => !['sword', 'lance', 'bow', 'tome', 'staff', 'vulnerary', 'axe', 'oathblade', 'insignia'].includes(i)),
       record: Object.keys(sv.record || {}), talks: Object.keys(sv.talks || {}).length, keyScenes: KEY.filter((k) => (sv.talks || {})[k]),

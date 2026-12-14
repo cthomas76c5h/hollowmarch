@@ -14,18 +14,21 @@ def summarise(d):
     ch = collections.defaultdict(lambda: collections.defaultdict(list))
     style = collections.defaultdict(lambda: [0, 0])
     acts_all, dmg_cls, kill_cls, weapons, buys = collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter()
-    waits = attacks = acts_n = 0; coin_end = []; fails = collections.Counter(); top6 = []
+    waits = attacks = acts_n = 0; coin_end = []; fails = collections.Counter(); top6 = []; breaks, repairs = collections.Counter(), collections.Counter(); repair_coin = 0; boosts = collections.Counter()
     for f in runs:
         dd = json.load(open(f)); m = dd['metrics']; doc = m.get('doctrine') or os.path.basename(f).split('-')[0]
         style[doc][1] += 1; style[doc][0] += 1 if m.get('completed') else 0
         if not m.get('completed'): fails[m.get('failed')] += 1
         else: coin_end.append(m.get('coinEnd'))
         for b in (m.get('buys') or []): buys[b if isinstance(b, str) else json.dumps(b)[:40]] += 1
+        for r in (m.get('repairs') or []): repairs[r[0]] += 1; repair_coin += r[1]
+        for b in (m.get('boosts') or []): boosts[b[1]] += 1
         run_acts = collections.Counter()
         for e in dd['log']:
             if e.get('type') != 'battle': continue
             n = 'band' if str(e['name']).startswith('band') else e['name']
             c = ch[n]
+            for br in (e.get('breaks') or []): breaks[br[1]] += 1
             c['won'].append(e['result'] == 'blue'); c['turns'].append(e['turns']); c['down'].append(len(e.get('blueDown') or []))
             if e.get('attempt') == 1: c['first'].append(e['result'] == 'blue')
             mu = e.get('matchup') or {}
@@ -49,7 +52,7 @@ def summarise(d):
     return dict(runs=len(runs), finished=sum(v[0] for v in style.values()), byStyle={k: f'{v[0]}/{v[1]}' for k, v in style.items()}, fails=dict(fails), chapters=chapters,
                 top6Share=mean(top6), waitShare=round(waits / acts_n, 3) if acts_n else None, attackShare=round(attacks / acts_n, 3) if acts_n else None,
                 acts=dict(acts_all.most_common()), dmgByClass={k: round(v / tot_d, 3) for k, v in dmg_cls.most_common()}, killsByClass={k: round(v / tot_k, 3) for k, v in kill_cls.most_common()},
-                weapons=dict(weapons.most_common(20)), buys=dict(buys.most_common(20)), coinEnd=sorted(coin_end))
+                weapons=dict(weapons.most_common(20)), buys=dict(buys.most_common(20)), coinEnd=sorted(coin_end), breaks=dict(breaks.most_common(10)), repairs=dict(repairs.most_common(10)), repairCoin=repair_coin, boosts=dict(boosts))
 
 def show(S, base=None):
     print(f"runs {S['runs']}, finished {S['finished']}  {S['byStyle']}  fails {S['fails']}")
@@ -64,6 +67,7 @@ def show(S, base=None):
     print('top-6 share of actions', S['top6Share'], '  waits', S['waitShare'], '  attacks', S['attackShare'])
     print('damage by class', S['dmgByClass']); print('kills by class', S['killsByClass'])
     print('weapons used', S['weapons']); print('buys', S['buys']); print('coin at end', S['coinEnd'])
+    print('breaks', S.get('breaks')); print('repairs', S.get('repairs'), 'coin spent mending', S.get('repairCoin')); print('boosters used', S.get('boosts'))
 
 if __name__ == '__main__':
     a = sys.argv[1:]; d = a[0]

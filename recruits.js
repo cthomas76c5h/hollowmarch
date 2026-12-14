@@ -37,6 +37,11 @@ export const RECRUITS = [
     name: 'Master Merrin Lisle', how: 'joined at the College of Avel',
     spec: { cls: 'arcanist', name: 'Master Merrin Lisle', look: 'merrin', level: 8, items: ['tome', 'vulnerary'], boost: { hp: 12, mag: 2, def: 5, res: 3 }, lamp: 2 },
   },
+  { // Act II, Phase 3 (flying): Veyr's heron scout at the harbour chain, if Wren talks her down (or the ledgers buy her) and
+    // she lives. She and her heron, Sedge, cross water, wood and hill alike; every bow is their bane
+    name: 'Hesper Quill', how: 'came over at the harbour chain, Cassiel',
+    spec: { cls: 'fenwing', name: 'Hesper Quill', look: 'veyr', level: 8, items: ['lance', 'javelin', 'vulnerary'], boost: { spd: 2, res: 2 } },
+  },
 ];
 const BY_NAME = Object.fromEntries(RECRUITS.map((r) => [r.name, r]));
 export const isRecruit = (name) => !!BY_NAME[name];
@@ -44,7 +49,7 @@ export const hasJoined = (save, name) => !!(save.joined && save.joined[name]);
 /** the specs of everyone who has joined, in the order they came */
 export const joinedSpecs = (save) => Object.entries(save.joined || {}).sort((a, b) => a[1] - b[1]).map(([n]) => BY_NAME[n] && BY_NAME[n].spec).filter(Boolean);
 /** each recruit's sprite (art/company.js, built by tools/build_company_art.py) */
-export const ART = { 'Kit Sallow': 'kit', 'Odile Pennywort': 'odile', 'Captain Edda Dunmore': 'dunmore', Rook: 'rook', 'Dame Ysolde Marr': 'ysolde', 'Bryony Marrow': 'tansy', 'Master Merrin Lisle': 'merrin' };
+export const ART = { 'Kit Sallow': 'kit', 'Odile Pennywort': 'odile', 'Captain Edda Dunmore': 'dunmore', Rook: 'rook', 'Dame Ysolde Marr': 'ysolde', 'Bryony Marrow': 'tansy', 'Master Merrin Lisle': 'merrin', 'Hesper Quill': 'hesper' };
 
 /** someone joins (once): a card with their figure (dialogue.js), and a line that says how the company works now */
 export function join(save, name) {
@@ -106,6 +111,7 @@ export const LAST = {
   'Dame Ysolde Marr': [['ysolde', 'Held it. ...Tell the child I held it.']],
   'Bryony Marrow': [['Bryony Marrow', 'Keep it... turning. Somebody. Keep it turning.']],
   'Master Merrin Lisle': [['merrin', 'Somebody... trim the wick. It smokes if you don\'t.']],
+  'Hesper Quill': [['Hesper Quill', 'Somebody take Sedge to the fen. He knows the way. ...He just likes being told.']],
 };
 /** in classic, the road after */
 export const GRAVES = {
@@ -115,10 +121,11 @@ export const GRAVES = {
   'Bryony Marrow': [[null, 'They give Bryony Marrow to the sea, from the water-stair under the cliff, the way the lock-keepers always went.'], ['maud', 'Her crew will row out tonight and ring the bell in the shallows. That\'s for her. The fish can listen.']],
   'Dame Ysolde Marr': [[null, 'They bury Ysolde Marr on the headland over Cassiel harbour, facing Saltmere, with her lance across her.'], ['garran', 'Twelve years on a gate for a man who bought her. A night with us. I should have come sooner.']],
   'Master Merrin Lisle': [[null, 'They bury Merrin Lisle under the reading-room floor at Avel, on the old stone, with a lamp lit over him.'], ['tamsin', 'Twenty years he kept it lit for nobody. Now somebody will.']],
+  'Hesper Quill': [[null, 'They bury Hesper Quill at the edge of the fen up the coast from Cassiel. The heron stands in the shallows all evening, and will not come when it is called.'], ['wren', 'He\'ll stay. That\'s the fen she meant.']],
   Rook: [[null, 'They bury Rook under an oak, in the old way of the Hollow Folk: no stone, and a knot of grey wool tied round the trunk.'], ['wren', 'The counters will know where. That\'s enough.']],
 };
 /** what each says over their kit: classic.js ROLE */
-export const ROLES = { 'Kit Sallow': 'his sword', 'Odile Pennywort': 'her staff', 'Captain Edda Dunmore': 'her sword', Rook: 'their bow', 'Dame Ysolde Marr': 'her lance', 'Bryony Marrow': 'her boathook', 'Master Merrin Lisle': 'his lamp' };
+export const ROLES = { 'Kit Sallow': 'his sword', 'Odile Pennywort': 'her staff', 'Captain Edda Dunmore': 'her sword', Rook: 'their bow', 'Dame Ysolde Marr': 'her lance', 'Bryony Marrow': 'her boathook', 'Master Merrin Lisle': 'his lamp', 'Hesper Quill': 'her lance' };
 /** carried off the field, but alive */
 export const FELL = {
   'Kit Sallow': () => [
@@ -148,6 +155,12 @@ export const FELL = {
     [null, 'After the fight. Merrin is sitting very upright with a cut over his eye, trimming the camp lantern.'],
     ['ansel', 'Let me see that.'],
     ['merrin', 'In a moment. It smokes if you don\'t.'],
+  ],
+  'Hesper Quill': () => [
+    [null, 'After the fight. Hesper Quill is sitting in the reeds with her arm strapped, and the heron is standing over her like a disappointed aunt.'],
+    ['Hesper Quill', 'He thinks it was my fault.'],
+    ['ansel', 'Was it?'],
+    ['Hesper Quill', 'Yes. Don\'t tell him.'],
   ],
   Rook: () => [
     [null, 'After the fight. Rook has climbed the highest thing in reach to get away from being looked after, and is bleeding on it.'],
@@ -184,6 +197,10 @@ export const MENDED = {
   'Master Merrin Lisle': () => [
     ['ansel', 'There. Can you see?'],
     ['merrin', 'Better than I could. It\'s the lamp. It always helps to bring your own.'],
+  ],
+  'Hesper Quill': () => [
+    ['ansel', 'There. Try the arm.'],
+    ['Hesper Quill', 'It works. Sedge, look, it works. ...He isn\'t impressed, Brother. He never is.'],
   ],
   Rook: () => [
     ['ansel', 'There. You were very nearly ash.'],

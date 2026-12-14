@@ -321,12 +321,15 @@ export function chainDress(ch, save) {
 /** who held the chain, and whether Ysolde is standing to join (game.js joins her) */
 export function chainOutcome(B, save) {
   const ys = B.units.find((u) => u.side === 'blue' && u.name === YSOLDE);
-  const chain = { how: B.reason, turn: B.turn, ysolde: !!(ys && !ys.dead), held: B.winch ? B.winch.n : 0 };
+  const hq = B.units.find((u) => u.name === HESPER); // the heron scout: came over (talked down, or bought) and lived
+  const chain = { how: B.reason, turn: B.turn, ysolde: !!(ys && !ys.dead), held: B.winch ? B.winch.n : 0, hesper: !!(hq && !hq.dead && hq.side === 'blue') };
   save.found = save.found || {}; save.found.csChain = chain;
   return chain;
 }
+export const HESPER = 'Hesper Quill';
 export function chainAfter(chain) {
   return [
+    ...(chain.hesper ? [[null, 'Hesper Quill brings the heron down on the quay, and asks, before anything else, where the fish are kept.']] : []),
     chain.how === 'chain' ? [null, 'The chain is up. The boats lie off outside it, and then turn back for the flagship, and the flagship puts about.']
       : [null, 'The marines who reached the quay are gone back into their boats. The flagship puts about before dawn.'],
     ...(chain.ysolde ? [['ysolde', 'Twelve years I held a gate for a man who bought me. Tonight I held one for someone I\'d choose.'], ['ysolde', 'Garran. Is there room for an old soldier in this company?'], ['garran', 'Yes.']] : []),

@@ -90,13 +90,15 @@ test('tradePlan: a unit with a spent weapon takes a spare it can use, and a vuln
   assert.equal(q[1], c.b.id); assert.equal(c.a.items[q[2]].id, 'vulnerary');
 });
 
-test('catch-up experience (M1.5 experiment): off by default; when on, only a unit well behind the field learns faster', () => {
+test('catch-up experience: only a unit well behind the field learns faster, and 0 turns it off', () => {
   const B = E.newBattle({ blue: [{ cls: 'duelist', name: 'A', level: 12 }, { cls: 'duelist', name: 'B', level: 12 }, { cls: 'duelist', name: 'C', level: 2 }], red: ['reaver'] });
   const [a, , c] = B.units;
+  const was = E.TUNE.catchUp;
+  E.TUNE.catchUp = 0;
   assert.equal(E.catchUpMul(B, c), 1, 'off: nobody is helped');
   E.TUNE.catchUp = 1;
   try {
     assert.equal(E.catchUpMul(B, c), 2, 'ten levels behind: twice as fast');
     assert.equal(E.catchUpMul(B, a), 1, 'at the front: no help');
-  } finally { E.TUNE.catchUp = 0; }
+  } finally { E.TUNE.catchUp = was; }
 });

@@ -112,11 +112,19 @@ export class Tactics {
       if (u && u.side === 'blue' && !u.moved) { this.sel = u; this.zone = this.dangerOf(u); this.mode = 'move'; this.inspect = null; return; }
       if (u && u.side === 'red') { this.inspect = this.inspect === u ? null : u; this.inspectZone = this.inspect && this.dangerOf(u); return; }
       if (!u && E.recruitSites(B, 'blue').includes(this.idx(cx, cy))) { this.openMuster(this.idx(cx, cy)); return; }
-      this.openMenu('sys', [['end turn', () => this.endTurn()], ['objective', () => this.showGoal()],
+      this.openMenu('sys', [...(E.canForm(B) ? [['formation', () => { this.mode = 'form'; this.formSel = null; }]] : []), ['end turn', () => this.endTurn()], ['objective', () => this.showGoal()],
         // begin again: the battle from its first turn, as if it had been lost (the march is only kept between battles)
         ...(this.ch.restart ? [['begin again', () => this.openMenu('sys', [['begin the battle again', () => { sfx.play('ui-ok'); this.ch.restart(); }], ['no', () => { this.mode = 'idle'; }]])]] : []),
         ...(GOD.on ? [['god: win this battle', () => this.godWin()]] : []),
         ['back', () => { this.mode = 'idle'; }]]);
+      return;
+    }
+    if (this.mode === 'form') { // formation: pick one of the company, then the place they should start from
+      const i = this.idx(cx, cy), slots = E.formSlots(B);
+      if (!this.formSel) { const u = this.unitAt(cx, cy); if (u && u.side === 'blue' && slots.includes(i)) { this.formSel = u; sfx.play('ui-ok'); } return; }
+      if (!slots.includes(i)) return;
+      const u = this.formSel; this.formSel = null;
+      if (i !== this.idx(u.x, u.y)) { this.mode = 'anim'; this.play(this.command({ f: [u.id, i] }), () => { this.mode = E.canForm(B) ? 'form' : 'idle'; }); }
       return;
     }
     if (this.mode === 'move') {
@@ -129,7 +137,7 @@ export class Tactics {
     if (['act', 'sys', 'items'].includes(this.mode)) { const m = this.menu; m.items[m.i][1](); return; }
     if (this.mode === 'target') {
       if (this.targets.kind === 'trade') { this.openTrade(this.targets.list[this.targets.i]); return; }
-      const T = this.targets, t = T.list[T.i], go = () => { this.mode = 'anim'; this.act({ uid: this.sel.id, to: this.pending, kind: T.kind, target: t.id, weapon: T.weapon }); };
+      const T = this.targets, t = T.list[T.i], go = () => { this.mode = 'anim'; this.act(T.kind === 'drop' ? { uid: this.sel.id, to: this.pending, kind: 'drop', at: t.id } : { uid: this.sel.id, to: this.pending, kind: T.kind, target: t.id, weapon: T.weapon }); };
       const k = T.kind === 'attack' && t.talk ? this.killChance(t) : 0; // someone who could be talked down: striking them dead is a choice, not an accident
       if (k > 0) { const nm = (t.name || 'them').split(' ')[0]; this.openMenu('act', [[`strike: ${Math.round(k * 100)}% to kill ${nm}`, go], ['hold back', () => this.openActions()]]); return; }
       go();
@@ -138,6 +146,7 @@ export class Tactics {
   cancel() {
     if (this.talk && !this.talk.done) { this.talk.confirm(); return; }
     if (['move', 'act', 'target', 'items', 'sys'].includes(this.mode)) sfx.play('ui-back');
+    if (this.mode === 'form') { if (this.formSel) this.formSel = null; else this.mode = 'idle'; return; }
     if (this.mode === 'move') { this.mode = 'idle'; this.sel = null; return; }
     if (this.mode === 'act') { const u = this.sel, a = this.S.actor(u.id); a.x = u.x * 16; a.y = u.y * 16; this.mode = 'move'; return; }
     if (this.mode === 'target' || this.mode === 'items') { this.openActions(); return; }
@@ -176,6 +185,12 @@ export class Tactics {
     const keep = B.M.keeps.red;
     if (B.R.seize === 1 && x === keep[0] && y === keep[1] && E.canSeize(B, u)) items.unshift(['seize', () => { this.mode = 'anim'; this.act({ uid: u.id, to: this.pending, kind: 'wait' }); }]);
     if (E.itemSlots(u).length) items.push(['items', () => this.openItems()]);
+    // rescue: carry an ally out of reach (engine.js rescueTargets); set them down, or hand them on
+    const lift = E.rescueTargets(B, u, x, y), drops = E.dropTiles(B, u, x, y), gives = E.giveTargets(B, u, x, y), takes = E.takeTargets(B, u, x, y);
+    if (lift.length) items.push(['rescue', () => this.chooseTarget('rescue', lift)]);
+    if (drops.length) items.push(['drop', () => this.chooseTarget('drop', drops.map((i) => ({ id: i, x: i % B.M.w, y: (i / B.M.w) | 0, tile: true })))]);
+    if (gives.length) items.push(['give', () => this.chooseTarget('give', gives)]);
+    if (takes.length) items.push(['take', () => this.chooseTarget('take', takes)]);
     const mates = E.tradePartners(B, u, x, y); // trading costs nothing: the unit can still strike or wait after
     if (mates.length) items.push(['trade', () => this.chooseTarget('trade', mates)]);
     items.push(['wait', () => { this.mode = 'anim'; this.act({ uid: u.id, to: this.pending, kind: 'wait' }); }]);
@@ -444,6 +459,10 @@ export class Tactics {
       for (let y = 0; y < B.M.h; y++) for (let x = 0; x < B.M.w; x++) if (E.manhattan(x, y, v.x, v.y) <= v.pays) ring.add(this.idx(x, y));
       this.wash(ctx, ring, HM.P.Y, HM.P.F, now);
     }
+    if (this.mode === 'form') { // the places the company can start from; the one being moved, brighter
+      this.wash(ctx, new Set(E.formSlots(B)), HM.P.b, HM.P.w, now);
+      if (this.formSel) this.wash(ctx, new Set([this.idx(this.formSel.x, this.formSel.y)]), HM.P.T, HM.P.w, now);
+    }
     if (this.mode === 'target') {
       const t = this.targets.list[this.targets.i];
       this.wash(ctx, new Set([this.idx(t.x, t.y)]), this.targets.kind === 'attack' ? HM.P.R : HM.P.b, HM.P.w, now);
@@ -486,6 +505,7 @@ export class Tactics {
       mapFor: (u) => (u.moved && u.side === B.side && B.side === 'blue' && this.mode !== 'banner' ? SPENT : null),
       decorate: (c, u, X, Y, w) => {
         if (!u.dead && E.isPaid(B, u)) { const cX = X + w - 7, cY = Y + 2; c.fillStyle = HM.P.K; c.fillRect(cX - 1, cY - 1, 5, 5); c.fillStyle = HM.P.Y; c.fillRect(cX, cY, 3, 3); c.fillStyle = HM.P.F; c.fillRect(cX + 1, cY + 1, 1, 1); } // paid: a coin over the head
+        if (!u.dead && u.carrying != null) { const cX = X + 2, cY = Y + 2; c.fillStyle = HM.P.K; c.fillRect(cX - 1, cY - 1, 6, 6); c.fillStyle = HM.P.T; c.fillRect(cX, cY, 4, 4); c.fillStyle = HM.P.w; c.fillRect(cX + 1, cY + 1, 2, 2); } // carrying someone (rescue)
         if (!u.lead) return; const cX = X + 3 + (w - 24) / 2, cY = Y + 3; c.fillStyle = HM.P.Y; c.fillRect(cX, cY, 3, 1); c.fillRect(cX, cY - 1, 1, 1); c.fillRect(cX + 2, cY - 1, 1, 1); }, // a small crown over each commander
     });
     this.field.front(ctx);
@@ -538,12 +558,13 @@ export class Tactics {
     const B = this.B, [cx, cy] = this.cursor, right = this.tileScreen(cx, cy)[0] < 160;
     const u = this.unitAt(cx, cy);
     if (u) {
-      const tag = E.artInfo(u) ? E.artInfo(u).name.toLowerCase() : u.pays ? 'pays his men' : E.isPaid(B, u) ? 'paid' : ''; // the art, or Vantry's ring
+      const carried = u.carrying != null ? B.units[u.carrying] : null, nm1 = (v) => (v.name || E.CLASSES[v.cls].name).split(' ').slice(-1)[0];
+      const tag = carried ? `carrying ${nm1(carried)}` : E.artInfo(u) ? E.artInfo(u).name.toLowerCase() : u.pays ? 'pays his men' : E.isPaid(B, u) ? 'paid' : E.CLASSES[u.cls].move === 'fly' ? 'flies' : ''; // who it carries, the art, Vantry's ring, or wings
       const cl = `${E.CLASSES[u.cls].name.toLowerCase()}  lv ${u.level}`, W = Math.max(108, tag ? HM.textWidth(cl) + HM.textWidth(tag) + 26 : 0);
       const x = right ? 314 - W : 6, name = u.name || (u.side === 'red' ? FOE[u.look] || 'Grey Pennant' : E.CLASSES[u.cls].name);
       HM.panel(p, x, 6, W, 42);
       HM.text(p, name.length > 18 ? name.slice(0, 18) : name, x + 8, 11, 'k');
-      HM.text(p, cl, x + 8, 21, 'x'); if (tag) HM.text(p, tag, x + W - 8 - HM.textWidth(tag), 21, E.artInfo(u) ? 'T' : 'a');
+      HM.text(p, cl, x + 8, 21, 'x'); if (tag) HM.text(p, tag, x + W - 8 - HM.textWidth(tag), 21, carried || E.artInfo(u) ? 'T' : 'a');
       HM.text(p, 'hp', x + 8, 32, 'k'); HM.hpBar(p, x + 22, 34, this.S.hpOf(u), u.maxhp, 50, u.side === 'blue' ? 'T' : 'R');
       HM.text(p, `${this.S.hpOf(u)}`, x + 80, 32, 'k');
     }
@@ -589,6 +610,13 @@ export class Tactics {
     } else if (T.kind === 'trade') {
       HM.text(p, `trade with ${nm(t)}`, X + 8, 11, 'k');
       t.items.slice(0, 5).forEach((it, k) => HM.text(p, `${E.itemInfo(it.id).name}${E.WEAPONS[it.id] && it.uses != null ? ` ${it.uses}` : ''}`, X + 8, 24 + k * 11, E.tradeable(it) ? 'x' : 'R'));
+    } else if (T.kind === 'rescue') {
+      HM.text(p, `rescue ${nm(t)}`, X + 8, 11, 'k'); HM.text(p, `build ${t.con} / aid ${E.aidOf(u)}`, X + 8, 24, 'x'); HM.text(p, 'while carried:', X + 8, 35, 'x'); HM.text(p, 'spd, skl halved', X + 8, 46, 'R');
+    } else if (T.kind === 'drop') {
+      HM.text(p, `set down ${nm(B.units[u.carrying])}`, X + 8, 11, 'k'); HM.text(p, 'here', X + 8, 24, 'T');
+    } else if (T.kind === 'give' || T.kind === 'take') {
+      const who = T.kind === 'give' ? B.units[u.carrying] : B.units[t.carrying];
+      HM.text(p, `${T.kind} ${nm(who)}`, X + 8, 11, 'k'); HM.text(p, `${T.kind === 'give' ? 'to' : 'from'} ${nm(t)}`, X + 8, 24, 'x');
     } else { HM.text(p, `talk to ${nm(t)}`, X + 8, 11, 'k'); }
   }
   drawMenu(p, now) {

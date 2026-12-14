@@ -440,7 +440,8 @@ test('promotion: level 10 promotes; the new class adds its stats and movement an
   // past 10 there is nothing more to promote to
   u.xp = 99;
   assert.ok(!E.gainXp(B, u, 5).some((e) => e.type === 'promote'));
-  assert.equal(E.CLASS_IDS.length, 7, 'promoted classes are never fielded or recruited directly');
+  assert.equal(E.CLASS_IDS.length, 8, 'promoted classes are never fielded or recruited directly (seven, and the Fenwing since Phase 3)');
+  for (const c of E.CLASS_IDS) assert.ok(!E.CLASSES[c].tier);
   for (const c of E.CLASS_IDS) assert.equal(E.baseClass(E.PROMOTE[c]), c);
 });
 

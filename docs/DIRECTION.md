@@ -2900,3 +2900,57 @@ Controlled experiments, one variable at a time, against the instrumented baselin
 **Untouched, as directed:** global enemy stat scaling, magic and resistance, weapon durability, prices and gold, promotion bonuses, rescue and flying. Coin still piles up (1,100–2,400 unspent at the end).
 
 **Open, for the director:** adopt catch-up experience or not; Cassiel's limit (18 → 17); the prologue's remaining seed; Crownfall under reckless play; more seeds before any further late tuning. Next milestone, per the note: the exploration layer.
+
+## Phase 3: completing the Fire Emblem foundation (2026-12-14, the director's revised roadmap)
+
+The goal now is an excellent, complete Fire Emblem-style game with an original story, before any expansion. Phases: 1 tactical engine and 2 campaign balance (substantially complete); 3 the FE foundation; 4 story and characters; 5 the complete playable game; 6 production. Benchmarks: FE7 (clarity, onboarding), FE8 (branching promotions, economy), Path of Radiance (characters, politics), Thracia 776 (encounter variety, resources, story through mechanics). The success test: stripped to coloured squares and plain text, someone still plays it for 20 hours.
+
+### Feature comparison against the GBA games and their neighbours
+
+✔ has it · ◐ partial or different · ✗ missing · — deliberately not taken.
+
+| System | FE7 / FE8 | Hollowmarch | Notes |
+|---|---|---|---|
+| Weapon triangle, effective weapons, crits, luck, weight and build | ✔ | ✔ | Effectiveness is by movement type (armour, horse, flier). |
+| Magic trinity | Anima / light / dark | ◐ | Elements (ember beats gale…), not three schools. |
+| Weapon ranks and experience, durability | ✔ | ✔ | Durability now has a smith (repair, below). |
+| Doubling, attack speed | ✔ | ✔ | |
+| **Rescue / Drop / Give / Take**, aid against build | ✔ | **✔ new** | Carrying halves the carrier's speed and skill. A carrier who falls sets the carried down alive. |
+| **Fliers** (move over anything, bows effective, no terrain bonus) | ✔ | **✔ new** | The Fenwing line (Stormwing, Harrier); Veyr's heron scouts at the harbour; Hesper Quill recruitable. |
+| Branching promotion with an item | FE8 | ✔ | Two branches per class; Insignia; preview and confirmation. |
+| Trainee classes | FE8 | ✗ | Not planned. |
+| Supports with conversations, bonuses in range | ✔ | ✔ | Bonds, ranks 1–3, +hit/avoid within 3. |
+| Permadeath, casual mode | ✔ / later games | ✔ | Classic and casual modes. |
+| Fog of war, torches | ✔ | ✔ | Torches, flares, the lamp. |
+| Objectives: seize, rout, boss, survive, defend, escape, escort | ✔ | ✔ | Also clocks, kindling, the winch, the Star's light. |
+| Reinforcements, recruiting by talk, boss quotes | ✔ | ✔ | |
+| Villages, visits, razing | ✔ | ✔ | |
+| Thieves, chests, doors, keys | ✔ | ◐ | Lever and sluice visits; no thief class or chests. |
+| Status staves (Sleep, Silence, Berserk), Warp, Rescue staff, Barrier | ✔ | ✗ | Candidate for Phase 3. |
+| Ranged staves (Physic) | ✔ | ◐ | The Hierarch heals from two tiles. |
+| Dancer / bard refresh | ✔ | ◐ | Rally (Wren's art) lets one ally act again. |
+| Ballistae, siege tomes | ✔ | ✗ | |
+| Stat boosters | ✔ | ✗ | Candidate economy sink. |
+| Arena | ✔ | ✗ | A grinding and money loop; not planned. |
+| Skirmishes / optional battles | FE8 | ◐ | Optional bands on the march; no repeatable skirmishes. |
+| Shops, armouries, convoy, trading | ✔ | ✔ | Convoy = the packs; trade in battle; shop comparison. |
+| **Repair** | FE4 / Thracia | **✔ new** | Mends worn weapons for the missing uses at the wall price; weapons nobody sells (the Oathblade) at 30 a use. |
+| Preparation: choose units, items | ✔ | ✔ | The muster. |
+| Preparation: swap starting positions | ✔ | ✗ | Candidate for Phase 3 (deployment). |
+| Danger zone, enemy ranges, forecast | ✔ | ✔ | Threat overlay (T), explained forecast with kill/death odds. |
+| Suspend and resume in battle | ✔ | ✔ | |
+| Difficulty modes | Normal / Hard | ✗ | Phase 5. |
+| Tutorial, onboarding | FE7's Lyn mode | ◐ | The prologue teaches; no help screens. Phase 5. |
+| Battle animations | ✔ | ✗ | Phase 6. |
+| Chapter ranks, tactician rating | FE7 | ◐ | Grades in the harness; nothing shown to the player. |
+| Sound room, support viewer, library | ✔ | ◐ | The chronicle and the record. |
+
+Missing systems, ordered by the director's list and their value to the loop: **deployment position swap**, **status and utility staves** (Sleep, Warp/Rescue, Barrier), **stat boosters** (as the economy's late sink), **thieves and chests**. Ballistae, trainees and the arena are not planned.
+
+### Layer boundaries, as they stand
+
+- **Tactical engine:** `rules/engine.js` holds rules, state, events and RNG. It has no `window` or `document` and imports only map grids. Every rule change goes through `apply` / `endPhase` / `runCommand`, and the events carry what happened, never how it looks ("for the presentation layer only" fields are marked). Content leak: the battle maps (MAPS) live in the engine file; they could move to `rules/maps.js` without other changes.
+- **Content:** `rules/campaign.js` and the `rules/*map.js` grids (chapters, casts, maps), `recruits.js`, `supports.js`, the items table in the engine.
+- **Narrative:** `dialogue.js`, `supports.js`, `recruits.js`, `progress.js`, and the hub and room modules. Flags live in the save.
+- **Application:** `game.js` (campaign flow, saves, suspend), `tactics.js` (player commands into engine commands, modes, menus).
+- **Presentation:** `stage/*` (choreography, camera, audio, effects), `art/*`, `sprites.js`, and `tactics.js`'s drawing. `tactics.js` mixes the application and presentation layers. Splitting it would be the one structural change worth making before production. It is not needed yet.

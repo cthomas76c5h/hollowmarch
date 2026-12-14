@@ -4,14 +4,14 @@
 const HM = window.HM;
 
 export const NAMED = { 'Princess Seraphine': 'seraphine', 'Sir Garran Vale': 'garran', 'Dame Ysolde Marr': 'ysolde', 'Wren': 'wren', 'Tamsin Hale': 'tamsin', 'Captain Rhosk': 'rhosk', 'Brother Ansel': 'ansel',
-  'Kit Sallow': 'kit', 'Odile Pennywort': 'odile', 'Captain Edda Dunmore': 'dunmore', 'Maud Fenner': 'maud', 'Corlis': 'corlis', Rook: 'rook', 'Bryony Marrow': 'tansy', 'Master Merrin Lisle': 'merrin', 'Oswin Thale': 'thale' }; // art/company.js (Merrin: art/units.js)
+  'Kit Sallow': 'kit', 'Odile Pennywort': 'odile', 'Captain Edda Dunmore': 'dunmore', 'Maud Fenner': 'maud', 'Corlis': 'corlis', Rook: 'rook', 'Bryony Marrow': 'tansy', 'Master Merrin Lisle': 'merrin', 'Oswin Thale': 'thale', 'Hesper Quill': 'hesper' }; // art/company.js (Merrin: art/units.js)
 /** whose colours a unit wears, by its look: the companies of Act I, and Hollowmarch's own people */
 const FACTION_OF = {
   pennant: 'pennant', vantry: 'greywater', veyr: 'veyr', seraphine: 'veyr',
   militia: 'militia', maud: 'militia', corlis: 'militia', rook: 'militia',
 };
 /** a promoted class wears its base class's sprite */
-const BASE = { blademaster: 'duelist', bastion: 'warden', ravager: 'reaver', marksman: 'archer', magister: 'arcanist', paladin: 'rider', hierarch: 'mender', keeper: 'rider' };
+const BASE = { blademaster: 'duelist', bastion: 'warden', ravager: 'reaver', marksman: 'archer', magister: 'arcanist', paladin: 'rider', hierarch: 'mender', keeper: 'rider', stormwing: 'fenwing', harrier: 'fenwing' };
 
 /** { frames, map } for a unit. */
 const MEMO = new Map();

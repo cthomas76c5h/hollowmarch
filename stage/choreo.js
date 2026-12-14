@@ -71,6 +71,16 @@ export function choreograph(S, e, opts = {}) {
       return [{ dur: 800, start: () => { S.fx.burst(x, y - 6, 'ember', S.rand(5), { n: 20, w: 7 }); S.lights.flash(x, y - 8, 26, 'E', 900); S.sfx.play('hit-ember'); S.popup(a, 'razed', 'E', 900); } }];
     }
     case 'horn': { const a = S.actor(e.uid); return [{ dur: 700, start: () => { S.popup(a, 'the horn', 'Y', 1100); S.sfx.play('level', { pan: S.pan(a) }); S.cam.shake(0.15); if (e.note) S.hooks.note && S.hooks.note(e.note, 2600); }, tick: (k) => { a.lift = 2 * ease.arc(Math.min(1, k * 2)); }, end: () => { a.lift = 0; } }]; }
+    // rescue (engine.js): the carried are lifted onto the carrier's back and leave the field; set down, they reappear beside it
+    case 'rescue': { const a = S.actor(e.dst), c = S.actor(e.src), x0 = a.x, y0 = a.y; return [{ dur: 420, start: () => { S.sfx.play('ui-ok', { pan: S.pan(a) }); S.popup(c, 'rescue', 'T', 900); },
+      tick: (k) => { a.x = x0 + (c.x - x0) * k; a.y = y0 + (c.y - y0) * k; a.lift = 6 * ease.arc(k); a.fade = Math.max(0, k * 1.4 - 0.4); }, end: () => { a.fade = 1; a.lift = 0; } }]; }
+    case 'drop': { const a = S.actor(e.dst), c = S.actor(e.src), [tx, ty] = e.at; return [{ dur: 380, start: () => { a.x = c.x; a.y = c.y; a.hidden = false; if (!e.fell) S.sfx.play('arrive', { pan: S.pan(c) }); },
+      tick: (k) => { a.x = c.x + (tx * 16 - c.x) * k; a.y = c.y + (ty * 16 - c.y) * k; a.lift = 6 * ease.arc(k); a.fade = 1 - k; a.hp = S.B.units[e.dst].hp; }, end: () => { a.x = tx * 16; a.y = ty * 16; a.fade = 0; a.lift = 0; } }]; }
+    case 'form': { // formation: the company steps into its places before the battle
+      const a = S.actor(e.uid), u = S.B.units[e.uid], b = e.swap != null ? S.actor(e.swap) : null, v = e.swap != null ? S.B.units[e.swap] : null;
+      return [{ dur: 160, start: () => { S.sfx.play('ui-move'); }, end: () => { a.x = u.x * 16; a.y = u.y * 16; if (b) { b.x = v.x * 16; b.y = v.y * 16; } } }];
+    }
+    case 'give': case 'take': { const a = S.actor(e.type === 'give' ? e.dst : e.src); return [{ dur: 300, start: () => { S.popup(a, 'carrying', 'T', 800); S.sfx.play('ui-ok', { pan: S.pan(a) }); } }]; }
     case 'bribe': { const a = S.actor(e.dst); return [{ dur: 600, start: () => { S.popup(a, `bought`, 'Y', 900); S.sfx.play('coin', { pan: S.pan(a) }); }, tick: () => {}, end: () => {} }]; } // a sellsword changes his coat (engine.js canBribe)
     case 'winch': { const a = S.actor(e.uid); return [{ dur: 500, start: () => { S.popup(a, `chain ${e.n}/${e.of}`, 'U', 1000); S.sfx.play('coin', { pan: S.pan(a) }); if (e.note) S.hooks.note && S.hooks.note(e.note, 2400); }, tick: () => {}, end: () => {} }]; } // a turn of the harbour winch
     case 'escape': { const a = S.actor(e.uid); return [{ dur: 650, start: () => { S.popup(a, 'out', 'U', 900); S.sfx.play('coin', { pan: S.pan(a) }); if (e.note) S.hooks.note && S.hooks.note(e.note, 2000); }, tick: (k) => { a.fade = ease.inCubic(k); a.ox = -Math.round(k * 6); }, end: () => { a.fade = 1; a.ox = 0; } }]; } // the Folk, off the map (engine.js scenario.escort)

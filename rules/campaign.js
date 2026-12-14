@@ -42,6 +42,7 @@ export const CAST = {
   captain: { name: 'The Captain of the Walls', cls: 'warden', look: 'pennant', side: 'red' }, // the old Lord Chamberlain, in exile (exile.js); met, never recruited
   vesk: { name: 'Commodore Aurel Vesk', cls: 'duelist', look: 'veyr', side: 'red' },
   sergeant: { name: 'Sergeant Hobb Lattery', cls: 'warden', look: 'veyr', side: 'red' },
+  hesper: { name: 'Hesper Quill', cls: 'fenwing', look: 'veyr', side: 'red' }, // Veyr's heron scout at the harbour; Wren can talk her over (recruits.js)
   bain: { name: 'Magister Orsolo Bain', cls: 'warden', look: 'morna', side: 'red' },
   ysoldeR: { name: 'Dame Ysolde Marr', cls: 'warden', look: 'ysolde', side: 'red' },
   thale: { name: 'Lord Chamberlain Thale', cls: 'arcanist', look: 'thale', side: 'red' },
@@ -682,7 +683,7 @@ export const CHAPTERS = [
     foeLevel: 10, // it had none, so its foes were level 1: worth little, and outside the curve (engine.js FOE)
     place: 'Cassiel, Morna\'s great port',
     map: 'cassiel',
-    rules: { seize: 2, commander: true, economy: true, turnLimit: 18 }, // M1.5: was 16; careful play ran out the clock
+    rules: { seize: 2, commander: true, economy: true, turnLimit: 17 }, // M1.5: was 16; careful play ran out the clock at 16, and 18 left it too easy (91-95% first try)
     scenario: {
       foeGrowth: 3, // was 6 when the company reached Cassiel near level 15; with Garran starting promoted it arrives near 9 (DIRECTION.md, M1)
       hireGrowth: 5, hireLevel: 6, hireLook: { blue: 'militia', red: 'morna' }, // Cassiel's sellswords are veterans, whoever pays them
@@ -768,9 +769,20 @@ export const CHAPTERS = [
       visits: [],
       // the boats: on the beach and at the west quay steps, both at the company; from turn 5, at the head of the mole too,
       // beside the chain-house, where whoever holds the winch has to hold it
-      reinforce: [2, 3, 4, 5, 6, 7, 8, 9, 10].map((turn, k) => ({ turn, side: 'red', tag: 'boats', at: STAGES[turn >= 5 && k % 3 === 0 ? 'head' : k % 2 ? 'west' : 'beach'],
+      reinforce: [...[2, 3, 4, 5, 6, 7, 8, 9, 10].map((turn, k) => ({ turn, side: 'red', tag: 'boats', at: STAGES[turn >= 5 && k % 3 === 0 ? 'head' : k % 2 ? 'west' : 'beach'],
         note: { head: 'A boat at the head of the mole, beside the chain-house!', west: 'A boat at the west quay steps, behind you!', beach: 'Another boat runs up on the beach to the east.' }[turn >= 5 && k % 3 === 0 ? 'head' : k % 2 ? 'west' : 'beach'],
         units: k % 3 === 2 ? [{ cls: 'archer', look: 'veyr' }, { cls: 'duelist', look: 'veyr' }] : [{ cls: 'duelist', look: 'veyr' }, { cls: k % 2 ? 'reaver' : 'warden', look: 'veyr' }] })),
+        // Phase 3, flying: Veyr's heron scouts come in low over the water, where no boat has to land; the first can be talked down
+        { turn: 3, side: 'red', tag: 'herons', at: STAGES.west, note: 'A heron comes in low over the harbour, a Veyrian scout on its back. Bows bring it down; Wren could talk to the rider.',
+          units: [{ ...who('hesper'), items: ['lance', 'javelin'], boost: { spd: 2, res: 2 }, talk: { by: 'Wren', reach: 1, lines: [
+            ['wren', 'You keep looking at the bird, not at us.'],
+            ['hesper', 'Sedge hates boats. So do I. The Chancellor likes both, and he\'s on the big one.'],
+            ['wren', 'There\'s a fen an hour up the coast. Nobody is sailing there tonight.'],
+            ['hesper', '...Sedge. Did you hear that? A fen.'],
+            [null, 'The heron has heard. It turns its long head toward the quay, and does not turn it back.'],
+          ] } }] },
+        { turn: 7, side: 'red', tag: 'herons', at: STAGES.head, note: 'Two more herons, over the chain-house!', units: [{ cls: 'fenwing', look: 'veyr', items: ['lance', 'javelin'] }, { cls: 'fenwing', look: 'veyr' }] },
+      ],
     },
     goal: 'Hold the chain-house winch at the end of the mole. Whoever of the company stands on it when your phase ends turns it once; three turns and the harbour chain is up, the boats stop, and the battle is won. The mole is one stone wide. Ysolde holds the line: a marine beside her can strike only her. Veyr\'s boats come every turn until the chain is up. The harbour watch post hires: whatever was left in the purse is yours to spend. Wren must live.',
     blue: [WREN2, { ...who('ysolde'), items: ['lance', 'javelin', 'vulnerary'], boost: { hp: 6, def: 2, skl: 3 }, level: 8, holds: true }, GARRAN2, TAMSIN2, MAUD2, ANSEL2, CORLIS2, ROOK],
