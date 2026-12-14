@@ -2668,3 +2668,27 @@ A chapter's `foeLevel` sets only what a foe is worth in experience. Its numbers 
 - Not done: the bible's iron, steel and silver tiers and weapon ranks; the campaign bot does not save a good weapon for when it matters.
 
 **Next, in order:** foes that grow with their level and promoted foes in Act III; the two-track levels and branching promotions; supports; the larger roster and deployment; the missing chapters and the gaiden; who can be lost.
+
+## The character-first layer (2026-12-14, the director's note, after the bible)
+
+**The finding.** The game made its people respectable before it made them likeable. Everyone is thoughtful and restrained, every scene means something, and round the fire the talk always turns reflective. The games the bible follows make you fond of people with very little dialogue, in three layers: the authored story, the relationships between characters, and the player's own history with a unit. Hollowmarch has worked almost entirely on the first.
+
+**Rules for anything written from here on:**
+- A personality first, depth later. Someone may be ridiculous, vain, cowardly, a show-off or wrong, and stay that way.
+- Scenes may simply be entertaining. Not every object pays off; not every quarrel is settled.
+- Relationships that have nothing to do with Wren, the Crown, the Star or the Throne.
+- Sincerity: a knight may do something worthy of a knight, and a victory may just be enjoyed.
+- Everyone wants something after the war (an inn, a fencing school, somewhere warm), so that keeping them alive matters.
+- The test for a scene is whether you look forward to seeing those people again.
+
+**Targets (the note's):** 24 distinctive playable characters, 12 friendships and rivalries that predate the march, 30 support pairs (90 conversations), 12 recruitments particular to the person, 24 personal endings, two promotion paths per base class, 5 to 8 camp activities.
+
+**Built: supports (`supports.js`; bible, section 5).**
+- A pair with a support earns 2 points for a battle won with both on the field, and 1 more for each of the company's turns they end side by side (`engine.js` `endPhase`, `B.near`). At 6, 16 and 28 points their C, B and A conversations can be heard.
+- An earned conversation plays on the road after a battle or at camp, one at a time; the pair that has heard least goes first. Hearing it raises the rank.
+- Within three tiles of a partner, each rank heard is +5 to hit and +5 to avoid (capped at four ranks' worth); at two, blows land 1 harder; at three, they take 1 less (`engine.js` `bondOf`).
+- The company screen lists each person's supports.
+- **Eight pairs, 24 conversations:** Tobin and Corlis (a sword for eleven; the A conversation puts Tobin's Sword in the packs), Maud and Tobin (the inn), Kit and Dunmore (seven big ones), Odile and Ansel (patients), Tamsin and Maud (the knee), Garran and Kit (eggs), Wren and Kit (a hatband), Garran and Maud (a chicken called Sergeant). Tobin and Corlis is the director's own example, with "make" changed to "get": Corlis is a sellsword, not a smith.
+- Tests: `test/supports.test.mjs` (6), including that every line fits a page and that no support mentions the regalia; 207 pass.
+- **In the sims:** nine campaigns that finished reach 4 to 7 conversations each, because the bot hears one talk after each battle and seldom camps. Points are not the limit (the busiest pair has 54 by the end). A player who camps will hear more; whether that is enough for 30 pairs is open.
+- Not built: the other 22 pairs, personal endings, supports for anyone after Dunmore (Rook, Ysolde, Merrin, Seraphine), and a way to choose which conversation to hear.

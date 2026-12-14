@@ -22,6 +22,7 @@
 import { absent, GRAVE } from './classic.js';
 import { RIDERS } from './vale.js';
 import { keyOf } from './chronicle.js';
+import { supportTalks } from './supports.js';
 import { RECRUITS, hasJoined, FELL as R_FELL, MENDED as R_MENDED, CAMP as R_CAMP } from './recruits.js';
 
 const NAMES = { wren: 'Wren', garran: 'Sir Garran Vale', maud: 'Maud Fenner', ansel: 'Brother Ansel', tamsin: 'Tamsin Hale', corlis: 'Corlis' };
@@ -604,7 +605,7 @@ export function available(save, { onlyAfter = false } = {}) {
     has: (n) => hasJoined(save, n) && !gone.has(n), // a recruit who has joined, and is at the fire
     gone,
   };
-  const all = [...ROAD, ...LATER, ...BATTLE, ...ROADS, ...SIEGE_TALK, ...VALE_TALK, ...R_CAMP, ...OATH, ...personal(c), ...graves(save, gone)].map((t) => ({ ...t, lines: (cc) => t.lines(cc).filter(Boolean) }));
+  const all = [...ROAD, ...LATER, ...BATTLE, ...ROADS, ...SIEGE_TALK, ...VALE_TALK, ...R_CAMP, ...OATH, ...personal(c), ...graves(save, gone), ...supportTalks(save, (n) => !gone.has(n) && (members.includes(n) || (n === 'Tobin the Drover' ? w.has(n) : c.has(n))))].map((t) => ({ ...t, lines: (cc) => t.lines(cc).filter(Boolean) }));
   return all
     .filter((t) => !heard[t.id] && (!onlyAfter || t.after) && t.when(c))
     .filter((t) => !t.after || freshFrom(t, c)) // a battle's aftermath is only talked about until the next battle

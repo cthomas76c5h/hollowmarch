@@ -12,6 +12,7 @@
 // The save keeps: roster[name] = { level, xp, gains, cls?, items?, issued? }, packs = [{ id, uses }], record = { id: 1 },
 // got = { giftId: 1 }.
 import * as E from './rules/engine.js';
+import { bondsFor } from './supports.js';
 import { MEETINGS, join, hasJoined } from './recruits.js';
 import { MILITIA } from './muster.js';
 
@@ -109,6 +110,7 @@ export function fielded(spec, rec, save) {
   if (!spec.name || spec.guest) return spec;
   let sp = rec && rec.gains ? E.veteran(spec, rec) : { ...spec };
   if (rec && rec.cls && E.CLASSES[rec.cls] && E.CLASSES[rec.cls].tier) sp.cls = rec.cls;
+  if (save) { const b = bondsFor(save, spec.name); if (Object.keys(b).length) sp.bonds = b; } // supports heard (supports.js)
   if (rec && rec.items) {
     const items = rec.items.map((it) => ({ ...it })), issued = new Set(rec.issued || []);
     for (const id of spec.items || []) if (!issued.has(id)) { if (items.length < CARRY) items.push({ id, uses: usesOf(id) }); else if (save) stow(save, id); issued.add(id); }

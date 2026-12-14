@@ -33,7 +33,7 @@ export const WARES = [
   { id: 'wardlance', price: 1300, at: 2, says: "Out of Vantry's armoury; your tenants sold it me, which I'm told is restitution. A marshal's lance. The marshal won't want it back." },
   { id: 'insignia', price: 2500, at: 2, one: true, says: "My own. I kept it twelve years for the day somebody deserved it. Pay me what it's worth and decide that for yourself." },
 ];
-const UNIQUE = new Set(['oathblade', 'gilded', 'lamplight', 'mercy', 'refusal', 'sovereign', 'insignia']); // never bought back
+const UNIQUE = new Set(['tobinsword', 'oathblade', 'gilded', 'lamplight', 'mercy', 'refusal', 'sovereign', 'insignia']); // never bought back
 /** after the fords, before Greywater: Hob tells the company the one thing worth knowing about Vantry (the tenth pass) */
 const HOB_ON_VANTRY = [['Hob Pellam', "Greywater, is it. Vantry pays his garrison by the hour, in his new coin. Men fight hard beside the man who pays them."],
   ['Hob Pellam', "Draw them off him and they're just tired men in the rain. That's not advice. Advice costs extra."]];

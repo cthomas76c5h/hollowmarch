@@ -13,6 +13,7 @@ import { placeLines, stageOf } from './march.js';
 import { PEOPLE, GONE, PEACE, bandArmy, BOUGHT, ysoldePrice } from './bands.js';
 import { freshChronicle, battleLog, observe, commit } from './chronicle.js';
 import { available, nextTalk } from './company.js';
+import { earn as earnSupport } from './supports.js';
 import { Campfire } from './campfire.js';
 import { SIEGE } from './siege.js';
 import { VALE, RIDERS } from './vale.js';
@@ -413,7 +414,7 @@ const HIRED = { turn: 3, side: 'blue', at: [1, 7], note: 'Petra Voss and her des
 const TOLLEY = { cls: 'warden', name: 'Sergeant Bram Tolley', look: 'guard', items: ['lance', 'javelin', 'vulnerary'], boost: { hp: 4, def: 1, skl: 2 }, level: 4 };
 /** Remember what the company earned in a battle it won; in classic, what it lost in it. Returns the lines that say so. */
 function remember(B, specs) {
-  keep(save, B, specs); const gone = bury(save, B, specs); setAbsent(absent(save));
+  keep(save, B, specs); earnSupport(save, B); const gone = bury(save, B, specs); setAbsent(absent(save));
   const found = kitFinds(B); // recruits.js: Kit Sallow finds things
   if (found) { // the same line five times a game was wallpaper by the fifth (fifth blind read): it changes as the habit does
     save.coin = (save.coin || 0) + found; const f = (save.found = save.found || {}), n = (f.kitPurses = (f.kitPurses || 0) + 1);

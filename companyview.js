@@ -2,6 +2,7 @@
 // Opened from the road menu (x). Arrows choose, z acts, x goes back. Promotion happens here, by the company's own
 // hand (progress.js). Nothing here changes the rules of battle; it only changes what people carry into the next one.
 import * as E from './rules/engine.js';
+import { bondLine } from './supports.js';
 import { Dialogue } from './dialogue.js';
 import { CARRY, KIT, RECORD, PROMOTE_LEVEL, nameOf, noteOf, canPromote, ranksFor, promote, promotionLines, initKit } from './progress.js';
 import { keyOf } from './chronicle.js';
@@ -130,6 +131,7 @@ export class CompanyView {
         wrap(art.note, 192).slice(0, 3).forEach((l, k) => HM.text(p, l, X, 139 + k * 9, cls.tier ? 'x' : 'k'));
       } else if (feat) { const t = cls.tier ? feat : `${E.CLASSES[next].name}: ${feat}`; HM.text(p, t.length > 44 ? t.slice(0, 43) + '.' : t, X, 139, cls.tier ? 'x' : 'v'); }
       if (!cls.tier && !pr.ok && !art) HM.text(p, `(level ${PROMOTE_LEVEL}, and an Old Guard insignia)`, X, 150, 'v');
+      const bl = bondLine(this.save, s.name); if (bl) HM.text(p, `supports: ${bl}`, X, 168, 'a'); // supports.js
     } else if (row.kind === 'packs') {
       HM.text(p, 'the packs', X, 8, 'K');
       HM.text(p, `stores ${this.save.stores || 0}    coin ${this.save.coin || 0}`, X, 20, 'x');

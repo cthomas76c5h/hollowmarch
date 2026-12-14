@@ -129,6 +129,7 @@ export const WEAPONS = {
   // tenth pass: things that add a verb, not a number
   boathook: { name: 'Boathook', kind: 'lance', mt: 5, hit: 85, crit: 0, rng: [1, 1], uses: 30, pull: 1, note: 'Drags the foe it hits back one tile, as the bearer steps away.',
     lore: "An ash pole with an iron hook, from the ferry at the Twin Fords. Odo's men used it to fish people out of the river. It works just as well the other way." },
+  tobinsword: { name: "Tobin's Sword", kind: 'sword', mt: 6, hit: 80, crit: 0, rng: [1, 1], uses: 30, note: 'Not a very good one. It cost eleven.' }, // supports.js: Corlis's, at A
   oathblade: { name: 'Oathblade', kind: 'sword', mt: 8, hit: 90, crit: 10, rng: [1, 1], uses: 25, note: 'Garran\'s sword, sworn to Aldren III.' },
   // the second lock-house (lockhouse.js): the Boathook's elder, for whoever kept the gate turning
   tidepike: { name: 'Tide-Pike', kind: 'lance', mt: 6, hit: 80, crit: 0, rng: [1, 2], uses: 25, pull: 1, note: 'Reaches two tiles, and drags whoever it bites to the bearer, over whatever lay between: a ditch, a moat, a wall.',
@@ -708,7 +709,7 @@ function fromSpec(B, id, side, spec, x, y) {
   const o = typeof spec === 'string' ? { cls: spec } : spec;
   const u = makeUnit(id, side, o.cls, x, y, o.extra || KITS[B.R.kits]?.[o.cls] || KITS[B.R.kits]?.[baseClass(o.cls)] || [], o.items || null); // a promoted class takes its base class's kit
   for (const [k, v] of Object.entries(o.boost || {})) { u[k] += v; if (k === 'hp') u.maxhp += v; }
-  for (const k of ['name', 'look', 'boss', 'quote', 'tag', 'stay', 'talk', 'guest', 'bound', 'pays', 'woodwise', 'price', 'holds', 'lamp', 'rooted', 'stone', 'wakeLook', 'bears', 'unarmed']) if (o[k] != null) u[k] = o[k];
+  for (const k of ['name', 'look', 'boss', 'quote', 'tag', 'stay', 'talk', 'guest', 'bound', 'pays', 'woodwise', 'price', 'holds', 'lamp', 'rooted', 'stone', 'wakeLook', 'bears', 'unarmed', 'bonds']) if (o[k] != null) u[k] = o[k];
   if (u.bound) u.moved = true; // in chains: can't act until an ally reaches them
   if (o.level != null) u.level = o.level;
   else if (side === 'red' && B.foeLevel) u.level = B.foeLevel + (o.boss ? 3 : 0);
@@ -1050,17 +1051,28 @@ export const effective = (a, d) => { const e = weaponOf(a).eff; return !!e && (e
 /** A Keeper's ward: what an ally beside one is spared (CLASSES.keeper). */
 export const wardOf = (B, d) => (B && B.units ? Math.max(0, ...B.units.filter((v) => !v.dead && v !== d && v.side === d.side && CLASSES[v.cls].ward && manhattan(v.x, v.y, d.x, d.y) === 1).map((v) => CLASSES[v.cls].ward)) : 0);
 /** One strike by `a` on `d`, who stands on terrain `dCh`: damage, shown hit %, crit %. */
+/** Supports (supports.js): what knowing each other is worth. A unit's bond is the sum of its heard ranks (C 1, B 2,
+ *  A 3) with the partners standing within BOND.reach of it, capped. Each point is +hit and +avoid; at 2 its blows land
+ *  1 harder, and at 3 it takes 1 less. */
+export const BOND = { reach: 3, cap: 4, hit: 5, avo: 5 };
+export function bondOf(B, u) {
+  if (!u.bonds || !B.units) return 0;
+  let n = 0;
+  for (const v of B.units) if (v !== u && !v.dead && v.side === u.side && u.bonds[v.name] && manhattan(u.x, u.y, v.x, v.y) <= BOND.reach) n += u.bonds[v.name];
+  return Math.min(BOND.cap, n);
+}
 export function strikeStats(B, a, d, dCh, dist = manhattan(a.x, a.y, d.x, d.y)) {
   const R = B.R, w = weaponOf(a), T = TERRAIN[dCh], tri = triangle(B, a, d), paid = isPaid(B, a) ? 1 : 0;
   const power = (w.magic ? a.mag : a.str) + w.mt * (effective(a, d) ? 3 : 1) + tri * R.triDmg;
   const armour = (w.magic ? d.res : d.def) + T.def + relicBonus(B, d) + wardOf(B, d);
   const raw = R.defMode === 'pct' ? Math.round((power * 20) / (20 + armour)) : power - armour;
   const mk = isMarked(B, d) ? 1 : 0; // Insight: Tamsin has shown everyone where it's weak
-  const sum = raw + mk * ARTS.tamsin.dmg + paid * PAID.dmg, warded = dist >= 2 && carries(d, 'pavise'); // a pavise halves what comes from afar
+  const ba = bondOf(B, a), bd = bondOf(B, d);
+  const sum = raw + mk * ARTS.tamsin.dmg + paid * PAID.dmg + (ba >= 2 ? 1 : 0) - (bd >= 3 ? 1 : 0), warded = dist >= 2 && carries(d, 'pavise'); // a pavise halves what comes from afar
   return {
     mercy: !!w.mercy,
     dmg: Math.max(R.minDmg, warded ? Math.floor(sum / 2) : sum),
-    hit: clamp(w.hit + a.skl * 2 + tri * R.triHit + crownBonus(B, a) + mk * ARTS.tamsin.hit + paid * PAID.hit - (B.wet && w.kind === 'bow' ? WET_BOW : 0) - (d.spd * 2 + T.avo), 0, 100),
+    hit: clamp(w.hit + a.skl * 2 + tri * R.triHit + crownBonus(B, a) + mk * ARTS.tamsin.hit + paid * PAID.hit + BOND.hit * ba - BOND.avo * bd - (B.wet && w.kind === 'bow' ? WET_BOW : 0) - (d.spd * 2 + T.avo), 0, 100),
     crit: clamp(w.crit + (CLASSES[a.cls].crit || 0) + (a.skl >> 1) - (d.skl >> 1), 0, 100),
   };
 }
@@ -1495,6 +1507,10 @@ function arrive(B, r) {
   return ev;
 }
 export function endPhase(B) {
+  if (B.side === 'blue' && B.levels) { // supports: the company's own turn ends; whoever stands side by side has spent it together
+    const us = B.units.filter((u) => u.side === 'blue' && !u.dead && u.name && !u.guest); B.near = B.near || {};
+    for (let i = 0; i < us.length; i++) for (let j = i + 1; j < us.length; j++) if (manhattan(us[i].x, us[i].y, us[j].x, us[j].y) === 1) { const k = [us[i].name, us[j].name].sort().join('|'); B.near[k] = (B.near[k] || 0) + 1; }
+  }
   if (B.over) return [];
   for (const v of B.units) { v.moved = !!v.bound; v.canto = null; }
   B.ph = (B.ph || 0) + 1; // phases played: torches and flares burn out by it
