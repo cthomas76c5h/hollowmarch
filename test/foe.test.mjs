@@ -32,7 +32,8 @@ test('at rank a foe is promoted: stronger than the level before it, but not by a
 
 test('a boss is three levels up, so it holds rank before its men do', () => {
   const b = foe(E.FOE.rank - 3, {}, { cls: 'warden', boss: true });
-  assert.equal(b.level, E.FOE.rank); assert.equal(b.cls, 'bastion');
+  assert.equal(b.level, 1); assert.equal(b.cls, 'bastion'); // promoted level 1: rank 17 on the promoted track
+  assert.equal(E.effLevel(b), 1 + E.LEVEL.tier);
 });
 
 test("the chapter's own foeGrowth still counts, a scenario can set its own curve, and a skirmish has none", () => {

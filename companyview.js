@@ -4,12 +4,12 @@
 import * as E from './rules/engine.js';
 import { bondLine } from './supports.js';
 import { Dialogue } from './dialogue.js';
-import { CARRY, KIT, RECORD, PROMOTE_LEVEL, nameOf, noteOf, canPromote, ranksFor, promote, promotionLines, initKit } from './progress.js';
+import { CARRY, KIT, RECORD, PROMOTE_LEVEL, nameOf, noteOf, canPromote, ranksFor, promote, promotionLines, initKit, canWield } from './progress.js';
 import { keyOf } from './chronicle.js';
 import { wrap } from './levelpanel.js';
 
 const HM = window.HM;
-const STAT = ['hp', 'str', 'mag', 'skl', 'spd', 'def', 'res'];
+const STAT = E.STATS; // hp str mag skl / spd lck def res
 /** what someone says when asked to hand back a blade sworn to them */
 const SWORN = { mercy: (who) => [[null, `${who} keeps the Veyrian Mercy. A mercy is sworn to one hand, Garran says: the law that made it says so, and so does the smith who blunted it.`]] };
 const SHORT = (n) => ({ 'Sir Garran Vale': 'Garran', 'Maud Fenner': 'Maud', 'Brother Ansel': 'Ansel', 'Tamsin Hale': 'Tamsin', 'Tobin the Drover': 'Tobin', 'Old Nan Ebbe': 'Nan', 'Sergeant Bram Tolley': 'Tolley', 'Lamp Warden Ree': 'Ree', 'Kit Sallow': 'Kit', 'Odile Pennywort': 'Odile', 'Captain Edda Dunmore': 'Dunmore' })[n] || n;
@@ -35,9 +35,12 @@ export class CompanyView {
   }
   stats(spec) {
     const c = E.CLASSES[spec.cls], b = spec.boost || {};
-    return Object.fromEntries(STAT.map((k) => [k, c[k] + (b[k] || 0)]));
+    const own = (E.PERSONAL[spec.name] || {}).base || {};
+    return Object.fromEntries([...STAT, 'con'].map((k) => [k, Math.min((c[k] || 0) + (b[k] || 0) + (own[k] || 0), k === 'con' ? 99 : E.capOf(spec.cls, k))]));
   }
-  canWield(cls, id) { const w = E.WEAPONS[id]; return !w || E.WIELD[cls].includes(w.kind); }
+  /** their weapon experience: as saved, or what they will take the field with */
+  wexp(spec) { const r = this.rec(spec.name); return (r && r.wexp) || spec.wexp || E.startWexp(spec.cls, spec.level || 1, spec.items || []); }
+  canWield(spec, id) { return !E.WEAPONS[id] || canWield(spec.cls, this.wexp(spec), id); }
 
   // ------------------------------------------------------------------ input
   move(dx, dy) {
@@ -68,7 +71,7 @@ export class CompanyView {
     if (kit.length) items.push(['give to the packs', () => this.pick('give to the packs', kit.map((it, k) => [this.label(it), () => {
       if (sworn(it)) { this.talk = new Dialogue(SWORN[it.id](SHORT(spec.name)), { dim: 0.2 }); return; }
       kit.splice(k, 1); packs.push(it); this.setKit(spec, kit); this.refresh(); }, it.id]), () => this.personMenu(spec))]);
-    const fit = packs.map((it, k) => [it, k]).filter(([it]) => !KIT[it.id] && this.canWield(spec.cls, it.id));
+    const fit = packs.map((it, k) => [it, k]).filter(([it]) => !KIT[it.id] && this.canWield(spec, it.id));
     if (fit.length && kit.length < CARRY) items.push(['take from the packs', () => this.pick('take from the packs', fit.map(([it]) => [this.label(it), () => {
       packs.splice(packs.indexOf(it), 1); kit.push(it); this.setKit(spec, kit);
       if (SWORN[it.id] && !(this.save.sworn || {})[it.id]) (this.save.sworn = this.save.sworn || {})[it.id] = spec.name;
@@ -117,20 +120,23 @@ export class CompanyView {
       HM.text(p, s.name, X, 8, 'K');
       HM.text(p, `${cls.name.toLowerCase()}${cls.tier ? '  (promoted)' : ''}   lv ${r.level || s.level || 1}   xp ${r.xp || 0}`, X, 20, 'x');
       STAT.forEach((k, j) => { const x = X + (j % 4) * 46, y = 34 + Math.floor(j / 4) * 11; HM.text(p, k, x, y, 'x'); HM.text(p, `${st[k]}`, x + 22, y, 'k'); });
-      HM.text(p, `move ${cls.mov}`, X + 138, 45, 'x');
-      HM.text(p, 'carries', X, 62, 'x');
+      const wx = this.wexp(s), ranks = E.WIELD[s.cls].filter((k) => k !== 'bare').map((k) => `${k} ${E.rankOfPoints(wx[k] || 0)}`).join('  ');
+      HM.text(p, `${ranks}   move ${cls.mov}  con ${st.con}`, X, 56, 'x');
+      HM.text(p, 'carries', X, 67, 'x');
       const kit = this.kit(s);
-      for (let k = 0; k < CARRY; k++) HM.text(p, kit[k] ? this.label(kit[k]) : '-', X + 6, 73 + k * 10, kit[k] ? 'k' : 'v');
+      for (let k = 0; k < CARRY; k++) HM.text(p, kit[k] ? this.label(kit[k]) + (kit[k] && E.WEAPONS[kit[k].id] && !this.canWield(s, kit[k].id) ? `  (needs ${E.WEAPONS[kit[k].id].rank})` : '') : '-', X + 6, 77 + k * 9, kit[k] ? 'k' : 'v');
       const pr = canPromote(this.save, s.name, s.cls);
       const art = E.ARTS[s.look], ay = art ? 121 : 128; // one of the six: room for their art's three lines
       HM.text(p, pr.ok ? `ready to promote: ${E.CLASSES[pr.to].name.toLowerCase()}` : cls.tier ? 'promoted' : `promotion: ${pr.why}`, X, ay, pr.ok ? 'a' : 'x');
       // what rank will bring (or has brought): the promoted class's signature, so there is something to want
-      const next = cls.tier ? s.cls : E.PROMOTE[E.baseClass(s.cls)], feat = next && E.CLASSES[next].feat;
+      const next = cls.tier ? s.cls : E.PROMOTE[E.baseClass(s.cls)], feat = next && E.CLASSES[next].feat, alt = cls.tier ? null : E.promotionsOf(E.baseClass(s.cls))[1];
       if (art && next) { // one of the six: the art they'll have, named ahead of time, so there is something to want
         HM.text(p, cls.tier ? `${art.name}` : `at rank: ${E.CLASSES[next].name.toLowerCase()}, ${art.name}`, X, 130, cls.tier ? 'K' : 'a');
         wrap(art.note, 192).slice(0, 3).forEach((l, k) => HM.text(p, l, X, 139 + k * 9, cls.tier ? 'x' : 'k'));
       } else if (feat) { const t = cls.tier ? feat : `${E.CLASSES[next].name}: ${feat}`; HM.text(p, t.length > 44 ? t.slice(0, 43) + '.' : t, X, 139, cls.tier ? 'x' : 'v'); }
-      if (!cls.tier && !pr.ok && !art) HM.text(p, `(level ${PROMOTE_LEVEL}, and an Old Guard insignia)`, X, 150, 'v');
+      if (alt && !art) { const t = `${E.CLASSES[alt].name}: ${E.CLASSES[alt].feat}`; HM.text(p, t.length > 44 ? t.slice(0, 43) + '.' : t, X, 148, 'v'); }
+      if (!cls.tier && !pr.ok && !art) HM.text(p, `(level ${PROMOTE_LEVEL}, and an Old Guard insignia)`, X, 158, 'v');
+      if (alt && art) HM.text(p, `or ${E.CLASSES[alt].name.toLowerCase()}: ${E.CLASSES[alt].feat}`.slice(0, 46), X, 158, 'v');
       const bl = bondLine(this.save, s.name); if (bl) HM.text(p, `supports: ${bl}`, X, 168, 'a'); // supports.js
     } else if (row.kind === 'packs') {
       HM.text(p, 'the packs', X, 8, 'K');

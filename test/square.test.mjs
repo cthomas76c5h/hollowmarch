@@ -66,13 +66,13 @@ test("a Keeper's ward: an ally beside him takes 2 less", () => {
 });
 
 test("Garran's first oath opens the keeper's rank, and only for him", () => {
-  const save = base({ packs: [{ id: 'insignia' }], roster: { 'Sir Garran Vale': { level: 6 }, 'Maud Fenner': { level: 6 } }, record: {} });
-  assert.deepEqual(P.ranksFor(save, 'Sir Garran Vale', 'rider'), ['paladin']);
+  const save = base({ packs: [{ id: 'insignia' }], roster: { 'Sir Garran Vale': { level: P.PROMOTE_LEVEL }, 'Maud Fenner': { level: P.PROMOTE_LEVEL } }, record: {} });
+  assert.deepEqual(P.ranksFor(save, 'Sir Garran Vale', 'rider'), ['paladin', 'banneret']);
   save.record = { firstoath: 1 };
-  assert.deepEqual(P.ranksFor(save, 'Sir Garran Vale', 'rider'), ['paladin'], 'the memorial alone is a curiosity');
+  assert.deepEqual(P.ranksFor(save, 'Sir Garran Vale', 'rider'), ['paladin', 'banneret'], 'the memorial alone is a curiosity');
   save.record.chainkey = 1;
-  assert.deepEqual(P.ranksFor(save, 'Sir Garran Vale', 'rider'), ['paladin', 'keeper']);
-  assert.deepEqual(P.ranksFor(save, 'Maud Fenner', 'archer'), ['marksman']);
+  assert.deepEqual(P.ranksFor(save, 'Sir Garran Vale', 'rider'), ['paladin', 'banneret', 'keeper']);
+  assert.deepEqual(P.ranksFor(save, 'Maud Fenner', 'archer'), ['marksman', 'outrider']);
   assert.equal(P.promote(save, 'Sir Garran Vale', 'rider', [], 'keeper'), 'keeper');
   assert.equal(E.baseClass('keeper'), 'rider');
 });

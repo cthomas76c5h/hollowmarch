@@ -90,6 +90,7 @@ export function choreograph(S, e, opts = {}) {
         { dur: 560, start: () => { const [x, y] = S.feet(d); S.lights.flash(x, y - 8, 22, 'U', 900); S.fx.burst(x, y - 10, 'gold', S.rand(61), { n: 8 }); S.popup(d, 'marked', 'U', 1100); } }];
     }
     // a weapon gives out (engine.js wear)
+    case 'rank': return [{ dur: 600, start: () => { const a = S.actor(e.uid), u = B.units[e.uid]; S.popup(a, `${e.kind} ${e.rank}`, 'Y', 1200); S.sfx.play('stat-up', { pan: S.pan(a) }); S.hooks.note && S.hooks.note(`${u.name || E.CLASSES[u.cls].name}: ${e.kind} rank ${e.rank}`, 1600); } }]; // a new weapon rank
     case 'break': return [{ dur: 420, start: () => { const a = S.actor(e.uid); S.sfx.play('hit-blunt', { pan: S.pan(a), pitch: 1.5 }); S.popup(a, e.next ? 'broke!' : 'unarmed!', 'R', 1200); } }];
     // the Boathook: the bearer steps back and the hook drags the foe after it
     case 'pull': return [{ dur: 160, start: () => { S.sfx.play('hit-blunt', { pan: S.pan(S.actor(e.dst)) }); S.popup(S.actor(e.dst), 'hooked!', 'Y', 800); } },

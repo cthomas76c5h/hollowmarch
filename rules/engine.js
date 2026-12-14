@@ -100,39 +100,65 @@ export const costOf = (u) => (u.woodwise ? WOODWISE : COST[CLASSES[u.cls].move])
  * Thunder breaks Ember. The first six are the classes' standard issue.
  */
 export const WEAPONS = {
-  sword: { name: 'Steel Sword', kind: 'sword', mt: 5, hit: 90, crit: 0, rng: [1, 1], uses: 46, note: 'Reliable. Beats axes.' },
-  lance: { name: 'Iron Lance', kind: 'lance', mt: 7, hit: 80, crit: 0, rng: [1, 1], uses: 45, note: 'Beats swords.' },
-  axe: { name: 'War Axe', kind: 'axe', mt: 8, hit: 70, crit: 0, rng: [1, 1], uses: 45, note: 'Heavy. Beats lances.' },
-  bow: { name: 'Longbow', kind: 'bow', mt: 6, hit: 85, crit: 0, rng: [2, 2], uses: 45, note: 'Range 2 only.' },
-  tome: { name: 'Ember Tome', kind: 'tome', elem: 'ember', mt: 5, hit: 85, crit: 0, rng: [1, 2], uses: 40, magic: true, note: 'Fire. Beats Gale.' },
-  staff: { name: 'Mend Staff', kind: 'staff', heal: true, rng: [1, 1], note: 'Heals an adjacent ally.' },
+  // the plain (iron) weapons: the classes' standard issue. wt: weight, against the bearer's build (con); rank: the
+  // weapon rank it needs (RANKS); bible values (docs/DESIGN_BIBLE.md, 4) where the bible names the weapon
+  sword: { name: 'Iron Sword', kind: 'sword', rank: 'E', mt: 5, hit: 90, crit: 0, wt: 5, rng: [1, 1], uses: 46, note: 'Reliable. Beats axes.' },
+  lance: { name: 'Iron Lance', kind: 'lance', rank: 'E', mt: 7, hit: 80, crit: 0, wt: 8, rng: [1, 1], uses: 45, note: 'Beats swords.' },
+  axe: { name: 'Iron Axe', kind: 'axe', rank: 'E', mt: 8, hit: 75, crit: 0, wt: 10, rng: [1, 1], uses: 45, note: 'Heavy. Beats lances.' },
+  bow: { name: 'Iron Bow', kind: 'bow', rank: 'E', mt: 6, hit: 85, crit: 0, wt: 5, rng: [2, 2], uses: 45, note: 'Range 2 only.' },
+  tome: { name: 'Ember Tome', kind: 'tome', rank: 'E', elem: 'ember', mt: 5, hit: 90, crit: 0, wt: 4, rng: [1, 2], uses: 40, magic: true, note: 'Fire. Beats Gale.' },
+  staff: { name: 'Mend Staff', kind: 'staff', rank: 'E', heal: true, rng: [1, 1], note: 'Heals an adjacent ally.' },
   bare: { name: 'Nothing', kind: 'bare', mt: 0, hit: 0, crit: 0, rng: [1, 0], note: 'Carries what they could carry, and no weapon.' },
-  armorslayer: { name: 'Armorslayer', kind: 'sword', mt: 4, hit: 75, crit: 0, rng: [1, 1], uses: 18, eff: 'armor', note: 'Triple might against armour.' },
-  killing: { name: 'Killing Edge', kind: 'sword', mt: 5, hit: 80, crit: 30, rng: [1, 1], uses: 20, note: '+30 critical.' },
-  javelin: { name: 'Javelin', kind: 'lance', mt: 5, hit: 65, crit: 0, rng: [1, 2], uses: 20, note: 'Thrown: range 1-2.' },
-  horseslayer: { name: 'Horseslayer', kind: 'lance', mt: 4, hit: 70, crit: 0, rng: [1, 1], uses: 16, eff: 'horse', note: 'Triple might against cavalry.' },
-  hammer: { name: 'Hammer', kind: 'axe', mt: 4, hit: 55, crit: 0, rng: [1, 1], uses: 20, eff: 'armor', note: 'Triple might against armour.' },
-  handaxe: { name: 'Hand Axe', kind: 'axe', mt: 6, hit: 60, crit: 0, rng: [1, 2], uses: 20, note: 'Thrown: range 1-2.' },
-  shortbow: { name: 'Shortbow', kind: 'bow', mt: 4, hit: 95, crit: 5, rng: [2, 2], uses: 35, note: 'Light and accurate.' },
-  gale: { name: 'Gale Tome', kind: 'tome', elem: 'gale', mt: 4, hit: 95, crit: 5, rng: [1, 2], uses: 35, magic: true, note: 'Wind. Beats Thunder.' },
-  thunder: { name: 'Thunder Tome', kind: 'tome', elem: 'thunder', mt: 7, hit: 70, crit: 10, rng: [1, 2], uses: 30, magic: true, note: 'Lightning. Beats Ember.' },
-  silver: { name: 'Silver Sword', kind: 'sword', mt: 9, hit: 85, crit: 0, rng: [1, 1], uses: 20, note: 'A knight\'s blade.' },
-  gilded: { name: 'Gilded Lance', kind: 'lance', mt: 10, hit: 75, crit: 5, rng: [1, 1], uses: 25, note: 'Plated with melted royal coin.' },
-  mercy: { name: 'Veyrian Mercy', kind: 'sword', mt: 4, hit: 90, crit: 0, rng: [1, 1], uses: 30, mercy: true, note: 'Never deals a killing blow: leaves the foe at 1 HP.', // mt 4, lighter than steel: restraint costs something
+  // steel: harder and heavier, and they wear out sooner. A light fighter who takes one up may stop striking twice
+  steelsword: { name: 'Steel Sword', kind: 'sword', rank: 'D', mt: 8, hit: 75, crit: 0, wt: 10, rng: [1, 1], uses: 30, note: 'Heavy steel. Slows a light hand.' },
+  steellance: { name: 'Steel Lance', kind: 'lance', rank: 'D', mt: 10, hit: 70, crit: 0, wt: 13, rng: [1, 1], uses: 30, note: 'Heavy steel. Beats swords.' },
+  steelaxe: { name: 'Steel Axe', kind: 'axe', rank: 'D', mt: 11, hit: 65, crit: 0, wt: 15, rng: [1, 1], uses: 30, note: 'Very heavy. Beats lances.' },
+  steelbow: { name: 'Steel Bow', kind: 'bow', rank: 'D', mt: 9, hit: 70, crit: 0, wt: 9, rng: [2, 2], uses: 30, note: 'A stiff draw.' },
+  // silver: the best plain metal there is, and the dearest; few uses
+  silver: { name: 'Silver Sword', kind: 'sword', rank: 'A', mt: 13, hit: 80, crit: 0, wt: 8, rng: [1, 1], uses: 20, note: 'A knight\'s blade.' },
+  silverlance: { name: 'Silver Lance', kind: 'lance', rank: 'A', mt: 14, hit: 75, crit: 0, wt: 10, rng: [1, 1], uses: 20, note: 'A captain\'s lance.' },
+  silveraxe: { name: 'Silver Axe', kind: 'axe', rank: 'A', mt: 15, hit: 70, crit: 0, wt: 12, rng: [1, 1], uses: 20, note: 'A champion\'s axe.' },
+  silverbow: { name: 'Silver Bow', kind: 'bow', rank: 'A', mt: 13, hit: 75, crit: 0, wt: 6, rng: [2, 2], uses: 20, note: 'Light, and terrible.' },
+  // keen (killing) weapons: crit; and quick weapons, which strike twice for every blow they are given
+  killing: { name: 'Killing Edge', kind: 'sword', rank: 'C', mt: 9, hit: 80, crit: 30, wt: 7, rng: [1, 1], uses: 20, note: '+30 critical.' },
+  keenlance: { name: 'Keen Lance', kind: 'lance', rank: 'C', mt: 10, hit: 75, crit: 30, wt: 9, rng: [1, 1], uses: 20, note: '+30 critical.' },
+  keenaxe: { name: 'Bearded Axe', kind: 'axe', rank: 'C', mt: 11, hit: 65, crit: 30, wt: 11, rng: [1, 1], uses: 20, note: '+30 critical.' },
+  keenbow: { name: "Hunter's Bow", kind: 'bow', rank: 'C', mt: 9, hit: 75, crit: 30, wt: 7, rng: [2, 2], uses: 20, note: '+30 critical.' },
+  quicksword: { name: 'Quickblade', kind: 'sword', rank: 'B', mt: 9, hit: 75, crit: 0, wt: 9, rng: [1, 1], uses: 30, quick: true, note: 'Strikes twice for every blow.' },
+  quicklance: { name: 'Quickspear', kind: 'lance', rank: 'B', mt: 10, hit: 70, crit: 0, wt: 12, rng: [1, 1], uses: 30, quick: true, note: 'Strikes twice for every blow.' },
+  quickaxe: { name: 'Quickaxe', kind: 'axe', rank: 'B', mt: 10, hit: 65, crit: 0, wt: 14, rng: [1, 1], uses: 30, quick: true, note: 'Strikes twice for every blow.' },
+  quickbow: { name: 'Quickbow', kind: 'bow', rank: 'B', mt: 10, hit: 70, crit: 0, wt: 10, rng: [2, 2], uses: 30, quick: true, note: 'Looses twice for every shot.' },
+  armorslayer: { name: 'Armorslayer', kind: 'sword', rank: 'D', mt: 8, hit: 80, crit: 0, wt: 11, rng: [1, 1], uses: 18, eff: 'armor', note: 'Triple might against armour.' },
+  javelin: { name: 'Javelin', kind: 'lance', rank: 'E', mt: 6, hit: 65, crit: 0, wt: 11, rng: [1, 2], uses: 20, note: 'Thrown: range 1-2.' },
+  horseslayer: { name: 'Horseslayer', kind: 'lance', rank: 'D', mt: 8, hit: 70, crit: 0, wt: 13, rng: [1, 1], uses: 16, eff: 'horse', note: 'Triple might against cavalry.' },
+  hammer: { name: 'Hammer', kind: 'axe', rank: 'D', mt: 10, hit: 60, crit: 0, wt: 15, rng: [1, 1], uses: 20, eff: 'armor', note: 'Triple might against armour.' },
+  handaxe: { name: 'Hand Axe', kind: 'axe', rank: 'E', mt: 7, hit: 60, crit: 0, wt: 12, rng: [1, 2], uses: 20, note: 'Thrown: range 1-2.' },
+  shortbow: { name: 'Shortbow', kind: 'bow', rank: 'E', mt: 4, hit: 95, crit: 5, wt: 3, rng: [2, 2], uses: 35, note: 'Light and accurate.' },
+  longbow: { name: 'Longbow', kind: 'bow', rank: 'D', mt: 5, hit: 65, crit: 0, wt: 10, rng: [2, 3], uses: 20, note: 'Range 2-3.' },
+  gale: { name: 'Gale Tome', kind: 'tome', rank: 'E', elem: 'gale', mt: 4, hit: 95, crit: 5, wt: 3, rng: [1, 2], uses: 35, magic: true, note: 'Wind. Beats Thunder.' },
+  thunder: { name: 'Thunder Tome', kind: 'tome', rank: 'D', elem: 'thunder', mt: 8, hit: 80, crit: 5, wt: 6, rng: [1, 2], uses: 30, magic: true, note: 'Lightning. Beats Ember.' },
+  // the College's deeper books: one for each element
+  wildfire: { name: 'Wildfire', kind: 'tome', rank: 'C', elem: 'ember', mt: 10, hit: 80, crit: 0, wt: 8, rng: [1, 2], uses: 25, magic: true, note: 'Fire. Beats Gale.' },
+  squall: { name: 'Squall', kind: 'tome', rank: 'C', elem: 'gale', mt: 8, hit: 90, crit: 10, wt: 6, rng: [1, 2], uses: 25, magic: true, note: 'Wind. Beats Thunder.' },
+  stormcall: { name: 'Stormcall', kind: 'tome', rank: 'A', elem: 'thunder', mt: 13, hit: 75, crit: 10, wt: 10, rng: [1, 2], uses: 15, magic: true, note: 'Lightning. Beats Ember.' },
+  // staves: a staff with uses loses one each time it heals
+  restore: { name: 'Restoring Staff', kind: 'staff', rank: 'C', heal: true, pow: 25, rng: [1, 1], uses: 15, note: 'Heals an adjacent ally by a great deal.' },
+  gilded: { name: 'Gilded Lance', kind: 'lance', rank: 'C', mt: 10, hit: 75, crit: 5, wt: 11, rng: [1, 1], uses: 25, note: 'Plated with melted royal coin.' },
+  mercy: { name: 'Veyrian Mercy', kind: 'sword', rank: 'E', mt: 4, hit: 90, crit: 0, wt: 4, rng: [1, 1], uses: 30, mercy: true, note: 'Never deals a killing blow: leaves the foe at 1 HP.', // mt 4, lighter than steel: restraint costs something
     lore: 'Under the old laws of Veyr, a man who turned his back had surrendered his honour, not his life. The law was repealed in the last year of King Oderic\'s reign. The smiths kept making the blades.' },
-  wardlance: { name: 'Marshal\'s Lance', kind: 'lance', mt: 9, hit: 80, crit: 0, rng: [1, 1], uses: 25, note: 'A heavy lance of the western marshals.',
+  wardlance: { name: 'Marshal\'s Lance', kind: 'lance', rank: 'C', mt: 9, hit: 80, crit: 0, wt: 12, rng: [1, 1], uses: 25, note: 'A heavy lance of the western marshals.',
     lore: 'Issued to the marshals of western Avarre, who were permitted to disobey their king but never to abandon their men. Only one marshal came home from the northern campaign. This is not his lance.' },
-  lamplight: { name: 'Lamplight', kind: 'tome', elem: 'ember', mt: 8, hit: 90, crit: 5, rng: [1, 2], uses: 25, magic: true, note: 'Fire. Beats Gale. A Lamp of the College\'s own.',
+  lamplight: { name: 'Lamplight', kind: 'tome', rank: 'D', elem: 'ember', mt: 8, hit: 90, crit: 5, wt: 5, rng: [1, 2], uses: 25, magic: true, note: 'Fire. Beats Gale. A Lamp of the College\'s own.',
     lore: 'The College lit nine lamps for the nine kingdoms whose scholars studied at Avel. Seven of the kingdoms no longer exist. The College still trims all nine wicks every night.' },
-  refusal: { name: 'Edric\'s Refusal', kind: 'sword', mt: 4, hit: 85, crit: 0, rng: [1, 1], uses: 20, eff: 'boss', note: '×3 might against anyone who would be king: bosses and commanders.',
+  refusal: { name: 'Edric\'s Refusal', kind: 'sword', rank: 'D', mt: 4, hit: 85, crit: 0, wt: 6, rng: [1, 1], uses: 20, eff: 'boss', note: '×3 might against anyone who would be king: bosses and commanders.',
     lore: 'The sword of the king who was asked and would not sit. Its grip was never wrapped; it was never carried at a coronation. Somebody hid it in the cellars rather than melt it down, which is the nearest anyone came to remembering him.' },
   // tenth pass: things that add a verb, not a number
-  boathook: { name: 'Boathook', kind: 'lance', mt: 5, hit: 85, crit: 0, rng: [1, 1], uses: 30, pull: 1, note: 'Drags the foe it hits back one tile, as the bearer steps away.',
+  boathook: { name: 'Boathook', kind: 'lance', rank: 'E', mt: 5, wt: 9, hit: 85, crit: 0, rng: [1, 1], uses: 30, pull: 1, note: 'Drags the foe it hits back one tile, as the bearer steps away.',
     lore: "An ash pole with an iron hook, from the ferry at the Twin Fords. Odo's men used it to fish people out of the river. It works just as well the other way." },
-  tobinsword: { name: "Tobin's Sword", kind: 'sword', mt: 6, hit: 80, crit: 0, rng: [1, 1], uses: 30, note: 'Not a very good one. It cost eleven.' }, // supports.js: Corlis's, at A
-  oathblade: { name: 'Oathblade', kind: 'sword', mt: 8, hit: 90, crit: 10, rng: [1, 1], uses: 25, note: 'Garran\'s sword, sworn to Aldren III.' },
+  tobinsword: { name: "Tobin's Sword", kind: 'sword', rank: 'E', mt: 6, wt: 6, hit: 80, crit: 0, rng: [1, 1], uses: 30, note: 'Not a very good one. It cost eleven.' }, // supports.js: Corlis's, at A
+  oathblade: { name: 'Oathblade', kind: 'sword', rank: 'D', mt: 8, wt: 7, hit: 90, crit: 10, rng: [1, 1], uses: 25, note: 'Garran\'s sword, sworn to Aldren III.' },
   // the second lock-house (lockhouse.js): the Boathook's elder, for whoever kept the gate turning
-  tidepike: { name: 'Tide-Pike', kind: 'lance', mt: 6, hit: 80, crit: 0, rng: [1, 2], uses: 25, pull: 1, note: 'Reaches two tiles, and drags whoever it bites to the bearer, over whatever lay between: a ditch, a moat, a wall.',
+  tidepike: { name: 'Tide-Pike', kind: 'lance', rank: 'D', mt: 6, wt: 10, hit: 80, crit: 0, rng: [1, 2], uses: 25, pull: 1, note: 'Reaches two tiles, and drags whoever it bites to the bearer, over whatever lay between: a ditch, a moat, a wall.',
     lore: 'A hooked pike on a long haft wound with tarred cord, from a sealed lock-house on a rock in the sea. The plate under it said FOR WHOEVER KEEPS IT TURNING.' },
 };
 /** Things a unit carries that aren't weapons. Using one is the unit's action. */
@@ -249,6 +275,7 @@ export const WIELD = {
   // promoted classes
   folk: ['bare'], // nothing to strike with
   blademaster: ['sword'], bastion: ['lance', 'axe'], ravager: ['axe', 'sword'], marksman: ['bow'], magister: ['tome'], paladin: ['lance', 'sword', 'axe'], hierarch: ['staff'], keeper: ['lance', 'sword'],
+  marcher: ['sword', 'bow'], vanguard: ['lance', 'sword', 'axe'], housecarl: ['axe', 'bow'], outrider: ['bow', 'sword'], spellrider: ['tome'], banneret: ['lance', 'sword'], wayfarer: ['staff'],
 };
 /** Starting kits: `basic` is the standard weapon alone; `full` adds a situational weapon and a vulnerary; `scout` is `full` plus a torch, flare or spyglass, for fog. */
 export const KITS = {
@@ -257,54 +284,128 @@ export const KITS = {
   scout: { duelist: ['armorslayer', 'vulnerary', 'torch'], warden: ['javelin', 'vulnerary', 'torch'], reaver: ['hammer', 'vulnerary', 'torch'], archer: ['vulnerary', 'spyglass'], arcanist: ['thunder', 'vulnerary', 'flare'], rider: ['javelin', 'vulnerary', 'spyglass'], mender: ['vulnerary', 'torch'] },
 };
 export const CLASSES = {
-  duelist: { name: 'Duelist', w: 'sword', move: 'foot', mov: 5, hp: 20, str: 6, mag: 0, skl: 11, spd: 12, def: 4, res: 2, crit: 10, value: 10, cost: 300 },
-  warden: { name: 'Warden', w: 'lance', move: 'armor', mov: 4, hp: 26, str: 8, mag: 0, skl: 5, spd: 2, def: 11, res: 1, crit: 0, value: 10, cost: 350 },
-  reaver: { name: 'Reaver', w: 'axe', move: 'foot', mov: 5, hp: 28, str: 10, mag: 0, skl: 4, spd: 6, def: 4, res: 0, crit: 0, value: 10, cost: 300 },
-  archer: { name: 'Archer', w: 'bow', move: 'foot', mov: 5, hp: 20, str: 7, mag: 0, skl: 8, spd: 7, def: 4, res: 2, crit: 0, value: 10, cost: 300 },
-  arcanist: { name: 'Arcanist', w: 'tome', move: 'foot', mov: 5, hp: 18, str: 0, mag: 9, skl: 6, spd: 7, def: 2, res: 8, crit: 0, value: 11, cost: 400 },
-  rider: { name: 'Rider', w: 'lance', move: 'horse', mov: 7, hp: 24, str: 8, mag: 0, skl: 6, spd: 8, def: 6, res: 2, crit: 0, value: 10, cost: 400 },
-  mender: { name: 'Mender', w: 'staff', move: 'foot', mov: 5, hp: 18, str: 0, mag: 7, skl: 5, spd: 6, def: 2, res: 8, crit: 0, value: 14, cost: 350 },
+  // lck: luck (half of it to hit; all of it to avoid, and to turn aside a critical). con: build, the weight a unit
+  // carries without slowing (engine.js speedOf); it does not grow with levels, only with rank
+  duelist: { name: 'Duelist', w: 'sword', move: 'foot', mov: 5, hp: 20, str: 6, mag: 0, skl: 11, spd: 12, lck: 6, def: 4, res: 2, con: 6, crit: 10, value: 10, cost: 300 },
+  warden: { name: 'Warden', w: 'lance', move: 'armor', mov: 4, hp: 26, str: 8, mag: 0, skl: 5, spd: 2, lck: 3, def: 11, res: 1, con: 13, crit: 0, value: 10, cost: 350 },
+  reaver: { name: 'Reaver', w: 'axe', move: 'foot', mov: 5, hp: 28, str: 10, mag: 0, skl: 4, spd: 6, lck: 3, def: 4, res: 0, con: 11, crit: 0, value: 10, cost: 300 },
+  archer: { name: 'Archer', w: 'bow', move: 'foot', mov: 5, hp: 20, str: 7, mag: 0, skl: 8, spd: 7, lck: 4, def: 4, res: 2, con: 7, crit: 0, value: 10, cost: 300 },
+  arcanist: { name: 'Arcanist', w: 'tome', move: 'foot', mov: 5, hp: 18, str: 0, mag: 9, skl: 6, spd: 7, lck: 4, def: 2, res: 8, con: 5, crit: 0, value: 11, cost: 400 },
+  rider: { name: 'Rider', w: 'lance', move: 'horse', mov: 7, hp: 24, str: 8, mag: 0, skl: 6, spd: 8, lck: 5, def: 6, res: 2, con: 9, crit: 0, value: 10, cost: 400 },
+  mender: { name: 'Mender', w: 'staff', move: 'foot', mov: 5, hp: 18, str: 0, mag: 7, skl: 5, spd: 6, lck: 6, def: 2, res: 8, con: 5, crit: 0, value: 14, cost: 350 },
   // people, not soldiers: the Hollow Folk going west (scenario.escort). They fight nobody and are never recruited.
-  folk: { name: 'Hollow Folk', npc: true, w: 'bare', move: 'foot', mov: 4, hp: 24, str: 0, mag: 0, skl: 4, spd: 6, def: 4, res: 4, crit: 0, value: 16, cost: 0 },
-  // promoted classes (tier 2): reached at level 10, never recruited. Their numbers are the base class's plus the promotion's gains.
-  blademaster: { name: 'Blademaster', tier: 2, feat: 'Critical hits come far more often.', w: 'sword', move: 'foot', mov: 6, hp: 24, str: 8, mag: 0, skl: 14, spd: 14, def: 6, res: 4, crit: 25, value: 14, cost: 900 },
-  bastion: { name: 'Bastion', tier: 2, feat: 'Takes up axes as well as lances.', w: 'lance', move: 'armor', mov: 5, hp: 31, str: 10, mag: 0, skl: 7, spd: 3, def: 14, res: 4, crit: 0, value: 14, cost: 900 },
-  ravager: { name: 'Ravager', tier: 2, feat: 'Takes up swords, and strikes critically.', w: 'axe', move: 'foot', mov: 6, hp: 33, str: 13, mag: 0, skl: 6, spd: 8, def: 6, res: 1, crit: 15, value: 14, cost: 900 },
-  marksman: { name: 'Marksman', tier: 2, feat: 'Bows reach three tiles.', reach: { bow: 1 }, w: 'bow', move: 'foot', mov: 6, hp: 24, str: 9, mag: 0, skl: 11, spd: 9, def: 6, res: 4, crit: 15, value: 14, cost: 900 },
-  magister: { name: 'Magister', tier: 2, feat: 'Tomes reach three tiles.', reach: { tome: 1 }, w: 'tome', move: 'foot', mov: 6, hp: 22, str: 0, mag: 12, skl: 8, spd: 9, def: 4, res: 11, crit: 0, value: 15, cost: 1000 },
-  paladin: { name: 'Paladin', tier: 2, feat: 'Rides further, and takes up axes.', w: 'lance', move: 'horse', mov: 8, hp: 29, str: 10, mag: 0, skl: 8, spd: 10, def: 8, res: 4, crit: 0, value: 14, cost: 1000 },
+  folk: { name: 'Hollow Folk', npc: true, w: 'bare', move: 'foot', mov: 4, hp: 24, str: 0, mag: 0, skl: 4, spd: 6, lck: 5, def: 4, res: 4, con: 6, crit: 0, value: 16, cost: 0 },
+  // promoted classes (tier 2): reached with an insignia from level PROMOTE_LEVEL, never recruited. Their numbers are
+  // the base class's plus the promotion's gains. Each base class has two (PROMOTIONS), with different jobs.
+  blademaster: { name: 'Blademaster', tier: 2, feat: 'Critical hits come far more often.', w: 'sword', move: 'foot', mov: 6, hp: 24, str: 8, mag: 0, skl: 14, spd: 14, lck: 6, def: 6, res: 4, con: 7, crit: 25, value: 14, cost: 900, caps: { skl: 29, spd: 30, str: 24, def: 22 } },
+  marcher: { name: 'Marcher', tier: 2, feat: 'Takes up bows as well as swords.', w: 'sword', move: 'foot', mov: 6, hp: 25, str: 8, mag: 0, skl: 13, spd: 13, lck: 6, def: 6, res: 4, con: 8, crit: 5, value: 14, cost: 900, caps: { skl: 27, spd: 27 } },
+  bastion: { name: 'Bastion', tier: 2, feat: 'Takes up axes as well as lances.', w: 'lance', move: 'armor', mov: 5, hp: 31, str: 10, mag: 0, skl: 7, spd: 3, lck: 3, def: 14, res: 4, con: 15, crit: 0, value: 14, cost: 900, caps: { str: 29, def: 30, spd: 20, hp: 60 } },
+  vanguard: { name: 'Vanguard', tier: 2, feat: 'Armour on horseback: lance, sword and axe, and it keeps up.', w: 'lance', move: 'horse', mov: 6, hp: 30, str: 10, mag: 0, skl: 6, spd: 5, lck: 3, def: 12, res: 2, con: 15, crit: 0, value: 14, cost: 1000, caps: { str: 27, def: 28, spd: 22 } },
+  ravager: { name: 'Ravager', tier: 2, feat: 'Takes up swords, and strikes critically.', w: 'axe', move: 'foot', mov: 6, hp: 33, str: 13, mag: 0, skl: 6, spd: 8, lck: 3, def: 6, res: 1, con: 12, crit: 15, value: 14, cost: 900, caps: { str: 29, skl: 24, def: 23 } },
+  housecarl: { name: 'Housecarl', tier: 2, feat: 'Takes up bows as well as axes.', w: 'axe', move: 'foot', mov: 6, hp: 34, str: 12, mag: 0, skl: 6, spd: 7, lck: 3, def: 7, res: 2, con: 13, crit: 0, value: 14, cost: 900, caps: { str: 30, def: 24, hp: 60 } },
+  marksman: { name: 'Marksman', tier: 2, feat: 'Bows reach three tiles.', reach: { bow: 1 }, w: 'bow', move: 'foot', mov: 6, hp: 24, str: 9, mag: 0, skl: 11, spd: 9, lck: 4, def: 6, res: 4, con: 8, crit: 15, value: 14, cost: 900, caps: { skl: 30, str: 26 } },
+  outrider: { name: 'Outrider', tier: 2, feat: 'Rides, and takes up swords as well as bows.', w: 'bow', move: 'horse', mov: 7, hp: 25, str: 8, mag: 0, skl: 10, spd: 9, lck: 4, def: 6, res: 4, con: 9, crit: 0, value: 14, cost: 1000, caps: { skl: 27, spd: 26 } },
+  magister: { name: 'Magister', tier: 2, feat: 'Tomes reach three tiles.', reach: { tome: 1 }, w: 'tome', move: 'foot', mov: 6, hp: 22, str: 0, mag: 12, skl: 8, spd: 9, lck: 4, def: 4, res: 11, con: 6, crit: 0, value: 15, cost: 1000, caps: { mag: 30, res: 27 } },
+  spellrider: { name: 'Spellrider', tier: 2, feat: 'Rides, and casts from horseback.', w: 'tome', move: 'horse', mov: 7, hp: 24, str: 0, mag: 10, skl: 7, spd: 9, lck: 4, def: 5, res: 10, con: 7, crit: 0, value: 15, cost: 1000, caps: { mag: 26, res: 26, spd: 25 } },
+  paladin: { name: 'Paladin', tier: 2, feat: 'Rides further, and takes up axes.', w: 'lance', move: 'horse', mov: 8, hp: 29, str: 10, mag: 0, skl: 8, spd: 10, lck: 5, def: 8, res: 4, con: 11, crit: 0, value: 14, cost: 1000 },
+  banneret: { name: 'Banneret', tier: 2, feat: 'Allies beside her strike and dodge better: +10 hit, +10 avoid.', banner: 10, w: 'lance', move: 'horse', mov: 7, hp: 28, str: 9, mag: 0, skl: 8, spd: 9, lck: 6, def: 8, res: 5, con: 11, crit: 0, value: 15, cost: 1000 },
   // a branch, not a promotion: Garran's, once he knows what the Guard first swore (progress.js BRANCH; docs/HISTORY.md)
-  keeper: { name: 'Keeper', tier: 2, feat: 'Allies beside him take 2 less damage.', ward: 2, w: 'lance', move: 'horse', mov: 7, hp: 30, str: 9, mag: 0, skl: 7, spd: 8, def: 10, res: 5, crit: 0, value: 15, cost: 1000 },
-  hierarch: { name: 'Hierarch', tier: 2, feat: 'Heals from two tiles away.', healRange: 2, w: 'staff', move: 'foot', mov: 6, hp: 22, str: 0, mag: 10, skl: 7, spd: 8, def: 3, res: 11, crit: 0, value: 18, cost: 1000 },
+  keeper: { name: 'Keeper', tier: 2, feat: 'Allies beside him take 2 less damage.', ward: 2, w: 'lance', move: 'horse', mov: 7, hp: 30, str: 9, mag: 0, skl: 7, spd: 8, lck: 5, def: 10, res: 5, con: 12, crit: 0, value: 15, cost: 1000 },
+  hierarch: { name: 'Hierarch', tier: 2, feat: 'Heals from two tiles away.', healRange: 2, w: 'staff', move: 'foot', mov: 6, hp: 22, str: 0, mag: 10, skl: 7, spd: 8, lck: 6, def: 3, res: 11, con: 6, crit: 0, value: 18, cost: 1000, caps: { mag: 28, res: 30 } },
+  wayfarer: { name: 'Wayfarer', tier: 2, feat: 'Rides: heals where the fighting is.', w: 'staff', move: 'horse', mov: 7, hp: 23, str: 0, mag: 9, skl: 6, spd: 9, lck: 7, def: 4, res: 10, con: 7, crit: 0, value: 18, cost: 1000, caps: { mag: 25, res: 27, spd: 25 } },
 };
-/** Each base class's promotion. */
-export const PROMOTE = { duelist: 'blademaster', warden: 'bastion', reaver: 'ravager', archer: 'marksman', arcanist: 'magister', rider: 'paladin', mender: 'hierarch' };
+/** Each base class's two promotions (docs/DESIGN_BIBLE.md, 3): the first is the default (an enemy of rank, the Lab). */
+export const PROMOTIONS = {
+  duelist: ['blademaster', 'marcher'], warden: ['bastion', 'vanguard'], reaver: ['ravager', 'housecarl'], archer: ['marksman', 'outrider'],
+  arcanist: ['magister', 'spellrider'], rider: ['paladin', 'banneret'], mender: ['hierarch', 'wayfarer'],
+};
+/** Each base class's default promotion. */
+export const PROMOTE = Object.fromEntries(Object.entries(PROMOTIONS).map(([b, [p]]) => [b, p]));
 /** The classes an army can field or recruit: the base ones. */
 export const CLASS_IDS = Object.keys(CLASSES).filter((c) => !CLASSES[c].tier && !CLASSES[c].npc);
 /** The promoted classes, in the same order as their base classes. */
-export const PROMOTED_IDS = CLASS_IDS.map((c) => PROMOTE[c]);
+export const PROMOTED_IDS = CLASS_IDS.map((c) => PROMOTE[c]); // the default of each pair
 /** Which classes a random army or a lab run draws from: 'base' (the default), 'promoted', or 'mixed' (all fourteen). */
 export const TIERS = { base: CLASS_IDS, promoted: PROMOTED_IDS, mixed: [...CLASS_IDS, ...PROMOTED_IDS] };
 /** The base class a class grew from (itself for a base class). */
 /** Promotions some people can take instead of their class's own (keeper: Garran's, progress.js BRANCH). */
 export const BRANCH = { keeper: 'rider' };
-export const baseClass = (cls) => Object.keys(PROMOTE).find((b) => PROMOTE[b] === cls) || BRANCH[cls] || cls;
-/** Growth rates: the percent chance each stat rises by 1 on a level-up. */
+export const baseClass = (cls) => Object.keys(PROMOTIONS).find((b) => PROMOTIONS[b].includes(cls)) || BRANCH[cls] || cls;
+/** Every class a base class can rank into (and Garran's branch, for his). */
+export const promotionsOf = (cls) => PROMOTIONS[cls] || [];
+/** Growth rates: the percent chance each stat rises by 1 on a level-up. A class's are the floor of everyone in it;
+ *  a person's own (PERSONAL) move them up or down. A promoted unit keeps its base class's. */
 export const GROWTH = {
-  duelist: { hp: 60, str: 40, mag: 5, skl: 55, spd: 60, def: 20, res: 25 },
-  warden: { hp: 80, str: 45, mag: 0, skl: 35, spd: 20, def: 55, res: 15 },
-  reaver: { hp: 85, str: 55, mag: 0, skl: 30, spd: 30, def: 30, res: 10 },
-  archer: { hp: 55, str: 45, mag: 5, skl: 55, spd: 40, def: 20, res: 20 },
-  arcanist: { hp: 45, str: 5, mag: 55, skl: 40, spd: 40, def: 15, res: 45 },
-  rider: { hp: 65, str: 45, mag: 5, skl: 40, spd: 40, def: 30, res: 20 },
-  mender: { hp: 50, str: 0, mag: 55, skl: 30, spd: 40, def: 15, res: 50 },
+  duelist: { hp: 60, str: 40, mag: 5, skl: 55, spd: 60, lck: 40, def: 20, res: 25 },
+  warden: { hp: 80, str: 45, mag: 0, skl: 35, spd: 20, lck: 25, def: 55, res: 15 },
+  reaver: { hp: 85, str: 55, mag: 0, skl: 30, spd: 30, lck: 30, def: 30, res: 10 },
+  archer: { hp: 55, str: 45, mag: 5, skl: 55, spd: 40, lck: 35, def: 20, res: 20 },
+  arcanist: { hp: 45, str: 5, mag: 55, skl: 40, spd: 40, lck: 25, def: 15, res: 45 },
+  rider: { hp: 65, str: 45, mag: 5, skl: 40, spd: 40, lck: 35, def: 30, res: 20 },
+  mender: { hp: 50, str: 0, mag: 55, skl: 30, spd: 40, lck: 45, def: 15, res: 50 },
 };
-GROWTH.folk = { hp: 0, str: 0, mag: 0, skl: 0, spd: 0, def: 0, res: 0 };
-for (const [b, p] of Object.entries(PROMOTE)) GROWTH[p] = GROWTH[b]; // a promoted unit keeps its growth rates
+GROWTH.folk = { hp: 0, str: 0, mag: 0, skl: 0, spd: 0, lck: 0, def: 0, res: 0 };
+for (const [b, ps] of Object.entries(PROMOTIONS)) for (const p of ps) GROWTH[p] = GROWTH[b]; // a promoted unit keeps its growth rates
 for (const [p, b] of Object.entries(BRANCH)) GROWTH[p] = GROWTH[b];
-export const STATS = ['hp', 'str', 'mag', 'skl', 'spd', 'def', 'res'];
-/** 100 experience is a level; levels stop at 20; at level 10 a unit promotes. */
-export const LEVEL = { per: 100, cap: 20, promote: 10 };
+export const STATS = ['hp', 'str', 'mag', 'skl', 'spd', 'lck', 'def', 'res'];
+/** The most a stat can reach: a base class's, and a promoted class's unless the class says otherwise (caps). */
+export const CAPS = { base: { hp: 60, str: 20, mag: 20, skl: 20, spd: 20, lck: 30, def: 20, res: 20 }, promoted: { hp: 60, str: 25, mag: 25, skl: 25, spd: 25, lck: 30, def: 25, res: 25 } };
+export const capOf = (cls, k) => (CLASSES[cls].caps && CLASSES[cls].caps[k]) || (CLASSES[cls].tier ? CAPS.promoted : CAPS.base)[k];
+/** People, not classes (docs/DESIGN_BIBLE.md, 3: "individuality comes from statistics, availability, supports, weapon
+ *  ranks and growth rates"). growth: added to the class's rates; base: added to the class's numbers where the spec
+ *  does not already say (lck and con, which the chapters' specs never set). Keyed by name. */
+export const PERSONAL = {
+  Wren: { growth: { hp: 5, skl: 10, spd: 10, lck: 15, def: -5 }, base: { lck: 1 } }, // fast, accurate, evasive; modest strength and defence
+  'Sir Garran Vale': { growth: { hp: -20, str: -15, skl: -15, spd: -15, lck: -15, def: -15, res: -10 }, base: { lck: 3, con: 3 } }, // begins strong; grows little
+  'Maud Fenner': { growth: { str: 5, skl: 10, spd: -5, lck: -5 }, base: { lck: 1 } }, // reliable and unspectacular
+  'Brother Ansel': { growth: { hp: -10, mag: 5, def: -10, res: 15 }, base: { lck: 1 } },
+  'Tobin the Drover': { growth: { hp: 10, str: 15, skl: -15, spd: 10, lck: -10 }, base: { con: 1 } }, // may become the strongest, or fall behind
+  'Tamsin Hale': { growth: { hp: -10, mag: 10, skl: 10 } },
+  Corlis: { growth: { hp: 5, str: 5, skl: 10, def: 5, res: -10 }, base: { con: 1 } },
+  'Kit Sallow': { growth: { hp: -10, skl: 10, spd: 15, lck: 10, def: -10 } },
+  'Odile Pennywort': { growth: { mag: 5, lck: 15, res: 10 }, base: { lck: 2 } },
+  'Captain Edda Dunmore': { growth: { hp: 10, spd: -15, def: 15, res: -5 }, base: { con: 3 } },
+  Rook: { growth: { skl: 5, spd: 15, lck: 10, def: -5 }, base: { lck: 3 } },
+  'Bryony Marrow': { growth: { skl: 10, spd: 10, def: -10 } },
+  'Dame Ysolde Marr': { growth: { hp: 5, str: 10, skl: 10, spd: 10 }, base: { lck: 4 } },
+  'Master Merrin Lisle': { growth: { mag: 5, spd: -10, res: 10 } },
+  'Princess Seraphine': { growth: { mag: 5, lck: 20, res: 10 }, base: { lck: 8 } },
+};
+/** u's growth rates (u: a unit or spec with cls and name) */
+export function growthOf(u, cls = u.cls) {
+  const G = GROWTH[cls] || GROWTH[baseClass(cls)], P = (PERSONAL[u.name] || {}).growth || {};
+  return Object.fromEntries(STATS.map((k) => [k, clamp((G[k] || 0) + (P[k] || 0), 0, 100)]));
+}
+/** 100 experience is a level. Levels run 1 to 20 unranked, then from 1 to 20 again once promoted (docs/DESIGN_BIBLE.md:
+ *  "20 levels + 20 promoted"). promote: the level at which a unit promotes on its own where the battle allows it (the Lab).
+ *  tier: what a promoted level is worth against an unpromoted one, for experience (effLevel). */
+export const LEVEL = { per: 100, cap: 20, promote: 10, tier: 20 };
+/** A unit's level on one scale, for experience: a promoted unit at level 1 stands above an unpromoted one at 20. */
+export const effLevel = (u) => (u.level || 1) + (CLASSES[u.cls] && CLASSES[u.cls].tier ? LEVEL.tier : 0);
+// ---------------------------------------------------------------- weapon ranks
+/** Weapon ranks (docs/DESIGN_BIBLE.md, 4): the weapon experience each needs. A unit gains it by landing blows (and
+ *  healing) with a kind of weapon, and can wield a weapon only at its rank or above. */
+export const RANKS = { E: 0, D: 20, C: 50, B: 90, A: 140, S: 200 };
+export const RANK_ORDER = ['E', 'D', 'C', 'B', 'A', 'S'];
+/** weapon experience for a blow that lands, and for a heal */
+export const WEXP = { hit: 3, heal: 3 };
+export const rankOfPoints = (n) => RANK_ORDER.reduce((r, k) => (n >= RANKS[k] ? k : r), 'E');
+/** u's rank with a kind of weapon ('E'..'S'), or null if its class cannot use that kind at all */
+export const rankOf = (u, kind) => (WIELD[u.cls] && WIELD[u.cls].includes(kind) ? (u.wexp ? rankOfPoints(u.wexp[kind] || 0) : 'S') : null);
+/** Can u wield weapon id? Its class must take up that kind, and if u keeps weapon ranks (the company does; the enemy's
+ *  arms are chosen for it) its rank must reach the weapon's. */
+export function wields(u, id) {
+  const w = WEAPONS[id]; if (!w || !WIELD[u.cls] || !WIELD[u.cls].includes(w.kind)) return false;
+  return !u.wexp || !w.rank || (u.wexp[w.kind] || 0) >= RANKS[w.rank];
+}
+/** The weapon experience a story unit starts with when it first takes the field: by its level and rank, and never
+ *  below what the weapons it was issued need (a chapter never hands someone a weapon they cannot lift). */
+export function startWexp(cls, level = 1, items = []) {
+  const kinds = WIELD[cls] || [], out = {}, tier = CLASSES[cls] && CLASSES[cls].tier, main = CLASSES[cls] && WEAPONS[CLASSES[cls].w] ? WEAPONS[CLASSES[cls].w].kind : kinds[0];
+  for (const k of kinds) out[k] = Math.min(RANKS.B, (k === main ? 3 : 1) * Math.max(0, level - 1) + (tier ? RANKS.D : 0));
+  for (const it of items) { const w = WEAPONS[typeof it === 'object' ? it.id : it]; if (w && w.rank && out[w.kind] != null) out[w.kind] = Math.max(out[w.kind], RANKS[w.rank]); }
+  return out;
+}
 for (const c of CLASS_IDS) KITS.basic[c] = [];
 /** Economy: starting gold, income each phase (base plus per village held), and how far past its starting size an army may grow. */
 export const ECON = { start: 300, base: 75, village: 50, extra: 8 };
@@ -698,16 +799,28 @@ function rollHit(B, hit) {
  *  a little stronger than an unpromoted one of its level, and moves and reaches further, but it is not a cliff. A
  *  scenario can set its own foeCurve and foeRank. */
 export const FOE = { from: 5, curve: 0.4, rank: 17, cost: 4 };
+/** What the enemy carries as the war goes on (docs/DESIGN_BIBLE.md, 9: iron early; steel and effective weapons in the
+ *  middle; silver, quick and keen late). A foe's plain weapon is raised by its level: from `steel` some of them carry
+ *  steel, from `most` most of them do, and once they hold rank some carry silver or a keen edge. Bosses are a step ahead.
+ *  Which foe gets what is fixed by its place in the army, so a battle is the same every time it is fought. */
+export const FOE_ARMS = { steel: 8, most: 13 };
+const ARMS = { sword: ['steelsword', 'silver', 'killing'], lance: ['steellance', 'silverlance', 'keenlance'], axe: ['steelaxe', 'silveraxe', 'keenaxe'], bow: ['steelbow', 'silverbow', 'keenbow'], tome: ['tome', 'wildfire', 'wildfire'] };
+function foeArmsTier(level, n, boss, ranked) {
+  if (ranked) return boss || n % 4 === 0 ? 1 : n % 4 === 1 ? 2 : 0;
+  if (level >= FOE_ARMS.most) return boss ? 1 : n % 3 !== 2 ? 0 : -1;
+  if (level >= FOE_ARMS.steel) return boss || n % 3 === 0 ? 0 : -1;
+  return -1;
+}
 /** A unit of class `cls`. `items` replaces the standard weapon; `extra` adds to it (the kit). */
 function makeUnit(id, side, cls, x, y, extra = [], items = null) {
   const c = CLASSES[cls];
   const ids = items || [c.w, ...extra];
   return {
-    id, side, cls, x, y, hp: c.hp, maxhp: c.hp, str: c.str, mag: c.mag, skl: c.skl, spd: c.spd, def: c.def, res: c.res, mov: c.mov,
+    id, side, cls, x, y, hp: c.hp, maxhp: c.hp, str: c.str, mag: c.mag, skl: c.skl, spd: c.spd, lck: c.lck || 0, def: c.def, res: c.res, con: c.con || 0, mov: c.mov,
     moved: false, dead: false, st: { dealt: 0, taken: 0, kills: 0, healed: 0 }, level: 1, xp: 0, gains: {},
     // an item is an id (full uses) or { id, uses } (carried over from an earlier battle)
     items: ids.map((k) => (typeof k === 'object' ? { id: k.id, uses: k.uses ?? fullUses(k.id) } : { id: k, uses: fullUses(k) })), // a weapon saved before weapons wore comes back whole
-    eq: Math.max(0, ids.findIndex((k) => isWeapon(typeof k === 'object' ? k.id : k) && WIELD[cls]?.includes(WEAPONS[typeof k === 'object' ? k.id : k].kind))),
+    eq: Math.max(0, ids.findIndex((k) => isWeapon(typeof k === 'object' ? k.id : k) && WIELD[cls]?.includes(WEAPONS[typeof k === 'object' ? k.id : k].kind))), // fromSpec re-checks against ranks
   };
 }
 /** An army entry is a class id, or a spec: { cls, name, items, extra, boost: {hp, str, ...}, look, boss, quote }. */
@@ -715,6 +828,8 @@ function fromSpec(B, id, side, spec, x, y) {
   const o = typeof spec === 'string' ? { cls: spec } : spec;
   const u = makeUnit(id, side, o.cls, x, y, o.extra || KITS[B.R.kits]?.[o.cls] || KITS[B.R.kits]?.[baseClass(o.cls)] || [], o.items || null); // a promoted class takes its base class's kit
   for (const [k, v] of Object.entries(o.boost || {})) { u[k] += v; if (k === 'hp') u.maxhp += v; }
+  const own = o.name && PERSONAL[o.name] && PERSONAL[o.name].base; // a person's own luck and build (no chapter's spec sets either)
+  if (own) for (const [k, v] of Object.entries(own)) u[k] += v;
   for (const k of ['name', 'look', 'boss', 'quote', 'tag', 'stay', 'talk', 'guest', 'bound', 'pays', 'woodwise', 'price', 'holds', 'lamp', 'rooted', 'stone', 'wakeLook', 'bears', 'unarmed', 'bonds']) if (o[k] != null) u[k] = o[k];
   if (u.bound) u.moved = true; // in chains: can't act until an ally reaches them
   if (o.level != null) u.level = o.level;
@@ -727,11 +842,19 @@ function fromSpec(B, id, side, spec, x, y) {
     const n = Math.round((GROWTH[u.cls][k] * grown) / 100);
     u[k] += n; if (k === 'hp') u.maxhp += n;
   }
+  if (side === 'red' && B.levels && !u.stone && B.foeArms !== false) { // the enemy's arms follow its level
+    const k = foeArmsTier(u.level || 1, id, !!o.boss, ranked);
+    if (k >= 0) for (const it of u.items) { const up = WEAPONS[it.id] && it.id === CLASSES[baseClass(u.cls)].w && ARMS[WEAPONS[it.id].kind]; if (up) { it.id = up[k]; it.uses = fullUses(it.id); } }
+  }
   if (o.xp != null) u.xp = o.xp;
   if (o.wound) u.hp = Math.max(1, u.maxhp - o.wound); // an expedition: they come in carrying the last fight's wounds (game.js descent)
   if (o.gains) u.gains = { ...o.gains }; // a record of past level-ups; the stats themselves come in through boost
-  if (B.levels && u.level >= B.promoteAt && PROMOTE[u.cls]) promote(u); // a veteran of level 10 or more has already promoted
-  else if (ranked) promote(u); // the late game's foes hold rank (bible, 9)
+  if (B.levels && u.level >= B.promoteAt && PROMOTE[u.cls]) promote(u, PROMOTE[u.cls], { keep: true }); // a veteran of level 10 or more has already promoted (the Lab; the story promotes by hand)
+  else if (ranked) { const lv = Math.max(1, u.level - B.foeRank + 1); promote(u); u.level = lv; } // the late game's foes hold rank (bible, 9), on the promoted track: rank 17 is a promoted level 1
+  if (o.wexp) u.wexp = { ...o.wexp }; // the company keeps weapon ranks; the enemy's arms are chosen for it
+  else if (B.levels && side === 'blue' && o.name && !o.guest && u.tag !== 'folk') u.wexp = startWexp(u.cls, u.level, u.items);
+  if (u.wexp) { for (const k of WIELD[u.cls] || []) u.wexp[k] = u.wexp[k] || 0; const k = weaponSlots(u); if (k.length && !k.includes(u.eq)) u.eq = k[0]; }
+  if (side === 'blue' && B.levels) for (const k of STATS) { const c = capOf(u.cls, k); if (u[k] > c) { if (k === 'hp') u.maxhp -= u[k] - c; u[k] = c; } }
   return u;
 }
 /** Can u talk to t from where u stands? t must be waiting for u by name, and next to it (or within talk.reach: someone
@@ -758,7 +881,7 @@ export function mayStrike(B, u, x, y, t) {
 /** The foes u could talk to from tile (x, y). */
 export const talkTargets = (B, u, x, y) => B.units.filter((t) => !t.dead && willListen(t) && t.side !== u.side && t.talk.by === u.name && inCall(t, manhattan(x, y, t.x, t.y)));
 /** The unit's usable weapons, as item slots. */
-export const weaponSlots = (u) => u.items.map((it, k) => k).filter((k) => isWeapon(u.items[k].id) && WIELD[u.cls].includes(WEAPONS[u.items[k].id].kind));
+export const weaponSlots = (u) => u.items.map((it, k) => k).filter((k) => wields(u, u.items[k].id));
 /** may u blow the marching horn: carried, not yet blown this battle, and somebody out there to answer it */
 export const canHorn = (B, u) => !!(B.horn && !B.hornBlown && u.side === 'blue' && u.items.some((it) => ITEMS[it.id] && ITEMS[it.id].horn));
 export const itemSlots = (u) => u.items.map((it, k) => k).filter((k) => ITEMS[u.items[k].id] && !ITEMS[u.items[k].id].relic && !ITEMS[u.items[k].id].tool && u.items[k].uses > 0);
@@ -777,7 +900,7 @@ export function newBattle({ map = 'ford', blue, red, rules = {}, seed = 1, first
   const M = buildMap(map);
   const R = { ...RULES, ...rules };
   if (R.economy === 'map') R.economy = !!MAPS[map].economy;
-  const B = { R, M, units: [], side: first, first, turn: 1, rng: makeRng(seed), dice: null, over: null, reason: null, cover: 0, ends: 0, cache: new Map(), threat: null, kf: {}, seizers: scenario.seizers || ['blue', 'red'], seizeBy: scenario.seizeBy || null, anySeize: scenario.anySeize || [], reinforce: scenario.reinforce || [], raze: scenario.raze === true ? 1 : scenario.raze || 0, razeLook: [].concat(scenario.razeLook || []), horn: scenario.horn && scenario.horn.units && scenario.horn.units.length ? scenario.horn : null, hornBlown: false, protect: scenario.protect || [], shifts: scenario.shifts || [], star: scenario.star || null, depth: scenario.depth || 0, fog: !!scenario.fog, clear: scenario.clear || [], memo: { blue: {}, red: {} }, levels: !!scenario.levels, foeLevel: scenario.foeLevel || 0, foeGrowth: scenario.foeGrowth || 0, foeCurve: scenario.foeCurve ?? FOE.curve, foeRank: scenario.foeRank ?? FOE.rank, lvRng: makeRng((seed ^ 0x5bd1e995) >>> 0), timeWin: scenario.timeWin || null, escort: scenario.escort || null, ways: scenario.ways ? scenario.ways.map((wy) => ({ ...wy, open: false })) : null, village: scenario.village || null, gone: [], hireGrowth: scenario.hireGrowth || 0, hireLevel: scenario.hireLevel || 0, hireLook: scenario.hireLook || null, winch: scenario.winch ? { ...scenario.winch, n: 0 } : null, waves: !!scenario.waves, leave: !!scenario.leave, bribed: 0, promoteAt: scenario.promoteAt ?? LEVEL.promote, visits: {}, gold: { blue: ECON.start, red: ECON.start }, own: {}, cap: {}, recruits: { blue: 0, red: 0 } };
+  const B = { R, M, units: [], side: first, first, turn: 1, rng: makeRng(seed), dice: null, over: null, reason: null, cover: 0, ends: 0, cache: new Map(), threat: null, kf: {}, seizers: scenario.seizers || ['blue', 'red'], seizeBy: scenario.seizeBy || null, anySeize: scenario.anySeize || [], reinforce: scenario.reinforce || [], raze: scenario.raze === true ? 1 : scenario.raze || 0, razeLook: [].concat(scenario.razeLook || []), horn: scenario.horn && scenario.horn.units && scenario.horn.units.length ? scenario.horn : null, hornBlown: false, protect: scenario.protect || [], shifts: scenario.shifts || [], star: scenario.star || null, depth: scenario.depth || 0, fog: !!scenario.fog, clear: scenario.clear || [], memo: { blue: {}, red: {} }, levels: !!scenario.levels, foeArms: scenario.foeArms, foeLevel: scenario.foeLevel || 0, foeGrowth: scenario.foeGrowth || 0, foeCurve: scenario.foeCurve ?? FOE.curve, foeRank: scenario.foeRank ?? FOE.rank, lvRng: makeRng((seed ^ 0x5bd1e995) >>> 0), timeWin: scenario.timeWin || null, escort: scenario.escort || null, ways: scenario.ways ? scenario.ways.map((wy) => ({ ...wy, open: false })) : null, village: scenario.village || null, gone: [], hireGrowth: scenario.hireGrowth || 0, hireLevel: scenario.hireLevel || 0, hireLook: scenario.hireLook || null, winch: scenario.winch ? { ...scenario.winch, n: 0 } : null, waves: !!scenario.waves, leave: !!scenario.leave, bribed: 0, promoteAt: scenario.promoteAt ?? LEVEL.promote, visits: {}, gold: { blue: ECON.start, red: ECON.start }, own: {}, cap: {}, recruits: { blue: 0, red: 0 } };
   Object.assign(B.gold, scenario.gold || {});
   // ground already held when the battle opens (scenario.own: [[x, y, side]]): Bain's counting houses, a watch post paid for
   for (const [x, y, side] of scenario.own || []) B.own[y * B.M.w + x] = side;
@@ -886,12 +1009,18 @@ export function view(B, side) {
 export const unitAt = (B, x, y) => B.units.find((v) => !v.dead && v.x === x && v.y === y);
 export function weaponOf(u) {
   if (u.unarmed) { // its last weapon broke: bare hands, until it is handed something it can wield
-    const k = u.items.findIndex((it) => isWeapon(it.id) && WIELD[u.cls].includes(WEAPONS[it.id].kind));
+    const k = u.items.findIndex((it) => wields(u, it.id));
     if (k < 0) return WEAPONS.bare;
     u.unarmed = false; u.eq = k;
   }
-  return (u.items && WEAPONS[u.items[u.eq]?.id]) || WEAPONS[CLASSES[u.cls].w];
+  const held = u.items && u.items[u.eq] && WEAPONS[u.items[u.eq].id];
+  if (held && (!u.wexp || wields(u, u.items[u.eq].id))) return held;
+  if (u.wexp) { const k = u.items.findIndex((it) => wields(u, it.id)); if (k >= 0) { u.eq = k; return WEAPONS[u.items[k].id]; } return WEAPONS.bare; } // nothing it is ranked for
+  return held || WEAPONS[CLASSES[u.cls].w];
 }
+/** Attack speed: speed, less whatever of the weapon's weight the bearer's build cannot carry. It decides who strikes
+ *  twice, and how well a unit dodges (docs/DESIGN_BIBLE.md: luck, constitution and weapon weight). */
+export const speedOf = (u, w = weaponOf(u)) => u.spd - Math.max(0, (w.wt || 0) - (u.con || 0));
 /** One blow struck with what u holds: it loses a use if it landed (a tome, cast, loses one either way). At none it
  *  breaks: u takes up the next weapon it carries and can wield, or is left unarmed. Returns the break event, or null. */
 export function wear(B, u, hit) {
@@ -1059,6 +1188,8 @@ export function triangle(B, a, d) {
 /** Does a's weapon break d's kind (armour, horse)? */
 export const effective = (a, d) => { const e = weaponOf(a).eff; return !!e && (e === 'boss' ? !!(d.boss || d.lead) : e === CLASSES[d.cls].move); };
 /** A Keeper's ward: what an ally beside one is spared (CLASSES.keeper). */
+/** A Banneret's colours: what an ally beside one gains to hit and to avoid (CLASSES.banneret). */
+export const bannerOf = (B, u) => (B && B.units ? Math.max(0, ...B.units.filter((v) => !v.dead && v !== u && v.side === u.side && CLASSES[v.cls].banner && manhattan(v.x, v.y, u.x, u.y) === 1).map((v) => CLASSES[v.cls].banner)) : 0);
 export const wardOf = (B, d) => (B && B.units ? Math.max(0, ...B.units.filter((v) => !v.dead && v !== d && v.side === d.side && CLASSES[v.cls].ward && manhattan(v.x, v.y, d.x, d.y) === 1).map((v) => CLASSES[v.cls].ward)) : 0);
 /** One strike by `a` on `d`, who stands on terrain `dCh`: damage, shown hit %, crit %. */
 /** Supports (supports.js): what knowing each other is worth. A unit's bond is the sum of its heard ranks (C 1, B 2,
@@ -1082,27 +1213,29 @@ export function strikeStats(B, a, d, dCh, dist = manhattan(a.x, a.y, d.x, d.y)) 
   return {
     mercy: !!w.mercy,
     dmg: Math.max(R.minDmg, warded ? Math.floor(sum / 2) : sum),
-    hit: clamp(w.hit + a.skl * 2 + tri * R.triHit + crownBonus(B, a) + mk * ARTS.tamsin.hit + paid * PAID.hit + BOND.hit * ba - BOND.avo * bd - (B.wet && w.kind === 'bow' ? WET_BOW : 0) - (d.spd * 2 + T.avo), 0, 100),
-    crit: clamp(w.crit + (CLASSES[a.cls].crit || 0) + (a.skl >> 1) - (d.skl >> 1), 0, 100),
+    hit: clamp(w.hit + a.skl * 2 + ((a.lck || 0) >> 1) + tri * R.triHit + crownBonus(B, a) + bannerOf(B, a) + mk * ARTS.tamsin.hit + paid * PAID.hit + BOND.hit * ba - BOND.avo * bd - (B.wet && w.kind === 'bow' ? WET_BOW : 0) - (speedOf(d) * 2 + (d.lck || 0) + T.avo + bannerOf(B, d)), 0, 100),
+    crit: clamp(w.crit + (CLASSES[a.cls].crit || 0) + (a.skl >> 1) - (d.lck || 0), 0, 100),
+    quick: !!w.quick,
   };
 }
 /** Both sides of an exchange: A is the attacker's strike, D the counter (null if none). */
 export function forecastAt(B, a, aCh, d, dCh, dist) {
   const R = B.R, A = strikeStats(B, a, d, dCh, dist);
-  A.n = a.spd - d.spd >= R.doubleAt ? 2 : 1;
+  A.n = speedOf(a) - speedOf(d) >= R.doubleAt ? 2 : 1;
   let D = null;
   if (R.counter && canHit(B, d, dist)) {
     D = strikeStats(B, d, a, aCh, dist);
-    D.n = d.spd - a.spd >= R.doubleAt ? 2 : 1;
+    D.n = speedOf(d) - speedOf(a) >= R.doubleAt ? 2 : 1;
   }
   return { A, D };
 }
 export const forecast = (B, a, x, y, d) => forecastAt(B, a, tileAt(B, x, y), d, tileAt(B, d.x, d.y), manhattan(x, y, d.x, d.y));
 function sequence(f) {
-  const s = ['A'];
-  if (f.D) s.push('D');
-  if (f.A.n > 1) s.push('A');
-  if (f.D && f.D.n > 1) s.push('D');
+  const s = [], blow = (k, q) => { s.push(k); if (q) s.push(k); }; // a quick weapon strikes twice for every blow
+  blow('A', f.A.quick);
+  if (f.D) blow('D', f.D.quick);
+  if (f.A.n > 1) blow('A', f.A.quick);
+  if (f.D && f.D.n > 1) blow('D', f.D.quick);
   return s;
 }
 /** Exact odds of an exchange: kill chance, death chance, expected damage dealt and taken. */
@@ -1170,35 +1303,45 @@ export function exchange(B, a, d, f) {
     const dealt = (x) => ev.reduce((n, e) => n + (e.type === 'strike' && e.src === x.id ? e.dmg : 0), 0);
     const struck = (x) => ev.some((e) => e.type === 'strike' && e.src === x.id);
     for (const [x, y] of [[a, d], [d, a]]) if (struck(x)) ev.push(...gainXp(B, x, xpFor(x, y, dealt(x), y.dead, !!y.boss || (B.R.commander && !!y.lead))));
+    for (const x of [a, d]) { const e = ev.find((v) => v.type === 'strike' && v.src === x.id && v.hit); if (e) ev.push(...gainWexp(B, x, e.kind, WEXP.hit)); } // a rank is earned by landing blows
   }
   return ev;
 }
-export const healAmount = (B, m, t) => Math.min(t.maxhp - t.hp, m.mag + B.R.healPower);
+export const healAmount = (B, m, t) => Math.min(t.maxhp - t.hp, m.mag + (weaponOf(m).pow || B.R.healPower)); // a stronger staff heals more
 
 // ---------------------------------------------------------------- levels and experience
-/** Experience for one exchange against foe: more for a stronger foe, much more for felling it, most for a boss or commander. */
+/** Experience for one exchange against foe: more for a stronger foe, much more for felling it, most for a boss or
+ *  commander. Levels are compared on one scale (effLevel), so a promoted unit learns less from an unpromoted foe. */
 export function xpFor(u, foe, dealt, killed, big = !!foe.boss) {
-  const diff = (foe.level || 1) - (u.level || 1);
+  const diff = effLevel(foe) - effLevel(u);
   if (killed) return Math.max(5, 25 + 2 * diff) + Math.max(1, 10 + diff) + (big ? 30 : 0);
   return dealt > 0 ? Math.min(30, Math.max(1, 10 + diff)) : 1;
 }
-/** Promote u to its class's promotion: stats rise to at least the promoted class's (each by the difference between the classes), and so does movement. */
-export function promote(u) {
-  const from = u.cls, to = PROMOTE[from];
-  if (!to) return null;
+/** Promote u to `to` (by default its class's first promotion): its stats rise by the difference between the classes,
+ *  and so do movement and build; it takes up the new class's weapons at rank E (keeping the ranks it had); and, on the
+ *  company's two-track levels, it starts again at level 1 (keep: false leaves the level alone). */
+export function promote(u, to = PROMOTE[u.cls], { keep = false } = {}) {
+  const from = u.cls;
+  if (!to || !(PROMOTIONS[from] || []).concat(Object.keys(BRANCH).filter((b) => BRANCH[b] === from)).includes(to)) return null;
   const A = CLASSES[from], P = CLASSES[to], gains = {};
   for (const k of STATS) {
-    const d = P[k] - A[k];
+    const d = (P[k] || 0) - (A[k] || 0);
     if (!d) continue;
     u[k] += d; gains[k] = d;
     if (k === 'hp') u.maxhp += d;
   }
   u.mov += P.mov - A.mov;
+  u.con = (u.con || 0) + (P.con || 0) - (A.con || 0);
   u.cls = to;
+  if (u.wexp) for (const k of WIELD[to]) u.wexp[k] = u.wexp[k] || 0;
+  const lv = u.level;
+  if (!keep) { u.level = 1; u.xp = 0; }
   if (!weaponSlots(u).includes(u.eq)) u.eq = Math.max(0, weaponSlots(u)[0] ?? 0);
-  return { type: 'promote', uid: u.id, from, to, gains, mov: P.mov - A.mov };
+  return { type: 'promote', uid: u.id, from, to, gains, mov: P.mov - A.mov, at: lv };
 }
-/** Give u experience; every 100 is a level-up that rolls its class's growth rates. Story battles only, blue only, never guests. */
+/** Give u experience; every 100 is a level-up that rolls its growth rates (growthOf), and a stat at its class's cap
+ *  rises no further. Levels stop at 20 on each track: an unpromoted unit at 20 learns nothing more until it is ranked.
+ *  Story battles only, blue only, never guests. */
 export function gainXp(B, u, n) {
   if (!B.levels || u.side !== 'blue' || u.guest || u.dead || n <= 0 || u.level >= LEVEL.cap) return [];
   const ev = [{ type: 'xp', uid: u.id, amt: n }];
@@ -1206,9 +1349,7 @@ export function gainXp(B, u, n) {
   while (u.xp >= LEVEL.per && u.level < LEVEL.cap) {
     u.xp -= LEVEL.per;
     u.level++;
-    const G = GROWTH[u.cls], up = {};
-    for (const k of STATS) if (B.lvRng() * 100 < G[k]) up[k] = 1;
-    if (!Object.keys(up).length) up[STATS.reduce((a, k) => (G[k] > G[a] ? k : a))] = 1; // never an empty level
+    const up = rollLevel(u, B.lvRng);
     for (const [k, v] of Object.entries(up)) { u[k] += v; if (k === 'hp') u.maxhp += v; u.gains[k] = (u.gains[k] || 0) + v; }
     ev.push({ type: 'level', uid: u.id, level: u.level, gains: up });
     if (u.level >= B.promoteAt && PROMOTE[u.cls]) ev.push(promote(u));
@@ -1217,6 +1358,22 @@ export function gainXp(B, u, n) {
   ev.at(-1).xp = u.xp;
   ev[0].xp = u.xp;
   return ev;
+}
+/** One level's gains for u (stats as they stand now), rolled with rng: each stat rises by 1 at its growth rate unless
+ *  it is at its cap; a level never gives nothing while anything can still rise. */
+export function rollLevel(u, rng, cls = u.cls, now = u) {
+  const G = growthOf(u, cls), room = STATS.filter((k) => (now[k] || 0) < capOf(cls, k)), up = {};
+  for (const k of STATS) if (rng() * 100 < G[k] && room.includes(k)) up[k] = 1;
+  if (!Object.keys(up).length && room.length) up[room.reduce((a, k) => (G[k] > G[a] ? k : a))] = 1;
+  return up;
+}
+/** Weapon experience for u with the kind of weapon it used; returns a rank event when it reaches a new rank. */
+export function gainWexp(B, u, kind, n) {
+  if (!B.levels || !u.wexp || u.side !== 'blue' || u.guest || u.wexp[kind] == null) return [];
+  const was = rankOfPoints(u.wexp[kind]);
+  u.wexp[kind] = Math.min(RANKS.S, u.wexp[kind] + n);
+  const now = rankOfPoints(u.wexp[kind]);
+  return now !== was ? [{ type: 'rank', uid: u.id, kind, rank: now }] : [];
 }
 /** A story unit as it walks into its next chapter: the chapter's spec, raised by its own past level-ups.
  *  A spec's actGrowth is the growth the story assumes between acts. It is a floor on the total: a unit that has earned
@@ -1229,7 +1386,8 @@ export function veteran(spec, rec) {
     const v = (base[k] || 0) - (act[k] || 0) + (rec.gains[k] || 0) + (tAct ? Math.round(((act[k] || 0) * short) / tAct) : 0);
     if (v) boost[k] = v;
   }
-  return { ...spec, boost, level: Math.max(spec.level || 1, rec.level || 1), xp: rec.xp || 0, gains: { ...rec.gains } };
+  const ranked = !!(rec.cls && CLASSES[rec.cls] && CLASSES[rec.cls].tier); // on the promoted track, their own level stands
+  return { ...spec, boost, level: ranked ? rec.level || 1 : Math.max(spec.level || 1, rec.level || 1), xp: rec.xp || 0, gains: { ...rec.gains }, ...(rec.wexp ? { wexp: { ...rec.wexp } } : {}) };
 }
 
 // ---------------------------------------------------------------- turn flow
@@ -1324,6 +1482,12 @@ export function apply(B, act) {
       ev.push({ type: 'heal', src: null, dst: v.id, amt: k, hp: v.hp, by: 'sanctuary' });
     }
     ev.push(...gainXp(B, u, 20 + Math.min(15, n + more))); // a mender learns from every wound it closes
+    ev.push(...gainWexp(B, u, 'staff', WEXP.heal));
+    const it = u.items[u.eq]; // a staff that has uses spends one on each heal
+    if (B.R.wear && it && WEAPONS[it.id] && WEAPONS[it.id].heal && it.uses != null && --it.uses <= 0) {
+      u.items.splice(u.eq, 1); const next = weaponSlots(u); u.eq = next.length ? next[0] : 0;
+      ev.push({ type: 'break', uid: u.id, item: it.id, next: next.length ? u.items[u.eq].id : null });
+    }
   }
   else if (act.kind === 'horn' && canHorn(B, u)) { // the marching horn: whoever the company was kind to, at the field's edge
     B.hornBlown = true;
@@ -1463,8 +1627,10 @@ export function errandOf(B, u) {
   if (B.escort && u.tag === 'folk') return near(B.escort.exit || []);
   if (B.winch && B.winch.n < B.winch.turns) { // the winch wants someone on it: whoever holds lines, else the nearest who isn't leading
     const [x, y] = B.winch.at, mine = B.units.filter((o) => !o.dead && o.side === 'blue' && o.tag !== 'folk' && !weaponOf(o).heal);
-    const sent = mine.find((o) => o.holds) || mine.filter((o) => !o.lead).reduce((a, o) => (!a || manhattan(o.x, o.y, x, y) < manhattan(a.x, a.y, x, y) ? o : a), null);
-    if (sent === u) return { x, y };
+    const kept = B.winch.by != null && mine.find((o) => o.id === B.winch.by); // once sent, sent: the nearest changes every step, and nobody went
+    const sent = mine.find((o) => o.holds) || kept || mine.filter((o) => !o.lead).reduce((a, o) => (!a || manhattan(o.x, o.y, x, y) < manhattan(a.x, a.y, x, y) ? o : a), null);
+    if (sent && !sent.holds) B.winch.by = sent.id;
+    if (sent && sent.id === u.id) return { x, y };
   }
   if (B.ways) { const wy = B.ways.find((o) => !o.open && o.by === u.name); if (wy) return near(wy.tiles); } // the ways open in order
   let mine = null; // of the errands this one is sent on, the nearest first (three lamps: not north, then across the map, then back)
@@ -1865,6 +2031,9 @@ function planUnit(B, u, P, foes, maps) {
   const hf = watch && watch.garrison === u.id && watch.danger <= 2 && !u.roused ? homeField(B, u) : null;
   // in fog: unseen ground near a tile might hide anything; a sturdy unit minds it less than a frail one
   const dark = B.sight && P.dark ? darkField(B) : null, fear = dark ? P.dark * 20 * Math.min(1, 12 / Math.max(1, u.def + u.res / 2 + u.hp / 4)) : 0;
+  // a prisoner in chains is left alone by the enemy; one the battle says must live is not freed into a crossfire, but
+  // once the company can cover her (a player waits for that: the Square, with a company strong enough to free her on turn 1)
+  const chains = B.units.filter((v) => v.bound && !v.dead && v.side === u.side).map((v) => ({ v, ok: !(B.protect || []).includes(v.name) || threatAt(B, v, v.y * w + v.x, maps) < v.hp * 0.6 }));
   const pos = (i) => {
     const T = TERRAIN[B.M.t[i]];
     let s = -push * 0.6 * goal[i] * (lead ? 0.5 : 1) - care * P.risk * 0.5 * threatAt(B, u, i, maps) + P.terrain * 0.6 * (T.def + T.avo / 10);
@@ -1877,7 +2046,7 @@ function planUnit(B, u, P, foes, maps) {
     }
     if (B.visits && B.visits[i] && !B.visits[i].hidden && u.side === 'blue' && mayVisit(B.visits[i], u)) s += (B.visits[i].kindle ? 30 : 12) * (lead ? 0.5 : 1) * (P.visit ?? 1); // someone is waiting to talk (or a wick to light)
     else if (B.visits && B.visits[i] && B.visits[i].kindle && u.side === 'blue') s -= 30; // don't stand on a wick only someone else can light
-    if (B.units.some((v) => v.bound && !v.dead && v.side === u.side && manhattan(v.x, v.y, i % w, (i / w) | 0) === 1)) s += 40; // strike off the chains
+    for (const c of chains) if (manhattan(c.v.x, c.v.y, i % w, (i / w) | 0) === 1) s += c.ok ? 40 : -25; // strike off the chains (when she can live through it)
     if (u.side === 'blue' && !B.leave && B.units.some((v) => v.stone && !v.dead && manhattan(v.x, v.y, i % w, (i / w) | 0) === 1)) s -= P.restraint ?? 8; // don't stop beside a king in stone
     if (B.star && !regaliaOf(u) && u.tag !== 'throne' && inStar(B, i % w, (i / w) | 0)) s -= 2; // the light burns
     if (B.raze && B.turn >= B.raze && B.visits && ((B.visits[i] && !B.visits[i].barred) || (B.homes && B.homes[i])) && u.side === 'red' && B.M.t[i] === 'v' && !holding && razes(B, u)) s += B.razeLook.length ? 30 : 8; // the hunters' orders: burn it all (raiders named for it want little else)
@@ -1908,6 +2077,7 @@ function planUnit(B, u, P, foes, maps) {
       if (!mayStrike(B, u, x, y, e)) continue; // Ysolde holds the line: beside her, she is the only one to strike
       if (e.talk && !e.talk.wounded && B.units.some((v) => !v.dead && v.side === u.side && v.name === e.talk.by)) continue; // someone is coming to talk to it
       if (e.bound) continue; // a prisoner in chains is worth more alive
+      const listen = e.talk && e.talk.wounded && B.units.some((v) => !v.dead && v.side === u.side && v.name === e.talk.by); // she'll listen once she's losing: wound her, don't kill her
       if (e.stone) continue; // a king in stone, asleep: nobody's business to wake
       if (e.tag === 'king' && u.side === 'blue' && (P.restraint ?? 8) > 4) continue; // awake, and still a king: only the reckless break one
       const d = manhattan(e.x, e.y, x, y);
@@ -1925,7 +2095,7 @@ function planUnit(B, u, P, foes, maps) {
       // the Boathook: worth most against someone who means to stay put (a boss on his keep, a paymaster in his ring)
       // (dragging a paid soldier out of the ring, or the paymaster away from his men, is worth more than a few points of damage)
       const hook = WEAPONS[u.items[k].id].pull && o.kill < 0.9 ? (1 - o.kill) * (e.pays ? 12 : isPaid(B, e) ? 8 : e.boss || e.stay ? 5 : 0) : 0;
-      const s = o.dealt * vE + P.kill * o.kill * vE - P.risk * (o.taken + P.death * o.die * vU) + raid + door + hook + p;
+      const s = o.dealt * vE + P.kill * o.kill * vE - P.risk * (o.taken + P.death * o.die * vU) + raid + door + hook + p - (listen ? 40 * o.kill * vE : 0);
       if (s > best.score) best = { uid: u.id, to: i, kind: 'attack', target: e.id, weapon: k, score: s };
       }
     }

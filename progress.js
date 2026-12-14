@@ -16,7 +16,7 @@ import { bondsFor } from './supports.js';
 import { MEETINGS, join, hasJoined } from './recruits.js';
 import { MILITIA } from './muster.js';
 
-export const PROMOTE_LEVEL = 4; // 4, not 5 (tenth pass): so the first promotion lands before Greywater, with battles left to show it off
+export const PROMOTE_LEVEL = 10; // the genre's: rank is earned in the middle of the war, not before Greywater (docs/DESIGN_BIBLE.md, 9; was 4 from the tenth pass)
 export const CARRY = 5; // what one person can carry into a battle (the engine's limit)
 
 /** things that never go into a battle: they are used between them */
@@ -113,13 +113,21 @@ export function fielded(spec, rec, save) {
   if (save) { const b = bondsFor(save, spec.name); if (Object.keys(b).length) sp.bonds = b; } // supports heard (supports.js)
   if (rec && rec.items) {
     const items = rec.items.map((it) => ({ ...it })), issued = new Set(rec.issued || []);
-    for (const id of spec.items || []) if (!issued.has(id)) { if (items.length < CARRY) items.push({ id, uses: usesOf(id) }); else if (save) stow(save, id); issued.add(id); }
+    for (const id of spec.items || []) if (!issued.has(id)) { if (items.length < CARRY) items.push({ id, uses: usesOf(id) }); else if (save) stow(save, id); issued.add(id); raiseFor(rec, sp.cls, id); }
     rec.issued = [...issued];
     sp.items = items;
+    if (rec.wexp) sp.wexp = { ...rec.wexp };
     if (rec.unarmed) sp.unarmed = true; // their last weapon broke (engine.js weaponOf clears it once they carry one)
   }
   return sp;
 }
+/** A weapon the story hands someone is one they can lift: their rank with its kind rises to what it needs. */
+function raiseFor(rec, cls, id) {
+  const w = E.WEAPONS[id]; if (!w || !w.rank || !rec.wexp || !E.WIELD[cls] || !E.WIELD[cls].includes(w.kind)) return;
+  rec.wexp[w.kind] = Math.max(rec.wexp[w.kind] || 0, E.RANKS[w.rank]);
+}
+/** what someone can do with a weapon: as wields() in the engine, for a save record (cls, wexp) */
+export const canWield = (cls, wexp, id) => E.wields({ cls, wexp: wexp || null }, id);
 /** What a plain weapon costs bought on the road, away from Hob's wall: dearer than his. */
 export const FIELD_PRICE = 350;
 /** Before a battle: anyone whose last weapon broke takes one they can wield from the packs; failing that the company
@@ -129,7 +137,7 @@ export function rearm(save, specs) {
   initKit(save); const lines = [];
   for (const sp of specs) {
     const rec = save.roster[sp.name]; if (!rec || !rec.unarmed || !rec.items || sp.guest) continue;
-    const cls = rec.cls || sp.cls, can = (id) => E.isWeapon(id) && E.WIELD[cls].includes(E.WEAPONS[id].kind);
+    const cls = rec.cls || sp.cls, can = (id) => canWield(cls, rec.wexp, id);
     if (rec.items.some((it) => can(it.id))) { delete rec.unarmed; continue; }
     if (rec.items.length >= CARRY) { lines.push([null, `${sp.name} has no weapon, and no room to carry one.`]); continue; }
     const k = save.packs.findIndex((it) => can(it.id)), plain = E.CLASSES[E.baseClass(cls)].w;
@@ -150,6 +158,8 @@ export function keep(save, B, specs) {
     save.roster[u.name] = {
       level: u.level, xp: u.xp, gains: { ...(u.gains || {}) },
       ...(E.CLASSES[u.cls].tier ? { cls: u.cls } : {}),
+      ...(u.wexp ? { wexp: { ...u.wexp } } : {}),
+      ...(was.ranked ? { ranked: was.ranked } : {}),
       items: u.items.filter((it) => it.uses == null || it.uses > 0).map((it) => ({ id: it.id, uses: it.uses })),
       issued: [...new Set([...(was.issued || []), ...(spec.items || [])])],
       ...(u.unarmed && !E.weaponSlots(u).length ? { unarmed: true } : {}),
@@ -175,17 +185,17 @@ export function share(save, people, n, why) {
   const ups = [];
   for (const p of people) {
     const rec = (save.roster[p.name] = save.roster[p.name] || { level: p.level || 1, xp: 0, gains: {} });
-    rec.level = Math.max(rec.level || 1, p.level || 1); rec.gains = rec.gains || {};
+    if (!(rec.cls && E.CLASSES[rec.cls].tier)) rec.level = Math.max(rec.level || 1, p.level || 1); // a promoted level is its own
+    rec.gains = rec.gains || {};
     if (rec.level >= E.LEVEL.cap) continue;
-    const cls = rec.cls || p.cls, G = E.GROWTH[cls] || E.GROWTH[E.baseClass(cls)];
-    const now = { ...(p.stats || Object.fromEntries(E.STATS.map((k) => [k, E.CLASSES[cls][k]]))) };
+    const cls = rec.cls || p.cls;
+    const now = { ...(p.stats || Object.fromEntries(E.STATS.map((k) => [k, E.CLASSES[cls][k] || 0]))) };
     // a fixed roll per person, per level: the same march gives the same people the same growth
     const rng = E.makeRng([...p.name].reduce((a, ch) => a * 31 + ch.charCodeAt(0), rec.level * 7919 + n) >>> 0);
     rec.xp = (rec.xp || 0) + n;
     while (rec.xp >= E.LEVEL.per && rec.level < E.LEVEL.cap) {
       rec.xp -= E.LEVEL.per; rec.level++;
-      const up = E.STATS.filter((k) => rng() * 100 < G[k]);
-      if (!up.length) up.push(E.STATS.reduce((a, k) => (G[k] > G[a] ? k : a)));
+      const up = Object.keys(E.rollLevel({ name: p.name, cls }, rng, cls, now)); // their own growth, short of their class's caps
       for (const k of up) { rec.gains[k] = (rec.gains[k] || 0) + 1; now[k] = (now[k] || 0) + 1; }
       ups.push({ levelup: { name: p.name, cls, look: p.look, level: rec.level, stats: { ...now }, gains: Object.fromEntries(up.map((k) => [k, 1])) } });
     }
@@ -200,7 +210,7 @@ export const BRANCH = { 'Sir Garran Vale': { to: 'keeper', when: knowsOath } };
 /** every rank this person could take now (the first is the class's own) */
 export function ranksFor(save, name, cls) {
   const c = canPromote(save, name, cls); if (!c.ok) return [];
-  const b = BRANCH[name]; return b && b.when(save) && E.BRANCH[b.to] === E.baseClass(cls) ? [c.to, b.to] : [c.to];
+  const b = BRANCH[name]; return [...E.promotionsOf(E.baseClass(cls)), ...(b && b.when(save) && E.BRANCH[b.to] === E.baseClass(cls) ? [b.to] : [])];
 }
 export function canPromote(save, name, cls) {
   const rec = save.roster[name] || {}, base = E.baseClass(cls);
@@ -217,7 +227,11 @@ export function promote(save, name, cls, items, choice = null) {
   if (choice && ranksFor(save, name, cls).includes(choice)) c.to = choice;
   save.packs.splice(save.packs.findIndex((p) => p.id === 'insignia'), 1);
   const rec = (save.roster[name] = save.roster[name] || { level: 1, xp: 0, gains: {} });
+  // the second track (docs/DESIGN_BIBLE.md: 20 levels + 20 promoted): rank starts them again at level 1; the level they
+  // ranked at is kept, because the stats they grew there are theirs for good
+  rec.ranked = rec.level || 1; rec.level = 1; rec.xp = 0;
   rec.cls = c.to; if (!rec.items) rec.items = items.map((it) => ({ ...it }));
+  if (rec.wexp) for (const k of E.WIELD[c.to]) rec.wexp[k] = rec.wexp[k] || 0; // a new kind of weapon starts at rank E
   return c.to;
 }
 /** what each person says when the company pins rank on them (the company, not a king) */
@@ -324,10 +338,23 @@ export function giftsAt(save, placeId, c) {
 }
 /** what a battle won or a band settled leaves the company */
 export const SPOILS = {
-  // the first insignia comes with the fords, so the first promotion lands before Greywater and Greywater can show it off
-  // (DIRECTION.md, the tenth pass); still three in Act I: this, band b4, and the Wennick reeve's badge
+  // three insignias in Act I: this, band b4, and the Wennick reeve's badge. With rank at level 10 (Milestone 1) they wait
+  // in the packs until the company has grown into them
   'chapter:smoke': ['handaxe', 'insignia', 'boathook'], // the boathook: the fords' ferry, and the answer to a man who won't leave his keep
   'chapter:greywater': ['gilded'],
+  // from Crownfall on (Milestone 1): steel as the midgame's common metal, an insignia in most chapters so the growing
+  // company can rank in the middle of the war, and the specialised weapons late (docs/DESIGN_BIBLE.md, 9)
+  'chapter:crownfall': ['steellance'], // the Veyrian paymaster's armoury
+  'chapter:hollowwood': ['insignia', 'steelaxe'],
+  'chapter:cassiel': ['steelsword', 'longbow'],
+  'chapter:harbour': ['insignia', 'keenaxe'],
+  'chapter:avel': ['insignia', 'wildfire', 'restore'],
+  'chapter:lamps': ['squall'],
+  'chapter:exile': ['insignia', 'steelbow'],
+  'chapter:throne': ['insignia', 'silverlance'],
+  'chapter:square': ['insignia', 'keenlance'],
+  'chapter:genealogist': ['insignia', 'silver'],
+  'chapter:processional': ['insignia', 'quickbow'],
   'band:b4:joined': ['insignia'], 'band:b4:beaten': ['insignia'],
   'band:b7:beaten': ['horseslayer'], // against Veyr's riders at Crownfall
   'band:b5:beaten': [{ record: 'tally' }],

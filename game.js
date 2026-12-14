@@ -340,14 +340,14 @@ function muster(blue, slots, title, go, back) {
   const fight = (chosen) => go(arrange(written.filter(fieldable(save)), all, chosen));
   if (people.length <= cap) return fight(names);
   const lv = (sp) => (save.roster[sp.name] && save.roster[sp.name].level) || sp.level || 1;
-  const strength = (n) => { const sp = people.find((o) => o.name === n), r = save.roster[n] || {}; return lv(sp) + (E.CLASSES[r.cls || sp.cls].tier ? 5 : 0); };
+  const strength = (n) => { const sp = people.find((o) => o.name === n), r = save.roster[n] || {}; return lv(sp) + (E.CLASSES[r.cls || sp.cls].tier ? E.LEVEL.tier : 0); }; // a promoted level 1 is above an unpromoted 20
   const writtenNames = written.map((sp) => sp.name);
   screen = new Muster({ people: raise(people), cap, chosen: choose(names, cap, save.muster, writtenNames, strength), title, back,
     tag: (sp) => `${E.CLASSES[sp.cls].name.toLowerCase()} ${lv(sp)}`,
-    detail: (sp) => { const c = E.CLASSES[sp.cls], b = sp.boost || {}, st = (k) => c[k] + (b[k] || 0);
+    detail: (sp) => { const c = E.CLASSES[sp.cls], b = sp.boost || {}, own = (E.PERSONAL[sp.name] || {}).base || {}, st = (k) => (c[k] || 0) + (b[k] || 0) + (own[k] || 0);
       const kit = ((save.roster[sp.name] || {}).items || (sp.items || []).map((id) => ({ id }))).map((it) => (E.itemInfo(it.id) || {}).name || it.id);
-      return [[sp.name, 'K'], [`${c.name.toLowerCase()}  lv ${lv(sp)}  move ${c.mov}`, 'x'], [`hp ${st('hp')}  str ${st('str')}  mag ${st('mag')}`], [`skl ${st('skl')}  spd ${st('spd')}`],
-        [`def ${st('def')}  res ${st('res')}`], ['carries', 'x'], ...kit.slice(0, 5).map((n) => [`  ${n}`])]; },
+      return [[sp.name, 'K'], [`${c.name.toLowerCase()}  lv ${lv(sp)}  move ${c.mov}`, 'x'], [`hp ${st('hp')}  str ${st('str')}  mag ${st('mag')}`], [`skl ${st('skl')}  spd ${st('spd')}  lck ${st('lck')}`],
+        [`def ${st('def')}  res ${st('res')}  con ${st('con')}`], ['carries', 'x'], ...kit.slice(0, 5).map((n) => [`  ${n}`])]; },
     // custom: the player has chosen a team themselves at least once; from then on their choice is what's remembered
     go: (chosen, changed) => { save.muster = rememberMuster(save.muster, names, chosen, changed); writeSave(); fight(chosen); } });
 }
@@ -440,7 +440,11 @@ const statsOf = (sp) => (sp.maxhp != null ? { ...Object.fromEntries(E.STATS.map(
   : Object.fromEntries(E.STATS.map((k) => [k, E.CLASSES[sp.cls][k] + ((sp.boost || {})[k] || 0)]))); // a spec, as the next battle fields it
 const sharers = (list) => list.filter((sp) => sp.name && !sp.guest && !lost(save, sp.name)).map((sp) => ({ name: sp.name, cls: sp.cls, look: sp.look, level: sp.level, stats: statsOf(sp) }));
 /** coin: what a victory pays (the quartermaster's only currency; nothing repeatable pays it) */
-const CHAPTER_COIN = { hollowwood: [300, "the torch-captain's purse"], smoke: [400, "Odo's strongbox"], greywater: [800, "Vantry's treasury, in the old coin"], crownfall: [500, "the Veyrian paymaster's chest"] };
+const CHAPTER_COIN = { hollowwood: [300, "the torch-captain's purse"], smoke: [400, "Odo's strongbox"], greywater: [800, "Vantry's treasury, in the old coin"], crownfall: [500, "the Veyrian paymaster's chest"],
+  // Act II and III pay too (docs/DESIGN_BIBLE.md, 9: scarcity, then expansion, then specialised equipment): the armourers
+  // of Cassiel and the capital sell what the late chapters need
+  hollowway: [300, "the Hand's strongbox"], harbour: [500, "the harbour-master's tolls"], avel: [600, "the College's thanks"], lamps: [300, 'the lamp-house poor box'],
+  exile: [400, "Thale's purse"], throne: [800, "the night clerk's float"], square: [600, "the guard-captain's chest"], genealogist: [700, "the cellar-reeve's keys"], processional: [700, 'a rear-guard paychest'] };
 /** coin won; where to spend it is said once, with the first purse */
 function earn(n, from) { save.coin = (save.coin || 0) + n; const f = (save.found = save.found || {}), first = !f.qmHint; f.qmHint = 1; return [[null, `(+${n} coin, from ${from}.${first ? ' The quartermaster in Hollowmarch will take it.' : ''})`]]; }
 const chapterCoin = (id) => (CHAPTER_COIN[id] ? earn(...CHAPTER_COIN[id]) : []);
@@ -450,7 +454,8 @@ function chapterShare(id, B, specs) {
   if (!CHAPTER_SHARE[id]) return [];
   const there = B.units.filter((u) => u.side === 'blue' && u.name && !u.guest && specs.some((s) => s.name === u.name));
   const bench = company().filter((sp) => sp.name && !sp.guest && !there.some((u) => u.name === sp.name)); // who stayed back
-  return [...share(save, sharers(there), SHARE.chapter, CHAPTER_SHARE[id]), ...(bench.length ? share(save, sharers(bench), SHARE.bench, 'Those who kept the camp') : [])];
+  return [...share(save, sharers(there), SHARE.chapter, CHAPTER_SHARE[id]), ...(bench.length ? share(save, sharers(bench), SHARE.bench, 'Those who kept the camp') : []),
+    ...chapterCoin(id), ...spoils(save, `chapter:${id}`)]; // what the chapter pays, and what it leaves in the packs
 }
 /** a band answered without a fight: the whole company as it stands */
 const bandShare = () => share(save, sharers(company()), SHARE.band, 'Settled without a blow');
@@ -822,18 +827,18 @@ function fightChapter(id, fieldId, specs, way = null) {
       const dun = B.units.find((u) => u.name === 'Captain Edda Dunmore'), dunmoreJoins = log.talked.includes('Captain Edda Dunmore') && !(isClassic(save) && dun && dun.dead); if (warned) save.flags.riders = 1; // Corlis warns, and Garran won't listen
       const ch0 = SIEGE.counting, burned = (B.razedAt || []).includes(ch0.at[1] * B.M.w + ch0.at[0]); save.found = save.found || {}; save.found.ledgers = burned ? 'burned' : 'saved';
       const ledgers = [...SIEGE.countingAfter[save.found.ledgers], ...(burned ? [] : earn(600, 'the counting-house, in the old coin'))];
-      startWorld(afterBattle([...SIEGE.after[how], ...ledgers, ...(warned ? RIDERS.warn : []), ...(dunmoreJoins ? [...(how === 'turncoat' ? MEETINGS.dunmore() : MEETINGS.dunmoreLate()), ...join(save, 'Captain Edda Dunmore')] : []), ...gone, ...BATTLES[id].after, ...chapterShare(id, B, specs), ...chapterCoin(id), ...spoils(save, 'chapter:greywater')])); return;
+      startWorld(afterBattle([...SIEGE.after[how], ...ledgers, ...(warned ? RIDERS.warn : []), ...(dunmoreJoins ? [...(how === 'turncoat' ? MEETINGS.dunmore() : MEETINGS.dunmoreLate()), ...join(save, 'Captain Edda Dunmore')] : []), ...gone, ...BATTLES[id].after, ...chapterShare(id, B, specs)])); return;
     }
     if (who === 'blue' && id === 'crownfall') { // the sisters, after: at the fallen head of Crownfall
       const how = VALE.how(B.reason); save.flags.crownfallHow = how;
       const standing = Object.keys(B.homes || {}).length; save.found = save.found || {}; save.found.valeFarms = standing; // the vale's farms the raiders didn't reach
-      const gone = remember(B, specs); const shared = [...VALE.homesAfter(standing, VALE.homes.length), ...gone, ...chapterShare(id, B, specs), ...chapterCoin(id)]; save.flags[id] = true; writeSave();
+      const gone = remember(B, specs); const shared = [...VALE.homesAfter(standing, VALE.homes.length), ...gone, ...chapterShare(id, B, specs)]; save.flags[id] = true; writeSave();
       screen = new Campfire({ lines: VALE.after[how], field: 'crownfall', seats: HEAD_SEATS, view: HEAD_VIEW, done: () => startWorld(afterBattle([...BATTLES[id].after, ...shared])) });
       return;
     }
     if (who === 'blue' && id === 'hollowwood') { // the forty-seventh village: what stood, the count, Rook, the ring; then Rook's way west
       const hw = hwOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [4, 21];
-      const lines = [...hwAfter(hw), ...grant(save, chapterOf(id)), ...join(save, 'Rook'), ...gone, ...chapterShare(id, B, specs), ...chapterCoin(id)];
+      const lines = [...hwAfter(hw), ...grant(save, chapterOf(id)), ...join(save, 'Rook'), ...gone, ...chapterShare(id, B, specs)];
       writeSave(); screen = interlude(lines, () => startChapter('hollowway', 'hollowway')); return;
     }
     if (who === 'blue' && id === 'hollowway') { // the way under the leaves: who got out, and a letter home
@@ -887,7 +892,7 @@ function fightChapter(id, fieldId, specs, way = null) {
       exOutcome(B, save); const gone = remember(B, specs); save.flags[id] = true; save.at = [46, 17];
       startWorld(afterBattle([...gone, ...chapterShare(id, B, specs), ...exMeeting({ ...marchCtx(), save }), ...exEvening({ ...marchCtx(), save }), ...exLetter(marchCtx())])); return;
     }
-    if (who === 'blue' && id === 'smoke') { const gone = remember(B, specs); save.flags[id] = true; save.at = [9, 5]; joryAmbush([...BATTLES.smoke.after, ...MILL.after(log), ...gone, ...chapterShare(id, B, specs), ...chapterCoin(id), ...spoils(save, 'chapter:smoke')]); return; }
+    if (who === 'blue' && id === 'smoke') { const gone = remember(B, specs); save.flags[id] = true; save.at = [9, 5]; joryAmbush([...BATTLES.smoke.after, ...MILL.after(log), ...gone, ...chapterShare(id, B, specs)]); return; }
     if (who === 'blue') { const gone = remember(B, specs); save.flags[id] = true; startWorld(afterBattle([...gone, ...BATTLES[id].after])); }
     else startChapter(id, fieldId);
   } });
@@ -919,7 +924,7 @@ function enterRoom(id, before = null) {
   const ctx = { ...marchCtx(), fate, found: save.found, flags: save.flags, save, before, place: () => placeLines('hollowmarch', save), guardian: () => wickRoom(), descent: () => descentChoices(), deepDone, go: (to) => enterRoom(to),
     choose: (lines, items) => { const s = screen; s.say(lines, () => { s.menu = { i: 0, items }; }); }, // a choice of more than two (the endings)
     ending: (key) => { const e = endingOf(key), s = screen; save.flags.ending = key; delete save.found.councilShare; writeSave(); s.say(e.lines(save), () => enterRoom('spring')); },
-    shop: () => { const back = screen; screen = new Shop({ save, stage: stageOf(save.flags), members: company, done: () => { writeSave(); screen = back; } }); } };
+    shop: (at = null) => { const back = screen; screen = new Shop({ save, stage: stageOf(save.flags), members: company, at, done: () => { writeSave(); screen = back; } }); } };
   screen = new Interior({ room: ROOMS[id], ctx, onExit: (lines, how) => {
     if (id === 'hollowmarch' && !save.flags.smoke) { startChapter('smoke', 'ford'); return; } // the hearing is over: the smoke
     if (id === 'lockhouse') { save.at = [16, 35]; if (save.found.lockFar) { delete save.found.lockFar; lockEncounter(); return; } startWorld(lines); return; } // out by the far door, or back up the stair

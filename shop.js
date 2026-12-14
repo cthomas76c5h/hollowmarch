@@ -5,7 +5,7 @@
 // always there and always dear: they are what the company looks at on the way out.
 import * as E from './rules/engine.js';
 import { Dialogue } from './dialogue.js';
-import { KIT, nameOf, stow, initKit } from './progress.js';
+import { KIT, nameOf, stow, initKit, canWield } from './progress.js';
 import { sfx } from './stage/audio.js';
 
 const HM = window.HM;
@@ -30,30 +30,60 @@ export const WARES = [
   { id: 'gale', price: 500, at: 1, says: 'The College sends me these to sell. I do not ask how they get here.' },
   { id: 'thunder', price: 650, at: 1, says: 'Loud. Hits hard. Misses often. Like my brother.' },
   { id: 'elixir', price: 450, at: 1, says: 'One flask, all your blood back. Do not ask what is in it.' },
+  // steel, once the march has seen real fighting (Milestone 1: iron early, steel in the middle, docs/DESIGN_BIBLE.md, 9)
+  { id: 'steelsword', price: 500, at: 1, says: 'Heavier than you think. Your wrist will tell you by the third swing.' },
+  { id: 'steellance', price: 500, at: 1, says: 'A wall-guard\'s lance. Two hands, and a good dinner first.' },
+  { id: 'steelaxe', price: 550, at: 1, says: 'If it\'s too heavy for you, it\'s too heavy for you. I\'m not taking it back.' },
+  { id: 'steelbow', price: 500, at: 1, says: 'Stiff. Pull it twenty times a day for a week and then come and complain.' },
+  { id: 'longbow', price: 650, at: 2, says: 'Three tiles, if your arm is up to it. Most arms are not.' },
   { id: 'wardlance', price: 1300, at: 2, says: "Out of Vantry's armoury; your tenants sold it me, which I'm told is restitution. A marshal's lance. The marshal won't want it back." },
   { id: 'insignia', price: 2500, at: 2, one: true, says: "My own. I kept it twelve years for the day somebody deserved it. Pay me what it's worth and decide that for yourself." },
 ];
+/** the armourers of Act II and III: the merchant city sells steel and the specialised weapons; the capital sells silver */
+export const ARMOURY = {
+  cassiel: { keeper: 'Teodor Vass', title: 'the armourer of Cassiel', hello: "Coin by weight, steel by the piece. Everything on this wall has been somewhere. Most of it came back.", wares: [
+    { id: 'vulnerary', price: 100, says: 'Harbour nettles. Same as anyone\'s.' },
+    { id: 'elixir', price: 450, says: 'Morna distils it. I don\'t ask either.' },
+    { id: 'sword', price: 250, says: 'Plain iron. Cheap and honest.' }, { id: 'lance', price: 250, says: 'Plain iron.' }, { id: 'axe', price: 250, says: 'Plain iron.' }, { id: 'bow', price: 250, says: 'Plain yew.' }, { id: 'tome', price: 300, says: 'College surplus.' },
+    { id: 'steelsword', price: 500, says: 'Morna steel. The good stuff goes to the boats.' }, { id: 'steellance', price: 500, says: 'For a big man, or a patient one.' }, { id: 'steelaxe', price: 550, says: 'A dock axe, if the dock fought back.' }, { id: 'steelbow', price: 500, says: 'Strung this morning.' },
+    { id: 'javelin', price: 350, says: 'Thrown or held.' }, { id: 'handaxe', price: 400, says: 'Thrown, mostly at creditors.' }, { id: 'longbow', price: 650, says: 'Shoots past the man who shoots at you.' },
+    { id: 'horseslayer', price: 550, says: 'Veyr has riders. You will meet them.' }, { id: 'hammer', price: 500, says: 'For plate. And doors.' }, { id: 'armorslayer', price: 550, says: 'Thin. Mean. Not for parties.' },
+    { id: 'thunder', price: 650, says: 'Loud.' }, { id: 'wildfire', price: 1000, says: 'Keep it away from the ledgers.' }, { id: 'squall', price: 1000, says: 'Wind in a book. Don\'t open it on the quay.' }, { id: 'restore', price: 1100, says: 'For when a bandage is a lie.' },
+    { id: 'killing', price: 1300, says: 'A duellist\'s edge. They tend not to need a second one.' }, { id: 'keenlance', price: 1300, says: 'Barbed. Unkind.' }, { id: 'keenaxe', price: 1300, says: 'A bearded axe. The beard is for hooking.' }, { id: 'keenbow', price: 1300, says: 'Hunters\' work.' },
+    { id: 'insignia', price: 3000, says: 'Old Guard tin. Somebody pawned it. I won\'t ask who if you won\'t.' },
+  ] },
+  capital: { keeper: 'Wenna Coyle', title: 'the palace armoury', hello: "The Guard's own armoury. Nobody's drawn from it in twelve years, so I sell it. Somebody has to keep the doors open.", wares: [
+    { id: 'vulnerary', price: 100, says: 'Palace issue.' }, { id: 'elixir', price: 450, says: 'Palace issue. Better.' },
+    { id: 'steelsword', price: 500, says: 'Guard steel.' }, { id: 'steellance', price: 500, says: 'Guard steel.' }, { id: 'steelaxe', price: 550, says: 'Guard steel.' }, { id: 'steelbow', price: 500, says: 'Guard steel.' },
+    { id: 'silver', price: 1800, says: 'A Guard-captain\'s blade. The captain\'s name is filed off. Ask Sir Garran why.' }, { id: 'silverlance', price: 1900, says: 'For the King\'s Guard on horseback. There was one, once.' }, { id: 'silveraxe', price: 1900, says: 'An executioner\'s. Retired.' }, { id: 'silverbow', price: 1800, says: 'From the palace walls. It has never missed. It has never been fired.' },
+    { id: 'quicksword', price: 2200, says: 'Light enough to strike twice. Most men can\'t.' }, { id: 'quicklance', price: 2200, says: 'Two thrusts for one.' }, { id: 'quickaxe', price: 2200, says: 'You\'ll be tired. They\'ll be worse.' }, { id: 'quickbow', price: 2200, says: 'Two arrows on the string.' },
+    { id: 'stormcall', price: 2400, says: 'The College\'s. It was never meant to be sold. It was never meant to be stolen either.' }, { id: 'restore', price: 1100, says: 'The royal physician\'s.' },
+    { id: 'insignia', price: 3000, says: 'Old Guard. Somebody ought to be wearing them.' },
+  ] },
+};
 const UNIQUE = new Set(['tobinsword', 'oathblade', 'gilded', 'lamplight', 'mercy', 'refusal', 'sovereign', 'insignia']); // never bought back
 /** after the fords, before Greywater: Hob tells the company the one thing worth knowing about Vantry (the tenth pass) */
 const HOB_ON_VANTRY = [['Hob Pellam', "Greywater, is it. Vantry pays his garrison by the hour, in his new coin. Men fight hard beside the man who pays them."],
   ['Hob Pellam', "Draw them off him and they're just tired men in the rain. That's not advice. Advice costs extra."]];
-export const priceOf = (id) => (WARES.find((w) => w.id === id) || {}).price || 300;
+export const priceOf = (id) => ([...WARES, ...Object.values(ARMOURY).flatMap((a) => a.wares)].find((w) => w.id === id) || {}).price || 300;
 /** half its price, less its wear: a sword with half its uses left fetches a quarter */
 export const sellPrice = (it) => { const id = it.id || it, full = E.fullUses(id), left = it.uses ?? full; return Math.floor((priceOf(id) / 2) * (full ? left / full : 1)); };
 export const canSell = (it) => !UNIQUE.has(it.id) && !KIT[it.id] && !(E.ITEMS[it.id] || {}).regalia; // the regalia are not Hob's to buy
 
 export class Shop {
-  /** save: the march; stage: how far the march has come (march.js stageOf); members(): the company; done(): leave */
-  constructor({ save, stage, members, done }) {
+  /** save: the march; stage: how far the march has come (march.js stageOf); members(): the company; done(): leave;
+   *  at: whose shop (Hob's, or an ARMOURY) */
+  constructor({ save, stage, members, done, at = null }) {
     initKit(save); save.coin = save.coin || 0; save.bought = save.bought || {};
-    this.save = save; this.stage = stage; this.members = members; this.done = done;
-    this.tab = 'buy'; this.i = 0; this.talk = new Dialogue([['Hob Pellam', this.greeting()], ...(stage === 1 ? HOB_ON_VANTRY : [])], { dim: 0.2 });
+    this.save = save; this.stage = stage; this.members = members; this.done = done; this.at = at && ARMOURY[at] ? ARMOURY[at] : null;
+    this.keeper = this.at ? this.at.keeper : 'Hob Pellam';
+    this.tab = 'buy'; this.i = 0; this.talk = new Dialogue(this.at ? [[this.keeper, this.at.hello]] : [['Hob Pellam', this.greeting()], ...(stage === 1 ? HOB_ON_VANTRY : [])], { dim: 0.2 });
   }
   greeting() {
     const fresh = WARES.filter((w) => w.at === this.stage && w.at > 0);
     return fresh.length ? `New on the wall since you were last in: ${fresh.map((w) => nameOf(w.id)).join(', ')}. Look, don't touch.` : "Coin on the counter, and point. I don't haggle; I was a quartermaster.";
   }
-  wares() { return WARES.filter((w) => w.at <= this.stage && !(w.one && this.save.bought[w.id])); }
+  wares() { return this.at ? this.at.wares : WARES.filter((w) => w.at <= this.stage && !(w.one && this.save.bought[w.id])); }
   sellable() { return this.save.packs.map((it, k) => [it, k]).filter(([it]) => canSell(it)); }
   rows() { return this.tab === 'buy' ? this.wares() : this.sellable(); }
 
@@ -67,7 +97,7 @@ export class Shop {
     const rows = this.rows(); if (!rows.length) return;
     if (this.tab === 'buy') {
       const w = rows[this.i];
-      if (this.save.coin < w.price) { sfx.play('ui-back'); this.talk = new Dialogue([['Hob Pellam', "That's more than you've got. Win something first. It'll still be here."]], { dim: 0.2 }); return; }
+      if (this.save.coin < w.price) { sfx.play('ui-back'); this.talk = new Dialogue([[this.keeper, "That's more than you've got. Win something first. It'll still be here."]], { dim: 0.2 }); return; }
       this.save.coin -= w.price; stow(this.save, w.id); if (w.one) this.save.bought[w.id] = 1; this.save.lastBuy = w.id; // Hob remembers (rooms.js)
       sfx.play('coin');
       this.talk = new Dialogue([[null, `${nameOf(w.id)}, into the packs. (Hand it out from the company screen: x on the road.)`]], { dim: 0.2 });
@@ -85,13 +115,13 @@ export class Shop {
   /** who in the company could use this (a word for the buyer) */
   users(id) {
     const w = E.WEAPONS[id]; if (!w) return 'anyone';
-    const who = this.members().filter((s) => s.name && !s.guest && E.WIELD[s.cls].includes(w.kind)).map((s) => (s.name === 'Captain Edda Dunmore' ? 'Dunmore' : s.name.split(' ').find((x) => !['Sir', 'Brother', 'Old', 'Sergeant'].includes(x))));
-    return who.length ? who.join(', ') : `nobody yet (${w.kind})`;
+    const who = this.members().filter((s) => s.name && !s.guest && E.WIELD[s.cls].includes(w.kind) && (!w.rank || w.rank === 'E' || canWield(s.cls, ((this.save.roster || {})[s.name] || {}).wexp || E.startWexp(s.cls, s.level || 1, s.items || []), id))).map((s) => (s.name === 'Captain Edda Dunmore' ? 'Dunmore' : s.name.split(' ').find((x) => !['Sir', 'Brother', 'Old', 'Sergeant'].includes(x))));
+    return who.length ? who.join(', ') : `nobody yet (${w.kind} ${w.rank || 'E'})`;
   }
   draw(c, now) {
     const p = new HM.Pix(320, 180);
     HM.panel(p, 0, 0, 320, 180);
-    HM.text(p, 'the quartermaster', 10, 8, 'K');
+    HM.text(p, this.at ? this.at.title : 'the quartermaster', 10, 8, 'K');
     // the purse: a gold pip and the count (a shadowed gold 0 reads as a 9 in this font, so the number is plain ink)
     const coin = `${this.save.coin}`, cx = 310 - HM.textWidth(coin); HM.text(p, coin, cx, 8, 'K');
     p.rect(cx - 9, 9, 5, 5, 'K'); p.rect(cx - 8, 10, 3, 3, 'Y'); p.set(cx - 8, 10, 'F');
@@ -114,8 +144,8 @@ export class Shop {
       const id = this.tab === 'buy' ? r.id : r[0].id, X = 158, w = E.WEAPONS[id], info = E.itemInfo(id) || KIT[id] || {};
       HM.text(p, nameOf(id), X, 38, 'K');
       if (w) {
-        HM.text(p, `${w.kind}   might ${w.mt}   hit ${w.hit}`, X, 51, 'x');
-        HM.text(p, `crit ${w.crit}   range ${w.rng[0] === w.rng[1] ? w.rng[0] : w.rng.join('-')}`, X, 62, 'x');
+        HM.text(p, w.heal ? `${w.kind} ${w.rank || 'E'}   heals ${w.pow || 10}+` : `${w.kind} ${w.rank || 'E'}   might ${w.mt}   hit ${w.hit}`, X, 51, 'x');
+        if (!w.heal) HM.text(p, `crit ${w.crit}   wt ${w.wt || 0}   range ${w.rng[0] === w.rng[1] ? w.rng[0] : w.rng.join('-')}`, X, 62, 'x');
       } else if (info.uses) HM.text(p, `${info.uses} use${info.uses > 1 ? 's' : ''}`, X, 51, 'x');
       wrapText(p, info.note || '', X, 76, 150, 'k', 3);
       HM.text(p, 'for:', X, 112, 'x'); wrapText(p, this.users(id), X + 22, 112, 128, 'k', 2);

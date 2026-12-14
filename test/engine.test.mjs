@@ -200,9 +200,9 @@ test('items: basic kits carry only the class weapon, so old balance holds', () =
 test('items: slayer weapons triple might against their kind', () => {
   const B = E.newBattle({ blue: [{ cls: 'duelist', items: ['armorslayer'] }], red: ['warden'], rules: { triangle: false } });
   const [a, d] = B.units, s = E.strikeStats(B, a, d, '.');
-  assert.equal(s.dmg, a.str + 4 * 3 - d.def);
+  assert.equal(s.dmg, a.str + E.WEAPONS.armorslayer.mt * 3 - d.def);
   const r = E.newBattle({ blue: [{ cls: 'duelist', items: ['armorslayer'] }], red: ['reaver'], rules: { triangle: false } });
-  assert.equal(E.strikeStats(r, r.units[0], r.units[1], '.').dmg, r.units[0].str + 4 - r.units[1].def);
+  assert.equal(E.strikeStats(r, r.units[0], r.units[1], '.').dmg, r.units[0].str + E.WEAPONS.armorslayer.mt - r.units[1].def);
 });
 
 test('items: magic has its own triangle', () => {

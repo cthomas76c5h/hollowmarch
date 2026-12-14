@@ -16,7 +16,7 @@ import * as CE from './cemap.js'; // the royal cellars under it (Act III, depth 
 import * as KG from './kgmap.js'; // the processional way (Act III, depth 4)
 import * as SH from './shmap.js'; // the floor of the shaft (Act III, depth 6)
 export const CAST = {
-  garran: { name: 'Sir Garran Vale', cls: 'rider', look: 'garran', side: 'blue' },
+  garran: { name: 'Sir Garran Vale', cls: 'paladin', look: 'garran', side: 'blue' }, // promoted from the start (docs/DESIGN_BIBLE.md, 2: Garran, Paladin, level 3*): strong bases, small growths
   ysolde: { name: 'Dame Ysolde Marr', cls: 'warden', look: 'ysolde', side: 'blue' },
   wren: { name: 'Wren', cls: 'duelist', look: 'wren', side: 'blue' },
   maud: { name: 'Maud Fenner', cls: 'archer', look: 'maud', side: 'blue' },
@@ -61,7 +61,7 @@ const who = (k, extra = {}) => ({ cls: CAST[k].cls, name: CAST[k].name, look: CA
 
 // ---------------------------------------------------------------- the Hollowmarch company in Act I
 const WREN = who('wren', { items: ['sword', 'vulnerary'], boost: { hp: 2, skl: 1, spd: 1 } });
-const GARRAN = who('garran', { items: ['lance', 'oathblade', 'vulnerary'], boost: { skl: 2, def: 1 } });
+const GARRAN = who('garran', { items: ['lance', 'oathblade', 'vulnerary'], boost: { hp: 4, str: 3, skl: 5, def: 4, res: 2 }, level: 3 }); // the bible's numbers (2): HP 33, Str 13, Skl 13, Spd 10, Lck 8, Def 12, Res 6
 const MAUD = who('maud', { items: ['bow', 'vulnerary'] });
 const ANSEL = who('ansel', { items: ['staff', 'vulnerary'] });
 const TAMSIN = who('tamsin', { items: ['tome', 'gale'], boost: { mag: 1 } });
@@ -123,7 +123,7 @@ export const CHAPTERS = [
     },
     goal: 'Ride Sir Garran onto the ship at the middle pier, or fell Captain Rhosk. Garran carries the child: if he falls, all is lost.',
     blue: [
-      who('garran', { items: ['lance', 'oathblade'], boost: { hp: 4, str: 2, skl: 4, spd: 2, def: 2 } }),
+      who('garran', { items: ['lance', 'oathblade'], level: 3, boost: { hp: -1, skl: 2, res: -2 } }), // a Guard captain already; the same numbers as when he was written a rider, at a paladin's base
       who('ysolde', { items: ['lance', 'javelin'], boost: { hp: 4, def: 1 } }),
       { cls: 'duelist', name: 'Guardsman Kester', look: 'ysolde' },
       { cls: 'archer', name: 'Guardsman Ivo', look: 'ysolde' },
@@ -672,7 +672,7 @@ export const CHAPTERS = [
     map: 'cassiel',
     rules: { seize: 2, commander: true, economy: true, turnLimit: 16 },
     scenario: {
-      foeGrowth: 6,
+      foeGrowth: 3, // was 6 when the company reached Cassiel near level 15; with Garran starting promoted it arrives near 9 (DIRECTION.md, M1)
       hireGrowth: 5, hireLevel: 6, hireLook: { blue: 'militia', red: 'morna' }, // Cassiel's sellswords are veterans, whoever pays them
       gold: { blue: 300, red: 500 },
       own: [...CS_COUNTING.map(([x, y]) => [x, y, 'red']), [...HILL_POST, 'red'], [...HARBOUR_POST, 'red']], // Bain holds the town's money and its posts
@@ -749,7 +749,7 @@ export const CHAPTERS = [
     map: 'harbour',
     rules: { seize: 0, commander: true, economy: true, turnLimit: 12 },
     scenario: {
-      foeGrowth: 6, leaderless: ['red'], timeWin: 'red', // the commodore stays on his flagship: his marines are the battle
+      foeGrowth: 3, leaderless: ['red'], timeWin: 'red', // the commodore stays on his flagship: his marines are the battle
       hireGrowth: 5, hireLevel: 6, hireLook: { blue: 'militia', red: 'veyr' },
       gold: { blue: 0, red: 0 },
       winch: { at: WINCH, turns: 3, tag: 'boats', done: 'The great chain comes up out of the harbour with a sound like a bell, and the boats outside it turn back for the flagship.' },

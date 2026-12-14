@@ -112,6 +112,10 @@ export const ROOM = {
     lines: [[null, 'The stair goes down inside the well-head, round and round. Far below, somebody is hammering at stone.']],
   }),
   npcs: [
+    // the palace armoury (shop.js ARMOURY): silver, and the quick weapons, for the late chapters
+    { id: 'armourer', name: 'Wenna Coyle, of the palace armoury', npc: true, at: [16, 8], flip: true, draw: person('warden', INK), lines: () => [
+      [null, 'By the palace railings, a woman in a Guard\'s old coat has the armoury doors propped open with a halberd.'],
+    ], after: (c) => c.shop && c.shop('capital') },
     { id: 'thale', name: 'Thale', npc: true, at: [11, 6], draw: thaleFigure, when: (c) => !!c.flags.exile && !done(c), lines: (c) => (c.found.tbHour ? [
       ['oswin', 'Until the Star\'s light reaches the bottom of the well. Not a minute after.'],
     ] : [

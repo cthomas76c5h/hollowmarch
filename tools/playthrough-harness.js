@@ -1,7 +1,7 @@
 // Playthrough harness (tools/playthrough.py injects it into the running game). Plays Act I like a curious player and logs what is read.
 window.H = (() => {
   const G = window.hollowmarch;
-  const log = []; let E = null, POLICY = null, P = null;
+  const log = []; let E = null, POLICY = null, P = null, SHOP = null;
   // a doctrine is a kind of player. policy: the AI the company plays with (null: rotate on retries); hold: turns it
   // keeps its ground before advancing; talk: false strips every talk from the field; spare: the largest kill chance it
   // will accept against someone who could be talked down (null: any); tries: attempts before a chapter ends the
@@ -182,7 +182,7 @@ window.H = (() => {
         if (s.menu) { choose(s.menu); s.confirm(); continue; }
         if (!firstPromotable && G.company().some((sp) => P.canPromote(G.save, sp.name, sp.cls).ok)) { firstPromotable = { steps: G.save.steps, stage: stageOf(), won: (G.save.chron || {}).wins, who: G.company().filter((sp) => P.canPromote(G.save, sp.name, sp.cls).ok).map((sp) => sp.name) }; ev('promotable', firstPromotable); }
         if (D.promote !== false) promoteReady(); // a player looks at the company screen when the badge shows
-        kitUp();
+        kitUp(); arm();
         return 'idle';
       }
       if (k === 'battle') { autoBattle(s); continue; }
@@ -253,16 +253,67 @@ window.H = (() => {
 
   /** what a player does at the company screen: pin an insignia on whoever is ready, the captain first */
   function promoteReady() {
-    const order = ['Wren', 'Sir Garran Vale', 'Maud Fenner', 'Brother Ansel', 'Tamsin Hale', 'Corlis'], out = [];
+    const six = ['Wren', 'Sir Garran Vale', 'Maud Fenner', 'Brother Ansel', 'Tamsin Hale', 'Corlis'], out = [];
+    const lv = (n) => ((G.save.roster || {})[n] || {}).level || 0;
+    const order = [...six, ...G.company().map((s) => s.name).filter((n) => n && !six.includes(n)).sort((a, b) => lv(b) - lv(a))];
     for (const name of order) {
-      const sp = G.company().find((s) => s.name === name); if (!sp) continue;
+      const sp = G.company().find((s) => s.name === name); if (!sp || sp.guest) continue;
       if (!P.canPromote(G.save, name, sp.cls).ok) continue;
-      const to = P.promote(G.save, name, sp.cls, (sp.items || []).map((it) => (typeof it === 'object' ? it : { id: it, uses: null })));
+      // which branch: a player's taste, which the seed stands in for (D.branch: 'first' | 'second' | 'seed')
+      const ranks = P.ranksFor(G.save, name, sp.cls), pick = D.branch === 'first' ? 0 : D.branch === 'second' ? 1 : (D.seed + order.indexOf(name)) % 2;
+      const to = P.promote(G.save, name, sp.cls, (sp.items || []).map((it) => (typeof it === 'object' ? it : { id: it, uses: null })), ranks[Math.min(pick, ranks.length - 1)]);
       if (to) { out.push([name, to]); ev('promote', { name, to });
         const st = (cls) => Object.fromEntries(E.STATS.map((k) => [k, E.CLASSES[cls][k] + ((sp.boost || {})[k] || 0)]));
         snap(`${name} promoted: ${E.CLASSES[to].name}`, 'promote', panel({ promotion: { name, look: sp.look, from: sp.cls, to, before: st(sp.cls), after: st(to) } })); }
     }
     return out;
+  }
+  /** a weapon's worth to its bearer, for choosing what to carry: damage it adds, less what its weight costs in speed */
+  const worth = (sp, id) => { const w = E.WEAPONS[id]; if (!w || w.heal) return w && w.heal ? (w.pow || 10) : -1; if (w.eff || w.mercy) return -1; /* a slayer (or a mercy) is for its target, not for every blow */ const con = (E.CLASSES[sp.cls].con || 0) + (((E.PERSONAL[sp.name] || {}).base || {}).con || 0); return w.mt * (w.quick ? 1.8 : 1) + w.crit / 10 + (w.hit - 80) / 10 - Math.max(0, (w.wt || 0) - con) * 0.6; };
+  const recOf = (sp) => (G.save.roster[sp.name] = G.save.roster[sp.name] || { level: sp.level || 1, xp: 0, gains: {} });
+  const wexpOf = (sp) => recOf(sp).wexp || sp.wexp || E.startWexp(sp.cls, sp.level || 1, sp.items || []);
+  const kitOf = (sp) => (recOf(sp).items || (sp.items || []).map((it) => (typeof it === 'object' ? { ...it } : { id: it, uses: E.fullUses(it) }))).map((it) => ({ ...it }));
+  const setKit = (sp, kit) => { const r = recOf(sp); r.items = kit; r.issued = [...new Set([...(r.issued || []), ...(sp.items || []).map((i) => (typeof i === 'object' ? i.id : i))])]; };
+  /** the best weapon sp carries of a kind it can use now */
+  const bestHeld = (sp, kit, kind) => Math.max(-1, ...kit.filter((it) => E.WEAPONS[it.id] && E.WEAPONS[it.id].kind === kind && P.canWield(sp.cls, wexpOf(sp), it.id) && (it.uses == null || it.uses > 4)).map((it) => worth(sp, it.id)));
+  /** give sp a weapon (from the packs, or bought): into a free slot, or in place of the worst weapon of that kind */
+  function hand(sp, it) {
+    const kit = kitOf(sp), w = E.WEAPONS[it.id];
+    if (kit.length >= P.CARRY) {
+      const worst = kit.map((x, k) => [x, k]).filter(([x]) => E.WEAPONS[x.id] && E.WEAPONS[x.id].kind === w.kind).sort((a, b) => worth(sp, a[0].id) - worth(sp, b[0].id))[0];
+      if (!worst || worth(sp, worst[0].id) >= worth(sp, it.id)) return false;
+      G.save.packs.push(kit.splice(worst[1], 1)[0]);
+    }
+    kit.unshift(it); setKit(sp, kit); return true; // the new weapon first: it is what they take up
+  }
+  /** what a player does between battles about weapons: hand out the packs' weapons to whoever gains most by them, and
+   *  buy an upgrade or a replacement at whatever armoury the march has reached (Hob's wall; Cassiel; the capital) */
+  function arm() {
+    const sv = G.save, people = G.company().filter((sp) => sp.name && !sp.guest);
+    for (let k = sv.packs.length - 1; k >= 0; k--) {
+      const it = sv.packs[k], w = E.WEAPONS[it.id]; if (!w || it.id === 'bare') continue;
+      if (w.eff) { // a slayer goes to the back of a kit with room, a spare the AI takes up against its target
+        const sp = people.find((p) => P.canWield(p.cls, wexpOf(p), it.id) && kitOf(p).length < P.CARRY - 1 && !kitOf(p).some((x) => E.WEAPONS[x.id] && E.WEAPONS[x.id].eff));
+        if (sp) { const kit = kitOf(sp); kit.push(sv.packs.splice(k, 1)[0]); setKit(sp, kit); ev('kit', { name: sp.name, id: it.id }); }
+        continue;
+      }
+      const best = people.filter((sp) => P.canWield(sp.cls, wexpOf(sp), it.id)).map((sp) => [sp, worth(sp, it.id) - bestHeld(sp, kitOf(sp), w.kind)]).filter(([, g]) => g > 0.5).sort((a, b) => b[1] - a[1])[0];
+      if (best && hand(best[0], sv.packs[k])) { sv.packs.splice(k, 1); ev('kit', { name: best[0].name, id: it.id }); }
+    }
+    if (D.shop === false) return;
+    const f = sv.flags || {}, found = sv.found || {}, st = stageOf();
+    const hob = st < 3 ? SHOP.WARES.filter((w) => w.at <= st && !w.one) : [], walls = [hob, /* Hob while the march is near home (Act I) */ ...(found.csIn ? [SHOP.ARMOURY.cassiel.wares] : []), ...(found.capitalIn ? [SHOP.ARMOURY.capital.wares] : [])];
+    const wares = new Map(); for (const wall of walls) for (const w of wall) if (!wares.has(w.id) || wares.get(w.id).price > w.price) wares.set(w.id, w);
+    const reserve = 400;
+    for (const sp of people) {
+      const kit = kitOf(sp), kinds = E.WIELD[sp.cls].filter((k) => k !== 'bare'), main = kinds[0];
+      const now = bestHeld(sp, kit, main);
+      const buy = [...wares.values()].filter((w) => E.WEAPONS[w.id] && E.WEAPONS[w.id].kind === main && !E.WEAPONS[w.id].eff && P.canWield(sp.cls, wexpOf(sp), w.id) && (sv.coin || 0) - w.price >= reserve)
+        .sort((a, b) => worth(sp, b.id) - worth(sp, a.id))[0];
+      if (buy && worth(sp, buy.id) > now + 0.5) { if (hand(sp, { id: buy.id, uses: E.fullUses(buy.id) })) { sv.coin -= buy.price; ev('buy', { name: sp.name, id: buy.id, coin: sv.coin }); } }
+    }
+    const ins = wares.get('insignia'), ready = people.some((sp) => !E.CLASSES[sp.cls].tier && (recOf(sp).level || 1) >= P.PROMOTE_LEVEL) && !sv.packs.some((p) => p.id === 'insignia');
+    if (ins && ready && (sv.coin || 0) - ins.price >= reserve) { sv.coin -= ins.price; sv.packs.push({ id: 'insignia', uses: null }); ev('buy', { id: 'insignia', coin: sv.coin }); }
   }
   /** what a player does with a new find: hand it to someone who can use it (the tenth pass's items with verbs) */
   function kitUp() {
@@ -285,6 +336,7 @@ window.H = (() => {
     P = await import('/progress.js');
     Dlg = (await import('/dialogue.js')).Dialogue;
     POLICY = E.POLICIES.tactician;
+    SHOP = await import('/shop.js');
     localStorage.clear();
     return 'ok';
   }
@@ -313,6 +365,9 @@ window.H = (() => {
       xpCore: core.reduce((a, n) => a + xpOf(n), 0), levels: Object.fromEntries(core.map((n) => [n.split(' ').slice(-1)[0], (R[n] || {}).level || 1])),
       avgLevel: +(core.reduce((a, n) => a + ((R[n] || {}).level || 1), 0) / core.length).toFixed(2),
       promoted: Object.entries(R).filter(([, r]) => r.cls).map(([n, r]) => `${n}:${r.cls}`), firstPromotable,
+      ranks: Object.fromEntries(Object.entries(R).filter(([, r]) => r.wexp).map(([n, r]) => [n, Object.entries(r.wexp).map(([k, v]) => `${k}${E.rankOfPoints(v)}`).join(' ')])), // Milestone 1: weapon ranks reached
+      levels2: Object.fromEntries(Object.entries(R).map(([n, r]) => [n, r.cls ? `${r.ranked || '?'}+${r.level}` : `${r.level}`])), // base level, or ranked-at + promoted level
+      buys: log.filter((e) => e.type === 'buy').map((e) => e.id), coinEnd: sv.coin,
       insignia: (sv.packs || []).filter((i) => i.id === 'insignia').length,
       items: [...new Set([...(sv.packs || []).map((i) => i.id), ...carried])].filter((i) => !['sword', 'lance', 'bow', 'tome', 'staff', 'vulnerary', 'axe', 'oathblade', 'insignia'].includes(i)),
       record: Object.keys(sv.record || {}), talks: Object.keys(sv.talks || {}).length, keyScenes: KEY.filter((k) => (sv.talks || {})[k]),

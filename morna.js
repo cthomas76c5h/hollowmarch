@@ -83,6 +83,10 @@ export const ROOM = {
     lines: [[null, 'The company waits on the quay until the clocks of Cassiel strike the hour together, and the counting houses light their lamps.']],
   }),
   npcs: [
+    // the armourer (shop.js ARMOURY): the merchant city sells what the middle of the war is fought with
+    { id: 'armourer', name: 'Teodor Vass, armourer', npc: true, at: [2, 4], draw: person('reaver', TAR), lines: () => [
+      [null, 'Under an awning hung with blades, a broad man sits weighing arrowheads on a moneychanger\'s scale.'],
+    ], after: (c) => c.shop && c.shop('cassiel') },
     { id: 'weigher', name: 'Amaury Wint', npc: true, at: [7, 1], draw: person('arcanist', SILK), when: done, lines: (c) => (c.found.csWeighed ? [
       [null, '"Bring me a face I haven\'t seen," says Amaury Wint. "Anything. I\'ll tell you who it was."'],
     ] : [

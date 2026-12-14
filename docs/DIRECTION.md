@@ -2721,3 +2721,56 @@ A chapter's `foeLevel` sets only what a foe is worth in experience. Its numbers 
 - Promoted foes are drawn as their base class: there is no art for an enemy of rank.
 - Tests: `test/foe.test.mjs` (6); 218 pass.
 - Supersedes "Enemy stat changes are not authorized" and section 5 of TACTICS_III.md. The matchup log (`matchup` in each battle record) is the measure to rerun after any change to classes, levels or weapons.
+
+## Milestone 1: RPG foundations (2026-12-14, the director's development directive)
+
+**The directive:** finish a complete GBA-era tactical RPG; the bible is the specification. Milestone 1 is the RPG layer, in order: two level tracks, branching promotions, growths and caps, weapon ranks, iron to silver and specialised arms, luck/constitution/weight, then recalibration. Map lunges stay; no side-view art.
+
+**Status: built, and recalibrated against four play styles × six seeds.**
+
+1. **Two level tracks** (`engine.js` `LEVEL = { per: 100, cap: 20, promote: 10, tier: 20 }`, `effLevel`). Unpromoted 1–20, promoted 1–20; promotion with an Insignia from level 10 resets to level 1, and experience counts a promoted unit as 20 levels higher. The company screen and the level panel show both.
+2. **Branching promotions** (`PROMOTIONS`): each base class has two branches with different jobs.
+   - Duelist: Blademaster, or Marcher (sword and bow, on foot).
+   - Warden: Bastion, or Vanguard (mounted, lance/sword/axe).
+   - Reaver: Ravager, or Housecarl (axe and bow).
+   - Archer: Marksman, or Outrider (mounted bow and sword).
+   - Arcanist: Magister, or Spellrider (mounted tome).
+   - Rider: Paladin, or Banneret (adjacent allies +10 hit and avoid).
+   - Mender: Hierarch, or Wayfarer (mounted staff).
+   - Garran's Keeper branch from the oath scene stays.
+3. **Growths, promotion gains and caps.** Class growths now include luck. Personal growth and base adjustments for fifteen named people (`PERSONAL`). Garran's growth is the lowest, as the bible's veteran. Caps: 20 per stat (luck 30, HP 60) unpromoted, 25 promoted. The promotion gain is the difference in class bases.
+4. **Weapon ranks** E/D/C/B/A/S at 0/20/50/90/140/200 points: 3 per exchange in which a blow lands, 3 per heal. Rank-up is shown on the map. Recruits start with ranks from their level and kit. An issued chapter weapon raises its bearer to its rank, so a story item is never unusable.
+5. **Equipment** (bible table numbers): iron, steel (D), silver (A), killing and keen weapons (C), quick weapons that strike twice (B), Armorslayer/Horseslayer/Hammer, javelin and hand axe, longbow (range 2–3), tomes (Ember, Gale, Thunder, Wildfire, Squall, Stormcall), Restoring Staff (heals 25, 15 uses).
+   - Shops: Hob adds steel and the longbow; armourers in Cassiel (Teodor Vass) and the capital (Wenna Coyle: silver, quick, Stormcall, Insignia).
+   - Chapter spoils from Crownfall on add steel, specialised arms, Insignia and, at the capital, the Genealogist and the processional, silver and quick weapons.
+   - Chapter coin is extended to every Act II and III battle.
+6. **Luck, constitution, weight.** Hit +luck/2; avoid is attack speed ×2 + luck; crit −defender's luck. Attack speed = speed − max(0, weapon weight − constitution), and doubling uses attack speed.
+7. **Recalibration:**
+   - **Garran starts a Paladin at the bible's numbers** (HP 33, Str 13, Skl 13, Spd 10, Def 12). The company now reaches Cassiel near level 9, not 15. Cassiel's and the harbour's extra foe growth was 6, set for a company at 15; it is now 3, like the other midgame maps. Foe levels stay on the bible's midgame range (8–17).
+   - **Foe equipment:** story foes carry steel from level 8 (one in three) and most carry it from 13. Bosses carry it from 8.
+   - **AI:**
+     - A foe that a living ally can talk down is less eager to kill that ally.
+     - A protected prisoner is freed only when the tile is reasonably safe.
+     - Whoever is sent to the harbour winch stays sent; it used to be "whoever is nearest", recomputed every step, and nobody arrived.
+   - **Bot (harness):** promotes everyone who is ready, choosing branches by seed or doctrine. It hands out weapons, buys main-kind upgrades and Insignia, and keeps slayer weapons at the back of the kit.
+
+**Campaign sims, seeds 1–6, no forced wins:**
+
+| Build | Finished | Where the rest stopped |
+|---|---|---|
+| Before (HEAD) | 21 of 24 | reckless: Greywater, the fords, the harbour |
+| M1, first complete build | 16 of 24 | Cassiel ×2, the harbour ×4, Crownfall ×2 |
+| M1, Cassiel/harbour growth 3 | 18 of 24 | the harbour ×4 (winch never reached), Crownfall ×2 |
+| M1, winch runner fixed | 22 of 24 | Crownfall ×2 (reckless) |
+| **M1, WEXP 3 per hit (current)** | **21 of 24** | **Crownfall ×3 (reckless)** |
+
+- Restrained, mixed and peaceful: 18 of 18. The reckless style (fights everything, never talks) finishes 3 of 6. It loses Wren at Crownfall on turns 4–6; the baseline lost three reckless runs in Act I and the harbour.
+- A finished campaign promotes 9–13 people. Ranks end mostly C/B, with one A per campaign in 15 of 21 runs (Wren's sword or Tamsin's tome). Coin ends between 1,100 and 2,400.
+- Tests: `test/foundations.test.mjs` (14) and updated engine, foe and Square tests; 236 pass.
+
+**Known gaps:**
+- The bot never buys silver or quick weapons at the capital: it reaches the rank too late for its shopping rule. Silver reaches the company as spoils.
+- Promoted foes and the new branches are drawn as their base class.
+- A unit cannot carry both a staff and a tome (the Wayfarer heals; the Spellrider attacks).
+- Crownfall under reckless play is the weakest point in the curve.
+- Classic mode and save/load round trips were tested in the unit tests (`keep`/`fielded` carry weapon experience and rank), not in a classic-mode campaign sweep.

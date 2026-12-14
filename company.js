@@ -630,10 +630,10 @@ const OATH = [
       ['wren', 'Then what were you keeping, all that time?'],
       [null, 'He turns the badge over once more. There is no order on the back of it.'],
       ['garran', '...You. That part I chose.'],
-      ...(cls === 'paladin' ? [[null, 'In the morning there are three words scratched into the back of his badge: WHO GOES DOWN.'], [null, 'Garran is now a keeper.']]
-        : cls === 'rider' || !cls ? [[null, '(Garran can take rank as a keeper now, instead of a paladin.)']] : []),
+      ...(cls === 'paladin' || !cls ? [[null, 'In the morning there are three words scratched into the back of his badge: WHO GOES DOWN.'], [null, 'Garran is now a keeper.']]
+        : []),
     ];
-  }, then: (save) => { const r = (save.roster || {})[G]; if (r && r.cls === 'paladin') r.cls = 'keeper'; } },
+  }, then: (save) => { const r = (save.roster[G] = (save.roster || {})[G] || { level: 3, xp: 0, gains: {} }); if (!r.cls || r.cls === 'paladin') r.cls = 'keeper'; } }, // a change of rank, not a new one: his level stands
 ];
 /** an after-battle conversation plays on the road only if the battle just fought raised it */
 function freshFrom(t, c) {

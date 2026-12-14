@@ -9,7 +9,7 @@ import { spriteOf } from './sprites.js';
 import { sfx } from './stage/audio.js';
 
 const HM = window.HM;
-const LABEL = { hp: 'HP', str: 'Str', mag: 'Mag', skl: 'Skl', spd: 'Spd', def: 'Def', res: 'Res' };
+const LABEL = { hp: 'HP', str: 'Str', mag: 'Mag', skl: 'Skl', spd: 'Spd', lck: 'Lck', def: 'Def', res: 'Res' };
 const TICK = 230, LEAD = 420; // ms between rises, and before the first
 const SHORT = (n) => n.split(' ').find((w) => !['Sir', 'Brother', 'Old', 'Sergeant', 'Lamp', 'Warden', 'Captain', 'Dame', 'Princess'].includes(w)) || n;
 
@@ -64,7 +64,7 @@ export function drawPanel(ctx, pg, t, now) {
   const p = new HM.Pix(320, 180);
   ctx.fillStyle = HM.P.K; ctx.globalAlpha = 0.55; ctx.fillRect(0, 0, 320, 180); ctx.globalAlpha = 1;
   // the panel rises into place
-  const rise = Math.max(0, 1 - t / 220), X = promo ? 30 : 40, Y = (promo ? 26 : 38) + Math.round(rise * 24), W = promo ? 260 : 240, H = promo ? 128 : 100;
+  const rise = Math.max(0, 1 - t / 220), X = promo ? 30 : 40, Y = (promo ? 18 : 34) + Math.round(rise * 24), W = promo ? 260 : 240, H = promo ? 142 : 108;
   HM.panel(p, X, Y, W, H, { seal: promo });
   if (pg.title) { const tw = HM.textWidth(pg.title), tx = Math.max(4, 160 - (tw >> 1)); p.rect(tx - 4, Y - 15, tw + 8, 12, 'K'); HM.text(p, pg.title, tx, Y - 13, 'w'); } // the experience that brought it
   const name = promo ? pg.promotion.name : pg.levelup.name;
@@ -82,7 +82,7 @@ export function drawPanel(ctx, pg, t, now) {
   // the stats, two columns; each rise ticks in on its beat, flashes, and keeps its +n
   let rank = 0;
   rows.forEach((r, j) => {
-    const col = j < 4 ? 0 : 1, row = j % 4, x = X + 12 + col * 112, y = Y + 38 + row * 13, up = r.to > r.from;
+    const col = j < 5 ? 0 : 1, row = j % 5, x = X + 12 + col * 112, y = Y + 38 + row * 13, up = r.to > r.from;
     const landed = up && rank++ < n, val = landed ? r.to : r.from, fresh = landed && (t - LEAD - (rank - 1) * TICK) < 260;
     HM.text(p, r.k === 'mov' ? 'Move' : LABEL[r.k], x, y, 'x');
     const vs = `${val}`; HM.text(p, vs, x + 52 - HM.textWidth(vs), y - (fresh ? 1 : 0), landed ? 'K' : 'k');
@@ -96,11 +96,11 @@ export function drawPanel(ctx, pg, t, now) {
     const P = pg.promotion, fresh = E.WIELD[P.to].filter((k) => !E.WIELD[P.from].includes(k));
     const feat = E.CLASSES[P.to].feat || '', also = fresh.length ? `New weapons: ${fresh.join(', ')}.` : '', art = E.ARTS[P.look];
     if (art) { // one of the six: their own art is the news, the class's feat comes second
-      HM.text(p, `${art.name}!`, X + 12, Y + 88, Math.floor(now / 200) % 2 ? 'Y' : 'F', 'K');
-      wrap(art.note, W - 68).slice(0, 3).forEach((l, k) => HM.text(p, l, X + 12, Y + 98 + k * 9, 'K'));
+      HM.text(p, `${art.name}!`, X + 12, Y + 102, Math.floor(now / 200) % 2 ? 'Y' : 'F', 'K');
+      wrap(art.note, W - 68).slice(0, 3).forEach((l, k) => HM.text(p, l, X + 12, Y + 112 + k * 9, 'K'));
     } else {
-      HM.text(p, feat, X + 12, Y + 94, 'K');
-      if (also && !feat.toLowerCase().includes(fresh[0])) HM.text(p, also, X + 12, Y + 106, 'x');
+      HM.text(p, feat, X + 12, Y + 106, 'K');
+      if (also && !feat.toLowerCase().includes(fresh[0])) HM.text(p, also, X + 12, Y + 118, 'x');
     }
   }
   if (!promo && settled && greatLevel(pg.levelup.gains)) {
