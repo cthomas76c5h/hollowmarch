@@ -1129,6 +1129,9 @@ export function odds(B, f, aHp, dHp) {
   rec(0, aHp, dHp, 1);
   return o;
 }
+/** God mode, for playtesting (god.js sets B.god; nothing else does): the company takes no harm, and its blows land and kill */
+const godGuards = (B, u) => !!(B.god && B.god.on && B.god.guard && u.side === 'blue');
+const godSmites = (B, u) => !!(B.god && B.god.on && B.god.smite && u.side === 'blue');
 /** Roll an exchange for real. Returns strike and death events. */
 export function exchange(B, a, d, f) {
   if (fogOn(B)) a.exposed = d.exposed = true; // fighting gives a unit away until its side moves again
@@ -1137,9 +1140,9 @@ export function exchange(B, a, d, f) {
     if (a.dead || d.dead) break;
     const [s, src, dst] = who === 'A' ? [f.A, a, d] : [f.D, d, a];
     if (broke.has(src)) continue; // the forecast was made with the weapon that has just broken
-    const hit = rollHit(B, s.hit);
+    const smite = godSmites(B, src), hit = rollHit(B, s.hit) || smite; // god mode (god.js): the dice are still rolled, so the battle's luck is unchanged
     const crit = hit && s.crit > 0 && d100(B) < s.crit;
-    const dmg = hit ? Math.min(s.mercy ? Math.max(0, dst.hp - 1) : dst.hp, crit ? Math.floor(s.dmg * B.R.critMult) : s.dmg) : 0;
+    const dmg = godGuards(B, dst) ? 0 : smite ? (s.mercy ? Math.max(0, dst.hp - 1) : dst.hp) : hit ? Math.min(s.mercy ? Math.max(0, dst.hp - 1) : dst.hp, crit ? Math.floor(s.dmg * B.R.critMult) : s.dmg) : 0;
     dst.hp -= dmg;
     src.st.dealt += dmg;
     dst.st.taken += dmg;
@@ -1559,7 +1562,7 @@ export function endPhase(B) {
     for (const v of B.units) {
       if (v.dead || v.side !== B.side || v.tag === 'throne' || v.tag === 'king' || !inStar(B, v.x, v.y)) continue; // stone takes no harm from it
       if (regaliaOf(v)) { const n = Math.min(5, v.maxhp - v.hp); if (n) { v.hp += n; ev.push({ type: 'heal', src: null, dst: v.id, amt: n, hp: v.hp, by: 'star' }); } }
-      else { const n = Math.min(3, v.hp - 1); if (n > 0) { v.hp -= n; ev.push({ type: 'scorch', uid: v.id, amt: n, hp: v.hp }); } }
+      else { const n = godGuards(B, v) ? 0 : Math.min(3, v.hp - 1); if (n > 0) { v.hp -= n; ev.push({ type: 'scorch', uid: v.id, amt: n, hp: v.hp }); } }
     }
   }
   if (B.R.economy) {
@@ -1653,7 +1656,7 @@ export function burn(B, quiet = false) {
   }
   if (!quiet) for (const u of B.units) {
     if (u.dead || u.woodwise || B.M.t[u.y * w + u.x] !== 'b') continue;
-    const n = Math.min(F.dmg || 5, u.hp - 1);
+    const n = godGuards(B, u) ? 0 : Math.min(F.dmg || 5, u.hp - 1);
     if (n > 0) { u.hp -= n; ev.push({ type: 'scorch', uid: u.id, amt: n, hp: u.hp, by: 'fire' }); }
   }
   return ev;

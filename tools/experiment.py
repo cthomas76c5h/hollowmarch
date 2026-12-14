@@ -9,6 +9,7 @@
 #   recruits    every recruit who has joined forced in, in place of the weakest of the rest (Wren always goes)
 #   unpromoted  the same team, with every promotion undone (the class each was before the insignia)
 #   rookies     the same team at the levels they had when they joined (no experience since): is growth perceptible?
+#   nobonds     the same team with no supports heard (supports.js)
 # Grades (the ninth pass's proposal, by how much of the company is standing at the end):
 #   extraordinary: won by talk, 85%+ standing; decisive: 2/3+; narrow: 1/3+; pyrrhic: less; lost.
 import sys, json, pathlib
@@ -26,6 +27,7 @@ async ({ snap, battle, field, variant, seeds }) => {
   const E = await import('/rules/engine.js'), G = window.hollowmarch, M = await import('/muster.js');
   const save = JSON.parse(JSON.stringify(snap));
   if (variant === 'unpromoted') for (const r of Object.values(save.roster || {})) if (r && r.cls) delete r.cls;
+  if (variant === 'nobonds') delete save.bonds; // supports unheard: the same company without what they know of each other
   if (variant === 'rookies') for (const r of Object.values(save.roster || {})) if (r) { delete r.level; delete r.xp; delete r.gains; delete r.cls; }
   for (const k of Object.keys(G.save)) delete G.save[k];
   Object.assign(G.save, save);

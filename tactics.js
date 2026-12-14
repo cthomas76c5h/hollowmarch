@@ -6,6 +6,7 @@ import { Dialogue, wrap } from './dialogue.js';
 import { spriteOf, SPENT } from './sprites.js';
 import { Stage } from './stage/stage.js';
 import { sfx } from './stage/audio.js';
+import { GOD } from './god.js';
 
 const HM = window.HM;
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -20,6 +21,7 @@ export class Tactics {
     this.onEvents = onEvents; // (B, events): every rules event, as it happens (the chronicle listens here)
     this.B = E.newBattle({ map, blue: chapter.blue, red: chapter.red, rules: chapter.rules, seed,
       scenario: { ...chapter.scenario, levels: true, foeLevel: chapter.foeLevel || 1 } });
+    this.B.god = GOD; // god mode (god.js), for playtesting: read live by the engine
     this.policy = E.POLICIES[chapter.foe || 'tactician'];
     this.y0 = field.y0 || 0; this.x0 = field.x0 || 0;
     this.S = new Stage({ B: this.B, field, spriteOf, seed, hooks: {
@@ -100,6 +102,7 @@ export class Tactics {
       this.openMenu('sys', [['end turn', () => this.endTurn()], ['objective', () => this.showGoal()],
         // begin again: the battle from its first turn, as if it had been lost (the march is only kept between battles)
         ...(this.ch.restart ? [['begin again', () => this.openMenu('sys', [['begin the battle again', () => { sfx.play('ui-ok'); this.ch.restart(); }], ['no', () => { this.mode = 'idle'; }]])]] : []),
+        ...(GOD.on ? [['god: win this battle', () => this.godWin()]] : []),
         ['back', () => { this.mode = 'idle'; }]]);
       return;
     }
@@ -234,6 +237,13 @@ export class Tactics {
   }
 
   // ------------------------------------------------------------------ the end
+  /** god mode: every foe on the field falls and the battle is won as a rout, so the chapter's ending reads as a win */
+  godWin() {
+    const B = this.B; if (B.over) return;
+    for (const u of B.units) if (u.side === 'red' && !u.dead) { u.dead = true; this.S.actor(u.id).fade = 1; }
+    B.over = 'blue'; B.reason = 'rout'; this.inspect = null; this.sel = null;
+    this.finish();
+  }
   finish() {
     const B = this.B, won = B.over === 'blue';
     this.mode = 'over';

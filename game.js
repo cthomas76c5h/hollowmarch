@@ -24,6 +24,7 @@ import { ROOMS } from './rooms.js';
 import { fielded, keep, spoils, giftsAt, stow, grant, initKit, note, share, SHARE, artCues, rearm } from './progress.js';
 const chapterOf = (id) => CHAPTERS.find((c) => c.id === id);
 import { CompanyView } from './companyview.js';
+import { GOD, GodPanel, drawGodMark } from './god.js'; // playtesting: the backquote key
 import { Shop } from './shop.js';
 import { MODES, isClassic, absent, fieldable, bury, lost, LAST_WORDS } from './classic.js';
 import { joinedSpecs, join, hasJoined, MEETINGS, kitFinds } from './recruits.js';
@@ -1009,11 +1010,37 @@ function interlude(lines, then) {
 
 screen = title;
 
+// ---------------------------------------------------------------- god mode, for playtesting (god.js)
+let godPanel = null;
+const onOff = (b) => (b ? 'on' : 'off');
+function godItems() {
+  const B = screen && screen.B, inBattle = !!(B && !B.over && screen.godWin);
+  return [
+    [`god mode: ${onOff(GOD.on)}`, () => { GOD.on = !GOD.on; return GOD.on ? 'On. The company takes no harm.' : 'Off. Battles count again.'; }],
+    ...(GOD.on ? [
+      [`company takes no harm: ${onOff(GOD.guard)}`, () => { GOD.guard = !GOD.guard; }],
+      [`every blow lands and kills: ${onOff(GOD.smite)}`, () => { GOD.smite = !GOD.smite; }],
+      ...(inBattle ? [['win this battle now', () => { godPanel = null; screen.godWin(); }]] : []),
+      ['+1000 coin', () => { save.coin = (save.coin || 0) + 1000; writeSave(); return `Coin: ${save.coin}.`; }],
+      ['everyone up a level', () => { const c = company(); share(save, c, E.LEVEL.per, 'god mode'); writeSave(); return inBattle ? 'From the next battle on.' : `${c.length} people, one level each.`; }],
+      ['heal everyone on the field', () => { if (!B) return 'Only in a battle.'; for (const u of B.units) if (u.side === 'blue' && !u.dead) u.hp = u.maxhp; return 'Healed.'; }],
+    ] : []),
+    ['close', () => { godPanel = null; }],
+  ];
+}
+
 // ---------------------------------------------------------------- input
 const KEYS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] };
 const CONFIRM = ['z', 'Z', 'Enter', ' '];
 addEventListener('keydown', (e) => {
   sfx.unlock(); // the browser lets sound start only from a key or a click
+  if (e.key === '`') { godPanel = godPanel ? null : new GodPanel(godItems, () => { godPanel = null; }); e.preventDefault(); return; }
+  if (godPanel) { // the god panel takes every key while it is open
+    if (KEYS[e.key]) godPanel.move(...KEYS[e.key]);
+    else if (CONFIRM.includes(e.key) && !e.repeat) godPanel.confirm();
+    else if (['x', 'X', 'Escape', 'Backspace'].includes(e.key)) godPanel.cancel();
+    e.preventDefault(); return;
+  }
   if (KEYS[e.key]) { screen.move(...KEYS[e.key]); e.preventDefault(); }
   else if (CONFIRM.includes(e.key)) { if (!e.repeat) screen.confirm(); screen.hold && screen.hold(true); e.preventDefault(); }
   else if (['x', 'X', 'Escape', 'Backspace'].includes(e.key)) { screen.cancel(); e.preventDefault(); }
@@ -1029,6 +1056,7 @@ addEventListener('keyup', (e) => {
 const toScreen = (e) => { const r = cv.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * 320, ((e.clientY - r.top) / r.height) * 180]; };
 cv.addEventListener('mousemove', (e) => { const [x, y] = toScreen(e); screen.point && screen.point(x, y); });
 cv.addEventListener('mousedown', (e) => {
+  if (godPanel) return; // the god panel is worked from the keys
   sfx.unlock(); screen.hold && screen.hold(true); // a held button hurries a performance along
   const [x, y] = toScreen(e);
   if (e.button === 2) { screen.cancel(); return; }
@@ -1068,6 +1096,8 @@ function frame(now) {
   const sc = scoreFor(screen); if (sc) music.want(...sc);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   screen.draw(ctx, now);
+  drawGodMark(ctx);
+  if (godPanel) godPanel.draw(ctx, now);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

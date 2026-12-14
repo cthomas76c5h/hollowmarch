@@ -127,7 +127,9 @@ window.H = (() => {
       blueStart: blue0.length, blueDown: blue.filter((u) => u.dead).map((u) => u.name || u.cls), redTotal: red.length, redDown: red.filter((u) => u.dead).length,
       lowHp: blue.filter((u) => !u.dead && u.hp * 3 <= u.maxhp).map((u) => u.name || u.cls), notes, redKilled: kills.red,
       talked: notes.filter(([k]) => k === 'talk').length, blueActs: acts, blueNames: blue0, bossFell, matchup, breaks, coin: G.save.coin || 0,
-      levels: Object.fromEntries(blue.filter((u) => u.name).map((u) => [u.name.split(' ').slice(-1)[0], u.level])) }); // as the battle ends
+      levels: Object.fromEntries(blue.filter((u) => u.name).map((u) => [u.name.split(' ').slice(-1)[0], u.level])), // as the battle ends
+      // the company as a whole as the battle ends (recovery, the death spiral): who has joined, who is gone for good, and the levels of the living
+      roster: (() => { const R = G.save.roster || {}, live = Object.entries(R).filter(([, r]) => r && !r.fallen && r.level); return { alive: live.length, fallen: Object.values(R).filter((r) => r && r.fallen).length, levels: live.reduce((n, [, r]) => n + (r.level || 1) + (r.cls ? 4 : 0), 0) }; })() });
     s.finish(); s.update(5000); // the victory banner, then the closing lines
     if (s.talk) s.talk.t = 1e9; // the closing line, typed out
     snap(`${title}: ${B.over === 'blue' ? 'won' : 'lost'} (${B.reason}), turn ${B.turn}`, B.over === 'blue' ? 'won' : 'lost');
@@ -355,5 +357,5 @@ window.H = (() => {
     };
   }
   return { init, start, walkTo, camp, settle, promoteReady, metrics, failed: () => failed, shots: () => shots.splice(0), snapshot: () => snapshot,
-    setDoctrine: (d) => { D = { ...D, ...d }; if (d.pref) PREF = d.pref.map((s) => new RegExp(s, 'i')); return D; }, kit: () => ({ packs: G.save.packs, record: Object.keys(G.save.record || {}), got: Object.keys(G.save.got || {}) }), setPref: (a) => { PREF = a.map((s) => new RegExp(s, 'i')); }, seg: (s) => { segment = s; }, log, G, at: () => [S().wren?.x, S().wren?.y], kind: () => kind(S()), save: () => G.save };
+    setDoctrine: (d) => { D = { ...D, ...d }; if (d.foe) Object.assign(E.FOE, d.foe); /* campaign.py --foe: the enemy's growth curve, for matched comparisons */ if (d.pref) PREF = d.pref.map((s) => new RegExp(s, 'i')); return D; }, kit: () => ({ packs: G.save.packs, record: Object.keys(G.save.record || {}), got: Object.keys(G.save.got || {}) }), setPref: (a) => { PREF = a.map((s) => new RegExp(s, 'i')); }, seg: (s) => { segment = s; }, log, G, at: () => [S().wren?.x, S().wren?.y], kind: () => kind(S()), save: () => G.save };
 })();
