@@ -882,6 +882,26 @@ export function mayStrike(B, u, x, y, t) {
 export const talkTargets = (B, u, x, y) => B.units.filter((t) => !t.dead && willListen(t) && t.side !== u.side && t.talk.by === u.name && inCall(t, manhattan(x, y, t.x, t.y)));
 /** The unit's usable weapons, as item slots. */
 export const weaponSlots = (u) => u.items.map((it, k) => k).filter((k) => wields(u, u.items[k].id));
+/** Trading (the player's, between two of the same side standing next to each other): CARRY items each at most, and a
+ *  sworn blade (the Veyrian Mercy) never changes hands. A trade is not an action: the unit may still strike or wait.
+ *  ax, ay: where a stands (it may still be walking there). give: a's slot to hand over, or null; take: b's slot, or null.
+ *  Both given: a swap. Returns events, or [] if the trade isn't allowed. */
+export const CARRY = 5;
+export const tradeable = (it) => !!it && !(WEAPONS[it.id] && WEAPONS[it.id].mercy);
+export const tradePartners = (B, u, x, y) => B.units.filter((v) => !v.dead && v !== u && v.side === u.side && !v.guest && !v.stone && manhattan(x, y, v.x, v.y) === 1);
+export function trade(B, a, b, give, take, ax = a.x, ay = a.y) {
+  if (!a || !b || a.side !== b.side || a.dead || b.dead || manhattan(ax, ay, b.x, b.y) !== 1) return [];
+  const g = give == null ? null : a.items[give], t = take == null ? null : b.items[take];
+  if ((give != null && !tradeable(g)) || (take != null && !tradeable(t)) || (!g && !t)) return [];
+  if (g && !t && b.items.length >= CARRY) return [];
+  if (t && !g && a.items.length >= CARRY) return [];
+  if (g && t) { a.items[give] = t; b.items[take] = g; }
+  else if (g) { a.items.splice(give, 1); b.items.push(g); }
+  else { b.items.splice(take, 1); a.items.push(t); }
+  for (const u of [a, b]) { const k = weaponSlots(u); if (!k.includes(u.eq)) u.eq = k.length ? k[0] : 0; }
+  B.threat = null;
+  return [{ type: 'trade', uid: a.id, with: b.id, gave: g && g.id, took: t && t.id }];
+}
 /** may u blow the marching horn: carried, not yet blown this battle, and somebody out there to answer it */
 export const canHorn = (B, u) => !!(B.horn && !B.hornBlown && u.side === 'blue' && u.items.some((it) => ITEMS[it.id] && ITEMS[it.id].horn));
 export const itemSlots = (u) => u.items.map((it, k) => k).filter((k) => ITEMS[u.items[k].id] && !ITEMS[u.items[k].id].relic && !ITEMS[u.items[k].id].tool && u.items[k].uses > 0);
@@ -1261,6 +1281,16 @@ export function odds(B, f, aHp, dHp) {
   };
   rec(0, aHp, dHp, 1);
   return o;
+}
+/** One recorded command (tactics.js keeps the list; game.js suspends and resumes from it): { a: action } the player's,
+ *  { ai: action } the enemy's, { end: 1 } a phase's end, { t: [a, b, give, take, x, y] } a trade. The rules are
+ *  deterministic, so a battle is its seed plus its commands. The enemy's choice is asked of the AI again, so whatever the
+ *  AI remembers while choosing is the same on a replay; the recorded action is what is applied. */
+export function runCommand(B, c, policy) {
+  if (c.end) return endPhase(B);
+  if (c.t) { const [a, b, give, take, x, y] = c.t; return trade(B, B.units[a], B.units[b], give, take, x, y); }
+  if (c.ai) { aiAction(B, policy); return apply(B, c.ai); }
+  return apply(B, c.a);
 }
 /** God mode, for playtesting (god.js sets B.god; nothing else does): the company takes no harm, and its blows land and kill */
 const godGuards = (B, u) => !!(B.god && B.god.on && B.god.guard && u.side === 'blue');

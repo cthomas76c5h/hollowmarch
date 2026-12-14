@@ -111,7 +111,7 @@ const title = {
     let x = 160 - HM.textWidth(big); const tp = new HM.Pix(160, 12); HM.text(tp, big, 0, 0, 'w');
     for (let j = 0; j < 12; j++) for (let i = 0; i < 160; i++) if (tp.get(i, j)) { p.rect(x + i * 2 + 1, 52 + j * 2 + 1, 2, 2, 'K'); p.rect(x + i * 2, 52 + j * 2, 2, 2, 'w'); }
     const sub = 'the ash crown'; HM.text(p, sub, 160 - HM.textWidth(sub) / 2, 74, 'a', 'K');
-    if (hasSave) { // continue the march, or begin again from Saltmere
+    if (hasSave || readSuspend()) { // resume a suspended battle, continue the march, or begin again from Saltmere
       this.items().forEach(([s], i) => {
         const x = 160 - HM.textWidth(s) / 2, y = 112 + i * 13;
         HM.text(p, s, x, y, i === this.i ? 'w' : 'L', 'K');
@@ -122,11 +122,15 @@ const title = {
     p.draw(c, 0, 0);
   },
   i: 0,
-  items() { return [['continue', () => (save.flags.ending ? enterRoom('spring') : startWorld(resumeLines()))], ['new game', () => { screen = modeSelect(); }]]; },
-  confirm() { if (hasSave) this.items()[this.i][1](); else screen = modeSelect(); },
+  items() {
+    const sus = readSuspend();
+    return [...(sus ? [['resume the battle', () => resumeBattle(sus)]] : []),
+      ['continue', () => { clearSuspend(); return save.flags.ending ? enterRoom('spring') : startWorld(resumeLines()); }], ['new game', () => { screen = modeSelect(); }]];
+  },
+  confirm() { if (hasSave || readSuspend()) this.items()[this.i][1](); else screen = modeSelect(); },
   cancel() {},
-  move(dx, dy) { if (hasSave && dy) this.i = (this.i + dy + 2) % 2; },
-  point(x, y) { if (hasSave) { const k = Math.floor((y - 110) / 13); if (k === 0 || k === 1) this.i = k; } },
+  move(dx, dy) { const n = this.items().length; if ((hasSave || readSuspend()) && dy) this.i = (this.i + dy + n) % n; },
+  point(x, y) { if (hasSave || readSuspend()) { const k = Math.floor((y - 110) / 13); if (k >= 0 && k < this.items().length) this.i = k; } },
 };
 /** a new march: classic or casual, chosen once (classic.js). The harness picks by setting i before it confirms. */
 function modeSelect() {
@@ -172,11 +176,11 @@ function retold(id, intro) {
 
 function startPrologue() {
   const map = registerField('saltmere');
-  const pro = prologue(); pro.intro = retold('prologue', pro.intro);
-  screen = new Tactics({ field: FIELDS.saltmere, map, chapter: pro, seed: 7, onEnd: (who) => {
+  const pre = snapSave(), pro = prologue(); pro.intro = retold('prologue', pro.intro);
+  screen = battle({ field: FIELDS.saltmere, map, chapter: pro, seed: 7, onEnd: (who) => {
     if (who === 'blue') screen = interlude([[null, 'Twelve years later.']], () => enterRoom('hollowmarch'));
     else startPrologue();
-  } });
+  } }, { fn: 'prologue' }, pre);
 }
 
 // ---------------------------------------------------------------- the march: one save, kept across battles
@@ -207,6 +211,40 @@ function writeSave() {
 /** Forget the march in memory (the stored save is only replaced once the new one reaches the map). */
 function resetSave() { for (const k of Object.keys(save)) delete save[k]; Object.assign(save, fresh()); setAbsent([]); }
 let hasSave = loadSave();
+
+// ---------------------------------------------------------------- suspend and resume a battle
+// A battle is its entry (which chapter, who was mustered) plus the march as it stood before it began, plus the list of
+// commands played so far (tactics.js command). It is written at each quiet moment of the player's phase and cleared when
+// the battle ends. Resuming restores that march, enters the same battle, and replays the commands without animation.
+const SUSPEND_KEY = SAVE_KEY + '/battle';
+const readSuspend = () => { try { const d = JSON.parse(localStorage.getItem(SUSPEND_KEY) || 'null'); return d && d.v === 1 && d.entry && Array.isArray(d.log) ? d : null; } catch { return null; } };
+const clearSuspend = () => { try { localStorage.removeItem(SUSPEND_KEY); } catch {} };
+const snapSave = () => JSON.parse(JSON.stringify(save));
+/** an entry is resumable only if it is plain data (a story band with its own ending can only be begun again) */
+const plain = (x) => { try { JSON.stringify(x, (k, v) => { if (typeof v === 'function') throw 0; return v; }); return true; } catch { return false; } };
+let resuming = null; // the commands to replay into the next battle that starts
+/** start a battle screen: the Tactics, with its record kept and cleared */
+function battle(opts, entry, pre) {
+  const ok = entry && plain(entry), end = opts.onEnd;
+  clearSuspend(); // a new battle (or one begun again) replaces whatever was suspended
+  const t = new Tactics({ ...opts,
+    onSuspend: ok ? (log) => { try { localStorage.setItem(SUSPEND_KEY, JSON.stringify({ v: 1, build: BUILD, entry, save: pre, log })); } catch {} } : null,
+    onEnd: (who, B) => { clearSuspend(); end && end(who, B); } });
+  if (resuming) { const log = resuming; resuming = null; t.resume(log); }
+  return t;
+}
+/** back into the suspended battle: the march as it was before it, the same entry, the commands replayed */
+function resumeBattle(d) {
+  for (const k of Object.keys(save)) delete save[k]; Object.assign(save, fresh(), d.save); setAbsent(absent(save));
+  resuming = d.log;
+  const e = d.entry;
+  if (e.fn === 'chapter') fightChapter(e.id, e.field, e.specs, e.way);
+  else if (e.fn === 'band') fightBand({ id: e.id }, e.opts || {}, e.specs);
+  else if (e.fn === 'wick') fightWick(e.specs);
+  else if (e.fn === 'chamber') chamber(e.level, e.specs, e.carry);
+  else if (e.fn === 'prologue') startPrologue();
+  resuming = null;
+}
 // the fords, as the company comes down to them from the hearing (the village itself has already said who they are)
 const FORDS_INTRO = [[null, 'The Twin Fords. On the east bank the mill is burning, and grey rags are moving between the smoke and the water.']];
 // The fords' second problem (DIRECTION.md, the twelfth pass): the mill's people are still on the east bank, in two
@@ -520,6 +558,7 @@ function startBand(band, opts = {}) {
 /** what only the Lamplighter's Lantern shows on a field: hidden until a bearer comes within 3 tiles (engine.js lampReveal) */
 const lampCaches = (f) => (f.caches || []).map((c) => ({ ...c, hidden: true }));
 function fightBand(band, opts, specs) {
+  const pre = snapSave();
   const def = BANDS.find((b) => b.id === band.id), P = PEOPLE[def.id], id = 'camp-' + BAND_MOOD[def.home], f = FIELDS[id], map = registerField(id);
   const army = bandArmy(def.id, regionOf(def.at[0], def.at[1]).level), arm = rearm(save, specs);
   save.bands[def.id] = save.bands[def.id] || { x: def.at[0], y: def.at[1] };
@@ -535,7 +574,7 @@ function fightBand(band, opts, specs) {
   chapter.intro = [...chapter.intro, ...artCues(save, chapter.blue)]; // the newly promoted say what's changed
   fought = 'band'; const log = battleLog('band', def.id), then = opts.then || ((lines) => startWorld(afterBattle(lines)));
   if (arm.length) chapter.intro = [...arm, ...(chapter.intro || [])];
-  screen = new Tactics({ field: f, map, chapter, seed: 23 + BANDS.indexOf(def), onEvents: listen(log), onEnd: (who, B) => {
+  screen = battle({ field: f, map, chapter, seed: 23 + BANDS.indexOf(def), onEvents: listen(log), onEnd: (who, B) => {
     const s = save.bands[def.id];
     commit(save.chron, log, who === 'blue', B);
     if (who !== 'blue') { s.rest = 8; then([]); return; }
@@ -547,7 +586,7 @@ function fightBand(band, opts, specs) {
     if (P.cart) save.found[opened ? 'cartOpened' : 'cartLost'] = 1;
     const cart = P.cart ? (opened ? [...P.cart.opened, [null, P.cart.won]] : P.cart.shut) : [];
     then([...cart, [null, P.win], ...gone, [null, `The band's stores go into the company's packs (+${loot}).`], ...earn(P.coin || 200, `${P.leader.name}'s purse`), ...spoils(save, `band:${def.id}:beaten`)]);
-  } });
+  } }, { fn: 'band', id: band.id, opts, specs }, pre);
 }
 /** The wick-room under the lamp-house (the city with no name): the Zelda slice's optional guardian. The keepers are not
  *  evil (DIRECTION.md, Act III: the imperial guardians); light the three wicks and they stand down, or break them. Either
@@ -591,6 +630,7 @@ function wickRoom() {
   muster(standing().blue, f.deploy.blue.length, 'The wick-room', (specs) => fightWick(specs), () => enterRoom('city'));
 }
 function fightWick(specs) {
+  const pre = snapSave();
   const f = FIELDS.lamphouse, map = registerField('lamphouse'); rearm(save, specs);
   const chapter = {
     id: 'wick', blue: raise(specs), red: WICK.red, foeLevel: 3,
@@ -599,13 +639,13 @@ function fightWick(specs) {
     goal: WICK.goal, intro: [...WICK.intro, ...artCues(save, raise(specs))], win: [], lose: WICK.lose, fall: lastWords, restart: () => wickRoom(),
   };
   fought = 'wick'; const log = battleLog('band', 'wick');
-  screen = new Tactics({ field: f, map, chapter, seed: 71, onEvents: listen(log), onEnd: (who, B) => {
+  screen = battle({ field: f, map, chapter, seed: 71, onEvents: listen(log), onEnd: (who, B) => {
     commit(save.chron, log, who === 'blue', B);
     if (who !== 'blue') { enterRoom('city', WICK.lose); return; }
     const gone = remember(B, specs), how = B.reason === 'kindle' ? 'lit' : 'broken';
     save.found.wick = how; writeSave();
     landing(0, specs, carried(B, specs, null), [...WICK[how], stow(save, 'insignia'), ...gone, ...DEEP.landing[0]]);
-  } });
+  } }, { fn: 'wick', specs }, pre);
 }
 
 // ---------------------------------------------------------------- the descent (deep.js; DIRECTION.md, fourteenth pass)
@@ -636,6 +676,7 @@ function carried(B, specs, was) {
 }
 /** a chamber below the wick-room, fought by whoever is still standing, as hurt as they are */
 function chamber(level, specs, carry) {
+  const pre = snapSave();
   const name = DEEP.fields[level], f = FIELDS[name], map = registerField(name);
   const going = specs.filter((sp) => !carry.out.includes(sp.name) && !lost(save, sp.name)); rearm(save, going);
   const blue = raise(going).map((sp) => (carry.wounds[sp.name] ? { ...sp, wound: carry.wounds[sp.name] } : sp));
@@ -646,7 +687,7 @@ function chamber(level, specs, carry) {
     goal: DEEP.goal[level], intro: DEEP.intro[level], win: [], lose: [], fall: lastWords, restart: () => chamber(level, specs, carry),
   };
   fought = 'deep' + level; const log = battleLog('band', 'deep' + level);
-  screen = new Tactics({ field: f, map, chapter, seed: 71 + level, onEvents: listen(log), onEnd: (who, B) => {
+  screen = battle({ field: f, map, chapter, seed: 71 + level, onEvents: listen(log), onEnd: (who, B) => {
     commit(save.chron, log, who === 'blue', B);
     if (who !== 'blue') { enterRoom('city', DEEP.lose[level]); return; }
     const gone = remember(B, going), next = carried(B, going, carry), lines = [...DEEP.won[level], ...gone];
@@ -656,7 +697,7 @@ function chamber(level, specs, carry) {
     if (level === DEEP.fields.length - 1) { save.found.deep = 3; writeSave(); enterRoom('city', lines); return; }
     writeSave();
     landing(level, specs, next, [...lines, ...DEEP.landing[level]]);
-  } });
+  } }, { fn: 'chamber', level, specs, carry }, pre);
 }
 /** the landing under chamber `level`, just won: go on, rest, or climb out */
 function landing(level, specs, carry, lines) {
@@ -788,6 +829,7 @@ function startChapter(id, fieldId, way = null) {
   muster(blue, f.deploy.blue.length, ch.title.split(' · ').pop(), (specs) => fightChapter(id, fieldId, specs, way), () => startWorld());
 }
 function fightChapter(id, fieldId, specs, way = null) {
+  const pre = snapSave();
   const ch = CHAPTERS.find((c) => c.id === id), f = FIELDS[fieldId]; let map = registerField(fieldId);
   // the chapter's visits, moved onto this field's own doors
   const visits = [...(ch.scenario.visits || []).map((v) => ({ ...v, at: f.visitAt[v.title] || v.at })), ...lampCaches(f)];
@@ -825,7 +867,7 @@ function fightChapter(id, fieldId, specs, way = null) {
   // the deserters the company paid on the vale road (bands.js b7): down a sheep-track behind the castle on the third turn
   if (id === 'crownfall' && fate('b7') === 'hired') chapter.scenario = { ...chapter.scenario, reinforce: [...chapter.scenario.reinforce, HIRED] };
   if (arm.length) chapter.intro = [...arm, ...(chapter.intro || [])];
-  screen = new Tactics({ field: f, map, chapter, seed: 11, onEvents: listen(log), onEnd: (who, B) => {
+  screen = battle({ field: f, map, chapter, seed: 11, onEvents: listen(log), onEnd: (who, B) => {
     commit(save.chron, log, who === 'blue', B);
     if (who === 'blue' && id === 'greywater') { // the march remembers how the company got in
       const how = SIEGE.how(log.shifts); save.flags.greywaterHow = how;
@@ -902,7 +944,7 @@ function fightChapter(id, fieldId, specs, way = null) {
     if (who === 'blue' && id === 'smoke') { const gone = remember(B, specs); save.flags[id] = true; save.at = [9, 5]; joryAmbush([...BATTLES.smoke.after, ...MILL.after(log), ...gone, ...chapterShare(id, B, specs)]); return; }
     if (who === 'blue') { const gone = remember(B, specs); save.flags[id] = true; startWorld(afterBattle([...gone, ...BATTLES[id].after])); }
     else startChapter(id, fieldId);
-  } });
+  } }, { fn: 'chapter', id, field: fieldId, specs, way }, pre);
 }
 
 /** the road straight after a battle: what it left behind, then the one thing the company most needs to say about it */

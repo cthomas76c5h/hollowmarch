@@ -77,15 +77,29 @@ export class CompanyView {
       if (SWORN[it.id] && !(this.save.sworn || {})[it.id]) (this.save.sworn = this.save.sworn || {})[it.id] = spec.name;
       this.refresh(); }, it.id]), () => this.personMenu(spec))]);
     for (const rank of ranksFor(this.save, spec.name, spec.cls)) items.push([`promote: ${E.CLASSES[rank].name.toLowerCase()}`, () => {
+      // the badge costs an insignia and can't be taken back: say yes twice
+      this.menu = { title: `${SHORT(spec.name)}: ${E.CLASSES[rank].name.toLowerCase()}?`, items: [[`pin the badge`, () => this.doPromote(spec, kit, rank), null, this.preview(spec, rank)], ['not yet', () => this.personMenu(spec), null, this.preview(spec, rank)]], i: 0, back: () => { this.personMenu(spec); return this.menu; } };
+    }, null, this.preview(spec, rank)]);
+    items.push(['back', () => {}]);
+    this.menu = { title: SHORT(spec.name), items, i: 0 };
+  }
+  /** what a promotion would change, in one or two lines: each stat that rises, move, the weapons, and the class's own gift */
+  preview(spec, rank) {
+    const before = this.stats(spec), after = this.stats({ ...spec, cls: rank }), C = E.CLASSES[rank], was = E.CLASSES[spec.cls];
+    const ups = [...STAT, 'con'].filter((k) => (after[k] || 0) !== (before[k] || 0)).map((k) => `${k} ${after[k] - before[k] > 0 ? '+' : ''}${after[k] - before[k]}`);
+    const arms = (E.WIELD[rank] || []).filter((k) => k !== 'bare'), newArms = arms.filter((k) => !(E.WIELD[spec.cls] || []).includes(k));
+    return [`${C.name}: ${ups.join(' ') || 'no stat change'}`, `move ${C.mov}${C.mov !== was.mov ? ` (${C.mov > was.mov ? '+' : ''}${C.mov - was.mov})` : ''}${C.move !== was.move ? `, ${C.move}` : ''}  ${arms.join('/')}${newArms.length ? ` (new: ${newArms.join(', ')})` : ''}.  ${C.feat || ''}`].join(' | ');
+  }
+  doPromote(spec, kit, rank) {
+    {
       const before = this.stats(spec), from = spec.cls;
       const to = promote(this.save, spec.name, spec.cls, kit, rank); if (!to) return;
       const after = this.stats({ ...spec, cls: to });
       // the ceremony: the badge pinned (their own words), then the change itself, stat by stat (levelpanel.js)
       this.talk = new Dialogue([...promotionLines(keyOf(spec.name), SHORT(spec.name), to).slice(0, -1),
         { promotion: { name: spec.name, look: spec.look, from, to, before, after } }], { dim: 0.2 });
-    }]);
-    items.push(['back', () => {}]);
-    this.menu = { title: SHORT(spec.name), items, i: 0 };
+      this.menu = null; this.refresh();
+    }
   }
   packsMenu() {
     const p = this.save.packs; if (!p.length) return;
@@ -154,8 +168,9 @@ export class CompanyView {
       HM.panel(p, x, y, w, h); HM.text(p, m.title, x + 8, y + 5, 'x');
       m.items.forEach(([s], k) => HM.text(p, s, x + 16, y + 17 + k * 11, k === m.i ? 'k' : 'x'));
       p.stamp(['KK..', 'KwK.', 'KwwK', 'KwK.', 'KK..'], x + 6, y + 18 + m.i * 11);
-      const id = m.items[m.i][2]; const t = id && (KIT[id] ? KIT[id].note : (E.itemInfo(id) || {}).note);
-      if (t) { HM.panel(p, 4, 146, 312, 30); HM.text(p, t.length > 74 ? t.slice(0, 73) + '.' : t, 10, 153, 'k'); }
+      const id = m.items[m.i][2], pv = m.items[m.i][3]; const t = id && (KIT[id] ? KIT[id].note : (E.itemInfo(id) || {}).note);
+      if (pv) { const ls = pv.split(' | ').flatMap((l) => wrap(l, 300)).slice(0, 3); HM.panel(p, 4, 176 - 10 - ls.length * 9, 312, 10 + ls.length * 9); ls.forEach((l, k) => HM.text(p, l, 10, 176 - 5 - ls.length * 9 + k * 9, k ? 'x' : 'k')); } // a promotion's preview
+      else if (t) { HM.panel(p, 4, 146, 312, 30); HM.text(p, t.length > 74 ? t.slice(0, 73) + '.' : t, 10, 153, 'k'); }
     } else HM.text(p, row.kind === 'person' ? 'z  choose   x  back' : 'z  look   x  back', 122, 166, 'x');
     p.draw(c, 0, 0);
     if (this.talk) this.talk.draw(c, now);

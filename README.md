@@ -15,6 +15,8 @@ Keys: arrows (or WASD) move, z confirms, x goes back. M turns all sound off and 
 
 On the battlefield the camera moves like a map. The mouse wheel zooms about the pointer. Drag with any button, or one finger, to pan. Pinch with two fingers, or on a trackpad, to zoom. A press only counts as a click if it didn't drag, so moving the camera never selects or attacks. Keys: + and − zoom, 0 shows the whole field, C centres on the cursor or the selected unit, shift+arrows look around, Tab (shift+Tab) jumps to the next unit still to act, T shows every enemy's reach at once, and E turns edge scrolling on or off (off by default, remembered). The camera respects reduced motion (the calm setting).
 
+In a battle: when attacking, left and right choose the weapon, and up and down choose the target. The forecast gives the chance to kill and the chance to die, and says why: the weapon triangle, effectiveness, speed and doubling, weight, terrain, and no counter at range. "Trade" in the action menu gives, takes or swaps items with an ally next to you. It costs nothing, and the unit can still attack or wait afterwards. The battle saves itself at every quiet moment of your phase; after closing the tab, "resume the battle" on the title screen picks it up where you left it. In the company screen, each promotion shows its stat gains, move, weapons and class feature before you confirm.
+
 ## Layout
 
 | Path | What it is |

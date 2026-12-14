@@ -17,7 +17,7 @@ const ease = (u) => 1 - (1 - Math.min(1, Math.max(0, u))) ** 3;
 export class Tactics {
   /** field: from fields.js; map: the engine map id; chapter: { blue, red, rules, scenario, intro, win, lose, goal, foeLevel, foe };
    *  onEnd(result: 'blue' | 'red' | 'draw', B) when the battle and its closing lines are over. */
-  constructor({ field, map, chapter, seed = 1, onEnd, onEvents }) {
+  constructor({ field, map, chapter, seed = 1, onEnd, onEvents, onSuspend = null }) {
     this.field = field; this.ch = chapter; this.onEnd = onEnd;
     this.onEvents = onEvents; // (B, events): every rules event, as it happens (the chronicle listens here)
     this.B = E.newBattle({ map, blue: chapter.blue, red: chapter.red, rules: chapter.rules, seed,
@@ -45,6 +45,7 @@ export class Tactics {
     this.view = new View(); this.edgeScroll = !!loadSettings().edge;
     this.hoverAt = null; this.pointedAt = null; this.seenCursor = String(this.cursor);
     this.mode = 'intro'; this.banner = null;
+    this.log = []; this.savedAt = 0; this.onSuspend = onSuspend; // (log) at each quiet moment of the player's phase: game.js stores it
     this.talk = new Dialogue(chapter.intro || []);
     this.after = () => { // the lantern, if someone carries it, has already seen something from where the company stands
       const lit = this.B.lampAtStart || [];
@@ -77,7 +78,13 @@ export class Tactics {
   }
   moveRaw(dx, dy) {
     if (this.mode === 'act' || this.mode === 'sys' || this.mode === 'items') { const m = this.menu; m.i = (m.i + dy + m.items.length) % m.items.length; return; }
-    if (this.mode === 'target') { const T = this.targets; T.i = (T.i + (dx || dy) + T.list.length) % T.list.length; this.cursor = [T.list[T.i].x, T.list[T.i].y]; return; }
+    if (this.mode === 'target') {
+      const T = this.targets, arms = T.kind === 'attack' ? this.armsAt(T.list[T.i]) : [];
+      if (dx && arms.length > 1) { T.weapon = arms[(arms.indexOf(T.weapon) + dx + arms.length) % arms.length]; return; } // the forecast changes with the weapon
+      T.i = (T.i + (dx || dy) + T.list.length) % T.list.length; this.cursor = [T.list[T.i].x, T.list[T.i].y];
+      if (arms.length) { const next = this.armsAt(T.list[T.i]); if (!next.includes(T.weapon)) T.weapon = next.includes(this.sel.eq) ? this.sel.eq : next[0]; }
+      return;
+    }
     if (!['idle', 'move'].includes(this.mode)) return;
     this.cursor = [Math.max(0, Math.min(this.B.M.w - 1, this.cursor[0] + dx)), Math.max(0, Math.min(this.B.M.h - 1, this.cursor[1] + dy))];
   }
@@ -121,6 +128,7 @@ export class Tactics {
     }
     if (['act', 'sys', 'items'].includes(this.mode)) { const m = this.menu; m.items[m.i][1](); return; }
     if (this.mode === 'target') {
+      if (this.targets.kind === 'trade') { this.openTrade(this.targets.list[this.targets.i]); return; }
       const T = this.targets, t = T.list[T.i], go = () => { this.mode = 'anim'; this.act({ uid: this.sel.id, to: this.pending, kind: T.kind, target: t.id, weapon: T.weapon }); };
       const k = T.kind === 'attack' && t.talk ? this.killChance(t) : 0; // someone who could be talked down: striking them dead is a choice, not an accident
       if (k > 0) { const nm = (t.name || 'them').split(' ')[0]; this.openMenu('act', [[`strike: ${Math.round(k * 100)}% to kill ${nm}`, go], ['hold back', () => this.openActions()]]); return; }
@@ -168,6 +176,8 @@ export class Tactics {
     const keep = B.M.keeps.red;
     if (B.R.seize === 1 && x === keep[0] && y === keep[1] && E.canSeize(B, u)) items.unshift(['seize', () => { this.mode = 'anim'; this.act({ uid: u.id, to: this.pending, kind: 'wait' }); }]);
     if (E.itemSlots(u).length) items.push(['items', () => this.openItems()]);
+    const mates = E.tradePartners(B, u, x, y); // trading costs nothing: the unit can still strike or wait after
+    if (mates.length) items.push(['trade', () => this.chooseTarget('trade', mates)]);
     items.push(['wait', () => { this.mode = 'anim'; this.act({ uid: u.id, to: this.pending, kind: 'wait' }); }]);
     this.openMenu('act', items);
   }
@@ -180,11 +190,25 @@ export class Tactics {
     const B = this.B, gold = B.gold.blue, full = E.armySize(B, 'blue') >= B.cap.blue;
     const items = full ? [['the army is full', () => { this.mode = 'idle'; }]] : E.CLASS_IDS.filter((c) => E.CLASSES[c].cost <= gold).map((c) => [`${E.CLASSES[c].name.toLowerCase()}  ${E.CLASSES[c].cost}`, () => {
       this.mode = 'anim';
-      this.play(this.rule(E.apply(B, { kind: 'recruit', cls: c, to: at })), () => this.afterAct());
+      this.play(this.command({ a: { kind: 'recruit', cls: c, to: at } }), () => this.afterAct());
     }]);
     if (!items.length) items.push([`${gold} gold: not enough`, () => { this.mode = 'idle'; }]);
     items.push(['back', () => { this.mode = 'idle'; }]);
     this.openMenu('sys', items);
+  }
+  /** a trade with v, line by line: give one of ours, take one of theirs; each line happens at once, then the list again */
+  openTrade(v) {
+    const B = this.B, u = this.sel, [x, y] = this.tileOf(this.pending), nm = (w) => (w.name || E.CLASSES[w.cls].name).split(' ').slice(-1)[0];
+    const label = (it) => `${E.itemInfo(it.id).name}${it.uses != null && E.WEAPONS[it.id] ? ` ${it.uses}` : ''}`;
+    const swap = (give, take) => { const ev = this.command({ t: [u.id, v.id, give, take, x, y] }); if (ev.length) sfx.play('ui-ok'); this.openTrade(v); this.menu.i = Math.min(this.menu.i, this.menu.items.length - 1); };
+    const items = [];
+    u.items.forEach((it, k) => { if (E.tradeable(it) && v.items.length < E.CARRY) items.push([`give ${label(it)}`, () => swap(k, null)]); });
+    v.items.forEach((it, k) => { if (E.tradeable(it) && u.items.length < E.CARRY) items.push([`take ${label(it)}`, () => swap(null, k)]); });
+    // both hands full: a swap, in two steps (ours, then theirs), so the list stays short
+    if (u.items.length >= E.CARRY && v.items.length >= E.CARRY) u.items.forEach((it, k) => { if (E.tradeable(it)) items.push([`swap ${label(it)}...`, () => this.openMenu('items', [...v.items.map((jt, j) => [E.tradeable(jt) ? `for ${label(jt)}` : `(${label(jt)}: sworn)`, () => (E.tradeable(jt) ? swap(k, j) : null)]), ['back', () => this.openTrade(v)]])]); });
+    items.push([`done with ${nm(v)}`, () => this.openActions()]);
+    this.openMenu('items', items);
+    this.cursor = [x, y];
   }
   openMenu(mode, items) { this.menu = { items, i: 0 }; this.mode = mode; }
   chooseTarget(kind, list) {
@@ -195,6 +219,8 @@ export class Tactics {
     this.cursor = [list[0].x, list[0].y];
     this.mode = 'target';
   }
+  /** the weapons (item slots) the selected unit could strike t with, from where it will stand */
+  armsAt(t) { const [x, y] = this.tileOf(this.pending); return E.armsFor(this.B, this.sel, E.manhattan(x, y, t.x, t.y)); }
   /** the chance this attack kills t, from where the selected unit will stand, with the chosen weapon */
   killChance(t) {
     const B = this.B, T = this.targets, u = this.sel, [x, y] = this.tileOf(this.pending);
@@ -202,14 +228,55 @@ export class Tactics {
     const f = E.forecast(B, u, x, y, t); u.x = ux; u.y = uy; u.eq = eq;
     return E.odds(B, f, u.hp, t.hp).kill;
   }
+  /** the whole forecast with the chosen weapon, from where the selected unit will stand: numbers, odds and the reasons */
+  attackForecast(t) {
+    const B = this.B, T = this.targets, u = this.sel, [x, y] = this.tileOf(this.pending);
+    const eq = u.eq, ux = u.x, uy = u.y; if (T.weapon != null) u.eq = T.weapon; u.x = x; u.y = y;
+    try {
+      const f = E.forecast(B, u, x, y, t), o = E.odds(B, f, u.hp, t.hp), w = E.weaponOf(u), tw = E.weaponOf(t), why = [];
+      const tri = E.triangle(B, u, t);
+      if (tri) why.push([tri > 0 ? `${w.kind} beats ${tw.kind}` : `${tw.kind} beats ${w.kind}`, tri > 0 ? 'T' : 'R']);
+      if (E.effective(u, t)) why.push([`${w.name.toLowerCase()}: x3 might`, 'T']);
+      if (f.D && E.effective(t, u)) why.push([`${tw.name.toLowerCase()}: x3 on you`, 'R']);
+      const as = E.speedOf(u), ts = E.speedOf(t), gap = B.R.doubleAt;
+      if (f.A.n > 1) why.push([`you strike twice: speed ${as} vs ${ts}`, 'T']);
+      else if (f.D && f.D.n > 1) why.push([`they strike twice: speed ${ts} vs ${as}`, 'R']);
+      else if (as > ts) why.push([`speed ${as} vs ${ts}: ${gap - (as - ts)} short of twice`, 'x']);
+      else if (f.D && ts > as) why.push([`speed ${as} vs ${ts}: ${gap - (ts - as)} from their twice`, 'x']);
+      else why.push([`speed ${as} vs ${ts}: nobody strikes twice`, 'x']);
+      if (w.wt > (u.con || 0)) why.push([`heavy: -${w.wt - (u.con || 0)} speed`, 'R']);
+      if (!f.D) why.push(['no counter at this range', 'T']);
+      const TT = E.TERRAIN[E.tileAt(B, t.x, t.y)];
+      if (TT.def || TT.avo) why.push([`${TT.name.toLowerCase()}: def +${TT.def} avo +${TT.avo}`, 'x']);
+      const slot = u.items[u.eq], uses = slot && E.WEAPONS[slot.id] === w && slot.uses != null ? slot.uses : null;
+      return { f, o, w, why, uses, choice: this.armsAt(t).length > 1 };
+    } finally { u.x = ux; u.y = uy; u.eq = eq; }
+  }
   endTurn() { this.mode = 'anim'; this.sel = null; this.inspect = null; this.phaseEnd(); }
   showGoal() { this.mode = 'idle'; this.talk = new Dialogue([[null, this.ch.goal || 'Rout the enemy.']]); this.after = null; }
   act(a) {
-    const ev = this.rule(E.apply(this.B, a));
+    const ev = this.command({ a });
     const u = this.B.units[a.uid];
     this.sel = null;
     // the walk already played while choosing; don't walk it twice
     this.play(ev.filter((e) => !(e.type === 'move' && e.uid === u.id && u.side === 'blue')), () => this.afterAct());
+  }
+  // ------------------------------------------------------------------ the record of play (suspend and resume)
+  /** Every change to the battle goes through here, as a plain command, and is written down: { a: action } for the
+   *  player, { ai: action } for the enemy, { end: 1 } for a phase's end, { t: [...] } for a trade. The rules are
+   *  deterministic, so the battle is its seed plus this list (game.js keeps it, and resumes from it). */
+  command(c) { this.log.push(JSON.parse(JSON.stringify(c))); return this.rule(E.runCommand(this.B, c, this.policy)); } // a copy: what was asked, not what the rules made of it
+  /** quietly bring the battle back to where a list of commands left it: no animation, no talk, the record fed as it goes */
+  resume(log) {
+    for (const c of log) { this.log.push(c); this.rule(E.runCommand(this.B, c, this.policy)); }
+    this.S.actors.clear(); for (const u of this.B.units) if (u.dead) this.S.actor(u.id).fade = 1;
+    this.talk = null; this.after = null; this.banner = null; this.sel = null; this.inspect = null; this.savedAt = this.log.length;
+    if (this.B.over) { this.finish(); return; }
+    const u = this.B.units.find((v) => !v.dead && v.side === 'blue' && !v.moved) || this.B.units.find((v) => !v.dead && v.side === 'blue');
+    if (u) this.cursor = [u.x, u.y];
+    this.view.centerOn(this.cursor[0] * 16 + this.x0 + 8, this.cursor[1] * 16 + this.y0 + 8, true);
+    this.note = { text: `resumed: turn ${this.B.turn}`, t: 1800 };
+    if (this.B.side === 'blue') this.mode = 'idle'; else this.enemyTurn();
   }
   /** pass the rules' events to whoever is keeping the record, and on to the stage */
   rule(ev) { if (this.onEvents) this.onEvents(this.B, ev); return ev; }
@@ -223,7 +290,7 @@ export class Tactics {
     }
   }
   phaseEnd() {
-    const ev = this.rule(E.endPhase(this.B));
+    const ev = this.command({ end: 1 });
     this.play(ev, () => { if (this.B.over) return this.finish(); this.phaseBanner(this.B.side); });
   }
 
@@ -234,7 +301,7 @@ export class Tactics {
       if (this.B.over) return this.finish();
       const a = E.aiAction(this.B, this.policy);
       if (!a) return this.phaseEnd();
-      const ev = this.rule(E.apply(this.B, a));
+      const ev = this.command({ ai: a });
       const u = this.B.units[a.uid];
       if (u && !u.dead) this.cursor = [u.x, u.y];
       this.play(ev, next);
@@ -316,6 +383,8 @@ export class Tactics {
     if (this.banner) { this.banner.t += dt; if (this.banner.t >= this.banner.dur) this.banner.then(); }
     if (this.note) { this.note.t -= dt; if (this.note.t <= 0) this.note = null; }
     this.S.update(dt);
+    // a quiet moment in the player's phase: the battle so far is written down, so a closed tab can come back to it
+    if (this.mode === 'idle' && !this.talk && this.B.side === 'blue' && !this.B.over && this.log.length !== this.savedAt) { this.savedAt = this.log.length; this.onSuspend && this.onSuspend(this.log); }
     // the camera: a cursor moved by keys or by the battle (an enemy acting) is kept in view; one moved by the mouse is
     // already where the player is looking. Keys taking the cursor also stop a resting mouse from pointing until it moves
     const c = String(this.cursor);
@@ -491,10 +560,7 @@ export class Tactics {
     HM.panel(p, X, 6, W, 84);
     const nm = (v) => (v.name || (v.side === 'red' ? 'Pennant' : E.CLASSES[v.cls].name)).split(' ').slice(-1)[0];
     if (T.kind === 'attack') {
-      if (T.weapon != null && T.weapon !== u.eq) { /* forecast with the chosen weapon */ }
-      const eq = u.eq; if (T.weapon != null) u.eq = T.weapon;
-      const ux = u.x, uy = u.y; u.x = x; u.y = y;
-      const f = E.forecast(B, u, x, y, t); u.x = ux; u.y = uy; u.eq = eq;
+      const F = this.attackForecast(t), f = F.f;
       HM.text(p, nm(u), X + 8, 11, 'u'); HM.text(p, nm(t), X + 58, 11, 's');
       const row = (label, a, b, k) => { HM.text(p, a, X + 8, 24 + k * 11, 'k'); HM.text(p, label, X + 38, 24 + k * 11, 'x'); HM.text(p, b, X + 70, 24 + k * 11, 'k'); };
       row('hp', `${this.S.hpOf(u)}`, `${this.S.hpOf(t)}`, 0);
@@ -503,7 +569,14 @@ export class Tactics {
       row('crit', `${f.A.crit}`, f.D ? `${f.D.crit}` : '-', 3);
       const tri = E.triangle(B, u, t);
       if (tri) HM.text(p, tri > 0 ? '▲' : '▼', X + 88, 35, tri > 0 ? 'T' : 'R');
-      HM.text(p, `${E.weaponOf(u).name}${u.items[u.eq] && E.WEAPONS[u.items[u.eq].id] === E.weaponOf(u) && u.items[u.eq].uses != null ? ` ${u.items[u.eq].uses}` : ''}${E.weaponOf(u).pull ? ': drags' : ''}`, X + 8, 70, E.weaponOf(u).pull ? 'T' : 'x');
+      // the weapon, and arrows when there's another that reaches
+      const wl = `${F.w.name}${F.uses != null ? ` ${F.uses}` : ''}${F.w.pull ? ': drags' : ''}`;
+      HM.text(p, F.choice ? `< ${wl} >` : wl, X + 8, 70, F.w.pull ? 'T' : F.choice ? 'k' : 'x');
+      // the odds, then why: a second panel under the first
+      const lines = [[`kill ${Math.round(F.o.kill * 100)}%${F.o.die > 0 ? `   die ${Math.round(F.o.die * 100)}%` : ''}`, F.o.die > 0 ? 'R' : 'k'], ...F.why.slice(0, 5)];
+      const W2 = Math.max(W, ...lines.map(([l]) => HM.textWidth(l) + 16)), X2 = left ? X : 314 - W2;
+      HM.panel(p, X2, 92, W2, 10 + lines.length * 11);
+      lines.forEach(([l, c], k) => HM.text(p, l, X2 + 8, 97 + k * 11, c));
     } else if (T.kind === 'heal') {
       HM.text(p, `heal ${nm(t)}`, X + 8, 11, 'k'); HM.text(p, `+${E.healAmount(B, u, t)} hp`, X + 8, 24, 'T');
     } else if (T.kind === 'rally') {
@@ -513,6 +586,9 @@ export class Tactics {
       HM.text(p, `+${E.ARTS.tamsin.dmg} dmg  +${E.ARTS.tamsin.hit} hit`, X + 8, 24, 'T'); HM.text(p, 'on every blow,', X + 8, 35, 'x'); HM.text(p, 'until its phase ends', X + 8, 46, 'x');
     } else if (T.kind === 'bribe') {
       HM.text(p, `buy ${nm(t)}`, X + 8, 11, 'k'); HM.text(p, `${t.price} gold`, X + 8, 24, 'Y'); HM.text(p, `you have ${B.gold[u.side]}`, X + 8, 35, 'x'); HM.text(p, 'fights for you', X + 8, 46, 'T');
+    } else if (T.kind === 'trade') {
+      HM.text(p, `trade with ${nm(t)}`, X + 8, 11, 'k');
+      t.items.slice(0, 5).forEach((it, k) => HM.text(p, `${E.itemInfo(it.id).name}${E.WEAPONS[it.id] && it.uses != null ? ` ${it.uses}` : ''}`, X + 8, 24 + k * 11, E.tradeable(it) ? 'x' : 'R'));
     } else { HM.text(p, `talk to ${nm(t)}`, X + 8, 11, 'k'); }
   }
   drawMenu(p, now) {

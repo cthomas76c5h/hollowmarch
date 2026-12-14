@@ -2795,3 +2795,49 @@ The director's engineering direction: GBA Fire Emblem's rules, a modern strategy
 - `stage/fx.js`: the dusk veil was sized from the canvas; it's now the field's 320×180.
 
 **Checked:** `npm test` passes 255/255, 21 of them new (test/view.test.mjs). They cover the transforms, anchored zoom, bounds, pinch, click versus drag, right-click, edge scroll, purity of the camera modules, and a battle played with and without camera movement between actions giving the same result. In the browser (Playwright at 1.5× device pixel ratio, prologue): wheel zoom on a unit, a drag that didn't select, Tab then a tap selecting a unit at 2.7× zoom, a two-finger touch pinch that didn't tap, the threat overlay, fit, and a move-and-menu at zoom. The battle state was identical before and after the camera work. Title and room screens render correctly at the new resolution.
+
+## Gameplay completion (2026-12-14, the director's direction; the five release gates)
+
+The camera is accepted and closed. Side-view animation and graphical work are deferred. The aim is a mechanically complete game, judged by five gates: mechanics, campaign, balance, playability, enjoyment.
+
+**Completeness against GBA Fire Emblem (FE8 as reference)**
+
+| System | State |
+|---|---|
+| Combat calculation, attack order, triangle, effectiveness, attack speed/doubling/constitution, crits | Complete (engine.js strikeStats, forecastAt, sequence) |
+| Terrain and movement costs, fog | Complete |
+| Weapons, durability, ranks | Complete (wear and break events; ranks E–S) |
+| Classes, growths, branching promotions, two level tracks | Complete (Milestone 1) |
+| Recruitment (talk, bribe, story joins), deployment (muster with field cap) | Complete |
+| Healing, rally, arts, supports (C/B/A bonds) | Complete |
+| Enemy AI (policies, errands, memory) | Complete |
+| Objectives (rout, commander, seize, escape, defend/time, protect), reinforcements | Complete |
+| Shops (Hob, Cassiel, the capital), packs (convoy), chapter coin and spoils | Complete |
+| **Trading in battle** | **Missing → built** |
+| **Choosing the weapon at the forecast** | **Missing in the interface (the engine supported it) → built** |
+| **Explained forecast** (why, kill/death odds) | **Numbers only → built** |
+| **Suspend and resume during a battle** | **Missing → built** |
+| **Promotion preview** | **Missing → built** |
+| Rescue/drop, flying units | Missing; Milestone 2 in the bible's order |
+| Shop comparison with what people carry | Partial (who can use it); not built this pass |
+
+**Built**
+- `engine.js`: `trade` (give, take or swap with an adjacent ally; five items at most; the Veyrian Mercy never changes hands; the equipped weapon stays valid), `tradePartners`, `CARRY`, and `runCommand`. A battle is now its seed plus a list of plain commands (`{a}` player action, `{ai}` enemy action, `{end}` phase end, `{t}` trade). The AI is consulted again on replay, so its memory matches.
+- `tactics.js`: every change to the battle goes through `command()` and is recorded. Added: a trade action that doesn't use up the unit's turn, weapon choice with left/right in the forecast, and a second forecast panel with kill and death odds plus the reasons. `resume(log)` replays a record without animation.
+- `game.js`: the five battle entries (prologue, chapters, bands, the wick-room, the chambers) record their entry and the march as it stood before the battle. The record is written at each quiet moment of the player's phase, under `<save key>/battle`, and cleared when the battle ends. The title screen offers "resume the battle". Story bands whose ending is a function can only be begun again.
+- `companyview.js`: promotion shows a preview (stat gains, move, weapons, feature) and asks for confirmation; the Insignia is spent only on "pin the badge".
+- Font: a `<` glyph.
+
+**Checked:** `npm test` passes 260/260 (new: test/suspend.test.mjs covers trade rules and replay equivalence at four cut points × three seeds, including the dice afterwards). Browser (prologue): attack/trade/wait menu, weapon switching in the forecast, a give in the trade menu, the battle saved after two commands, a page reload, "resume the battle", and an identical company afterwards. Promotion preview and confirmation in the company screen.
+
+**Balance (4 styles × seeds 1–6, no forced wins)**
+- 21 of 24 campaigns finish, the same as Milestone 1. All three failures are the aggressive style at Crownfall (seeds 1, 3, 5).
+- **The difficulty curve is inverted.** Per attempt: prologue 55% won, Crownfall 44% with 7.0 of the company down on average, Cassiel 62% with 7.3 down, Greywater 73%. In Acts II and III, the harbour, Avel, the lamps, the exile, the genealogist and the processional are won on the first try in every run, mostly with under 2.5 down. The hardest fights are in the first third.
+- **Coin piles up.** Finished campaigns end with 1,100–2,400 unspent. Purchases are steel lance, Thunder, pavise and steel bow; silver and quick weapons are rarely bought (the Milestone 1 gap stands).
+- **Weapons that break:** the Oathblade (Garran's sworn sword) breaks 25 times in 24 runs; killing edges 17; Lamplight 17.
+- **Experience concentrates:** the first six take 69% of actions (67–75%); 10–15 people are fielded across a campaign.
+- **Duels** (`E.duels`, open-field, both strike orders, 3 seeds): Arcanist 85% and Magister 76% top their tiers, because a tome counters at range 1 and 2 against units with resistance 0–2. Archer (3%), Marksman (31%) and Outrider (2%) lose open duels, which is their role (no counter at range 1). The lab uses only each class's main weapon, so it underrates hybrids (Outrider's sword, Marcher's bow). Among promotions, the second branches sit 39–65% and the first branches 31–76%, so both branches of each class are competitive.
+- Branches chosen by the bot: Paladin 36, Blademaster 24, Marcher 24, Marksman 23, Outrider 19 … Ravager 9.
+- Reading between choices: up to 103 pages in the home interiors (narrative; not acted on).
+
+**Not changed, for the director:** the inverted curve (raise Act II/III foe levels or growth, or soften Crownfall and Cassiel), the gold surplus (prices or coin), the Oathblade's durability, and magic's strength in duels. Each changes the balance and needs its own sweep afterwards.
