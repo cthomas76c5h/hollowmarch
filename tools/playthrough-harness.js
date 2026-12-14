@@ -99,16 +99,33 @@ window.H = (() => {
       else { failed = name; ev('campaign-failed', { name, attempts: tries - 1 }); return; }
     }
     const kills = { red: 0 }; let acts = 0, bossFell = null;
+    // Milestone 1.5 telemetry: the company and its means as the battle opens, then who acts, with what, and to what effect
+    const lvOf = (u) => (u.level || 1) + (E.CLASSES[u.cls].tier ? E.LEVEL.tier : 0); // a promoted 1 counts as 21
+    const tel = { start: { coin: G.save.coin || 0, packs: (G.save.packs || []).length, stores: G.save.stores || 0,
+        roster: B.units.filter((u) => u.side === 'blue' && u.name && !u.guest && u.tag !== 'folk').map((u) => [u.name, u.cls, lvOf(u)]) },
+      acts: {}, waits: 0, attacks: 0, weapons: {}, dmg: {}, dmgCls: {}, kills: {}, killsCls: {}, heals: 0, visits: 0, trades: 0 };
     const title = `${String(name).replace('band:', 'band ')}${tries > 1 ? ` (attempt ${tries})` : ''}`;
     snap(`${title}: the field`, 'battle');
     while (!B.over && n++ < 20000) {
       // holding: everyone keeps their post for the first turns, except whoever the player has sent on an errand (engine.js errandOf)
       const sent = (u) => (D.errands || !!B.escort) && !!E.errandOf(B, u); // in an escort, the Folk and the wayfinder always go
       if (B.side === 'blue') for (const u of B.units) if (u.side === 'blue') u.stay = u._stay || (B.turn <= hold && !B.escort && B.timeWin !== 'red' && !sent(u)); // nobody holds a post in an escort (the post is the Folk) or a race against the clock (the Throne Below)
+      if (D.trade && B.side === 'blue') for (const u of B.units) if (u.side === 'blue' && !u.dead && !u.moved && !(u._traded === B.turn)) { /* M1.5 --trade: the bot passes spare weapons and vulneraries before it moves (engine.js tradePlan) */
+        const t = E.tradePlan(B, u); u._traded = B.turn; if (t) { E.runCommand(B, { t }); tel.trades++; } }
       let a = E.aiAction(B, B.side === 'blue' ? { ...E.POLICIES[pol], errands: !!D.errands } : s.policy); // errands: sends whoever the goal names (engine.js errandOf)
       if (a && spare != null && B.side === 'blue' && a.kind === 'attack' && B.units[a.target].talk && B.units.some((v) => !v.dead && v.side === 'blue' && v.name === B.units[a.target].talk.by) && killChance(B, a) > spare) a = { ...a, kind: 'wait' }; // hold back, if the one it would listen to is here to talk
       if (a && B.side === 'blue') acts++; // one of the player's own moves: a decision
+      if (a && B.side === 'blue' && B.units[a.uid]) { const u = B.units[a.uid], k = u.name || u.cls; tel.acts[k] = (tel.acts[k] || 0) + 1;
+        if (a.kind === 'wait') tel.waits++;
+        if (a.kind === 'attack') { tel.attacks++; const it = u.items[a.weapon != null ? a.weapon : u.eq]; const id = it ? it.id : 'bare'; tel.weapons[id] = (tel.weapons[id] || 0) + 1; } }
       const evs = a ? E.apply(B, a) : E.endPhase(B);
+      for (const e of evs) {
+        const src = e.src != null ? B.units[e.src] : null;
+        if (e.type === 'strike' && e.hit && src && src.side === 'blue') { const k = src.name || src.cls, c = E.baseClass(src.cls); tel.dmg[k] = (tel.dmg[k] || 0) + e.dmg; tel.dmgCls[c] = (tel.dmgCls[c] || 0) + e.dmg; }
+        if (e.type === 'die' && B.units[e.uid].side === 'red' && a) { const u = B.side === 'blue' ? B.units[a.uid] : a.target != null ? B.units[a.target] : null; /* a counter's kill goes to whoever was struck */ if (u && u.side === 'blue') { const k = u.name || u.cls, c = E.baseClass(u.cls); tel.kills[k] = (tel.kills[k] || 0) + 1; tel.killsCls[c] = (tel.killsCls[c] || 0) + 1; } }
+        if (e.type === 'heal' && a && B.side === 'blue') tel.heals++;
+        if (e.type === 'visit') tel.visits++;
+      }
       for (const e of evs) if (e.type === 'break' && B.units[e.uid].side === 'blue') breaks.push([B.units[e.uid].name || B.units[e.uid].cls, e.item, e.next]); // weapons worn out (engine.js wear)
       if (a && B.side === 'blue' && E.artOf(B.units[a.uid])) { const k = `${E.artOf(B.units[a.uid])}:${a.kind}`; artActs[k] = (artActs[k] || 0) + 1; } // what the promoted six actually do
       for (const e of evs) { const k = e.type === 'heal' && e.by === 'sanctuary' ? 'sanctuary' : ['rally', 'mark', 'breach', 'pull', 'horn'].includes(e.type) ? e.type : null; if (k) arts[k] = (arts[k] || 0) + 1; }
@@ -126,7 +143,7 @@ window.H = (() => {
     ev('battle', { name, attempt: tries, policy: pol, goal: s.ch.goal, result: B.over, reason: B.reason, turns: B.turn, limit: B.R.turnLimit,
       blueStart: blue0.length, blueDown: blue.filter((u) => u.dead).map((u) => u.name || u.cls), redTotal: red.length, redDown: red.filter((u) => u.dead).length,
       lowHp: blue.filter((u) => !u.dead && u.hp * 3 <= u.maxhp).map((u) => u.name || u.cls), notes, redKilled: kills.red,
-      talked: notes.filter(([k]) => k === 'talk').length, blueActs: acts, blueNames: blue0, bossFell, matchup, breaks, coin: G.save.coin || 0,
+      talked: notes.filter(([k]) => k === 'talk').length, blueActs: acts, tel, blueNames: blue0, bossFell, matchup, breaks, coin: G.save.coin || 0,
       levels: Object.fromEntries(blue.filter((u) => u.name).map((u) => [u.name.split(' ').slice(-1)[0], u.level])), // as the battle ends
       // the company as a whole as the battle ends (recovery, the death spiral): who has joined, who is gone for good, and the levels of the living
       roster: (() => { const R = G.save.roster || {}, live = Object.entries(R).filter(([, r]) => r && !r.fallen && r.level); return { alive: live.length, fallen: Object.values(R).filter((r) => r && r.fallen).length, levels: live.reduce((n, [, r]) => n + (r.level || 1) + (r.cls ? 4 : 0), 0) }; })() });
@@ -412,5 +429,5 @@ window.H = (() => {
     };
   }
   return { init, start, walkTo, camp, settle, promoteReady, metrics, failed: () => failed, shots: () => shots.splice(0), snapshot: () => snapshot,
-    setDoctrine: (d) => { D = { ...D, ...d }; if (d.foe) Object.assign(E.FOE, d.foe); /* campaign.py --foe: the enemy's growth curve, for matched comparisons */ if (d.pref) PREF = d.pref.map((s) => new RegExp(s, 'i')); return D; }, kit: () => ({ packs: G.save.packs, record: Object.keys(G.save.record || {}), got: Object.keys(G.save.got || {}) }), setPref: (a) => { PREF = a.map((s) => new RegExp(s, 'i')); }, seg: (s) => { segment = s; }, log, G, at: () => [S().wren?.x, S().wren?.y], kind: () => kind(S()), save: () => G.save };
+    setDoctrine: (d) => { D = { ...D, ...d }; if (d.foe) Object.assign(E.FOE, d.foe); if (d.catchUp != null) E.TUNE.catchUp = d.catchUp; /* campaign.py --catchup: M1.5 experiment */ /* campaign.py --foe: the enemy's growth curve, for matched comparisons */ if (d.pref) PREF = d.pref.map((s) => new RegExp(s, 'i')); return D; }, kit: () => ({ packs: G.save.packs, record: Object.keys(G.save.record || {}), got: Object.keys(G.save.got || {}) }), setPref: (a) => { PREF = a.map((s) => new RegExp(s, 'i')); }, seg: (s) => { segment = s; }, log, G, at: () => [S().wren?.x, S().wren?.y], kind: () => kind(S()), save: () => G.save };
 })();

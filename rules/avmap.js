@@ -39,7 +39,9 @@ export const READING = [11, 4];
 // The same ground the next night, in the dark: the halls are what the fire left. The Ashen Hand come back for the man
 // who knows the stair-house door. Three of the College's lamps still stand on their plinths; lit, they are the charter's
 // own signal, and the Veyrian and Avarran officers who still meet in the ruins under it will come out for whoever lit them.
-export const LAMP_ROWS = ROWS.map((r) => r.replace(/v/g, 'r'));
+// M1.5: two rooms still stand, one in the north-west hall and one in the south-east, with people hiding in them (LAMP_HIDE)
+export const LAMP_HIDE = [[5, 0], [14, 8]];
+export const LAMP_ROWS = ROWS.map((r, y) => [...r.replace(/v/g, 'r')].map((c, x) => (LAMP_HIDE.some(([hx, hy]) => hx === x && hy === y) ? 'v' : c)).join(''));
 export const LAMP_DEPLOY = {
   blue: [[11, 4], [10, 4], [12, 4], [10, 3], [10, 5], [9, 4], [11, 3], [11, 5], [9, 3]],
   red: [[18, 3], [17, 0], [17, 10], [1, 0], [1, 10], [15, 3], [15, 5], [4, 4]],

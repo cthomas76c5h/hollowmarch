@@ -2841,3 +2841,62 @@ The camera is accepted and closed. Side-view animation and graphical work are de
 - Reading between choices: up to 103 pages in the home interiors (narrative; not acted on).
 
 **Not changed, for the director:** the inverted curve (raise Act II/III foe levels or growth, or soften Crownfall and Cassiel), the gold surplus (prices or coin), the Oathblade's durability, and magic's strength in duels. Each changes the balance and needs its own sweep afterwards.
+
+## Milestone 1.5: tactical identity and campaign balance (2026-12-14)
+
+Controlled experiments, one variable at a time, against the instrumented baseline (`docs/balance/baseline-2026-12-14.json`; `python -I tools/sweep_report.py <dir> --compare <baseline>`). Every sweep is 4 doctrines × 6 seeds, run from a frozen copy of the game, with no forced wins. "1st" means won on the first try (per campaign that reached the battle). "Per attempt" counts retries.
+
+**Experiment A: ease the early game, selectively** (`docs/balance/m15-expA.json`)
+- Prologue: Rhosk carries an iron sword, and one reaver is removed from the field.
+- Crownfall: the first riders arrive on turn 5 (was 4).
+- Cassiel: the turn limit is 18 (was 16), because careful play ran out the clock.
+
+**Experiment B: three late encounters, each a distinct problem** (data only, existing mechanics). Measured first from fixed chapter-entry snapshots (3 baseline saves × 3 policies × 20 seeds), then in full sweeps.
+- **The Exile: survival and movement.**
+  - Hunters come down the mountain path behind the house every turn from 2 to 10, so standing still gets you swamped.
+  - The riders come up the road ahead on turn 3 (was 6).
+  - The battle must be won by the end of turn 10 (was 12).
+  - Nell's rope now delays the later boats by 3 turns instead of removing them.
+- **The Lamps: divided attention.**
+  - Anyone can light the two plinth lamps; only Merrin can light the great lamp.
+  - Merrin must live (`protect`).
+  - Two survivors hide in standing hall rooms on a clock (turns 5 and 6), with a vulnerary and an elixir as rewards.
+  - The dark sends pairs, and from turn 5 also over the east terraces.
+  - Dawn is now a loss, not a win: the lamps must be lit by the end of turn 14 (was 12).
+- **The Processional: timing and formation.**
+  - The Hand come down the road behind the company on turns 3, 5 and 7.
+  - The stair is sealed after turn 12 (was 14).
+  - The dropped page is gone after turn 5.
+- Snapshot track, baseline → redesign: Exile 98% → 74%, Lamps 100% → 97%, then 88% once dawn stopped counting as a win, Processional 99% → 77%. The Exile's losses fall on the bot that holds ground, which is the behaviour the design punishes.
+- The first full sweep timed out a third of the Processional runs at a 10-turn limit, and the cautious bot ran the Lamps out at 12 turns. Both clocks were loosened (12 and 14).
+
+**Results on the final combination** (`m15-final.json` seeds 1–6; `m15-fresh.json` seeds 7–12)
+
+| Battle | Target | Baseline 1st / per attempt | Final, seeds 1–6 | Fresh seeds 7–12 |
+|---|---|---|---|---|
+| Prologue | 90–95% | 33% / 55% | 83% / 86% | 83% / 75% |
+| Crownfall | 70–80% | 67% / 44% | 71% / 50% | 78% / 59% |
+| Cassiel | 75–85% | 71% / 62% | 91% / 85% | 95% / 92% |
+| Lamps | 75–90% | 100% | 77% / 61% | 77% / 70% |
+| Exile | 75–90% | 100% | 90% / 87% | 95% / 95% |
+| Processional | 75–90% | 100% | 85% / 87% | 100% / 100% |
+| First six's share of actions | 50–60% | 60% | 59% | 60% |
+| Campaigns finished | maintain or improve | 21/24 | 22/24 | 22/24 |
+
+- **Prologue:** short of 90%. On seeds 1–6 every loss is one seed (Garran falls on turn 4 under the tactician policy); with 6 seeds a campaign is 17% of the score.
+- **Crownfall:** every loss is the aggressive doctrine walking Wren into the riders. The other doctrines win.
+- **Cassiel:** now slightly too easy. 17 turns would be the next step.
+- **Exile and Processional:** on target on seeds 1–6 but easy on the fresh seeds. With one or two campaigns per point, seed variance is large: run more seeds before tuning further.
+
+**Evaluation-policy experiments** (the final combination; reported separately and not adopted)
+- **Bot trading** (`campaign.py --trade`; engine `tradePlan`: take a spare usable weapon when your own are nearly broken, pass a vulnerary to a hurt neighbour who has none). 61 trades in 485 battles. Results are within noise of the non-trading bot (Crownfall 1st 75% vs 71%, Processional 80% vs 85%; 22/24 finished). Trading is not what decides these battles for the bot (`m15-trade.json`).
+- **Catch-up experience** (`campaign.py --catchup=1`; engine `TUNE.catchUp`, default 0: a unit three or more levels behind the field average gains double experience in combat). **24/24 campaigns finished:** the aggressive doctrine gets through Crownfall. Lamps 78%, Exile 87%, Processional 96%. The first six's share is unchanged at 60%, because the rule helps the benched catch up without changing who gets fielded (`m15-catchup.json`). This is a design decision for the director; the option is off.
+
+**Built alongside**
+- Shop comparison, checked in the browser. The detail panel compares the ware with the best weapon of its kind the company carries or keeps in its packs ("vs oathblade: might -3 crit -10 wt -2 (have 1)", "the company has no axe yet"). The keeper's quote wraps into the room left over.
+- `tools/sweep_report.py` and the per-battle telemetry (`tel`) in the harness.
+- `test/suspend.test.mjs` covers `tradePlan` and catch-up. 262/262 tests pass.
+
+**Untouched, as directed:** global enemy stat scaling, magic and resistance, weapon durability, prices and gold, promotion bonuses, rescue and flying. Coin still piles up (1,100–2,400 unspent at the end).
+
+**Open, for the director:** adopt catch-up experience or not; Cassiel's limit (18 → 17); the prologue's remaining seed; Crownfall under reckless play; more seeds before any further late tuning. Next milestone, per the note: the exploration layer.

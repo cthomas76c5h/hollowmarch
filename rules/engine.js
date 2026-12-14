@@ -1282,6 +1282,23 @@ export function odds(B, f, aHp, dHp) {
   rec(0, aHp, dHp, 1);
   return o;
 }
+/** A sensible trade for u with a neighbour, before it moves, or null (the simulated player uses this; so could a hint):
+ *  a unit whose weapons are all but spent takes a spare one it can use, and a healthy unit hands a vulnerary to a badly
+ *  hurt neighbour who has none. Each leaves the giver armed, so two units never pass a thing back and forth. */
+export function tradePlan(B, u) {
+  const healIt = (it) => !!(ITEMS[it.id] && ITEMS[it.id].heal && it.uses > 0);
+  for (const v of tradePartners(B, u, u.x, u.y)) {
+    const mine = weaponSlots(u).filter((k) => !WEAPONS[u.items[k].id].heal), low = mine.every((k) => (u.items[k].uses ?? 99) <= 3);
+    if (low && u.items.length < CARRY) {
+      const theirs = weaponSlots(v).filter((k) => !WEAPONS[v.items[k].id].heal);
+      const spare = v.items.map((it, k) => k).find((k) => tradeable(v.items[k]) && WEAPONS[v.items[k].id] && !WEAPONS[v.items[k].id].heal && wields(u, v.items[k].id) && (v.items[k].uses ?? 99) > 3 && (theirs.length > 1 || !theirs.includes(k)));
+      if (spare != null) return [u.id, v.id, null, spare, u.x, u.y];
+    }
+    const h = u.items.findIndex(healIt);
+    if (h >= 0 && v.hp * 2 < v.maxhp && u.hp * 2 >= u.maxhp && !v.items.some(healIt) && v.items.length < CARRY) return [u.id, v.id, h, null, u.x, u.y];
+  }
+  return null;
+}
 /** One recorded command (tactics.js keeps the list; game.js suspends and resumes from it): { a: action } the player's,
  *  { ai: action } the enemy's, { end: 1 } a phase's end, { t: [a, b, give, take, x, y] } a trade. The rules are
  *  deterministic, so a battle is its seed plus its commands. The enemy's choice is asked of the AI again, so whatever the
@@ -1332,7 +1349,7 @@ export function exchange(B, a, d, f) {
   if (B.levels) {
     const dealt = (x) => ev.reduce((n, e) => n + (e.type === 'strike' && e.src === x.id ? e.dmg : 0), 0);
     const struck = (x) => ev.some((e) => e.type === 'strike' && e.src === x.id);
-    for (const [x, y] of [[a, d], [d, a]]) if (struck(x)) ev.push(...gainXp(B, x, xpFor(x, y, dealt(x), y.dead, !!y.boss || (B.R.commander && !!y.lead))));
+    for (const [x, y] of [[a, d], [d, a]]) if (struck(x)) ev.push(...gainXp(B, x, Math.round(xpFor(x, y, dealt(x), y.dead, !!y.boss || (B.R.commander && !!y.lead)) * catchUpMul(B, x))));
     for (const x of [a, d]) { const e = ev.find((v) => v.type === 'strike' && v.src === x.id && v.hit); if (e) ev.push(...gainWexp(B, x, e.kind, WEXP.hit)); } // a rank is earned by landing blows
   }
   return ev;
@@ -1342,6 +1359,16 @@ export const healAmount = (B, m, t) => Math.min(t.maxhp - t.hp, m.mag + (weaponO
 // ---------------------------------------------------------------- levels and experience
 /** Experience for one exchange against foe: more for a stronger foe, much more for felling it, most for a boss or
  *  commander. Levels are compared on one scale (effLevel), so a promoted unit learns less from an unpromoted foe. */
+/** M1.5 experiment knob, off by default (campaign.py --catchup=<k>, like --foe): a unit three or more levels behind the
+ *  average of the company on the field learns (1 + k) times as fast, so a benched unit can still catch up. 0: no change. */
+export const TUNE = { catchUp: 0 };
+export function catchUpMul(B, u) {
+  if (!TUNE.catchUp || u.side !== 'blue' || !B) return 1;
+  const field = B.units.filter((v) => v.side === 'blue' && !v.dead && v.name && v.cls !== 'folk');
+  if (field.length < 2) return 1;
+  const mean = field.reduce((s, v) => s + effLevel(v), 0) / field.length;
+  return effLevel(u) <= mean - 3 ? 1 + TUNE.catchUp : 1;
+}
 export function xpFor(u, foe, dealt, killed, big = !!foe.boss) {
   const diff = effLevel(foe) - effLevel(u);
   if (killed) return Math.max(5, 25 + 2 * diff) + Math.max(1, 10 + diff) + (big ? 30 : 0);

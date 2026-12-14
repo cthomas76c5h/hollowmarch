@@ -112,6 +112,18 @@ export class Shop {
   point() {} pointMenu() { return false; }
   update(dt) { if (this.talk) this.talk.update(dt); }
 
+  /** against what the company already has: the best of the same kind anyone carries (or the packs hold), and how many
+   *  of this one there are. One line, so a buyer can see whether it's an upgrade without opening the company screen. */
+  compare(id) {
+    const w = E.WEAPONS[id]; if (!w || w.heal) return null;
+    const kits = this.members().filter((s) => s.name && !s.guest).flatMap((s) => (((this.save.roster || {})[s.name] || {}).items || (s.items || []).map((x) => ({ id: typeof x === 'object' ? x.id : x }))));
+    const all = [...kits, ...(this.save.packs || [])].map((it) => it.id).filter((x) => E.WEAPONS[x] && E.WEAPONS[x].kind === w.kind && !E.WEAPONS[x].heal);
+    const have = all.filter((x) => x === id).length, others = all.filter((x) => x !== id);
+    if (!others.length) return have ? `the company's only ${w.kind}s are these (have ${have})` : `the company has no ${w.kind} yet`;
+    const best = others.map((x) => E.WEAPONS[x]).sort((a, b) => b.mt - a.mt)[0], d = (k) => { const v = (w[k] || 0) - (best[k] || 0); return v ? `${k === 'mt' ? 'might' : k} ${v > 0 ? '+' : ''}${v}` : null; };
+    const diff = [d('mt'), d('hit'), d('crit'), d('wt')].filter(Boolean).join(' ') || 'the same numbers';
+    return `vs ${best.name.toLowerCase()}: ${diff}${have ? `  (have ${have})` : ''}`;
+  }
   /** who in the company could use this (a word for the buyer) */
   users(id) {
     const w = E.WEAPONS[id]; if (!w) return 'anyone';
@@ -149,7 +161,9 @@ export class Shop {
       } else if (info.uses) HM.text(p, `${info.uses} use${info.uses > 1 ? 's' : ''}`, X, 51, 'x');
       wrapText(p, info.note || '', X, 76, 150, 'k', 3);
       HM.text(p, 'for:', X, 112, 'x'); wrapText(p, this.users(id), X + 22, 112, 128, 'k', 2);
-      if (this.tab === 'buy') wrapText(p, `"${r.says}"`, X, 136, 150, 'v', 3);
+      const cmp = this.compare(id); if (cmp) wrapText(p, cmp, X, 132, 150, 'T', 2);
+      const cmpLines = cmp ? (HM.textWidth(cmp) > 150 ? 2 : 1) : 0; // the quote takes whatever room the comparison leaves
+      if (this.tab === 'buy') wrapText(p, `"${r.says}"`, X, [136, 145, 156][cmpLines], 150, 'v', [3, 2, 1][cmpLines]);
     }
     HM.text(p, 'z  buy/sell   left/right  tab   x  leave', 10, 168, 'x');
     p.draw(c, 0, 0);

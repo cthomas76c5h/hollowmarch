@@ -24,7 +24,8 @@ test('the ferry finds change the battle', () => {
   const bare = X.dress(ch, { found: {}, bands: {} });
   assert.ok(bare.scenario.reinforce.some((r) => r.tag === 'ferry') && bare.scenario.reinforce.some((r) => r.tag === 'bounty'));
   const all = X.dress(ch, { found: { thRope: 1, thBeacon: 1, thMule: 1 }, bands: { b12: { fate: 'turned' } } });
-  assert.equal(all.scenario.reinforce.filter((r) => r.tag === 'ferry').length, 1, 'the rope parts under the second boat');
+  const boats = (c) => c.scenario.reinforce.filter((r) => r.tag === 'ferry').map((r) => r.turn);
+  assert.deepEqual(boats(all), boats(bare).map((t, k) => (k ? t + 3 : t)), 'the rope parts under the second boat: the later ones row, and come late');
   assert.ok(!all.scenario.reinforce.some((r) => r.tag === 'bounty'));
   const late = (c) => c.scenario.reinforce.filter((r) => r.tag === 'riders').map((r) => r.turn);
   assert.deepEqual(late(all), late(bare).map((t) => t + 3));

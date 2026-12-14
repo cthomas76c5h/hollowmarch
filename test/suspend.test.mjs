@@ -75,3 +75,28 @@ test('resume: a trade in the record replays too', () => {
   assert.equal(state(B1), state(B2));
   assert.equal(B1.units[1].items.length, had + 1, 'the trade happened');
 });
+
+test('tradePlan: a unit with a spent weapon takes a spare it can use, and a vulnerary goes to a hurt neighbour', () => {
+  const { B, a, b } = pair();
+  a.items = [{ id: 'sword', uses: 2 }]; b.items = [{ id: 'axe', uses: 40 }, { id: 'sword', uses: 40 }];
+  a.eq = 0; b.eq = 0;
+  const p = E.tradePlan(B, a);
+  assert.deepEqual(p.slice(0, 4), [a.id, b.id, null, 1], 'takes the spare sword, not the axe it cannot use');
+  E.runCommand(B, { t: p }, E.POLICIES.tactician);
+  assert.equal(E.tradePlan(B, a), null, 'armed now: nothing more to trade');
+  assert.equal(E.tradePlan(B, b), null, 'b keeps its axe and does not ask for the sword back');
+  const c = pair(); c.a.items.push({ id: 'vulnerary', uses: 3 }); c.b.hp = 3; c.b.items = c.b.items.filter((it) => it.id !== 'vulnerary');
+  const q = E.tradePlan(c.B, c.a);
+  assert.equal(q[1], c.b.id); assert.equal(c.a.items[q[2]].id, 'vulnerary');
+});
+
+test('catch-up experience (M1.5 experiment): off by default; when on, only a unit well behind the field learns faster', () => {
+  const B = E.newBattle({ blue: [{ cls: 'duelist', name: 'A', level: 12 }, { cls: 'duelist', name: 'B', level: 12 }, { cls: 'duelist', name: 'C', level: 2 }], red: ['reaver'] });
+  const [a, , c] = B.units;
+  assert.equal(E.catchUpMul(B, c), 1, 'off: nobody is helped');
+  E.TUNE.catchUp = 1;
+  try {
+    assert.equal(E.catchUpMul(B, c), 2, 'ten levels behind: twice as fast');
+    assert.equal(E.catchUpMul(B, a), 1, 'at the front: no help');
+  } finally { E.TUNE.catchUp = 0; }
+});

@@ -131,13 +131,13 @@ export const CHAPTERS = [
       { cls: 'mender', name: 'Sister Hale', look: 'ansel', items: ['staff', 'vulnerary'] },
     ],
     red: [
-      { ...who('rhosk'), items: ['killing', 'vulnerary'], boost: { hp: 4, str: 1 }, boss: true, quote: 'Hand over the child, knight, and the Pennants will forget your face. That\'s a generous price. I was paid far more to remember it.' },
+      { ...who('rhosk'), items: ['sword', 'vulnerary'], boost: { hp: 4, str: 1 }, boss: true, /* M1.5: an iron sword, not a killing edge: on the first night a crit on Garran ended a third of attempts unseen */ quote: 'Hand over the child, knight, and the Pennants will forget your face. That\'s a generous price. I was paid far more to remember it.' },
       { cls: 'warden', look: 'pennant', name: 'Pennant Shield', stay: true },
       { cls: 'reaver', look: 'pennant' },
       { cls: 'archer', look: 'pennant' },
       { cls: 'archer', look: 'pennant', stay: true },
       { cls: 'rider', look: 'pennant' },
-      { cls: 'reaver', look: 'pennant' },
+      // M1.5: one reaver fewer here (ten foes against six on the first map; Kester fell in every attempt)
       { cls: 'arcanist', look: 'pennant' },
       { cls: 'duelist', look: 'pennant' },
       { cls: 'warden', look: 'pennant', stay: true },
@@ -326,7 +326,7 @@ export const CHAPTERS = [
       gold: { red: 900 }, // Veyr's war chest
       // and the flanking columns, coming over the passes while the vanguard holds your eyes
       reinforce: [
-        { turn: 4, side: 'red', at: [8, 0], note: 'Veyrian riders crest the north pass!', units: [{ cls: 'rider', look: 'veyr' }, { cls: 'rider', look: 'veyr', items: ['lance', 'javelin'] }] },
+        { turn: 5, side: 'red', at: [8, 0], note: 'Veyrian riders crest the north pass!', units: [{ cls: 'rider', look: 'veyr' }, { cls: 'rider', look: 'veyr', items: ['lance', 'javelin'] }] },
         { turn: 6, side: 'red', at: [0, 12], note: 'A column of Veyrian foot comes up the west road!', units: [{ cls: 'warden', look: 'veyr' }, { cls: 'reaver', look: 'veyr' }, { cls: 'archer', look: 'veyr' }, { cls: 'arcanist', look: 'veyr', items: ['gale'] }] },
         { turn: 9, side: 'red', at: [8, 0], note: 'More riders on the north pass!', units: [{ cls: 'rider', look: 'veyr' }, { cls: 'rider', look: 'veyr' }, { cls: 'reaver', look: 'veyr', extra: ['handaxe'] }] },
         { turn: 11, side: 'red', at: [0, 12], note: 'The last Veyrian reserve marches in from the west!', units: [{ cls: 'warden', look: 'veyr', extra: ['javelin'] }, { cls: 'archer', look: 'veyr' }] },
@@ -576,17 +576,26 @@ export const CHAPTERS = [
     place: 'The ruins of Avel, the next night',
     map: 'lamps',
     mood: 'night',
-    rules: { seize: 0, commander: true, economy: false, turnLimit: 12 },
+    rules: { seize: 0, commander: true, economy: false, turnLimit: 14 }, // M1.5: was 12, with dawn a win; now dawn is a loss, so the night is longer
     scenario: {
-      foeGrowth: 3, fog: true, leaderless: ['red'], timeWin: 'blue', // no captain tonight: hunters in the dark; dawn ends it
+      foeGrowth: 3, fog: true, leaderless: ['red'], // no captain tonight: hunters in the dark. M1.5: dawn no longer wins it (timeWin was 'blue'): unlit at dawn, the signal is missed
       waves: true, // the dark keeps sending them until the lamps are lit: killing what's in front of you is never the end of it
-      reinforce: [2, 3, 4, 5, 6, 7, 8, 9, 10].map((turn, k) => ({ turn, side: 'red', tag: 'dark', at: [[1, 0], [1, 10]][k % 2], // one at a time off the west road: a trickle, never a wall
-        ...(k ? {} : { note: 'A white coat out of the dark on the west road. They will keep coming until the College is lit.' }),
-        units: [{ cls: ['duelist', 'reaver', 'archer', 'rider'][k % 4], look: 'ashen' }] })),
-      visits: AV.LAMPS.map((at, k) => ({ at, title: ['The north lamp', 'The south lamp', 'The stair-house lamp'][k], kindle: true, only: ['Master Merrin Lisle'],
-        text: ['Merrin trims the wick with his thumbnail and lights it. "Six kingdoms gone. We light it anyway."', 'The south lamp catches. Somewhere out in the ruins, somebody who has been hiding in the dark sees it, and stops hiding.', 'The great lamp over the stair-house door. Merrin lights it last, the way he has every night for twenty years.'][k] })),
+      // M1.5 "divided attention": the plinth lamps take anyone's taper, the great lamp only Merrin's; two people hide in
+      // the halls on a clock; the dark comes in pairs, off the west road and (from turn 5) over the east terraces. Merrin
+      // is the only one left who knows the stair-house door, so he has to live: the company can't all walk with him.
+      protect: ['Master Merrin Lisle'],
+      reinforce: [2, 3, 4, 5, 6, 7, 8, 9, 10].map((turn, k) => ({ turn, side: 'red', tag: 'dark', at: turn >= 5 && k % 2 ? [19, 0] : [[1, 0], [1, 10]][k % 2],
+        ...(k ? {} : { note: 'White coats out of the dark on the west road. They will keep coming until the College is lit.' }),
+        ...(turn === 5 ? { note: 'More of them, over the east terraces now.' } : {}),
+        units: [{ cls: ['duelist', 'reaver', 'archer', 'rider'][k % 4], look: 'ashen' }, { cls: ['reaver', 'archer', 'duelist', 'duelist'][k % 4], look: 'ashen' }] })),
+      visits: [
+        ...AV.LAMPS.map((at, k) => ({ at, title: ['The north lamp', 'The south lamp', 'The stair-house lamp'][k], kindle: true, ...(k === 2 ? { only: ['Master Merrin Lisle'] } : {}),
+          text: ['The wick takes the taper. "Six kingdoms gone," Merrin calls across the dark. "We light it anyway."', 'The south lamp catches. Somewhere out in the ruins, somebody who has been hiding in the dark sees it, and stops hiding.', 'The great lamp over the stair-house door. Merrin lights it last, the way he has every night for twenty years.'][k] })),
+        { at: AV.LAMP_HIDE[0], title: 'The north-west hall', item: 'vulnerary', cry: true, until: 5, lost: 'The white coats find the north-west hall first.', text: 'Two copyists under a fallen beam, still holding their pens. "We thought you were them."' },
+        { at: AV.LAMP_HIDE[1], title: 'The south-east hall', item: 'elixir', cry: true, until: 6, lost: 'A torch goes into the south-east hall, and nobody comes out.', text: 'The College\'s old porter, with a lamp he never dared light. He gives you the oil for it.' },
+      ],
     },
-    goal: 'Light the College\'s lamps: only Merrin Lisle can, by stopping on each. When every lamp is lit, the charter\'s signal is up and the battle is won. Until then the hunters keep coming. It is dark: each side sees only what its own lights reach, and Merrin\'s lamp is never out. If Merrin falls, hold until dawn (the end of turn 12). Wren must live.',
+    goal: 'Light the College\'s three lamps by stopping on each. Anyone can light the two on the plinths; only Merrin Lisle can light the great lamp over the stair-house door. When every lamp is lit, the charter\'s signal is up and the battle is won. Light them before dawn (the end of turn 14), or nobody will see the signal. The hunters come in pairs, from the west and, later, the east. Two people hide in the halls: reach the north-west hall by turn 5 and the south-east hall by turn 6. It is dark, and Merrin\'s lamp shows him to the enemy. Merrin and Wren must live.',
     blue: [WREN2, who('merrin', { items: ['tome', 'vulnerary'], boost: { hp: 12, mag: 2, def: 5, res: 3 }, level: 8, lamp: 2 }), GARRAN2, TAMSIN2, MAUD2, ANSEL2, CORLIS2, ROOK],
     red: [
       { cls: 'duelist', look: 'ashen' },
@@ -609,7 +618,7 @@ export const CHAPTERS = [
       ['merrin', 'Under the charter, a reading room is never dark. I seem to have kept it. I\'d like to keep it somewhere else for a while.'],
     ],
     rewards: [],
-    lose: [[null, 'The company falls back to the old stone, and the dark closes over the College. (Try again: keep Merrin between the company and the lamps; his light shows him to the enemy as well.)']],
+    lose: [[null, 'The company falls back to the old stone, and the dark closes over the College. (Try again: send others to the plinths, and keep Merrin\'s guard close; his light shows him to the enemy as well.)']],
   },
   {
     // Thale's exile (docs/ACT_II_PLAN.md, "Thale's exile": an escort under pursuit). The old Lord Chamberlain, who stopped
@@ -622,22 +631,25 @@ export const CHAPTERS = [
     place: 'The upper Hollow, under the mountains, before dawn',
     map: 'exile',
     mood: 'dusk',
-    rules: { seize: 0, commander: true, economy: false, turnLimit: 12 },
+    rules: { seize: 0, commander: true, economy: false, turnLimit: 10 }, // M1.5: was 12
     scenario: {
       foeGrowth: 3, leaderless: ['red'], // hunters sent for one old man, not an army: felling one ends nothing
       escort: { at: [TH.HOUSE], exit: TH.EXIT, units: [{ cls: 'folk', name: 'Oswin Thale', look: 'thale', boost: { hp: 14, def: 4, res: 3, mov: -1 } }],
         outNote: () => 'Thale is off the river road, and into the hills.' },
+      // M1.5 "survival and movement": the hunters never stop coming down the mountain path behind the house, so whoever
+      // stands and holds is swamped; the riders come up the road ahead early, so the way west has to be opened, not waited for.
       reinforce: [
         { turn: 2, side: 'red', tag: 'ferry', at: TH.LANDING, note: 'The second boat grounds at the landing.', units: [{ cls: 'duelist', look: 'ashen' }, { cls: 'reaver', look: 'ashen' }] },
-        { turn: 3, side: 'red', tag: 'hunters', at: TH.PATH, note: 'More white coats, down the mountain path behind the house.', units: [{ cls: 'reaver', look: 'ashen' }, { cls: 'archer', look: 'ashen' }] },
+        ...[2, 3, 4, 5, 6, 7, 8, 9, 10].map((turn, k) => ({ turn, side: 'red', tag: 'hunters', at: TH.PATH,
+          ...(k ? {} : { note: 'White coats down the mountain path behind the house. They will keep coming: don\'t wait for them.' }),
+          units: [{ cls: ['reaver', 'archer', 'duelist'][k % 3], look: 'ashen' }] })),
         { turn: 4, side: 'red', tag: 'bounty', at: [1, 9], note: 'Bounty men out of the alders to the south-west, with his description.', units: [{ cls: 'duelist', look: 'pennant' }, { cls: 'archer', look: 'pennant' }] },
-        { turn: 6, side: 'red', tag: 'riders', at: [0, 6], note: 'Riders on the bank road ahead, coming from the west!', units: [{ cls: 'rider', look: 'ashen' }, { cls: 'rider', look: 'ashen', items: ['lance', 'javelin'] }] },
+        { turn: 3, side: 'red', tag: 'riders', at: [0, 6], /* M1.5: was 6, then 4; the movers still got clear by turn 5 */ note: 'Riders on the bank road ahead, coming from the west!', units: [{ cls: 'rider', look: 'ashen' }, { cls: 'rider', look: 'ashen', items: ['lance', 'javelin'] }] },
         { turn: 5, side: 'red', tag: 'ferry', at: TH.LANDING, note: 'Another boat at the landing.', units: [{ cls: 'archer', look: 'ashen' }, { cls: 'duelist', look: 'ashen' }] },
-        { turn: 6, side: 'red', tag: 'hunters', at: TH.PATH, note: 'The last of the hunters, down off the mountain.', units: [{ cls: 'duelist', look: 'ashen' }, { cls: 'reaver', look: 'ashen' }] },
       ],
       visits: [],
     },
-    goal: 'Take Oswin Thale west along the bank road and off the field (the west edge). He is old and slow, and the Ashen Hand will go for him: if he falls, the battle is lost. Boats come over at the landing; hunters come down the mountain path behind the house. Wren must live.',
+    goal: 'Take Oswin Thale west along the bank road and off the field (the west edge). He is old and slow, and the Ashen Hand will go for him: if he falls, the battle is lost. Get him out by the end of turn 10. Boats come over at the landing; hunters come down the mountain path behind the house every turn, so holding ground only lets them gather. Riders will come up the road ahead. Wren must live.',
     blue: [WREN2, GARRAN2, TAMSIN2, MAUD2, ANSEL2, CORLIS2, ROOK],
     red: [
       { cls: 'duelist', look: 'ashen' },
@@ -670,7 +682,7 @@ export const CHAPTERS = [
     foeLevel: 10, // it had none, so its foes were level 1: worth little, and outside the curve (engine.js FOE)
     place: 'Cassiel, Morna\'s great port',
     map: 'cassiel',
-    rules: { seize: 2, commander: true, economy: true, turnLimit: 16 },
+    rules: { seize: 2, commander: true, economy: true, turnLimit: 18 }, // M1.5: was 16; careful play ran out the clock
     scenario: {
       foeGrowth: 3, // was 6 when the company reached Cassiel near level 15; with Garran starting promoted it arrives near 9 (DIRECTION.md, M1)
       hireGrowth: 5, hireLevel: 6, hireLook: { blue: 'militia', red: 'morna' }, // Cassiel's sellswords are veterans, whoever pays them
@@ -975,19 +987,24 @@ export const CHAPTERS = [
     place: 'The processional way, under the city that left',
     map: 'processional',
     mood: 'night',
-    rules: { seize: 1, commander: true, economy: false, turnLimit: 14 },
+    rules: { seize: 1, commander: true, economy: false, turnLimit: 12 }, // M1.5: was 14; the expedition seals the stair (10 timed out a third of the sweep)
     scenario: {
+      // M1.5 "timing and formation": the Hand come down the road behind the company, so it can't take the long aisles at
+      // leisure; the short road between the files wakes the kings. Who goes first, and where each one stops, is the battle.
       foeGrowth: 3, seizers: ['blue'],
       reinforce: [
         { turn: 4, side: 'red', tag: 'hand', at: KG.STAIR, note: 'White coats, back up the stair from the expedition.', units: [{ cls: 'reaver', look: 'ashen' }, { cls: 'duelist', look: 'ashen' }] },
+        { turn: 3, side: 'red', tag: 'behind', at: [0, 5], note: 'The Hand, down the road from the city gate behind the company.', units: [{ cls: 'reaver', look: 'ashen' }, { cls: 'archer', look: 'ashen' }] },
+        { turn: 5, side: 'red', tag: 'behind', at: [0, 5], units: [{ cls: 'duelist', look: 'ashen' }, { cls: 'arcanist', look: 'ashen' }] },
+        { turn: 7, side: 'red', tag: 'behind', at: [0, 5], units: [{ cls: 'rider', look: 'ashen' }, { cls: 'reaver', look: 'ashen' }] },
       ],
       visits: [
         { at: [3, 3], title: 'The first plinth', text: 'Under the first figure: ILSE. ASKED AT THE STAR, AND ANSWERED. Every plinth down the way says the same.' },
-        { at: [10, 9], title: 'A page, dropped', item: 'vulnerary', text: 'In a neat hand: "Every one of them was asked, and the realm answered, and there was peace. It can answer again."' },
+        { at: [10, 9], title: 'A page, dropped', item: 'vulnerary', until: 5, lost: 'A white coat picks up the page and is gone down the aisle.', text: 'In a neat hand: "Every one of them was asked, and the realm answered, and there was peace. It can answer again."' },
         { at: KG.VARO, title: 'The empty plinth', text: 'The last plinth on the south file has no figure. VARO. ASKED OUT OF SEASON. Nothing else.' },
       ],
     },
-    goal: 'Reach the stair at the far end of the way, or deal with the rearguard\'s captain before it. The figures sleep: strike one, or stop beside one, and it wakes, and those near it. Wren must live.',
+    goal: 'Reach the stair at the far end of the way, or deal with the rearguard\'s captain before it, by the end of turn 12, when the expedition seals the stair. The Hand are coming down the road behind you. The figures sleep: strike one, or stop beside one, and it wakes, and those near it. A dropped page lies in the south aisle until turn 5. Wren must live.',
     blue: [WREN2, GARRAN2, TAMSIN2, MAUD2, ANSEL2, CORLIS2, ROOK, SERA],
     red: [
       { cls: 'warden', name: 'Captain Orsa Penn', look: 'veyr', items: ['lance', 'javelin', 'vulnerary'], boost: { hp: 10, def: 4, res: 3 }, stay: true, boss: true, quote: 'My orders are to hold the road. Nobody said what for.' },

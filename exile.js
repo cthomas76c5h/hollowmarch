@@ -200,7 +200,7 @@ export const bountyGone = (save) => ['turned', 'beaten', 'hired'].includes(fateO
 export function dress(ch, save) {
   const f = save.found || {}, sc = ch.scenario;
   let reinforce = [...(sc.reinforce || [])], escort = sc.escort, intro = [...ch.intro], goal = ch.goal;
-  if (f.thRope) { const first = Math.min(...reinforce.filter((r) => r.tag === 'ferry').map((r) => r.turn)); reinforce = reinforce.filter((r) => r.tag !== 'ferry' || r.turn === first); intro.push(['rook', 'The rope will part under the second boat. Whoever\'s over first is all that\'s coming that way.']); }
+  if (f.thRope) { const first = Math.min(...reinforce.filter((r) => r.tag === 'ferry').map((r) => r.turn)); reinforce = reinforce.map((r) => (r.tag === 'ferry' && r.turn !== first ? { ...r, turn: r.turn + 3, note: 'A boat at the landing at last, rowed over without a rope.' } : r)); intro.push(['rook', 'The rope will part under the second boat. The next lot will have to row, and that takes a while.']); } // M1.5: delays the later boats (behind a company that keeps moving), doesn't delete them
   if (f.thBeacon) { reinforce = reinforce.map((r) => (r.tag === 'riders' ? { ...r, turn: r.turn + 3, note: 'Riders on the bank road ahead, back from the old fort, and late!' } : r)); intro.push(['maud', 'Amos\'s fire is lit, and pointing at the old fort. The riders will be late.']); }
   if (f.thMule) { escort = { ...escort, units: escort.units.map((u) => ({ ...u, boost: { ...u.boost, mov: (u.boost.mov || 0) + 1 } })) }; intro.push(['corlis', 'He\'s on the mule. It\'s still deciding about it.']); goal += ' Thale rides his mule.'; }
   if (bountyGone(save)) { reinforce = reinforce.filter((r) => r.tag !== 'bounty'); goal += ' No bounty men will come out of the alders.'; }

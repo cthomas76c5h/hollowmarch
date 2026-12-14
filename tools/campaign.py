@@ -57,6 +57,8 @@ if ORDER != 'a': ROUTE = in_order(ROUTE, ORDERS[ORDER])
 FOE = next((a.split('=', 1)[1] for a in sys.argv if a.startswith('--foe=')), None)  # --foe=<curve>,<rank>: the enemy's growth (engine.js FOE); --foe=0,99 is the enemy before it grew
 FOE_D = dict(zip(('curve', 'rank'), map(float, FOE.split(',')))) if FOE else None
 TAG = f"-foe{FOE.replace(',', '_')}" if FOE else ''
+CATCHUP = next((float(a.split('=', 1)[1]) for a in sys.argv if a.startswith('--catchup=')), None)  # M1.5: engine.js TUNE.catchUp, off unless named
+TRADE = '--trade' in sys.argv  # M1.5: the bot trades (harness D.trade; engine.js tradePlan): an evaluation-policy change, swept separately
 SNAP = next((a.split('=', 1)[1] for a in sys.argv if a.startswith('--snapshot=')), None)  # --snapshot=crownfall: save the game as that battle begins
 
 def save_shots(shots, folder):
@@ -94,7 +96,7 @@ with sync_playwright() as p:
         pg.evaluate('localStorage.clear()'); pg.reload(); pg.wait_for_function('window.ready === true', timeout=10000)
         pg.add_script_tag(path=str(HERE / 'playthrough-harness.js')); pg.evaluate('H.init()')
         pref = ending_pref(name, seed, DOCTRINES[name]['pref'])
-        pg.evaluate('(d) => H.setDoctrine(d)', {**DOCTRINES[name], 'pref': (ADVENTURE_PREF + pref) if ADVENTURE else pref, 'name': name, 'seed': seed, 'tries': 5, 'bandTries': 3, 'force': False, 'mode': MODE, 'foe': FOE_D, 'shots': SHOTS, 'snapshot': SNAP})
+        pg.evaluate('(d) => H.setDoctrine(d)', {**DOCTRINES[name], 'pref': (ADVENTURE_PREF + pref) if ADVENTURE else pref, 'name': name, 'seed': seed, 'tries': 5, 'bandTries': 3, 'force': False, 'mode': MODE, 'foe': FOE_D, 'shots': SHOTS, 'snapshot': SNAP, 'trade': TRADE, 'catchUp': CATCHUP})
         pg.evaluate('H.start()')
         NEEDS = {'stage1': 'flags.greywater', 'stage2': 'flags.crownfall', 'stage3': 'found?.departed', 'hollowwood': 'flags.hollowway', 'cassiel': 'flags.harbour', 'avel': 'flags.lamps', 'exile': 'flags.exile', 'capital': 'flags.throne', 'square': 'flags.square', 'genealogist': 'flags.genealogist', 'citythatleft': 'flags.citythatleft'}  # what each segment must reach (a band met on the way can turn it back)  # the chapter each segment ends by marching on
         for seg, steps in ROUTE:
