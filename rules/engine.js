@@ -692,6 +692,12 @@ function rollHit(B, hit) {
 }
 
 // ---------------------------------------------------------------- battle state
+/** How the enemy grows across the campaign (story battles only). Up to level `from` (Crownfall) a foe is its class and
+ *  its chapter's foeGrowth, as Act I was balanced. Above it, each level adds `curve` of a level's expected growth. At
+ *  level `rank` and above a foe has been promoted, and its rank stands in for `cost` of those levels: a promoted foe is
+ *  a little stronger than an unpromoted one of its level, and moves and reaches further, but it is not a cliff. A
+ *  scenario can set its own foeCurve and foeRank. */
+export const FOE = { from: 5, curve: 0.4, rank: 17, cost: 4 };
 /** A unit of class `cls`. `items` replaces the standard weapon; `extra` adds to it (the kit). */
 function makeUnit(id, side, cls, x, y, extra = [], items = null) {
   const c = CLASSES[cls];
@@ -713,7 +719,10 @@ function fromSpec(B, id, side, spec, x, y) {
   if (u.bound) u.moved = true; // in chains: can't act until an ally reaches them
   if (o.level != null) u.level = o.level;
   else if (side === 'red' && B.foeLevel) u.level = B.foeLevel + (o.boss ? 3 : 0);
-  const grown = side === 'red' ? B.foeGrowth : B.hireGrowth && o.hired ? B.hireGrowth : 0; // veteran enemies; and in a city of sellswords, veteran hires
+  // veteran enemies; and in a city of sellswords, veteran hires. Past FOE.from a foe's numbers follow its level too
+  // (docs/DESIGN_BIBLE.md, 9): the chapter's foeGrowth, plus FOE.curve of a level's growth for each level above it
+  const ranked = !!B.levels && side === 'red' && !u.stone && u.level >= B.foeRank && !!PROMOTE[u.cls]; // promoted below: rank stands in for FOE.cost levels
+  const grown = side === 'red' ? B.foeGrowth + (B.levels ? Math.max(0, Math.round(B.foeCurve * Math.max(0, (u.level || 1) - FOE.from)) - (ranked ? FOE.cost : 0)) : 0) : B.hireGrowth && o.hired ? B.hireGrowth : 0;
   if (grown) for (const k of STATS) { // the growth of a few levels, at its expected value
     const n = Math.round((GROWTH[u.cls][k] * grown) / 100);
     u[k] += n; if (k === 'hp') u.maxhp += n;
@@ -722,6 +731,7 @@ function fromSpec(B, id, side, spec, x, y) {
   if (o.wound) u.hp = Math.max(1, u.maxhp - o.wound); // an expedition: they come in carrying the last fight's wounds (game.js descent)
   if (o.gains) u.gains = { ...o.gains }; // a record of past level-ups; the stats themselves come in through boost
   if (B.levels && u.level >= B.promoteAt && PROMOTE[u.cls]) promote(u); // a veteran of level 10 or more has already promoted
+  else if (ranked) promote(u); // the late game's foes hold rank (bible, 9)
   return u;
 }
 /** Can u talk to t from where u stands? t must be waiting for u by name, and next to it (or within talk.reach: someone
@@ -767,7 +777,7 @@ export function newBattle({ map = 'ford', blue, red, rules = {}, seed = 1, first
   const M = buildMap(map);
   const R = { ...RULES, ...rules };
   if (R.economy === 'map') R.economy = !!MAPS[map].economy;
-  const B = { R, M, units: [], side: first, first, turn: 1, rng: makeRng(seed), dice: null, over: null, reason: null, cover: 0, ends: 0, cache: new Map(), threat: null, kf: {}, seizers: scenario.seizers || ['blue', 'red'], seizeBy: scenario.seizeBy || null, anySeize: scenario.anySeize || [], reinforce: scenario.reinforce || [], raze: scenario.raze === true ? 1 : scenario.raze || 0, razeLook: [].concat(scenario.razeLook || []), horn: scenario.horn && scenario.horn.units && scenario.horn.units.length ? scenario.horn : null, hornBlown: false, protect: scenario.protect || [], shifts: scenario.shifts || [], star: scenario.star || null, depth: scenario.depth || 0, fog: !!scenario.fog, clear: scenario.clear || [], memo: { blue: {}, red: {} }, levels: !!scenario.levels, foeLevel: scenario.foeLevel || 0, foeGrowth: scenario.foeGrowth || 0, lvRng: makeRng((seed ^ 0x5bd1e995) >>> 0), timeWin: scenario.timeWin || null, escort: scenario.escort || null, ways: scenario.ways ? scenario.ways.map((wy) => ({ ...wy, open: false })) : null, village: scenario.village || null, gone: [], hireGrowth: scenario.hireGrowth || 0, hireLevel: scenario.hireLevel || 0, hireLook: scenario.hireLook || null, winch: scenario.winch ? { ...scenario.winch, n: 0 } : null, waves: !!scenario.waves, leave: !!scenario.leave, bribed: 0, promoteAt: scenario.promoteAt ?? LEVEL.promote, visits: {}, gold: { blue: ECON.start, red: ECON.start }, own: {}, cap: {}, recruits: { blue: 0, red: 0 } };
+  const B = { R, M, units: [], side: first, first, turn: 1, rng: makeRng(seed), dice: null, over: null, reason: null, cover: 0, ends: 0, cache: new Map(), threat: null, kf: {}, seizers: scenario.seizers || ['blue', 'red'], seizeBy: scenario.seizeBy || null, anySeize: scenario.anySeize || [], reinforce: scenario.reinforce || [], raze: scenario.raze === true ? 1 : scenario.raze || 0, razeLook: [].concat(scenario.razeLook || []), horn: scenario.horn && scenario.horn.units && scenario.horn.units.length ? scenario.horn : null, hornBlown: false, protect: scenario.protect || [], shifts: scenario.shifts || [], star: scenario.star || null, depth: scenario.depth || 0, fog: !!scenario.fog, clear: scenario.clear || [], memo: { blue: {}, red: {} }, levels: !!scenario.levels, foeLevel: scenario.foeLevel || 0, foeGrowth: scenario.foeGrowth || 0, foeCurve: scenario.foeCurve ?? FOE.curve, foeRank: scenario.foeRank ?? FOE.rank, lvRng: makeRng((seed ^ 0x5bd1e995) >>> 0), timeWin: scenario.timeWin || null, escort: scenario.escort || null, ways: scenario.ways ? scenario.ways.map((wy) => ({ ...wy, open: false })) : null, village: scenario.village || null, gone: [], hireGrowth: scenario.hireGrowth || 0, hireLevel: scenario.hireLevel || 0, hireLook: scenario.hireLook || null, winch: scenario.winch ? { ...scenario.winch, n: 0 } : null, waves: !!scenario.waves, leave: !!scenario.leave, bribed: 0, promoteAt: scenario.promoteAt ?? LEVEL.promote, visits: {}, gold: { blue: ECON.start, red: ECON.start }, own: {}, cap: {}, recruits: { blue: 0, red: 0 } };
   Object.assign(B.gold, scenario.gold || {});
   // ground already held when the battle opens (scenario.own: [[x, y, side]]): Bain's counting houses, a watch post paid for
   for (const [x, y, side] of scenario.own || []) B.own[y * B.M.w + x] = side;

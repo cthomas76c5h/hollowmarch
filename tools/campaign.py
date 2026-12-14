@@ -110,7 +110,7 @@ with sync_playwright() as p:
             if goal and not pg.evaluate('H.failed()') and not pg.evaluate(f'!!H.save().{goal}'): break  # stuck on the road: report it as it stands
         m = pg.evaluate('H.metrics()')
         m['errors'] = errs[:10]
-        log = [e for e in pg.evaluate('H.log') if e['type'] in ('battle', 'promote', 'promotable', 'campaign-failed', 'band-avoided', 'camp', 'kit', 'buy')]
+        log = [e for e in pg.evaluate('H.log') if e['type'] in ('battle', 'promote', 'promotable', 'campaign-failed', 'band-avoided', 'camp', 'kit', 'buy', 'afterwards', 'end')]
         (out / f'{name}{"-classic" if MODE == "classic" else ""}{"-adv" if ADVENTURE else ""}-{seed}.json').write_text(json.dumps({'metrics': m, 'log': log}, indent=1), encoding='utf-8')
         # everything read, scene by scene: what a page budget is spent on (docs/ACT_I_REVIEW_5.md)
         talk = [e for e in pg.evaluate('H.log') if e['type'] == 'talk']

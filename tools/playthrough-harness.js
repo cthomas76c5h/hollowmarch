@@ -192,6 +192,7 @@ window.H = (() => {
         for (const re of PREF) { i = labels.findIndex((l) => re.test(l)); if (i >= 0) break; }
         s.i = Math.max(0, i); ev('menu', { title: s.title, options: labels, chose: labels[s.i] }); s.confirm(); continue;
       }
+      if (s.cards && s.next) { ev('afterwards', { cards: s.cards.map((c) => [c.title, c.fell || null, c.text]) }); while (G.screen === s) { s.update(1); s.confirm(); } continue; } // afterwards.js
       if (k === 'end') { ev('end', { ending: (G.save.flags || {}).ending }); return 'ended'; } // the end card: the game is over
       if (k === 'interior') { doInterior(s); continue; }
       if (k === 'shop') { // looks at the wall; buys a pavise before Greywater if it can (the tenth pass's one purchase)

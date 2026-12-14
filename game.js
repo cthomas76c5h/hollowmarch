@@ -14,6 +14,7 @@ import { PEOPLE, GONE, PEACE, bandArmy, BOUGHT, ysoldePrice } from './bands.js';
 import { freshChronicle, battleLog, observe, commit } from './chronicle.js';
 import { available, nextTalk } from './company.js';
 import { earn as earnSupport } from './supports.js';
+import { Afterwards } from './afterwards.js'; // what became of each of the company
 import { Campfire } from './campfire.js';
 import { SIEGE } from './siege.js';
 import { VALE, RIDERS } from './vale.js';
@@ -413,8 +414,10 @@ const HIRED = { turn: 3, side: 'blue', at: [1, 7], note: 'Petra Voss and her des
   { cls: 'archer', name: 'Deserter archer', look: 'militia', guest: true, level: 4 }, { cls: 'rider', name: 'Deserter rider', look: 'militia', guest: true, level: 4 }] };
 const TOLLEY = { cls: 'warden', name: 'Sergeant Bram Tolley', look: 'guard', items: ['lance', 'javelin', 'vulnerary'], boost: { hp: 4, def: 1, skl: 2 }, level: 4 };
 /** Remember what the company earned in a battle it won; in classic, what it lost in it. Returns the lines that say so. */
+let fought = null; // the id of the battle being fought (set where its log is opened)
 function remember(B, specs) {
-  keep(save, B, specs); earnSupport(save, B); const gone = bury(save, B, specs); setAbsent(absent(save));
+  keep(save, B, specs); earnSupport(save, B); const before = new Set(save.lost || []); const gone = bury(save, B, specs);
+  for (const n of save.lost || []) if (!before.has(n)) save.roster[n].fellAt = fought; // for their card (afterwards.js) setAbsent(absent(save));
   const found = kitFinds(B); // recruits.js: Kit Sallow finds things
   if (found) { // the same line five times a game was wallpaper by the fifth (fifth blind read): it changes as the habit does
     save.coin = (save.coin || 0) + found; const f = (save.found = save.found || {}), n = (f.kitPurses = (f.kitPurses || 0) + 1);
@@ -517,7 +520,7 @@ function fightBand(band, opts, specs) {
     win: [], lose: [[null, 'The company falls back up the road, carrying its wounded.']], fall: lastWords, restart: () => startBand(band, opts),
   };
   chapter.intro = [...chapter.intro, ...artCues(save, chapter.blue)]; // the newly promoted say what's changed
-  const log = battleLog('band', def.id), then = opts.then || ((lines) => startWorld(afterBattle(lines)));
+  fought = 'band'; const log = battleLog('band', def.id), then = opts.then || ((lines) => startWorld(afterBattle(lines)));
   if (arm.length) chapter.intro = [...arm, ...(chapter.intro || [])];
   screen = new Tactics({ field: f, map, chapter, seed: 23 + BANDS.indexOf(def), onEvents: listen(log), onEnd: (who, B) => {
     const s = save.bands[def.id];
@@ -582,7 +585,7 @@ function fightWick(specs) {
     scenario: { promoteAt: Infinity, leaderless: ['red'], reinforce: WICK.wake, visits: [...WICK.wicks, ...lampCaches(f)] }, // no keeper commands the others
     goal: WICK.goal, intro: [...WICK.intro, ...artCues(save, raise(specs))], win: [], lose: WICK.lose, fall: lastWords, restart: () => wickRoom(),
   };
-  const log = battleLog('band', 'wick');
+  fought = 'wick'; const log = battleLog('band', 'wick');
   screen = new Tactics({ field: f, map, chapter, seed: 71, onEvents: listen(log), onEnd: (who, B) => {
     commit(save.chron, log, who === 'blue', B);
     if (who !== 'blue') { enterRoom('city', WICK.lose); return; }
@@ -629,7 +632,7 @@ function chamber(level, specs, carry) {
     scenario: { promoteAt: Infinity, leaderless: ['red'], seizers: ['blue'], anySeize: ['blue'], reinforce: DEEP.wake[level], visits: DEEP.visits[level] },
     goal: DEEP.goal[level], intro: DEEP.intro[level], win: [], lose: [], fall: lastWords, restart: () => chamber(level, specs, carry),
   };
-  const log = battleLog('band', 'deep' + level);
+  fought = 'deep' + level; const log = battleLog('band', 'deep' + level);
   screen = new Tactics({ field: f, map, chapter, seed: 71 + level, onEvents: listen(log), onEnd: (who, B) => {
     commit(save.chron, log, who === 'blue', B);
     if (who !== 'blue') { enterRoom('city', DEEP.lose[level]); return; }
@@ -777,7 +780,7 @@ function fightChapter(id, fieldId, specs, way = null) {
   const visits = [...(ch.scenario.visits || []).map((v) => ({ ...v, at: f.visitAt[v.title] || v.at })), ...lampCaches(f)];
   // and its columns, onto this field's own passes and roads
   const reinforce = (ch.scenario.reinforce || []).map((r, k) => ({ ...r, at: (f.reinforceAt || [])[k] || r.at }));
-  const log = battleLog('chapter', id), arm = rearm(save, specs);
+  fought = id; const log = battleLog('chapter', id), arm = rearm(save, specs);
   let chapter = { ...ch, fall: lastWords, restart: () => startChapter(id, fieldId), blue: raise(specs), scenario: { ...ch.scenario, visits, reinforce, promoteAt: Infinity }, rules: { ...ch.rules } };
   if (id === 'smoke') { // the village has already seen the smoke; the mill's people are still over the water
     const rest = ch.intro.slice(2), odo = rest.findIndex(([who]) => who === 'odo'); // Odo's 'burn the rest of it' lands on the cottages
@@ -939,7 +942,9 @@ function enterRoom(id, before = null) {
     if (id === 'starnight') { // the Star stands all its season: there is time. The shaft's level-ups, held till now
       const held = save.found.councilShare || []; delete save.found.councilShare;
       save.at = [28, 1]; startWorld([...(lines || []), ...held].length ? [...(lines || []), ...held] : lines); return; }
-    if (id === 'spring') { writeSave(); screen = new EndCard({ ending: endingOf(save.flags.ending), done: () => { screen = title; } }); return; }
+    if (id === 'spring') { // the roll of the company, then the end card
+      writeSave(); const end = () => { screen = new EndCard({ ending: endingOf(save.flags.ending), done: () => { screen = title; } }); };
+      screen = new Afterwards({ save, next: end }); if (!screen.cards.length) end(); return; }
     if (id === 'beforethecrown') { // down the shaft to the floor, or back up every stair and out into the square
       save.at = [28, 1];
       if (save.flags.beforethecrown && !save.flags.shaft && how !== 'away') { startChapter('shaft', shField(save)); return; }

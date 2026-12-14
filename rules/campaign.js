@@ -456,6 +456,7 @@ export const CHAPTERS = [
     // following. Who walks out depends on who came out of the village (hollowfolk.js wayDress adds them, as escort.units).
     title: 'Chapter 5 · The Way Under the Leaves',
     id: 'hollowway',
+    foeLevel: 8, // it had none, so its foes were level 1: worth little, and outside the curve (engine.js FOE)
     place: 'The old wood, west of the forty-seventh village',
     map: 'hollowway',
     rules: { seize: 0, commander: true, economy: false, turnLimit: 12 },
@@ -666,6 +667,7 @@ export const CHAPTERS = [
     // holds the vault gate and won't let anyone past her to anyone else. morna.js dress() adds what the quarter gave.
     title: 'Chapter 6 · The Moneychangers',
     id: 'cassiel',
+    foeLevel: 10, // it had none, so its foes were level 1: worth little, and outside the curve (engine.js FOE)
     place: 'Cassiel, Morna\'s great port',
     map: 'cassiel',
     rules: { seize: 2, commander: true, economy: true, turnLimit: 16 },
@@ -742,6 +744,7 @@ export const CHAPTERS = [
     // only her. What was left in the purse after the vault hires the harbour's sellswords (morna.js chainDress).
     title: 'Chapter 7 · The Harbour Chain',
     id: 'harbour',
+    foeLevel: 10, // it had none, so its foes were level 1: worth little, and outside the curve (engine.js FOE)
     place: 'Cassiel harbour, the same night',
     map: 'harbour',
     rules: { seize: 0, commander: true, economy: true, turnLimit: 12 },

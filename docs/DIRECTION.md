@@ -2692,3 +2692,32 @@ A chapter's `foeLevel` sets only what a foe is worth in experience. Its numbers 
 - Tests: `test/supports.test.mjs` (6), including that every line fits a page and that no support mentions the regalia; 207 pass.
 - **In the sims:** nine campaigns that finished reach 4 to 7 conversations each, because the bot hears one talk after each battle and seldom camps. Points are not the limit (the busiest pair has 54 by the end). A player who camps will hear more; whether that is enough for 30 pairs is open.
 - Not built: the other 22 pairs, personal endings, supports for anyone after Dunmore (Rook, Ysolde, Merrin, Seraphine), and a way to choose which conversation to hear.
+
+**Built: personal endings (`afterwards.js`; 2026-12-14, the director: "write the personal endings").**
+- After the spring and before the end card, a roll: one card for everyone who marched, saying what they did with the rest of their life. Thirteen people: Maud, Ansel, Tobin, Tamsin, Corlis, Kit, Odile, Dunmore, Tolley, Rook, Bryony, Ysolde, Merrin. Wren, Garran and Seraphine are not in it; the ending and the spring are theirs.
+- Each card pays the want planted in that person's supports: the inn, the fencing school, somewhere warm, the sea.
+- **The fallen** (classic) get a card too: where they fell, and one line for what that left undone ("There is no inn on the Greywater road."). `game.js` now records the battle a death happened in (`roster[name].fellAt`).
+- **Paired endings:** two who reached an A support and both lived share one card (five written: Tobin and Corlis, Maud and Tobin, Kit and Dunmore, Odile and Ansel, Tamsin and Maud). Someone in two such pairs goes with whoever they fought beside more. An A support with Garran or Wren adds a sentence to the other's card (the chicken, the fiddler, the girth).
+- Ysolde's card changes if Garran is dead. Nothing else depends on which of the five endings was chosen.
+- Tests: `test/afterwards.test.mjs` (5); 212 pass. A full casual campaign plays through the roll to the end card. No sim has reached the roll with someone dead: the classic bot run failed earlier in the campaign, so the fallen cards are covered by tests only.
+
+**Built: the enemy grows (2026-12-14, the director: "build the enemy scaling fix"; bible, section 9).**
+- **The rule** (`engine.js` `FOE = { from: 5, curve: 0.4, rank: 17, cost: 4 }`, story battles only):
+  - up to level 5 (Crownfall) a foe is its class and its chapter's `foeGrowth`, so Act I is as it was balanced;
+  - above that, each foe level adds 0.4 of a level's expected growth, on top of the chapter's `foeGrowth`;
+  - at level 17 a foe is promoted. Its rank stands in for 4 of those levels, so a promoted foe is a little stronger than the level below it and moves and reaches further, but it is not a cliff. Bosses are three levels up, so they hold rank first.
+- **Three chapters had no foe level** (the old wood, Cassiel, the harbour chain): their foes were level 1, worth little experience and outside any curve. They are 8, 10 and 10 now.
+- **Tuned on campaigns, not single battles** (four styles, no forced wins):
+
+| Setting | Campaigns finished | Act III, damage dealt : taken | Walls after Act I |
+|---|---|---|---|
+| before | 31 of 32 | 4.0 to 5.5 | none; every battle won at the first try |
+| curve 0.5, rank 16, no cost | 2 of 8 | 1.0 | the capital, the cellars, the shaft |
+| curve 0.5, rank 17, cost 4 | 7 of 12 | 1.8 to 2.5 | 4 campaigns |
+| **curve 0.4, rank 17, cost 4** | **10 of 12** | **2.0 to 2.8** | **none** |
+
+- **At the chosen setting**, per battle from the Hollowwood on (10 campaigns): won at the first try in 60% (the capital, the shaft), 70% (the cellars), 80% (the Hollowwood, the Square), 90% (the harbour, the processional way) and 100% (the rest); every one won within the five tries. The company loses 2 to 3 people in the capital, the Square, the cellars and the shaft, where it used to lose about one or none. The lamps and the upper ferry stay easy, which the bible asks for ("every few chapters a lower-intensity map").
+- The two campaigns that did not finish are the reckless style in Act I (the fords on seed 3, as before today; Greywater on seed 1, first seen after supports went in). Act I's foes are unchanged by this.
+- Promoted foes are drawn as their base class: there is no art for an enemy of rank.
+- Tests: `test/foe.test.mjs` (6); 218 pass.
+- Supersedes "Enemy stat changes are not authorized" and section 5 of TACTICS_III.md. The matchup log (`matchup` in each battle record) is the measure to rerun after any change to classes, levels or weapons.
