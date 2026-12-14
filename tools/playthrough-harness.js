@@ -106,10 +106,15 @@ window.H = (() => {
       acts: {}, waits: 0, attacks: 0, weapons: {}, dmg: {}, dmgCls: {}, kills: {}, killsCls: {}, killsEP: {}, actsCls: {}, combatsCls: {}, xpCls: {}, fielded: {}, downCls: {}, heals: 0, visits: 0, trades: 0 };
     const title = `${String(name).replace('band:', 'band ')}${tries > 1 ? ` (attempt ${tries})` : ''}`;
     snap(`${title}: the field`, 'battle');
+    let midTurn = 0; const midShots = [];
     while (!B.over && n++ < 20000) {
       // holding: everyone keeps their post for the first turns, except whoever the player has sent on an errand (engine.js errandOf)
       const sent = (u) => (D.errands || !!B.escort) && !!E.errandOf(B, u); // in an escort, the Folk and the wayfinder always go
       if (B.side === 'blue') for (const u of B.units) if (u.side === 'blue') u.stay = u._stay || (B.turn <= hold && !B.escort && B.timeWin !== 'red' && !sent(u)); // nobody holds a post in an escort (the post is the Folk) or a race against the clock (the Throne Below)
+      if (D.shots && tries === 1 && B.side === 'blue' && B.turn !== midTurn) { /* the user: each chapter in the middle. Shot every turn; the middle one is kept */
+        midTurn = B.turn; const mine = B.units.filter((u) => u.side === 'blue' && !u.dead);
+        if (mine.length && s.view) { const cx = mine.reduce((n, u) => n + u.x, 0) / mine.length, cy = mine.reduce((n, u) => n + u.y, 0) / mine.length; s.cursor = [Math.round(cx), Math.round(cy)]; s.view.centerOn(cx * 16 + s.x0 + 8, cy * 16 + s.y0 + 8, true); }
+        const k = shots.length; snap(`${title}: turn ${B.turn}`, 'mid'); if (shots.length > k) midShots.push(shots.pop()); }
       if (D.carry !== false && B.side === 'blue' && B.escort && B.escort.carry && carryEscort(B)) tel.carries = (tel.carries || 0) + 1; /* Phase 3 audit: a player lifts Oswin onto a horse */
       if (D.trade && B.side === 'blue') for (const u of B.units) if (u.side === 'blue' && !u.dead && !u.moved && !(u._traded === B.turn)) { /* M1.5 --trade: the bot passes spare weapons and vulneraries before it moves (engine.js tradePlan) */
         const t = E.tradePlan(B, u); u._traded = B.turn; if (t) { E.runCommand(B, { t }); tel.trades++; } }
@@ -142,6 +147,7 @@ window.H = (() => {
       }
       s.rule(evs);
     }
+    if (midShots.length) shots.push(midShots[Math.floor((midShots.length - 1) / 2)]); /* the middle of the battle as it went */
     const blue = B.units.filter((u) => u.side === 'blue' && u.tag !== 'folk'), red = B.units.filter((u) => u.side === 'red');
     for (const u of blue) { const c = E.baseClass(u.cls); tel.fielded[c] = (tel.fielded[c] || 0) + 1; if (u.dead) tel.downCls[c] = (tel.downCls[c] || 0) + 1; } /* Phase 3: who is deployed, and who falls, by class */
     ev('battle', { name, attempt: tries, policy: pol, goal: s.ch.goal, result: B.over, reason: B.reason, turns: B.turn, limit: B.R.turnLimit,
