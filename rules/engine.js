@@ -74,6 +74,7 @@ export const TERRAIN = {
   '-': { name: 'Road', def: 0, avo: 0 },
   C: { name: 'Castle', def: 3, avo: 30, cover: true, heal: true },
   '#': { name: 'Wall', def: 0, avo: 0 },
+  R: { name: 'Rooftops', def: 0, avo: 0 }, /* the city's roofs (the Square): only a flier gets up there, and a flier takes nothing from the ground */
   d: { name: 'Sand', def: 0, avo: 5 },
   o: { name: 'Flagstones', def: 0, avo: 0 },
   r: { name: 'Rubble', def: 1, avo: 15, cover: true },
@@ -86,11 +87,11 @@ export const TERRAIN = {
 export const WET_BOW = 15;
 const X = Infinity;
 export const COST = {
-  foot: { '.': 1, f: 2, h: 3, F: 1, '~': X, '=': 1, s: 3, M: 4, '^': X, v: 1, '-': 1, C: 1, '#': X, d: 2, o: 1, r: 2, T: 1, m: 2, b: X, a: 1 },
-  armor: { '.': 1, f: 3, h: X, F: 1, '~': X, '=': 1, s: 4, M: X, '^': X, v: 1, '-': 1, C: 1, '#': X, d: 3, o: 1, r: 3, T: 1, m: 3, b: X, a: 1 },
-  horse: { '.': 1, f: 3, h: X, F: 1, '~': X, '=': 1, s: X, M: X, '^': X, v: 1, '-': 1, C: 1, '#': X, d: 3, o: 1, r: 4, T: 1, m: 3, b: X, a: 1 },
+  foot: { '.': 1, f: 2, h: 3, F: 1, '~': X, '=': 1, s: 3, M: 4, '^': X, v: 1, '-': 1, C: 1, '#': X, d: 2, o: 1, r: 2, T: 1, m: 2, b: X, a: 1, R: X },
+  armor: { '.': 1, f: 3, h: X, F: 1, '~': X, '=': 1, s: 4, M: X, '^': X, v: 1, '-': 1, C: 1, '#': X, d: 3, o: 1, r: 3, T: 1, m: 3, b: X, a: 1, R: X },
+  horse: { '.': 1, f: 3, h: X, F: 1, '~': X, '=': 1, s: X, M: X, '^': X, v: 1, '-': 1, C: 1, '#': X, d: 3, o: 1, r: 4, T: 1, m: 3, b: X, a: 1, R: X },
   // fliers (the fen-heron riders): over water, wood, hill and mountain alike; never through a wall, a peak or a fire
-  fly: { '.': 1, f: 1, h: 1, F: 1, '~': 1, '=': 1, s: 1, M: 1, '^': X, v: 1, '-': 1, C: 1, '#': X, d: 1, o: 1, r: 1, T: 1, m: 1, b: X, a: 1 },
+  fly: { '.': 1, f: 1, h: 1, F: 1, '~': 1, '=': 1, s: 1, M: 1, '^': X, v: 1, '-': 1, C: 1, '#': X, d: 1, o: 1, r: 1, T: 1, m: 1, b: X, a: 1, R: 1 },
 };
 /** what a flier gets from the ground under it: nothing (the GBA games' rule; it is not standing on it) */
 const AIR = { name: 'Air', def: 0, avo: 0 };
@@ -938,11 +939,13 @@ export function form(B, uid, i) {
 // ---------------------------------------------------------------- rescue (the GBA games' Rescue, Drop, Give and Take)
 /** How much build a unit can carry: on foot, its own build less one; a rider, 25 less its build; a flier, 20 less. */
 export const aidOf = (u) => { const m = CLASSES[u.cls].move; return m === 'horse' ? 25 - (u.con || 0) : m === 'fly' ? 20 - (u.con || 0) : Math.max(0, (u.con || 0) - 1); };
-/** who can be carried at all: the company's own soldiers (not the Folk, the chained, the stone or a rooted post) */
-const carriable = (t) => !CLASSES[t.cls].npc && t.tag !== 'folk' && !t.bound && !t.stone && !t.rooted && t.carrying == null;
+/** who can be carried at all: the company's own soldiers (not the Folk, the chained, the stone or a rooted post). An escort
+ *  with carry: true (Oswin Thale at the upper ferry) may be lifted too, and a carrier who reaches the exit takes them out */
+const liftable = (B, t) => (t.tag === 'folk' ? !!(B.escort && B.escort.carry) : !CLASSES[t.cls].npc);
+const carriable = (B, t) => liftable(B, t) && !t.bound && !t.stone && !t.rooted && t.carrying == null;
 const beside = (B, u, x, y) => B.units.filter((v) => v !== u && !v.dead && v.side === u.side && manhattan(x, y, v.x, v.y) === 1);
 /** allies u could pick up standing at (x, y) */
-export const rescueTargets = (B, u, x = u.x, y = u.y) => (u.carrying != null || CLASSES[u.cls].npc ? [] : beside(B, u, x, y).filter((t) => carriable(t) && (t.con || 0) <= aidOf(u)));
+export const rescueTargets = (B, u, x = u.x, y = u.y) => (u.carrying != null || CLASSES[u.cls].npc ? [] : beside(B, u, x, y).filter((t) => carriable(B, t) && (t.con || 0) <= aidOf(u)));
 /** allies u, carrying someone, could hand them to from (x, y) */
 export const giveTargets = (B, u, x = u.x, y = u.y) => { if (u.carrying == null) return []; const t = B.units[u.carrying]; return beside(B, u, x, y).filter((v) => v.carrying == null && !CLASSES[v.cls].npc && v.tag !== 'folk' && (t.con || 0) <= aidOf(v)); };
 /** allies carrying someone u could take from them at (x, y) */
@@ -1361,6 +1364,23 @@ export function odds(B, f, aHp, dHp) {
   rec(0, aHp, dHp, 1);
   return o;
 }
+/** In an escort the company may carry (scenario.escort.carry: Exile), what a player would do at the start of a phase:
+ *  the unmoved unit with the most aid that can reach the escorted and lift him does so. The bot's stand-in for that
+ *  choice (the harness, tools/experiment.py); null if there is nobody to lift or nobody to lift him. From then on the
+ *  carrier's errand is the exit (errandOf). */
+export function carryPlan(B) {
+  if (B.side !== 'blue' || !B.escort || !B.escort.carry) return null;
+  const w = B.M.w;
+  for (const o of B.units) {
+    if (o.tag !== 'folk' || o.dead || o.carried != null || o.moved) continue;
+    const lifters = B.units.filter((u) => u.side === 'blue' && !u.dead && !u.moved && u.tag !== 'folk' && u.carrying == null && !u.lead && (o.con || 0) <= aidOf(u)).sort((a, b) => (weaponOf(a).heal ? 1 : 0) - (weaponOf(b).heal ? 1 : 0) || aidOf(b) - aidOf(a)); /* a mender is wanted for menders' work */
+    for (const u of lifters) {
+      const to = reach(B, u).tiles.find((i) => manhattan(i % w, (i / w) | 0, o.x, o.y) === 1 && rescueTargets(B, u, i % w, (i / w) | 0).includes(o));
+      if (to != null) return { uid: u.id, to, kind: 'rescue', target: o.id };
+    }
+  }
+  return null;
+}
 /** A sensible trade for u with a neighbour, before it moves, or null (the simulated player uses this; so could a hint):
  *  a unit whose weapons are all but spent takes a spare one it can use, and a healthy unit hands a vulnerary to a badly
  *  hurt neighbour who has none. Each leaves the giver armed, so two units never pass a thing back and forth. */
@@ -1703,9 +1723,13 @@ function applyAct(B, act) {
       delete B.visits[k]; ev.push({ type: 'lost', at: +k, title: o.title, note: visit.leaves || null, by: 'choice' });
     }
   }
-  if (B.escort && !u.dead && u.tag === 'folk' && (B.escort.exit || []).some(([x, y]) => y * w + x === here)) { // out of the wood
-    u.dead = true; u.out = true; B.threat = null; B.cache.clear();
-    ev.push({ type: 'escape', uid: u.id, note: B.escort.outNote ? B.escort.outNote(u) : null });
+  if (B.escort && !u.dead && (B.escort.exit || []).some(([x, y]) => y * w + x === here)) { // out of the wood
+    const goer = u.tag === 'folk' ? u : u.carrying != null && B.units[u.carrying].tag === 'folk' ? B.units[u.carrying] : null; /* or carried out */
+    if (goer) {
+      if (goer !== u) { u.carrying = null; goer.carried = null; goer.x = u.x; goer.y = u.y; }
+      goer.dead = true; goer.out = true; B.threat = null; B.cache.clear();
+      ev.push({ type: 'escape', uid: goer.id, note: B.escort.outNote ? B.escort.outNote(goer) : null });
+    }
   }
   if (B.ways && !u.dead) ev.push(...wayfind(B));
   B.ends++;
@@ -1763,16 +1787,16 @@ function wake(B, u, act) {
  * village (scenario.village = { titles }): every one of those places lost before anyone came out of it, and the battle with them.
  */
 function scenarioEnds(B) {
-  if (B.over === 'blue' && B.reason === 'rout' && B.escort) for (const v of B.units) if (v.tag === 'folk' && !v.dead) { v.dead = true; v.out = true; } // nobody left to stop them
+  if (B.over === 'blue' && B.reason === 'rout' && B.escort) for (const v of B.units) if (v.tag === 'folk' && (!v.dead || v.carried != null)) { if (v.carried != null) { B.units[v.carried].carrying = null; v.carried = null; } v.dead = true; v.out = true; } // nobody left to stop them
   if (B.over) return;
   if (B.village && B.village.titles.every((t) => B.gone.includes(t))) { B.over = 'red'; B.reason = 'village'; return; }
   if (B.escort) {
     const folk = B.units.filter((v) => v.tag === 'folk'), out = folk.filter((v) => v.out).length;
-    if (folk.length && !folk.some((v) => !v.dead)) { B.over = out ? 'blue' : 'red'; B.reason = out ? 'escape' : 'village'; }
+    if (folk.length && !folk.some((v) => !v.dead || v.carried != null)) { B.over = out ? 'blue' : 'red'; B.reason = out ? 'escape' : 'village'; }
   }
 }
 /** how many of the people the company was taking got out, and how many fell (scenario.escort) */
-export const escorted = (B) => { const folk = B.units.filter((v) => v.tag === 'folk'); return { out: folk.filter((v) => v.out).length, fell: folk.filter((v) => v.dead && !v.out).length, left: folk.filter((v) => !v.dead).length, of: folk.length }; };
+export const escorted = (B) => { const folk = B.units.filter((v) => v.tag === 'folk'); return { out: folk.filter((v) => v.out).length, fell: folk.filter((v) => v.dead && !v.out && v.carried == null).length, left: folk.filter((v) => !v.dead || v.carried != null).length, of: folk.length }; };
 /** some people will only come out for certain of the company (visit.only: a list of names) */
 const mayVisit = (v, u) => !v.only || v.only.includes(u.name);
 /** the visit u is sent for, if any (a harness's stand-in for a player who read the goal): one that only certain of the
@@ -1781,7 +1805,7 @@ const mayVisit = (v, u) => !v.only || v.only.includes(u.name);
 export function errandOf(B, u) {
   if (u.side !== 'blue') return null;
   const near = (list) => list.reduce((a, [x, y]) => (!a || manhattan(x, y, u.x, u.y) < manhattan(a.x, a.y, u.x, u.y) ? { x, y } : a), null);
-  if (B.escort && u.tag === 'folk') return near(B.escort.exit || []);
+  if (B.escort && (u.tag === 'folk' || (u.carrying != null && B.units[u.carrying].tag === 'folk'))) return near(B.escort.exit || []); /* or whoever carries one */
   if (B.winch && B.winch.n < B.winch.turns) { // the winch wants someone on it: whoever holds lines, else the nearest who isn't leading
     const [x, y] = B.winch.at, mine = B.units.filter((o) => !o.dead && o.side === 'blue' && o.tag !== 'folk' && !weaponOf(o).heal);
     const kept = B.winch.by != null && mine.find((o) => o.id === B.winch.by); // once sent, sent: the nearest changes every step, and nobody went
@@ -2137,7 +2161,7 @@ function planUnit(B, u, P, foes, maps) {
   if (B.winch && !u.__winch && u.side === 'blue' && u.x === B.winch.at[0] && u.y === B.winch.at[1] && B.winch.n < B.winch.turns) { // on the winch: keep turning it
     const o = planUnit(B, { ...u, mov: 0, canto: null, __winch: true }, P, foes, maps); return o ? { ...o, uid: u.id } : o; // stays put, and still strikes whoever comes beside it
   }
-  if (u.tag === 'folk') P = { ...P, risk: Math.min(P.risk ?? 1, 0.5), advance: Math.max(P.advance ?? 1, 1.4) }; // the Folk are told to go, and they go
+  if (u.tag === 'folk' || (B.escort && u.carrying != null && B.units[u.carrying].tag === 'folk')) P = { ...P, risk: Math.min(P.risk ?? 1, 0.5), advance: Math.max(P.advance ?? 1, 1.4) }; // the Folk are told to go, and they go
   const w = B.M.w, r = reach(B, u), cls = CLASSES[u.cls], healer = weaponOf(u).heal;
   // a foe whose talk "comes": once it will listen, it lowers its weapon and walks to meet the one it would listen to
   // (Seraphine at Crownfall, coming to talk once she is losing). Its army fights on.
@@ -2156,11 +2180,14 @@ function planUnit(B, u, P, foes, maps) {
     // a holding army returns to its posts; it still strikes whatever comes within reach
     const key = `post${u.id}`;
     goal = B.kf[key] || (B.kf[key] = field(B, u, [{ x: u.post[0], y: u.post[1] }]));
+  } else if (B.escort && u.carrying != null && B.units[u.carrying].tag === 'folk') {
+    // whoever carries one of the escorted goes for the way out, before anything else, a mender too
+    goal = field(B, u, [errandOf(B, u)]);
   } else if (healer && friends.length) {
     // Sanctuary: Ansel goes where the wounded are, since his heal reaches everyone near him
     const hurt = artOf(u) === 'sanctuary' ? friends.filter((v) => v.hp < v.maxhp) : [];
     goal = field(B, u, hurt.length ? hurt : friends);
-  } else if ((B.escort && u.tag === 'folk') || (B.ways && B.ways.some((wy) => !wy.open && wy.by === u.name)) || (B.winch && u.side === 'blue' && errandOf(B, u))) {
+  } else if ((B.escort && (u.tag === 'folk' || (u.carrying != null && B.units[u.carrying].tag === 'folk'))) || (B.ways && B.ways.some((wy) => !wy.open && wy.by === u.name)) || (B.winch && u.side === 'blue' && errandOf(B, u))) {
     // people being taken out go for the way out; whoever knows the ways goes to open the next one (errandOf)
     const to = errandOf(B, u); goal = to ? field(B, u, [to]) : field(B, u, foes);
   } else if (P.errands && errandOf(B, u)) {

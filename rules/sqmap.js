@@ -2,14 +2,16 @@
 // own ground (throne.js HUB_ROWS) with the palace gate standing open and the market's carts still out. Seraphine is
 // in chains in the palace gateway; the way out is the west street, or, for a company the Hollow Folk trust, the
 // water-road that comes up inside the well-head. The company comes in by the south street; the way out is the west.
+/** R: the roofs of the houses either side and the palace's lower front, where only a flier can go (the Phase 3 audit:
+ *  somewhere in Act III for a flier to be a flier). The ledge at [8, 2] is beside Seraphine's chains. */
 export const ROWS = [
   '####################',
   '####################',
-  '#########oo#########',
-  '####oooooooooooo####',
-  '####oorooooooroo####',
-  '####oooooooooooo####',
-  '####ooooorrooooo####',
+  'RRRRRRRRRooRRRRRRRRR',
+  'RRRRooooooooooooRRRR',
+  'RRRRooroooooorooRRRR',
+  'RRRRooooooooooooRRRR',
+  'RRRRooooorroooooRRRR',
   'oooooooooooooooooooo',
   'oooroooooooooooroooo',
   'oooooooooooooooooooo',

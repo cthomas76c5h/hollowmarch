@@ -635,7 +635,7 @@ export const CHAPTERS = [
     rules: { seize: 0, commander: true, economy: false, turnLimit: 10 }, // M1.5: was 12
     scenario: {
       foeGrowth: 3, leaderless: ['red'], // hunters sent for one old man, not an army: felling one ends nothing
-      escort: { at: [TH.HOUSE], exit: TH.EXIT, units: [{ cls: 'folk', name: 'Oswin Thale', look: 'thale', boost: { hp: 14, def: 4, res: 3, mov: -1 } }],
+      escort: { at: [TH.HOUSE], exit: TH.EXIT, carry: true, /* Phase 3 audit: rescue that matters. Whoever lifts him fights at half speed and skill */ units: [{ cls: 'folk', name: 'Oswin Thale', look: 'thale', boost: { hp: 14, def: 4, res: 3, mov: -1 } }],
         outNote: () => 'Thale is off the river road, and into the hills.' },
       // M1.5 "survival and movement": the hunters never stop coming down the mountain path behind the house, so whoever
       // stands and holds is swamped; the riders come up the road ahead early, so the way west has to be opened, not waited for.
@@ -644,13 +644,13 @@ export const CHAPTERS = [
         ...[2, 3, 4, 5, 6, 7, 8, 9, 10].map((turn, k) => ({ turn, side: 'red', tag: 'hunters', at: TH.PATH,
           ...(k ? {} : { note: 'White coats down the mountain path behind the house. They will keep coming: don\'t wait for them.' }),
           units: [{ cls: ['reaver', 'archer', 'duelist'][k % 3], look: 'ashen' }] })),
-        { turn: 4, side: 'red', tag: 'bounty', at: [1, 9], note: 'Bounty men out of the alders to the south-west, with his description.', units: [{ cls: 'duelist', look: 'pennant' }, { cls: 'archer', look: 'pennant' }] },
-        { turn: 3, side: 'red', tag: 'riders', at: [0, 6], /* M1.5: was 6, then 4; the movers still got clear by turn 5 */ note: 'Riders on the bank road ahead, coming from the west!', units: [{ cls: 'rider', look: 'ashen' }, { cls: 'rider', look: 'ashen', items: ['lance', 'javelin'] }] },
+        { turn: 3, side: 'red', tag: 'bounty', at: [1, 9], /* Phase 3: was 4 */ note: 'Bounty men out of the alders to the south-west, with his description.', units: [{ cls: 'duelist', look: 'pennant' }, { cls: 'archer', look: 'pennant' }] },
+        { turn: 2, side: 'red', tag: 'riders', at: [0, 6], /* M1.5: was 6, then 4, then 3; Phase 3: 2, since a carried Thale gets west sooner (0.96 first try at 3, 0.88 at 2) */ note: 'Riders on the bank road ahead, coming from the west!', units: [{ cls: 'rider', look: 'ashen' }, { cls: 'rider', look: 'ashen', items: ['lance', 'javelin'] }] },
         { turn: 5, side: 'red', tag: 'ferry', at: TH.LANDING, note: 'Another boat at the landing.', units: [{ cls: 'archer', look: 'ashen' }, { cls: 'duelist', look: 'ashen' }] },
       ],
       visits: [],
     },
-    goal: 'Take Oswin Thale west along the bank road and off the field (the west edge). He is old and slow, and the Ashen Hand will go for him: if he falls, the battle is lost. Get him out by the end of turn 10. Boats come over at the landing; hunters come down the mountain path behind the house every turn, so holding ground only lets them gather. Riders will come up the road ahead. Wren must live.',
+    goal: 'Take Oswin Thale west along the bank road and off the field (the west edge). He is old and slow, but a rider can carry him (rescue), at half speed and skill while he does, and the Ashen Hand will go for him: if he falls, the battle is lost. Get him out by the end of turn 10. Boats come over at the landing; hunters come down the mountain path behind the house every turn, so holding ground only lets them gather. Riders will come up the road ahead. Wren must live.',
     blue: [WREN2, GARRAN2, TAMSIN2, MAUD2, ANSEL2, CORLIS2, ROOK],
     red: [
       { cls: 'duelist', look: 'ashen' },
@@ -899,7 +899,7 @@ export const CHAPTERS = [
       ],
       visits: [],
     },
-    goal: 'Free Seraphine from her chains in the palace gateway (anyone beside her strikes them off: her two guards hold their ground), then get her out by the west street. Wren must live, and so must Seraphine once she is free. At the end of turn 12 the Star stands over the palace, and they take her in.',
+    goal: 'Free Seraphine from her chains in the palace gateway (anyone beside her strikes them off: her two guards hold their ground; a flier can come over the roofs onto the ledge beside her), then get her out by the west street. Wren must live, and so must Seraphine once she is free. At the end of turn 12 the Star stands over the palace, and they take her in.',
     blue: [WREN2, GARRAN2, TAMSIN2, MAUD2, ANSEL2, CORLIS2, ROOK],
     red: [
       { cls: 'warden', name: 'Captain of the Chancellor\'s Guard', look: 'veyr', items: ['lance', 'javelin', 'vulnerary'], boost: { hp: 10, def: 4, res: 3 }, stay: true, boss: true, quote: 'She stays chained until the Star. My orders, and hers to hate.' },

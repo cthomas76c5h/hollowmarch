@@ -129,3 +129,52 @@ test('formation: a battle with formation commands replays to the same state', ()
   };
   assert.equal(play(), play());
 });
+
+/** an escort battle on an open field: a rider at (2,0), one escorted at (3,0), the exit at (0,0), a foe far off */
+function escortField(carry) {
+  const B = E.newBattle({ blue: ['rider'], red: ['duelist'], rules: { fog: false, turnLimit: 30 }, scenario: { promoteAt: Infinity, escort: { at: [[3, 0]], exit: [[0, 0]], carry, units: [{ name: 'Oswin' }] } } });
+  const [r, foe, o] = B.units; r.x = 2; r.y = 0; foe.x = 10; foe.y = 9; o.x = 3; o.y = 0; B.side = 'blue'; B.cache.clear(); B.threat = null;
+  return [B, r, o];
+}
+test('rescue an escort: only where the battle allows it (Exile); carried, he is alive, not fallen; carried out, he is out', () => {
+  const [B0, r0, o0] = escortField(false);
+  assert.ok(!E.rescueTargets(B0, r0).includes(o0), 'the Hollow Folk are not lifted');
+  const [B, r, o] = escortField(true);
+  assert.ok(E.rescueTargets(B, r).includes(o), 'Oswin can be');
+  E.apply(B, { uid: r.id, to: at(B, 2, 0), kind: 'rescue', target: o.id });
+  assert.equal(o.carried, r.id);
+  E.endPhase(B);
+  assert.ok(!B.over, 'a carried escort is not a fallen one');
+  assert.deepEqual(E.escorted(B), { out: 0, fell: 0, left: 1, of: 1 });
+  while (B.side !== 'blue' && !B.over) E.endPhase(B);
+  const ev = E.apply(B, { uid: r.id, to: at(B, 0, 0), kind: 'wait' });
+  assert.ok(ev.some((e) => e.type === 'escape' && e.uid === o.id), 'carried over the exit, he is out');
+  assert.equal(r.carrying, null);
+  assert.equal(B.over, 'blue'); assert.equal(B.reason, 'escape');
+});
+test('rescue an escort: if the carrier falls he is set down alive, and the battle goes on', () => {
+  const [B, r, o] = escortField(true);
+  E.apply(B, { uid: r.id, to: at(B, 2, 0), kind: 'rescue', target: o.id });
+  r.hp = 1; r.spd = 0; r.lck = 0; const foe = B.units[1]; foe.x = 2; foe.y = 1; foe.skl = 60; B.cache.clear(); /* a hit it cannot dodge */
+  B.side = 'red'; E.apply(B, { uid: foe.id, to: at(B, 2, 1), kind: 'attack', target: r.id });
+  assert.ok(r.dead, 'the carrier falls');
+  assert.ok(!o.dead && o.carried == null && o.x === 2 && o.y === 0, 'set down where the carrier fell');
+  assert.deepEqual(E.escorted(B), { out: 0, fell: 0, left: 1, of: 1 });
+});
+
+test("the Square's roofs: only a flier crosses them, and one comes onto the ledge beside Seraphine's chains", async () => {
+  const SQ = await import('../rules/sqmap.js');
+  const t = (x, y) => SQ.ROWS[y][x];
+  for (const m of ['foot', 'armor', 'horse']) assert.equal(E.COST[m].R, Infinity, `${m} stays off the roofs`);
+  assert.equal(E.COST.fly.R, 1);
+  const [sx, sy] = SQ.SERA_AT, ledge = [[sx - 1, sy], [sx + 1, sy], [sx, sy - 1], [sx, sy + 1]].filter(([x, y]) => t(x, y) === 'R');
+  assert.ok(ledge.length, 'a roof tile beside her');
+  // a flier from the company's deploy reaches that ledge over the roofs, by a path that never needs the square's floor
+  const B = E.newBattle({ blue: ['fenwing'], red: ['duelist'], rules: { fog: false }, scenario: {} });
+  B.M = { ...B.M, w: 20, h: 11, t: SQ.ROWS.join('') };
+  const f = B.units[0], foe = B.units[1]; [f.x, f.y] = [3, 7]; [foe.x, foe.y] = [19, 10]; f.mov = 30; B.cache.clear();
+  const i = ledge[0][1] * 20 + ledge[0][0];
+  assert.ok(E.reach(B, f).tiles.includes(i));
+  const d = B.units[0]; d.cls = 'duelist'; B.cache.clear();
+  assert.ok(!E.reach(B, d).tiles.includes(i), 'on foot, never');
+});

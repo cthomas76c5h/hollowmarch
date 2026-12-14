@@ -48,10 +48,10 @@ async ({ snap, battle, field, variant, seeds }) => {
   const out = { fielded, levels: Object.fromEntries(T.B.units.filter((u) => u.side === 'blue' && u.name).map((u) => [u.name, `${u.cls} ${u.level || ''}`.trim()])), runs: [] };
   for (const pol of ['cautious', 'tactician', 'aggressive']) for (let k = 1; k <= seeds; k++) {
     const t = new T.constructor({ field: T.field, map: T.B.M.id || ('field-' + field), chapter: T.ch, seed: k, onEnd: () => {} });
-    const B = t.B; B.rng = E.makeRng((k * 7919 + 17) >>> 0); let n = 0;
-    while (!B.over && n++ < 20000) { const a = E.aiAction(B, B.side === 'blue' ? E.POLICIES[pol] : t.policy); if (a) E.apply(B, a); else E.endPhase(B); }
+    const B = t.B; B.rng = E.makeRng((k * 7919 + 17) >>> 0); let n = 0, carries = 0;
+    while (!B.over && n++ < 20000) { const lift = E.carryPlan && E.carryPlan(B); if (lift) { E.apply(B, lift); carries++; continue; } const a = E.aiAction(B, B.side === 'blue' ? E.POLICIES[pol] : t.policy); if (a) E.apply(B, a); else E.endPhase(B); }
     const mine = B.units.filter((u) => u.side === 'blue' && fielded.includes(u.name)), up = mine.filter((u) => !u.dead).length;
-    out.runs.push({ pol, seed: k, result: B.over, reason: B.reason, turns: B.turn, standing: up, of: mine.length, down: mine.filter((u) => u.dead).map((u) => u.name), killed: B.units.filter((u) => u.side === 'red' && u.dead).length, foes: B.units.filter((u) => u.side === 'red').length, wren: !(B.units.find((u) => u.name === 'Wren') || {}).dead });
+    out.runs.push({ pol, seed: k, carries, result: B.over, reason: B.reason, turns: B.turn, standing: up, of: mine.length, down: mine.filter((u) => u.dead).map((u) => u.name), killed: B.units.filter((u) => u.side === 'red' && u.dead).length, foes: B.units.filter((u) => u.side === 'red').length, wren: !(B.units.find((u) => u.name === 'Wren') || {}).dead });
   }
   return out;
 }

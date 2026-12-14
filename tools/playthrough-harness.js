@@ -103,27 +103,30 @@ window.H = (() => {
     const lvOf = (u) => (u.level || 1) + (E.CLASSES[u.cls].tier ? E.LEVEL.tier : 0); // a promoted 1 counts as 21
     const tel = { start: { coin: G.save.coin || 0, packs: (G.save.packs || []).length, stores: G.save.stores || 0,
         roster: B.units.filter((u) => u.side === 'blue' && u.name && !u.guest && u.tag !== 'folk').map((u) => [u.name, u.cls, lvOf(u)]) },
-      acts: {}, waits: 0, attacks: 0, weapons: {}, dmg: {}, dmgCls: {}, kills: {}, killsCls: {}, heals: 0, visits: 0, trades: 0 };
+      acts: {}, waits: 0, attacks: 0, weapons: {}, dmg: {}, dmgCls: {}, kills: {}, killsCls: {}, killsEP: {}, actsCls: {}, combatsCls: {}, xpCls: {}, fielded: {}, downCls: {}, heals: 0, visits: 0, trades: 0 };
     const title = `${String(name).replace('band:', 'band ')}${tries > 1 ? ` (attempt ${tries})` : ''}`;
     snap(`${title}: the field`, 'battle');
     while (!B.over && n++ < 20000) {
       // holding: everyone keeps their post for the first turns, except whoever the player has sent on an errand (engine.js errandOf)
       const sent = (u) => (D.errands || !!B.escort) && !!E.errandOf(B, u); // in an escort, the Folk and the wayfinder always go
       if (B.side === 'blue') for (const u of B.units) if (u.side === 'blue') u.stay = u._stay || (B.turn <= hold && !B.escort && B.timeWin !== 'red' && !sent(u)); // nobody holds a post in an escort (the post is the Folk) or a race against the clock (the Throne Below)
+      if (D.carry !== false && B.side === 'blue' && B.escort && B.escort.carry && carryEscort(B)) tel.carries = (tel.carries || 0) + 1; /* Phase 3 audit: a player lifts Oswin onto a horse */
       if (D.trade && B.side === 'blue') for (const u of B.units) if (u.side === 'blue' && !u.dead && !u.moved && !(u._traded === B.turn)) { /* M1.5 --trade: the bot passes spare weapons and vulneraries before it moves (engine.js tradePlan) */
         const t = E.tradePlan(B, u); u._traded = B.turn; if (t) { E.runCommand(B, { t }); tel.trades++; } }
       let a = E.aiAction(B, B.side === 'blue' ? { ...E.POLICIES[pol], errands: !!D.errands } : s.policy); // errands: sends whoever the goal names (engine.js errandOf)
       if (a && spare != null && B.side === 'blue' && a.kind === 'attack' && B.units[a.target].talk && B.units.some((v) => !v.dead && v.side === 'blue' && v.name === B.units[a.target].talk.by) && killChance(B, a) > spare) a = { ...a, kind: 'wait' }; // hold back, if the one it would listen to is here to talk
       if (a && B.side === 'blue') acts++; // one of the player's own moves: a decision
-      if (a && B.side === 'blue' && B.units[a.uid]) { const u = B.units[a.uid], k = u.name || u.cls; tel.acts[k] = (tel.acts[k] || 0) + 1;
+      if (a && B.side === 'blue' && B.units[a.uid]) { const u = B.units[a.uid], k = u.name || u.cls; tel.acts[k] = (tel.acts[k] || 0) + 1; { const c = E.baseClass(u.cls); tel.actsCls[c] = (tel.actsCls[c] || 0) + 1; }
         if (a.kind === 'wait') tel.waits++;
         if (a.kind === 'attack') { tel.attacks++; const it = u.items[a.weapon != null ? a.weapon : u.eq]; const id = it ? it.id : 'bare'; tel.weapons[id] = (tel.weapons[id] || 0) + 1; } }
+      if (a && a.kind === 'attack' && B.units[a.target]) { const u = B.side === 'blue' ? B.units[a.uid] : B.units[a.target]; /* a combat the company was in, either phase */ if (u && u.side === 'blue') { const c = E.baseClass(u.cls); tel.combatsCls[c] = (tel.combatsCls[c] || 0) + 1; } }
       const evs = a ? E.apply(B, a) : E.endPhase(B);
       for (const e of evs) {
         const src = e.src != null ? B.units[e.src] : null;
         if (e.type === 'strike' && e.hit && src && src.side === 'blue') { const k = src.name || src.cls, c = E.baseClass(src.cls); tel.dmg[k] = (tel.dmg[k] || 0) + e.dmg; tel.dmgCls[c] = (tel.dmgCls[c] || 0) + e.dmg; }
-        if (e.type === 'die' && B.units[e.uid].side === 'red' && a) { const u = B.side === 'blue' ? B.units[a.uid] : a.target != null ? B.units[a.target] : null; /* a counter's kill goes to whoever was struck */ if (u && u.side === 'blue') { const k = u.name || u.cls, c = E.baseClass(u.cls); tel.kills[k] = (tel.kills[k] || 0) + 1; tel.killsCls[c] = (tel.killsCls[c] || 0) + 1; } }
+        if (e.type === 'die' && B.units[e.uid].side === 'red' && a) { const u = B.side === 'blue' ? B.units[a.uid] : a.target != null ? B.units[a.target] : null; /* a counter's kill goes to whoever was struck */ if (u && u.side === 'blue') { const k = u.name || u.cls, c = E.baseClass(u.cls); tel.kills[k] = (tel.kills[k] || 0) + 1; tel.killsCls[c] = (tel.killsCls[c] || 0) + 1; if (B.side !== 'blue') tel.killsEP[c] = (tel.killsEP[c] || 0) + 1; /* an enemy-phase kill: a counter */ } }
         if (e.type === 'heal' && a && B.side === 'blue') tel.heals++;
+        if (e.type === 'xp' && B.units[e.uid] && B.units[e.uid].side === 'blue') { const c = E.baseClass(B.units[e.uid].cls); tel.xpCls[c] = (tel.xpCls[c] || 0) + e.amt; }
         if (e.type === 'visit') tel.visits++;
       }
       for (const e of evs) if (e.type === 'break' && B.units[e.uid].side === 'blue') breaks.push([B.units[e.uid].name || B.units[e.uid].cls, e.item, e.next]); // weapons worn out (engine.js wear)
@@ -140,6 +143,7 @@ window.H = (() => {
       s.rule(evs);
     }
     const blue = B.units.filter((u) => u.side === 'blue' && u.tag !== 'folk'), red = B.units.filter((u) => u.side === 'red');
+    for (const u of blue) { const c = E.baseClass(u.cls); tel.fielded[c] = (tel.fielded[c] || 0) + 1; if (u.dead) tel.downCls[c] = (tel.downCls[c] || 0) + 1; } /* Phase 3: who is deployed, and who falls, by class */
     ev('battle', { name, attempt: tries, policy: pol, goal: s.ch.goal, result: B.over, reason: B.reason, turns: B.turn, limit: B.R.turnLimit,
       blueStart: blue0.length, blueDown: blue.filter((u) => u.dead).map((u) => u.name || u.cls), redTotal: red.length, redDown: red.filter((u) => u.dead).length,
       lowHp: blue.filter((u) => !u.dead && u.hp * 3 <= u.maxhp).map((u) => u.name || u.cls), notes, redKilled: kills.red,
@@ -305,6 +309,8 @@ window.H = (() => {
   }
   /** what a player does between battles about weapons: hand out the packs' weapons to whoever gains most by them, and
    *  buy an upgrade or a replacement at whatever armoury the march has reached (Hob's wall; Cassiel; the capital) */
+  /** in an escort the company may carry (Exile): lift him (engine.js carryPlan). Once a phase */
+  function carryEscort(B) { const a = E.carryPlan(B); if (!a) return false; const u = B.units[a.uid]; E.runCommand(B, { a }); ev('carry', { name: u.name || u.cls, turn: B.turn }); return true; }
   function arm() {
     const sv = G.save, people = G.company().filter((sp) => sp.name && !sp.guest);
     for (let k = sv.packs.length - 1; k >= 0; k--) {
@@ -342,10 +348,10 @@ window.H = (() => {
     }
     const ins = wares.get('insignia'), ready = people.some((sp) => !E.CLASSES[sp.cls].tier && (recOf(sp).level || 1) >= P.PROMOTE_LEVEL) && !sv.packs.some((p) => p.id === 'insignia');
     if (ins && ready && (sv.coin || 0) - ins.price >= reserve) { sv.coin -= ins.price; sv.packs.push({ id: 'insignia', uses: null }); ev('buy', { id: 'insignia', coin: sv.coin }); }
-    // Phase 3: boosters are the late sink. Only out of a surplus (1,500 kept back), one a visit, to the highest-level
+    // Phase 3: boosters are the late sink. Only out of a surplus (400 kept back, as for weapons), one a visit, to the highest-level
     // person least boosted so far: magic for those who cast, speed or strength for the rest. D.boost === false turns it off
     if (D.boost !== false && P.useBooster) {
-      const surplus = 1500, best = people.map((sp) => [sp, recOf(sp)]).sort((a, b) => Object.keys(a[1].boosted || {}).length - Object.keys(b[1].boosted || {}).length || (b[1].level || 1) - (a[1].level || 1))[0];
+      const surplus = 400, /* the weapons' own reserve: at 1,500 the bot never reached a booster (p3b) */ best = people.map((sp) => [sp, recOf(sp)]).sort((a, b) => Object.keys(a[1].boosted || {}).length - Object.keys(b[1].boosted || {}).length || (b[1].level || 1) - (a[1].level || 1))[0];
       if (best) {
         const [sp] = best, magic = E.WIELD[sp.cls].some((k) => /tome|anima|light|staff|magic/.test(k)), want = magic ? ['starwort', 'hareleaf'] : ['hareleaf', 'oxgall', 'oakbark'];
         const b = want.map((id) => wares.get(id)).find((w) => w && (sv.coin || 0) - w.price >= surplus);

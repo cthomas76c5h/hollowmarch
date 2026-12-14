@@ -1,0 +1,69 @@
+runs 24 vs 24; finished 24 vs 24; casualties 1093 vs 1003
+class               deploy %         kills/dep        dmg/combat        fell/dep %         PP kill %            xp/dep   (p3b / magic)
+archer        20.0 /   19.9       0.6 /    0.7       7.0 /    7.3      27.1 /   24.6      98.7 /   99.7      29.1 /   31.9  
+duelist       18.0 /   18.5       1.0 /    1.1      10.9 /   11.5      14.8 /   15.9      89.2 /   88.4      50.6 /   49.9  
+arcanist      17.9 /   17.3       1.5 /    1.2      17.9 /   16.3      22.1 /   23.5      99.0 /   97.9      60.5 /   57.2  
+rider         15.2 /   15.1       1.9 /    2.0      13.6 /   14.4      22.9 /   17.4      97.5 /   99.3      23.8 /   25.3  
+mender        13.5 /   13.7       0.0 /    0.0       0.0 /    0.0      17.3 /   14.3       0.0 /    0.0      34.3 /   33.4  
+reaver         9.2 /    9.1       0.2 /    0.3       4.9 /    5.7      26.0 /   23.0      93.9 /   95.3      18.5 /   25.4  
+warden         5.9 /    5.9       0.2 /    0.3       5.4 /    5.8      16.9 /   18.6     100.0 /   98.8      23.3 /   27.5  
+fenwing        0.4 /    0.5       0.1 /    0.4       2.7 /    4.4      44.4 /   34.8     100.0 /   77.8      12.3 /   26.6  
+p3b   enemy-phase kills 3.6%  coin end 810..2160 median 1498  repairs 139 for 61297  oathblade mends 55
+p3b   boosters {'hareleaf': 3} to {'Sir Garran Vale': 3}
+p3b   promotions {'paladin': 36, 'marcher': 28, 'blademaster': 25, 'outrider': 24, 'marksman': 24, 'spellrider': 19, 'wayfarer': 18, 'hierarch': 15, 'vanguard': 15, 'magister': 14, 'bastion': 13, 'banneret': 12, 'ravager': 12, 'housecarl': 11}
+magic enemy-phase kills 3.5%  coin end 470..2030 median 1518  repairs 131 for 56602  oathblade mends 57
+magic boosters {'hareleaf': 1} to {'Sir Garran Vale': 1}
+magic promotions {'paladin': 35, 'blademaster': 28, 'marcher': 27, 'outrider': 25, 'marksman': 23, 'wayfarer': 18, 'spellrider': 17, 'hierarch': 16, 'vanguard': 15, 'magister': 14, 'bastion': 14, 'banneret': 12, 'ravager': 12, 'housecarl': 12}
+
+paired, by battle: pairs fought, first-try wins p3b->magic, attempts p3b->magic, pairs where magic took 2+ more attempts / 2+ fewer
+  prologue        24   20 -> 20     28 -> 28     0 / 0 
+  smoke           24   24 -> 24     24 -> 24     0 / 0 
+  band:b1         12   12 -> 12     12 -> 12     0 / 0 
+  band:b5         18   18 -> 18     18 -> 18     0 / 0 
+  band:b4          6    6 -> 6       6 -> 6      0 / 0 
+  band:b6         12   11 -> 10     13 -> 14     0 / 0 
+  greywater       24   19 -> 19     31 -> 33     1 / 0 
+  band:b7          6    6 -> 6       6 -> 6      0 / 0 
+  crownfall       24   17 -> 13     39 -> 40     2 / 2   <-- look
+  band:b8          6    6 -> 6       6 -> 6      0 / 0 
+  hollowwood      24   23 -> 21     25 -> 27     0 / 0 
+  hollowway       24   22 -> 22     27 -> 26     0 / 1 
+  band:b9          6    6 -> 6       6 -> 6      0 / 0 
+  cassiel         24   21 -> 23     28 -> 25     0 / 1 
+  harbour         24   23 -> 22     26 -> 27     1 / 1 
+  band:b11         6    6 -> 6       6 -> 6      0 / 0 
+  avel            24   24 -> 24     24 -> 24     0 / 0 
+  lamps           24   18 -> 21     34 -> 27     0 / 1 
+  band:b12         6    6 -> 6       6 -> 6      0 / 0 
+  exile           24   22 -> 21     29 -> 28     1 / 1 
+  throne          23   21 -> 23     27 -> 23     0 / 1 
+  square          23   21 -> 21     26 -> 28     1 / 1 
+  genealogist     22   22 -> 20     22 -> 24     0 / 0 
+  processional    22   22 -> 20     22 -> 25     1 / 0 
+  shaft           22   22 -> 22     22 -> 22     0 / 0 
+
+paired, by campaign (doctrine, seed): finished, casualties, coin end
+  aggressive  1  Y->Y  cas  71 -> 44  (-27)  coin 1869 -> 1636
+  aggressive  2  Y->Y  cas  44 -> 50  (+6)  coin 1819 -> 1639
+  aggressive  3  Y->Y  cas  64 -> 60  (-4)  coin 1506 -> 1904
+  aggressive  4  Y->Y  cas  60 -> 42  (-18)  coin 1408 -> 1392
+  aggressive  5  Y->Y  cas  78 -> 52  (-26)  coin 1196 -> 1231
+  aggressive  6  Y->Y  cas  35 -> 72  (+37)  coin 1683 -> 1353
+  mixed       1  Y->Y  cas  40 -> 58  (+18)  coin 1288 -> 2030
+  mixed       2  Y->Y  cas  40 -> 27  (-13)  coin 1640 -> 1368
+  mixed       3  Y->Y  cas  40 -> 47  (+7)  coin 1972 -> 1390
+  mixed       4  Y->Y  cas  41 -> 40  (-1)  coin 1373 -> 1162
+  mixed       5  Y->Y  cas  42 -> 40  (-2)  coin 1352 -> 1630
+  mixed       6  Y->Y  cas  39 -> 39  (+0)  coin 1520 -> 1720
+  peaceful    1  Y->Y  cas  56 -> 36  (-20)  coin 1710 -> 1665
+  peaceful    2  Y->Y  cas  41 -> 28  (-13)  coin 1482 -> 1209
+  peaceful    3  Y->Y  cas  39 -> 44  (+5)  coin 1420 -> 1270
+  peaceful    4  Y->Y  cas  33 -> 49  (+16)  coin 1498 -> 1590
+  peaceful    5  Y->Y  cas  44 -> 45  (+1)  coin 1945 -> 1160
+  peaceful    6  Y->Y  cas  23 -> 34  (+11)  coin 1167 -> 1520
+  restrained  1  Y->Y  cas  49 -> 23  (-26)  coin 1230 -> 1682
+  restrained  2  Y->Y  cas  25 -> 26  (+1)  coin 2160 -> 1520
+  restrained  3  Y->Y  cas  54 -> 44  (-10)  coin 1410 -> 1449
+  restrained  4  Y->Y  cas  40 -> 24  (-16)  coin 810 -> 1440
+  restrained  5  Y->Y  cas  53 -> 47  (-6)  coin 1240 -> 470
+  restrained  6  Y->Y  cas  42 -> 32  (-10)  coin 1555 -> 1518

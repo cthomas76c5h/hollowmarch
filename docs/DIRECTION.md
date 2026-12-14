@@ -2930,13 +2930,13 @@ The goal now is an excellent, complete Fire Emblem-style game with an original s
 | Ranged staves (Physic) | ✔ | ◐ | The Hierarch heals from two tiles. |
 | Dancer / bard refresh | ✔ | ◐ | Rally (Wren's art) lets one ally act again. |
 | Ballistae, siege tomes | ✔ | ✗ | |
-| Stat boosters | ✔ | ✗ | Candidate economy sink. |
+| **Stat boosters** | ✔ | **✔ new** | Eight, one stat each, used at camp from the company screen; sold at Cassiel and the capital. |
 | Arena | ✔ | ✗ | A grinding and money loop; not planned. |
 | Skirmishes / optional battles | FE8 | ◐ | Optional bands on the march; no repeatable skirmishes. |
 | Shops, armouries, convoy, trading | ✔ | ✔ | Convoy = the packs; trade in battle; shop comparison. |
 | **Repair** | FE4 / Thracia | **✔ new** | Mends worn weapons for the missing uses at the wall price; weapons nobody sells (the Oathblade) at 30 a use. |
 | Preparation: choose units, items | ✔ | ✔ | The muster. |
-| Preparation: swap starting positions | ✔ | ✗ | Candidate for Phase 3 (deployment). |
+| **Preparation: swap starting positions** | ✔ | **✔ new** | 'Formation' in the turn-1 menu, until anyone acts; replays from the suspend log. |
 | Danger zone, enemy ranges, forecast | ✔ | ✔ | Threat overlay (T), explained forecast with kill/death odds. |
 | Suspend and resume in battle | ✔ | ✔ | |
 | Difficulty modes | Normal / Hard | ✗ | Phase 5. |
@@ -2945,7 +2945,7 @@ The goal now is an excellent, complete Fire Emblem-style game with an original s
 | Chapter ranks, tactician rating | FE7 | ◐ | Grades in the harness; nothing shown to the player. |
 | Sound room, support viewer, library | ✔ | ◐ | The chronicle and the record. |
 
-Missing systems, ordered by the director's list and their value to the loop: **deployment position swap**, **status and utility staves** (Sleep, Warp/Rescue, Barrier), **stat boosters** (as the economy's late sink), **thieves and chests**. Ballistae, trainees and the arena are not planned.
+Still missing: **status and utility staves** (Sleep, Warp/Rescue, Barrier) and **thieves and chests**. Ballistae, trainees and the arena are not planned. Position swap and stat boosters were built in Phase 3.
 
 ### Layer boundaries, as they stand
 
@@ -2954,3 +2954,116 @@ Missing systems, ordered by the director's list and their value to the loop: **d
 - **Narrative:** `dialogue.js`, `supports.js`, `recruits.js`, `progress.js`, and the hub and room modules. Flags live in the save.
 - **Application:** `game.js` (campaign flow, saves, suspend), `tactics.js` (player commands into engine commands, modes, menus).
 - **Presentation:** `stage/*` (choreography, camera, audio, effects), `art/*`, `sprites.js`, and `tactics.js`'s drawing. `tactics.js` mixes the application and presentation layers. Splitting it would be the one structural change worth making before production. It is not needed yet.
+
+### The GBA audit, in the director's four categories (2026-12-14)
+
+The director asked for more than a checklist of missing mechanics: four questions, each answered from the maps and the sweeps.
+
+**1. Mechanical completeness: which tactical decisions are unavailable?** See the table above. Still missing: status and utility staves (no way to take an enemy out of a fight without killing it, and no way to move an ally except on foot or carried) and thieves and chests (no reason to race the enemy for loot). Everything else the GBA games offer a player turn by turn is here.
+
+**2. Encounter design: what do the maps actually reward?** Objectives are varied: escort (Hollowway, Exile), defend or survive (Hollowwood, Crownfall, the harbour winch), seize (Greywater, Cassiel, Throne), carry out or reach in time (Avel, Lamps, Genealogist, Processional, Shaft), free a captive (Square), talk down (Crownfall, the last battle). But the newest systems have almost nowhere to matter:
+
+- **Rescue.** It can't be used where it would count most. The escorted (Oswin Thale, the Hollow Folk) are the `folk` class, and `carriable` refuses them, so the two escort maps play exactly as they did before rescue existed. No map makes "pull the wounded one out", "ferry the foot soldier over the water" or "lift out the one who's cut off" the difference between winning and losing. Rescue today is a safety net, not a plan.
+- **Fliers.** Hesper Quill joins at the harbour. After it the march fights Avel, Lamps, Exile, Throne, Square, Genealogist, Processional and Shaft. Counting tiles a flier can cross that foot cannot: Exile has 35 (river) plus 19 mountains, Throne 8, Genealogist 2, and the rest none. The whole of Act III is halls. So outside Exile, Hesper is a seven-move lancer indoors, weak to every bow. No: she doesn't change how a player approaches a map. The harbour's heron scouts are also the only enemy fliers, so archers' effectiveness matters on one map.
+- **Formation.** Useful wherever deploy tiles face different threats (Crownfall's two roads, the harbour's mole). Not tested by any map on purpose.
+- **Repair and the economy** are rewarded campaign-wide. The Oathblade is now kept rather than broken (below).
+
+**3. Player experience: can players understand, anticipate and recover?**
+- **Understand:** the forecast explains every number and gives kill and death odds. The objective is in the turn menu, and every class and promotion has a preview.
+- **Anticipate:** the threat overlay (T) shows every enemy's reach. Reinforcements are announced as they arrive, not before. FE7 does the same, but Thracia's maps teach players to look for doors and edges.
+- **Recover:** cancel a move before acting, begin the battle again, casual mode, suspend, and now rescue.
+- **Missing:** help screens and onboarding for the systems the prologue doesn't teach (rescue, trade, formation, boosters and repair appear with no introduction). This is Phase 5 work, but each new system makes it more pressing.
+
+**4. Campaign design: do early decisions have later consequences?** Yes, more than in the GBA games:
+- the Cassiel ledgers and the forest way become leverage at the Throne;
+- the Act II order changes what the company carries;
+- the bands' fates and the farms of Crownfall are remembered;
+- recruits come only by talking (Hesper only if Wren speaks to her);
+- permadeath and the promotion branch are permanent;
+- boosters are now another permanent investment.
+
+The weak spot is that most of these consequences are narrative or leverage, not new tactical situations. A choice in Act I seldom changes the shape of a battle in Act III.
+
+**What follows.** Two small encounter changes would make the existing systems matter, without new mechanics:
+- **Let Oswin Thale be carried.** The carrier fights at half speed and skill, so carrying him becomes a real choice in Exile, not the dominant one.
+- **Give one Act III battle open ground** (roofs, a courtyard or a broken bridge), so a flier has somewhere to be a flier.
+
+Both are encounter design, the next phase's work. The user approved both, and both were built the same day (below).
+
+### Magic and the economy: the matched comparison (2026-12-14)
+
+**The magic change is rejected; magic stays as it was** (arcanist 9, magister 12, spellrider 10). The comparison is one matched pair:
+- 24 campaigns each: four play styles × seeds 1–6;
+- the same harness, buying policy and 400-coin reserve in both;
+- the only difference is magic lowered by 2 for the three casting classes.
+
+The numbers are in `docs/balance/p3-magic-vs-control.txt`; the summaries are `p3-control.json` and `p3-magic.json`.
+
+| Per class (control / magic) | deploy % | kills / deploy | dmg / combat | fell / deploy % | player-phase kill % | xp / deploy |
+|---|---|---|---|---|---|---|
+| archer | 20.0 / 19.9 | 0.6 / 0.7 | 7.0 / 7.3 | 27 / 25 | 99 / 100 | 29 / 32 |
+| duelist | 18.0 / 18.5 | 1.0 / 1.1 | 10.9 / 11.5 | 15 / 16 | 89 / 88 | 51 / 50 |
+| arcanist | 17.9 / 17.3 | 1.5 / 1.2 | 17.9 / 16.3 | 22 / 24 | 99 / 98 | 61 / 57 |
+| rider | 15.2 / 15.1 | 1.9 / 2.0 | 13.6 / 14.4 | 23 / 17 | 98 / 99 | 24 / 25 |
+| mender | 13.5 / 13.7 | — | — | 17 / 14 | — | 34 / 33 |
+| reaver | 9.2 / 9.1 | 0.2 / 0.3 | 4.9 / 5.7 | 26 / 23 | 94 / 95 | 19 / 25 |
+| warden | 5.9 / 5.9 | 0.2 / 0.3 | 5.4 / 5.8 | 17 / 19 | 100 / 99 | 23 / 28 |
+
+Why the change is rejected:
+- **Arcanists aren't dominant by the measure that counts.** They have the best damage per combat, but riders make more kills per deployment (1.9 against 1.5), and arcanists fall more often than duelists. Casters already pay for their damage with fragility.
+- **The cut cost the early game.** Paired battle by battle, Crownfall lost 4 of 24 first-try wins (17 to 13). It was at the bottom of its 70–80% target already, and Act I's casters are its arcanists. Every other battle moved within ±2 first-try wins, which is noise.
+- **Casualties are noise.** Paired by campaign, they swung between −27 and +37, so the 8% overall drop (1,093 to 1,003) can't be read as an effect.
+
+What the numbers do show:
+- **The weak classes are the reaver and the warden, not the strong ones.** At 0.2–0.3 kills per deployment and about 5 damage per combat, they are seldom worth bringing as the bot plays. The director's test is "worth bringing under the right circumstances". That calls for maps that need a wall or an axe (chokepoints, lance-heavy enemy lines), which is encounter design, not more numbers.
+- **Enemy-phase kills are 3.5% of all kills,** in both runs. The bot waits on 68% of its turns and seldom baits, so it doesn't play the GBA games' enemy-phase game. This is a limit of the bot. Read every per-class figure here as describing a cautious player-phase player.
+
+**The economy.**
+- **Repair versus replacement.** Mending an ordinary weapon from a third of its uses costs 0.80–0.89 of replacing it (selling the worn one and buying new). Unique weapons cost 30 per use to mend, against about 80 per use for a Silver Sword.
+- **The Oathblade.** It was mended 55–57 times across 24 campaigns and broke twice (it broke 18 times before repair). Its durability problem is solved.
+- **Boosters.** Even with a 400 reserve the bot bought only three (p3b) and one (magic), all Hare's Leaf for Garran. Campaigns end with 470–2,160 coin (median about 1,500), but that coin is rarely in hand at a shop selling boosters. Boosters are affordable only late, and only by giving up a weapon or a repair. That is the trade-off the director asked for, but it is close to never happening.
+  - Prices stay as they are.
+  - Worth watching: discretionary income is thin. A human who doesn't buy steel for everyone will have more.
+  - The bot's recipient rule (highest level, fewest boosters) handed every booster to Garran. That is the concentration strategy, and it feeds the veteran snowball the director warned about.
+
+### Encounter changes from the audit (2026-12-14, the user: "Let Oswin be carried and give Act III open ground")
+
+- **Exile: Oswin Thale can be carried.**
+  - How: `scenario.escort.carry`, set only in Exile, lets the escort be lifted. The Hollow Folk still can't be; there are too many to carry, and walking them out is that battle.
+  - The rules:
+    - Oswin's build is 6, so nearly anyone can lift him.
+    - Whoever does fights at half speed and skill.
+    - A carrier who ends a move on the west edge takes him out.
+    - A carried Oswin counts as alive, not fallen, in every end check.
+    - If his carrier falls, he is set down alive where the carrier fell.
+  - The AI sends a carrier to the exit as it would the escort himself, and the harness lifts him with whoever has the most aid.
+  - Tests: three in `test/rescue.test.mjs`.
+- **The Square: rooftops.**
+  - A new terrain, `R` (Rooftops): fliers only, and no terrain bonus, as with all fliers.
+  - The house blocks either side of the square and the palace's lower front are roofs. The roof tile beside Seraphine's chains, [8, 2], is one, so a flier can go over the houses and strike the chains off without going through the captain on the steps. Two Ashen archers stand right under those roofs, and bows are effective against fliers.
+  - The goal text says so.
+  - Tests: one in `test/rescue.test.mjs`. Browser-checked: a flier on the left-hand roof, the panel reading "rooftops", and its range running along the ledge to her.
+
+**Does carrying Oswin make Exile too easy? No.** This was measured on the snapshot track: three real campaign saves, three bot styles, 20 seeds each, 180 battles.
+- **Without carrying:** 147/180 (82%).
+- **With carrying:** 147/180 (82%).
+
+The totals match, but the shape doesn't:
+- The cautious bot gains a lot (6 → 10 and 10 → 18 wins on two of the saves): a slow, careful company does better carrying him out.
+- The tactician and aggressive bots sometimes lose a little (20 → 17, 20 → 18). Their carrier fights at half speed and skill, and the escort leaves the rest of the company behind.
+
+Carrying is a choice with a cost, not the answer. Exile stays inside the 75–90% late-battle target.
+
+**Correction from the full campaign sweep (`docs/balance/p3-final.json`): in campaign play, carrying does make Exile easier.**
+- **First try:** 0.75 → 0.96 (18 → 23 of 24).
+- **When it ends:** on turn 6.0 on average, where it was 8.0.
+- **How often the bot carries:** in all 25 Exile battles.
+
+The replays missed this. They play three saves with other bot styles; the campaign sweep is the more faithful measure. The rule stays. The battle is being adjusted instead: the threat on the road ahead now has to come sooner (riders turn 3 → 2, bounty men turn 4 → 3). The matched variant (`docs/balance/p3-exile-road.json`): Exile first try 0.96 → **0.88** (21/24), 24/24 campaigns finished, and every other battle within ±2 first-try wins. Applied.
+
+Everything else in the final sweep matches the control: 24/24 campaigns finished, and Crownfall, Cassiel, Lamps and Processional are unchanged.
+
+Three bot bugs surfaced on the way and are fixed. A real player would never make any of them, which is why the first measurement (54%) was wrong:
+1. The bot handed Oswin to the mounted mender, who has the most carrying capacity. The AI's mender rule ran before the escort rule, so he spent the battle healing with Oswin on his saddle. Now a carrier's errand to the exit comes first, and `carryPlan` prefers anyone but a mender.
+2. A carrier stopped one tile short of a threatened exit. Carriers now share the escort's own policy (low risk, strong advance).
+3. `tools/experiment.py` had its own battle loop without the carry step, and `campaign.py` doesn't save `carry` events. The decision now lives in the engine (`carryPlan`), so both tools use it, and every battle's telemetry counts `carries`.
