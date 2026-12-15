@@ -31,7 +31,8 @@ function makeSprite(u) {
   if (HM.looks && HM.looks[u.look]) return { frames: HM.looks[u.look], map: null };
   // anyone else: the faction their look belongs to, or (for looks of the later acts) the side's default company
   const faction = FACTION_OF[u.look] || (u.side === 'red' ? 'pennant' : 'guard');
-  const cls = BASE[u.cls] || u.cls;
+  // a promoted class with art of its own wears it (art/bastion.js); the rest still wear their base class
+  const cls = troops[faction] && troops[faction][u.cls] ? u.cls : BASE[u.cls] || u.cls;
   if (faction === 'pennant' && cls === 'archer' && units.bowman) return { frames: units.bowman, map: null }; // the Pennants kneel to shoot crossbows
   const t = troops[faction] && (troops[faction][cls] || troops[faction].duelist);
   return { frames: t || units.pennant || null, map: null };
