@@ -3142,6 +3142,59 @@ The Bastion was resampled to 22×28 from its original sheet (director's pick of 
   - *Done (awaiting feedback):* Downloads/hollowmarch-art-direction/avel-study.png (×3; avel-study-native.png at 400×225); script experiments/art/tools/avel_study.py. Every colour is art/pal.js, shading moves only along its SHADE/LIGHT/WARM ramps, and the sprites are the game's own (Wren in the interim Duelist, the College's people as charter.js dresses them). Evening before the fire: a low sun from the west-south-west, the bell tower's shadow across the hall court, the hall's lamps just lit; the open porch door is the focal point. Old stone is rougher, darker and mossed; the college's is crisp; the forecourt is a step darker than the hall court, so the light climbs to the hall.
   - *Director, twentieth review (Dec 15, the image had not reached them):* judge the art itself, from avel-study.png at ×3 only. Three periods should coexist, not sit apart: the original precinct, the restoration, the living university. Don't fill open space with detail: the forecourt's emptiness lets the architecture breathe; grass should be irregular vegetation, bare earth and ivy; woods should be individual trees with overlapping canopies and visible trunks; scholars need a simpler, dedicated civilian sprite with a gown silhouette. The same screen during the fire is the chapter's strongest storytelling idea (the porch's warmth becomes the fire's glow; students flee across the bridge; defenders gather on the stair; the wounded shelter in the chapel; smoke rises over the wood).
   - *Done:* the study repainted: bare earth only where feet wear it beside the way, ivy over the footings, the wood as single lobed trees with trunks and long shadows; the forecourt left open. The scholar sprite waits on the user's art (no code-drawn character sprites). Next, after approval: the same screen during the fire.
+  - *User, Dec 15 (end of day):* "Opening looks good": the evening study is approved as the visual standard (the director has not seen it yet).
+
+## The Avel vertical slice (director, Dec 15, end of day): the next major milestone
+
+Hollowmarch moves from establishing what the game is to making it a game someone wants to play, inhabit and remember. Features shipped and tests passed are no longer the main measure of progress.
+
+**Five pillars:**
+- recognisable places (Avel, Crownfall, Greywater and Saltmere each identifiable from an unlabelled screenshot);
+- memorable characters (Wren as the face of the game);
+- meaningful tactical decisions (won by judgment, not statistics);
+- a world beyond combat (exploration, conversation, discovery, return);
+- satisfying presentation.
+
+**Priorities:**
+
+| | Work |
+|---|---|
+| P0 | finish Avel; design Wren; a human playtest (alongside the art, not after it) |
+| P1 | civilian and missing class sprites; extend Avel's principles to other places; thieves, doors and chests |
+| P2 | campaign balance and economy, from playtest evidence; competing objectives and consequences |
+| P3 | battle animations and sound; other mechanics only where they improve an encounter |
+
+**Rulings:**
+- **Fire deadlines.** Keep the existing deadlines until C2 is playable. Preserving each hall's margin is a first adjustment, not validated balance.
+- **The known problems are one problem.** The inverted curve, unspent gold, the Oathblade breaking, six units taking most actions, and magic winning duels share a cause. Look at encounter design first: maps that reward splitting the army, holding several positions and reaching distant objectives, before changing growths or enemy stats.
+- **Prohibited for now:**
+  - rewriting the campaign;
+  - new regions or chapters;
+  - changing the map scale;
+  - another art pipeline;
+  - broad refactoring (splitting tactics.js only as an isolated, behaviour-preserving change when production work needs it);
+  - mechanics added only for feature parity with Fire Emblem.
+
+**Acceptance checklist (Avel as the first production-quality chapter):**
+1. [x] Approve the finished evening study (approved by the user, Dec 15).
+2. [ ] The civilian scholar artwork (from the user).
+3. [ ] Wren's original artwork (from the user; docs/WREN_DESIGN_BRIEF.md).
+4. [ ] Build the full C2 environment.
+5. [ ] Populate the College exploration hub.
+6. [ ] The fire-state environment.
+7. [ ] Playtest the race to the halls.
+8. [ ] Playtest the Nine Lamps defence.
+9. [ ] Verify continuity between exploration and battle.
+10. [ ] Capture a complete gameplay demonstration.
+
+**Order of work (decided):**
+- 4 first: the C2 grid into rules/wide-avel.js, the battles' deploys, objectives and fire timing moved onto it, and the painter rebuilt to the study's standard.
+- Then 6, then 5.
+- Then 7, 8 and 9 by simulation, as preparation for the human playtest, which can start as soon as 4 is playable.
+- 2 and 3 slot in whenever the art arrives.
+- 10 last.
+
+The original vision returns: fight like Fire Emblem, explore like Zelda, discover like Dark Souls, return like Final Fantasy. Avel is where the last three come together.
   - The "less grid-like paths" warp was reverted as random variation.
 - **Wren** reads as a hunched dark NPC. She needs a design from first principles: the wilderness girl who is unknowingly a princess, alert, with expressive hair, a cloak with a silhouette, and confident with a sword. Her promotion reconciles the two. Someone should want to draw fan art of her.
   - *Done:* the brief is docs/WREN_DESIGN_BRIEF.md.
