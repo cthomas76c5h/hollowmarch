@@ -5,7 +5,7 @@
   const { Pix } = HM;
 
   /** A vellum panel: cut corners, an ink rule, a second faint ruling inside it. */
-  function panel(p, x, y, w, h, { tone = 'V', seal = false, tab = null } = {}) {
+  function panel(p, x, y, w, h, { tone = 'V', seal = false, tab = null, rule = true } = {}) {
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
       const cut = Math.min(i, w - 1 - i) + Math.min(j, h - 1 - j);
       if (cut < 2) continue;
@@ -15,7 +15,7 @@
     p.hline(x + 3, x + w - 4, y + 1, 'w'); p.vline(x + 1, y + 3, y + h - 4, 'w');
     p.hline(x + 3, x + w - 4, y + h - 2, 'v'); p.vline(x + w - 2, y + 3, y + h - 4, 'v');
     // the ruling: a scribe's guide line, broken at the corners
-    p.hline(x + 5, x + w - 6, y + 3, 'x'); p.hline(x + 5, x + w - 6, y + h - 4, 'x');
+    if (rule) { p.hline(x + 5, x + w - 6, y + 3, 'x'); p.hline(x + 5, x + w - 6, y + h - 4, 'x'); } // (the battle's small panels go without, to pack their lines)
     if (seal) { // wax seal with the Star, on the top edge
       const sx = x + w - 10, sy = y - 2;
       p.ellipse(sx, sy + 3, 4, 4, 's'); p.ellipse(sx, sy + 3, 3, 3, 'D'); p.ellipse(sx - 1, sy + 2, 1, 1, 'E');

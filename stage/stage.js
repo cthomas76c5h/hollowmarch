@@ -25,9 +25,9 @@ export function saveSettings(s) { try { localStorage.setItem(SETTINGS, JSON.stri
 
 /** A unit as the stage shows it: where it stands, how it leans, squashes, flashes and fades. */
 class Actor {
-  constructor(u) {
+  constructor(u, T = 16) {
     this.id = u.id; this.u = u;
-    this.x = u.x * 16; this.y = u.y * 16; // the tile it stands on, in pixels
+    this.x = u.x * T; this.y = u.y * T; // the tile it stands on, in pixels (T: the field's tile pitch)
     this.ox = 0; this.oy = 0; this.lift = 0; // a lunge, a recoil, a hop
     this.sx = 1; this.sy = 1; // squash and stretch, about the feet
     this.flash = 0; this.fade = 0; this.hp = u.hp;
@@ -42,14 +42,14 @@ export class Stage {
   /** B: the battle (read only); field: the painted field; spriteOf(u) -> { frames, map }; seed: the battle's seed */
   constructor({ B, field, spriteOf, seed = 1, hooks = {} }) {
     this.B = B; this.field = field; this.spriteOf = spriteOf; this.seed = seed; this.hooks = hooks;
-    this.x0 = field.x0 || 0; this.y0 = field.y0 || 0;
+    this.x0 = field.x0 || 0; this.y0 = field.y0 || 0; this.T = field.T || 16; // the tile pitch: an actor's x, y are tiles × T
     this.dir = new Director(); this.cam = new Camera(); this.fx = new FX(); this.lights = new Lights();
     this.amb = new Ambience(field, this.fx, hash(seed, 77));
     this.lights.place((field.ambience && field.ambience.lights) || []);
     this.lights.veil = (field.ambience && field.ambience.veil) || 0;
     this.sfx = sfx;
     this.actors = new Map();
-    for (const u of B.units) this.actors.set(u.id, new Actor(u));
+    for (const u of B.units) this.actors.set(u.id, new Actor(u, this.T));
     this.popups = []; this.log = []; this.n = 0;
     // emphasis for a blow (choreo.js): the field dims round the two in the exchange, the camera may punch in, and the
     // defender's HP shows over their head as it drains. Off at instant speed.
@@ -61,18 +61,18 @@ export class Stage {
   // ------------------------------------------------------------------ reading
   actor(id) {
     let a = this.actors.get(id);
-    if (!a) { a = new Actor(this.B.units[id]); this.actors.set(id, a); }
+    if (!a) { a = new Actor(this.B.units[id], this.T); this.actors.set(id, a); }
     return a;
   }
   hpOf(u) { return this.actor(u.id).hp; }
   /** where an actor's feet are on the screen (before the camera) */
-  feet(a) { return [this.x0 + a.x + 8 + a.ox, this.y0 + a.y + 16 + a.oy - a.lift]; }
+  feet(a) { return [this.x0 + a.x + this.T / 2 + a.ox, this.y0 + a.y + this.T + a.oy - a.lift]; }
   /** the middle of its body: where blows land and arrows fly to */
   chest(a) { const [x, y] = this.feet(a), h = this.heightOf(a); return [x, y - Math.round(h * 0.42)]; }
   heightOf(a) { const f = this.spriteOf(a.u).frames; return f ? f[0].length : 24; }
   pan(a) { return (this.feet(a)[0] - 160) / 180; }
   terrainUnder(a) {
-    const rows = this.field.rows, tx = Math.round(a.x / 16), ty = Math.round(a.y / 16);
+    const rows = this.field.rows, tx = Math.round(a.x / this.T), ty = Math.round(a.y / this.T);
     return (rows[ty] && rows[ty][tx]) || '.';
   }
   /** a random stream for one event's flourishes, fixed by the battle and the event's place in the log */
@@ -145,7 +145,7 @@ export class Stage {
     const spot = this.spot.k > 0 && this.spot.ids ? this.spot.ids : null;
     for (const a of list) if (!spot || !spot.includes(a.id)) this.drawActor(ctx, a, now, mapFor, decorate);
     if (spot) { // the rest of the field steps back into the dark; the two in the exchange stay in the light
-      ctx.fillStyle = HM.P.K; ctx.globalAlpha = 0.42 * ease.outCubic(this.spot.k); ctx.fillRect(-40, -40, 400, 260); ctx.globalAlpha = 1;
+      ctx.fillStyle = HM.P.K; ctx.globalAlpha = 0.42 * ease.outCubic(this.spot.k); ctx.fillRect(-40, -40, 9000, 9000); /* the whole field, however big */ ctx.globalAlpha = 1;
       for (const a of list) if (spot.includes(a.id)) this.drawActor(ctx, a, now, mapFor, decorate);
     }
     for (const b of this.bars.values()) this.drawBar(ctx, b);
@@ -165,14 +165,14 @@ export class Stage {
     const u = a.u, { frames } = this.spriteOf(u); if (!frames) return;
     if (this.spot.ids && this.spot.ids.includes(a.id)) mapFor = () => null; // in the exchange, in full colour: nobody greys out mid-blow
     const moving = a.walk > 0;
-    const frame = frames[(Math.floor(now / 420) + u.id) % frames.length];
+    const k0 = (HM.mapLook && HM.mapLook.scale) || this.spriteScale || 1, frame = shrunk(frames[(Math.floor(now / 420) + u.id) % frames.length], k0);
     const w = frame[0].length, h = frame.length;
     const ground = this.terrainUnder(a), wade = (ground === '~' || ground === 's') && a.lift < 1 ? 3 : 0;
     const [fx, fy] = this.feet(a);
     // whose side it is, at a glance (the way Fire Emblem colours a whole army): a ring of the side's colour on the
     // ground where the shadow was, and a one-pixel line of it round the figure. Spent units go grey, rings and all.
     const spent = !!(mapFor(u, a)) && a.flash <= 0, team = u.stone ? TEAM.stone : spent ? TEAM.spent : TEAM[u.side] || TEAM.red; // a king in stone, asleep, is nobody's side yet
-    const sw = Math.max(6, 14 - Math.round(a.lift)), sy = this.y0 + a.y + 13 + a.oy, cx = Math.round(this.x0 + a.x + 8 + a.ox);
+    const sw = Math.max(6, this.T - 2 - Math.round(a.lift)), sy = this.y0 + a.y + this.T - 3 + a.oy, cx = Math.round(this.x0 + a.x + this.T / 2 + a.ox);
     if (!wade && a.fade < 1) {
       ctx.globalAlpha = (1 - a.fade) * 0.9;
       ctx.fillStyle = 'rgba(31,28,42,0.5)'; ctx.fillRect(cx - sw / 2 + 1, Math.round(sy), sw - 2, 3); // the shadow, under the ring
@@ -186,7 +186,8 @@ export class Stage {
     const flip = a.face < 0, map = a.flash > 0 ? FLASH() : mapFor(u, a);
     // HM.mapLook (for comparing looks; the defaults are the game's): line 'team' rings the figure in its side's colour,
     // 'neutral' in dark ink (the side then shows in the ring and the cloth); scale draws the figure smaller on the map
-    const look = HM.mapLook || {}, ink = look.line === 'neutral' ? (spent ? 'i' : 'K') : team.line, k = look.scale || 1;
+    // (a preview scale resamples the grid itself, nearest-neighbour, so the outline stays one true pixel: see shrunk)
+    const look = HM.mapLook || {}, ink = look.line === 'neutral' ? (spent ? 'i' : 'K') : team.line, k = 1;
     const cv = canvasOf(frame, flip, map), line = outlineOf(frame, flip, ink);
     const dw = Math.max(1, Math.round(w * a.sx * k)), dh = Math.max(1, Math.round(h * a.sy * k));
     const X = Math.round(fx - dw / 2), Y = Math.round(fy - dh) + (moving ? 0 : 0);
@@ -254,6 +255,21 @@ function outlineOf(rows, flip, c) {
     LINES.set(key, cv);
   }
   return cv;
+}
+
+// a sprite grid resampled nearest-neighbour to a preview scale (HM.mapLook.scale), cached; at 1 the grid itself.
+// For judging sizes only: a size the director picks is resampled from the original art, never shipped like this.
+const SHRUNK = new Map();
+function shrunk(rows, k) {
+  if (k === 1) return rows;
+  const key = (rows.__sk || (rows.__sk = Math.random().toString(36).slice(2))) + k;
+  let g = SHRUNK.get(key);
+  if (!g) {
+    const w = rows[0].length, h = rows.length, W = Math.max(1, Math.round(w * k)), H = Math.max(1, Math.round(h * k));
+    g = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => rows[Math.min(h - 1, Math.floor((y + 0.5) * h / H))][Math.min(w - 1, Math.floor((x + 0.5) * w / W))]).join(''));
+    SHRUNK.set(key, g);
+  }
+  return g;
 }
 
 // sprites as small canvases, cached by grid, direction and recolouring

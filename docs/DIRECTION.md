@@ -3084,3 +3084,90 @@ The reference figure is the **Warden** (art/warden.js, 22×28). Every human, bas
 - **Conversion:** pick the sampling grid so the figure's head-to-sole is 28 rows, at the sheet's true aspect. If the sheet's own pixel grid is coarser than that (Bastion, 20×26 native), resample from the original and hand-correct damaged clusters. Never stretch the shipped array.
 
 The Bastion was resampled to 22×28 from its original sheet (director's pick of experiments/art/provided/bastion-scale-comparison.png; the 20×26 is retired). Marcher (29×28), Marksman (30×32, bow above), Ravager (30×30, axe above) and Blademaster (26×28) were resampled the same way on Dec 15; the old grids are kept as experiments/art/provided/*-retired.txt. A lineup of every foot class against the 28-row line is experiments/art/provided/infantry-lineup.png. Still short of the line: Housecarl (about 25) and Mender (about 26).
+
+## Battlefield scale and camera (Dec 15) — highest priority
+
+*Director, after the large-battle screenshots and a visual review (7.5/10; the Ford the best environment, Saltmere's melee the least legible): making the maps bigger is the highest priority, ahead of sprite size and further character art. The screen is a window onto a larger battlefield, as in GBA Fire Emblem (15×10 visible), not the whole board.*
+
+- **Size standard (playable tiles):** prologue 16×12; small skirmish 20×16; standard chapter 28×22; large field battle 36×28; castle siege 40×32; campaign climax 48×36. Geography sets the size, not the screen. The camera shows about 16–20 columns × 9–12 rows whatever the map.
+- **Camera:** map, tile and viewport sizes are separate. No fit-to-screen during play; integer pixel scaling. Scroll, follow the cursor, clamp to the map's edges, follow moving units and enemy actions. A whole-field overview or minimap. HUD in screen space. Keyboard, mouse and controller.
+- **Level design:** geography, objectives, multiple approaches, defensive positions, side objectives; room for cavalry and fliers to flank; no long walks through empty ground; the world continues past the viewport.
+- **First prototype:** the Twin Fords at 36×26 (upstream crossings, downstream shallows, wooded approaches, hilltops, farmsteads), keeping its art direction. It validates camera behaviour, movement pacing, sprite readability, engagement distances and tactical depth. **No other chapter is redesigned until the prototype has been evaluated.** Later: Saltmere 32×24 (a whole coastal town), Greywater 40×32 (village, approaches, moat crossings, gatehouse, courtyards, keep).
+- Sprite scale and outlines are on hold until the bigger maps exist. The comparison sheets (100/90/80%, team vs neutral outline) are in Downloads as hollowmarch-looks-*.png. The turn indicator has already moved out of the field, to sit above the terrain panel.
+
+**Prototype built (Dec 15):** the Twin Fords at 36×26.
+- **Where it lives:**
+  - fordwide.js, painted from its tiles in the original Ford's hand;
+  - fields.js `fordwide`;
+  - prototype.js;
+  - open it at index.html?proto=ford.
+- **Camera:** tactics.js gives the camera the field's size (`W`, `H`). A field bigger than the screen starts at 1:1 on the company, and key 0 zooms out to the whole field. The cursor, moving units and the enemy phase are followed by the existing camera.
+- **Minimap:** on a field bigger than the screen, at 2 px a tile (the Ford's is 72×52). It shows terrain, unit dots (fog respected), the blinking cursor and the view rectangle. It sits on the cursor's side of the screen, at the other end vertically, because the panels hold the far side. Click it to move the camera; key m hides it (a saved setting).
+- **Second review (Dec 15):**
+  - Sense of scale went from 4 to 8.5. The reviewer asks for sprites about 15–20% smaller and the 3×3 acceptance test: nine units in a 3×3 must be recognisable without the cursor.
+  - The scale test is in Downloads/hollowmarch-sprite-scale-test/. HM.mapLook.scale now resamples the grid nearest-neighbour, which keeps a true one-pixel outline; it is a preview only.
+  - Findings: no scale passes the 3×3 test cleanly. 80% (22 rows, the review's own "standard infantry 18×22") is the first size where the columns separate, and horses 33 px wide do most of the merging. A neutral outline loses the red side in contact, because the Pennant cloth doesn't carry the faction yet.
+  - The Ford's blue deployment is now spread so that no two slots touch.
+  - **Awaiting the director's pick of a size.** A chosen size is resampled from the original sheets for every class, never shipped as the preview.
+- **Third and fourth reviews (Dec 15):**
+  - Approved: 80% as the provisional map-sprite scale (tactics.js sets `S.spriteScale = 0.8`; a nearest resample, not final art), the team outlines, the big field, the camera, the minimap and the spread deployment.
+  - Hold: resampling the whole class library.
+  - Built: the unit and terrain panels are about 20% smaller (three packed lines, no ruling: `HM.panel(..., { rule: false })`). The minimap is a quarter smaller (1.5 px a tile) in the panels' parchment frame.
+  - Tile size test, in Downloads/hollowmarch-tile-size-test/: 16 px with compact sprites (A), 20 px with sprites at 80% (B), 24 px at full size (C), composited outside the game.
+    - B and C pass the 3×3 test and the bridge battle; A doesn't.
+    - Nothing passes the cavalry charge: the horses are wider than a tile at any size.
+    - C shows only 13 × 7.5 tiles.
+  - My recommendation: B plus narrower mounts.
+  - The tile size is hard-coded as 16 in about 200 places, plus every painted field. **Awaiting the director's decision.**
+- **Option B approved (Dec 15): 20 px terrain tiles, sprites at 80%.**
+  - Rejected: the compacted sprites ("change the environment to accommodate the artwork").
+  - The horses wait for hand-drawn standing poses (three-quarter, front, compact side; Cavalier and Paladin first, about 18–22 px visible). Don't compress the existing horses.
+  - Built:
+    - The tile pitch is a property of the field (`field.T`, 16 by default). The rules only ever see tiles.
+    - tactics.js converts through `T`, `wx`/`wy` and `o16` (fixed-size marks centred on the tile's floor). stage.js, choreo.js and ambience.js do the same. Screen-space interface code is untouched.
+    - fordwide.js is `makeFordWide(T)`, painted natively at any pitch: per-pixel grain, and what stands on a tile drawn T/16 larger.
+    - fields.js registers `fordwide` (20) and `fordwide16`.
+    - The battlefield's resolution is a camera setting (`Tactics` `viewWidth`: the field pixels shown across the 320-wide interface). Key 0 toggles the overview and the home view.
+    - Prototype: index.html?proto=ford, with `&tile=16` and `&res=400|480`.
+  - Checked in the game at 20/400 and 16/320: picking, minimap, ranges, threat, forecast, attack, rescue, the three scenes. Results in Downloads/hollowmarch-20px-ford/.
+  - Resolution findings:
+    - 320×180 at 20 px shows 16×9 tiles at a whole-number scale (4×/6×).
+    - 400×225 restores the 20×11 view, but units draw about 20% smaller on screen and the scale is 3.2×/4.8× (slightly uneven pixels).
+    - 480×270 is too small at 720p.
+    - **Decided (Dec 15): 20 px tiles and 400×225 are the default.** The tile size and the rendering architecture are **frozen**; stop changing the grid's dimensions.
+  - Cavalry still crowds at every setting.
+- **Fifth review (Dec 15): next work, in order.**
+  - Interface: tell movement from threat at a glance, a clearer selected tile, optional HP bars under units, no minimap during combat or scenes, and panels kept off the engagement.
+  - Restore environmental animation on big maps.
+  - Landscape composition: four levels of visual importance (units and cursor > tactical terrain > landmarks > quiet background), quieter grass, purposeful roads, organic fields and hedgerows, settlements that look lived in, readable elevation, less repetitive woods.
+  - Make the Ford a real chapter. Competing objectives across the valley: the mill (rescue), the stone bridge (secure), the timber bridge (break through), the southern farms (protect or intercept).
+  - Cavalry standing poses: the user's art.
+- **Built for the fifth review (Dec 15):**
+  - Interface:
+    - movement is blue and enemy threat is violet with a hatch;
+    - the selected unit has a pulsing gold frame;
+    - HP bars are optional (key `h`, saved);
+    - the minimap appears only in the idle and move modes;
+    - the forecast is placed away from both fighters.
+  - Ambience scales to the field's size (pollen, smoke, glints, leaves). Small fields are unchanged.
+  - The Ford's landscape is repainted in fordwide.js:
+    - quiet meadow and shaded hills;
+    - organic woods;
+    - roads `Q(5.5)` wide;
+    - irregular fields with hedges and gates, and fences;
+    - larger cottages with yards and footpaths;
+    - three barns and a well.
+  - The Ford is a chapter (prototype.js):
+    - commander rules: Odo Brask, a Bastion, leads red; turn limit 18;
+    - the mill is visitable until turn 5 (`barred`, so it can't be razed early);
+    - an Outrider prisoner by the stone bridge;
+    - a Warden holding the stone bridge;
+    - farm raiders, with raiding from turn 4;
+    - reinforcements on turns 4 (south-east) and 6 (north-east column).
+  - Review set: Downloads/hollowmarch-ford-chapter/.
+- **Not yet done:**
+  - chapter balance (in one AI-only run blue's commander fell on turn 7), which needs a human playtest;
+  - the cavalry standing poses (the user's art);
+  - forecast portraits and weapon icons (future);
+  - an integer-scale overview.
+- **Review set:** Downloads/hollowmarch-ford-prototype/. Chapter 1 still fights on the old Ford until the prototype is judged.

@@ -75,10 +75,10 @@ export function choreograph(S, e, opts = {}) {
     case 'rescue': { const a = S.actor(e.dst), c = S.actor(e.src), x0 = a.x, y0 = a.y; return [{ dur: 420, start: () => { S.sfx.play('ui-ok', { pan: S.pan(a) }); S.popup(c, 'rescue', 'T', 900); },
       tick: (k) => { a.x = x0 + (c.x - x0) * k; a.y = y0 + (c.y - y0) * k; a.lift = 6 * ease.arc(k); a.fade = Math.max(0, k * 1.4 - 0.4); }, end: () => { a.fade = 1; a.lift = 0; } }]; }
     case 'drop': { const a = S.actor(e.dst), c = S.actor(e.src), [tx, ty] = e.at; return [{ dur: 380, start: () => { a.x = c.x; a.y = c.y; a.hidden = false; if (!e.fell) S.sfx.play('arrive', { pan: S.pan(c) }); },
-      tick: (k) => { a.x = c.x + (tx * 16 - c.x) * k; a.y = c.y + (ty * 16 - c.y) * k; a.lift = 6 * ease.arc(k); a.fade = 1 - k; a.hp = S.B.units[e.dst].hp; }, end: () => { a.x = tx * 16; a.y = ty * 16; a.fade = 0; a.lift = 0; } }]; }
+      tick: (k) => { a.x = c.x + (tx * S.T - c.x) * k; a.y = c.y + (ty * S.T - c.y) * k; a.lift = 6 * ease.arc(k); a.fade = 1 - k; a.hp = S.B.units[e.dst].hp; }, end: () => { a.x = tx * S.T; a.y = ty * S.T; a.fade = 0; a.lift = 0; } }]; }
     case 'form': { // formation: the company steps into its places before the battle
       const a = S.actor(e.uid), u = S.B.units[e.uid], b = e.swap != null ? S.actor(e.swap) : null, v = e.swap != null ? S.B.units[e.swap] : null;
-      return [{ dur: 160, start: () => { S.sfx.play('ui-move'); }, end: () => { a.x = u.x * 16; a.y = u.y * 16; if (b) { b.x = v.x * 16; b.y = v.y * 16; } } }];
+      return [{ dur: 160, start: () => { S.sfx.play('ui-move'); }, end: () => { a.x = u.x * S.T; a.y = u.y * S.T; if (b) { b.x = v.x * S.T; b.y = v.y * S.T; } } }];
     }
     case 'give': case 'take': { const a = S.actor(e.type === 'give' ? e.dst : e.src); return [{ dur: 300, start: () => { S.popup(a, 'carrying', 'T', 800); S.sfx.play('ui-ok', { pan: S.pan(a) }); } }]; }
     case 'bribe': { const a = S.actor(e.dst); return [{ dur: 600, start: () => { S.popup(a, `bought`, 'Y', 900); S.sfx.play('coin', { pan: S.pan(a) }); }, tick: () => {}, end: () => {} }]; } // a sellsword changes his coat (engine.js canBribe)
@@ -125,7 +125,7 @@ function walk(S, a, path, fast) {
   const steps = [];
   let from = [a.x, a.y];
   path.forEach(([tx, ty], i) => {
-    const p0 = from, p1 = [tx * 16, ty * 16]; from = p1;
+    const p0 = from, p1 = [tx * S.T, ty * S.T]; from = p1;
     steps.push({ dur: per, start: () => {
       a.walk = 1;
       if (p1[0] !== p0[0]) a.face = Math.sign(p1[0] - p0[0]);
@@ -150,7 +150,7 @@ function walk(S, a, path, fast) {
 const FAMILY = { sword: 'blade', lance: 'pierce', axe: 'blunt', bow: 'pierce' };
 function strike(S, e) {
   const a = S.actor(e.src), d = S.actor(e.dst), r = S.rand(20);
-  const from = e.from || [Math.round(a.x / 16), Math.round(a.y / 16)], to = e.to || [Math.round(d.x / 16), Math.round(d.y / 16)];
+  const from = e.from || [Math.round(a.x / S.T), Math.round(a.y / S.T)], to = e.to || [Math.round(d.x / S.T), Math.round(d.y / S.T)];
   const dist = Math.abs(to[0] - from[0]) + Math.abs(to[1] - from[1]);
   const len = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1, v = [(to[0] - from[0]) / len, (to[1] - from[1]) / len];
   const turn = () => { if (v[0]) { a.face = Math.sign(v[0]); d.face = -Math.sign(v[0]); } };
@@ -308,7 +308,7 @@ function arrive(S, e) {
   const fresh = !S.actors.has(e.uid), u = S.B.units[e.uid], a = S.actor(e.uid);
   if (fresh) a.hidden = true; // not on the screen until its entrance
   return [{ dur: 460, start: () => {
-    a.x = u.x * 16; a.y = u.y * 16; a.hp = u.hp; a.fade = 1; a.lift = 16; a.hidden = false;
+    a.x = u.x * S.T; a.y = u.y * S.T; a.hp = u.hp; a.fade = 1; a.lift = 16; a.hidden = false;
     if (e.note) S.hooks.note && S.hooks.note(e.note, 2200);
     if (e.type === 'recruit' && u.side === 'blue') S.popup(a, `-${e.cost}`, 'Y', 900);
     if (e.note || u.side === 'blue') S.hooks.cursor && S.hooks.cursor(u);

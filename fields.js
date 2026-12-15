@@ -2,6 +2,7 @@
 // A field registers itself with the engine as a map, so battles on it are played by the same rules as everywhere else.
 import * as E from './rules/engine.js';
 import { drawFord, OX as FORD_X, OY as FORD_Y, rows as FORD_ROWS } from './ford.js';
+import { makeFordWide, rows as FORDWIDE_ROWS } from './fordwide.js';
 import { drawGreywater, OY as GREY_Y, rows as GREY_ROWS } from './greywater.js';
 import { drawCamp, OY as CAMP_Y, rows as CAMP_ROWS, DEPLOY as CAMP_DEPLOY, KEEP as CAMP_KEEP } from './camp.js';
 import { drawCrownfall, OY as CROWN_Y, rows as CROWN_ROWS, ENTRIES as CROWN_ENTRIES } from './crownfall.js';
@@ -22,6 +23,30 @@ import { drawHollowwood, drawHollowway, OY as HW_Y, rows as HW_ROWS, DEPLOY as H
 import { drawLamphouse, OX as LAMP_X, OY as LAMP_Y, rows as LAMP_ROWS, DEPLOY as LAMP_DEPLOY, KEEP as LAMP_KEEP, LEVELS as DEEP } from './lamphouse.js';
 
 const HM = window.HM;
+
+// The Twin Fords at the director's map standard (docs/DIRECTION.md, "Battlefield scale and camera"): 36×26, larger
+// than the screen, seen through the camera, painted natively at tile pitch T (20: the approved standard, Dec 15).
+// The prototype for the bigger maps (prototype.js, index.html?proto=ford); Chapter 1 still fights on the old 'ford'.
+function fordWide(T) {
+  const F = makeFordWide(T), MILL_SMOKE = F.MILL_SMOKE;
+  return {
+    name: 'The Twin Fords',
+    rows: FORDWIDE_ROWS, W: F.W, H: F.H, T,
+    x0: 0, y0: 0,
+    draw: (c, t) => F.draw(c, t),
+    front: () => {},
+    ambience: { weather: ['pollen'], smoke: [MILL_SMOKE], lights: [{ x: MILL_SMOKE[0], y: MILL_SMOKE[1] + Math.round(40 * T / 16), r: Math.round(18 * T / 16), c: 'E', flicker: 0.25 }], wind: 0.5 },
+    deploy: {
+      // on alternate squares (a checkerboard), so no one stands directly above anyone else: tall figures don't overlap
+      blue: [[3, 11], [5, 9], [5, 13], [2, 9], [2, 13], [7, 11], [4, 7], [4, 15], [7, 8], [7, 14]], // spread: no two slots side by side (the Dec 15 review)
+      red: [[32, 13], [22, 4], [21, 5], [23, 5], [27, 9], [26, 8], [28, 10], [24, 10], [23, 11], [25, 11], [20, 7], [20, 12], [31, 14], [33, 12], [30, 22], [24, 19]], // (the last two: the farms' first raiders, beside the farms, not in them)
+    },
+    keep: { blue: [3, 11], red: [32, 13] },
+    places: { '3,11': "The march's keep", '9,4': 'The watch post', '22,4': 'The mill, burning', '28,2': "The miller's cottage", '27,9': 'The Pennant camp',
+      '32,13': "Odo Brask's camp", '24,10': 'The hilltop cairn', '6,16': 'The hamlet', '28,20': 'A farmstead', '33,23': 'A farmstead', '25,18': 'The ferry-house' },
+    visitAt: {},
+  };
+}
 
 export const FIELDS = {
   saltmere: {
@@ -44,6 +69,12 @@ export const FIELDS = {
     // visits re-placed onto the painted town (the chapter's text, this map's doors)
     visitAt: { "A baker's door": [1, 1], "The chandler's": [9, 1], 'A shuttered house': [3, 6], 'The harbour shrine': [15, 1] },
   },
+  // The Twin Fords at the director's map standard (docs/DIRECTION.md, "Battlefield scale and camera"): 36×26, larger
+  // than the screen, seen through the camera. The prototype for the bigger maps (prototype.js, index.html?proto=ford);
+  // Chapter 1 still fights on the old 'ford' until the prototype has been played and judged.
+  fordwide: fordWide(20),
+  // the same field at the original 16px pitch: kept to check the game at both tile sizes (index.html?proto=ford&tile=16)
+  fordwide16: fordWide(16),
   ford: {
     name: 'The Twin Fords',
     rows: FORD_ROWS,

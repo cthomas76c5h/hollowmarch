@@ -17,7 +17,7 @@ const ease = (u) => 1 - (1 - Math.min(1, Math.max(0, u))) ** 3;
 export class Tactics {
   /** field: from fields.js; map: the engine map id; chapter: { blue, red, rules, scenario, intro, win, lose, goal, foeLevel, foe };
    *  onEnd(result: 'blue' | 'red' | 'draw', B) when the battle and its closing lines are over. */
-  constructor({ field, map, chapter, seed = 1, onEnd, onEvents, onSuspend = null }) {
+  constructor({ field, map, chapter, seed = 1, onEnd, onEvents, onSuspend = null, viewWidth = null }) {
     this.field = field; this.ch = chapter; this.onEnd = onEnd;
     this.onEvents = onEvents; // (B, events): every rules event, as it happens (the chronicle listens here)
     this.B = E.newBattle({ map, blue: chapter.blue, red: chapter.red, rules: chapter.rules, seed,
@@ -25,6 +25,9 @@ export class Tactics {
     this.B.god = GOD; // god mode (god.js), for playtesting: read live by the engine
     this.policy = E.POLICIES[chapter.foe || 'tactician'];
     this.y0 = field.y0 || 0; this.x0 = field.x0 || 0;
+    // the field's tile pitch in its own pixels (16 for the original chapters; the director's 20 for the big maps). The rules
+    // never see it: they work in tiles. Everything here turns tiles into pixels through T, wx/wy, or o16 for small marks
+    this.T = field.T || 16;
     this.S = new Stage({ B: this.B, field, spriteOf, seed, hooks: {
       note: (text, t) => { this.note = { text, t }; },
       cursor: (u) => { this.cursor = [u.x, u.y]; },
@@ -40,9 +43,20 @@ export class Tactics {
         this.pauseFor(new Dialogue(lines));
       },
     } });
+    // map figures at 80% of their drawn size: the director's provisional scale (Dec 15), until the class art is redrawn compact
+    this.S.spriteScale = 0.8;
     this.cursor = [...this.B.units.find((u) => u.side === 'blue').post];
     // the camera (stage/view.js): it only decides where the player looks, never what happens
-    this.view = new View(); this.edgeScroll = !!loadSettings().edge;
+    // the camera: a field the size of the screen is seen whole; a bigger one (fields.js W, H: the director's map standard)
+    // is seen a screen at a time at 1:1, starting on the company, and zooming out shows the whole of it
+    this.view = new View({ w: field.W || 320, h: field.H || 180 }); this.edgeScroll = !!loadSettings().edge;
+    // the minimap (drawMinimap): only where the field is bigger than the screen; m hides it, and the choice is kept
+    this.mini = (field.W || 320) > 320 || (field.H || 180) > 180; this.miniOn = loadSettings().minimap !== false; this.miniHit = null;
+    this.hpBars = !!loadSettings().hpbars; // h: a small bar of each unit's hp under its feet, in its side's colour
+    // home: the camera's usual closeness on a big field. 1 shows 320×180 of the field; viewWidth (the director's resolution
+    // test, Dec 15: 400, 480) shows that many of the field's pixels across instead, the interface keeping its size
+    this.home = viewWidth ? 320 / viewWidth : 1;
+    if ((field.W || 320) > 320 || (field.H || 180) > 180) { this.view.z = this.view.tz = this.home; this.view.centerOn(this.wx(this.cursor[0]) + this.T / 2, this.wy(this.cursor[1]) + this.T / 2, true); }
     this.hoverAt = null; this.pointedAt = null; this.seenCursor = String(this.cursor);
     this.mode = 'intro'; this.banner = null;
     this.log = []; this.savedAt = 0; this.onSuspend = onSuspend; // (log) at each quiet moment of the player's phase: game.js stores it
@@ -60,7 +74,12 @@ export class Tactics {
   sight() { return E.darkFor(this.B, 'blue') ? E.sightMask(this.B, 'blue') : null; }
   tileOf(i) { return [i % this.B.M.w, (i / this.B.M.w) | 0]; }
   /** a tile's top-left on the screen through the camera, and its size there */
-  tileScreen(tx, ty) { const [sx, sy] = this.view.toScreen(tx * 16 + this.x0, ty * 16 + this.y0); return [sx, sy, 16 * this.view.z]; }
+  /** a tile's top-left in the field's pixels */
+  wx(tx) { return tx * this.T + this.x0; }
+  wy(ty) { return ty * this.T + this.y0; }
+  /** the top-left of a 16×16 box for a mark drawn at a fixed size (a pennant, a glint): centred in the tile, on its floor */
+  o16(tx, ty) { return [this.wx(tx) + (this.T - 16) / 2, this.wy(ty) + this.T - 16]; }
+  tileScreen(tx, ty) { const [sx, sy] = this.view.toScreen(this.wx(tx), this.wy(ty)); return [sx, sy, this.T * this.view.z]; }
   idx(x, y) { return y * this.B.M.w + x; }
   dangerOf(u) { const V = E.darkFor(this.B, 'blue') && u.side === 'blue' ? E.view(this.B, 'blue') : this.B, r = E.reach(V, u); return { move: new Set(r.tiles), hit: E.attackCover(V, u, r), r }; } // planned from what can be seen: an unseen foe in the way is an ambush
   phaseBanner(side) {
@@ -89,7 +108,10 @@ export class Tactics {
     this.cursor = [Math.max(0, Math.min(this.B.M.w - 1, this.cursor[0] + dx)), Math.max(0, Math.min(this.B.M.h - 1, this.cursor[1] + dy))];
   }
   point(x, y) { // a mouse over the map, through the camera
-    const [wx, wy] = this.view.toWorld(x, y), tx = Math.floor((wx - this.x0) / 16), ty = Math.floor((wy - this.y0) / 16);
+    const mb = this.miniBox();
+    if (mb && x >= mb.x && y >= mb.y && x < mb.x + mb.w && y < mb.y + mb.h) { this.miniHit = [(x - mb.x) / mb.s * this.T + this.x0, (y - mb.y) / mb.s * this.T + this.y0]; return; }
+    this.miniHit = null;
+    const [wx, wy] = this.view.toWorld(x, y), tx = Math.floor((wx - this.x0) / this.T), ty = Math.floor((wy - this.y0) / this.T);
     if (tx < 0 || ty < 0 || tx >= this.B.M.w || ty >= this.B.M.h) return;
     if (['idle', 'move'].includes(this.mode)) { this.cursor = [tx, ty]; this.pointedAt = String(this.cursor); }
     else if (this.mode === 'target') { const k = this.targets.list.findIndex((u) => u.x === tx && u.y === ty); if (k >= 0) { this.targets.i = k; this.cursor = [tx, ty]; this.pointedAt = String(this.cursor); } }
@@ -148,7 +170,7 @@ export class Tactics {
     if (['move', 'act', 'target', 'items', 'sys'].includes(this.mode)) sfx.play('ui-back');
     if (this.mode === 'form') { if (this.formSel) this.formSel = null; else this.mode = 'idle'; return; }
     if (this.mode === 'move') { this.mode = 'idle'; this.sel = null; return; }
-    if (this.mode === 'act') { const u = this.sel, a = this.S.actor(u.id); a.x = u.x * 16; a.y = u.y * 16; this.mode = 'move'; return; }
+    if (this.mode === 'act') { const u = this.sel, a = this.S.actor(u.id); a.x = u.x * this.T; a.y = u.y * this.T; this.mode = 'move'; return; }
     if (this.mode === 'target' || this.mode === 'items') { this.openActions(); return; }
     if (this.mode === 'sys') { this.mode = 'idle'; return; }
     if (this.mode === 'idle') { this.inspect = null; }
@@ -289,7 +311,7 @@ export class Tactics {
     if (this.B.over) { this.finish(); return; }
     const u = this.B.units.find((v) => !v.dead && v.side === 'blue' && !v.moved) || this.B.units.find((v) => !v.dead && v.side === 'blue');
     if (u) this.cursor = [u.x, u.y];
-    this.view.centerOn(this.cursor[0] * 16 + this.x0 + 8, this.cursor[1] * 16 + this.y0 + 8, true);
+    this.view.centerOn(this.wx(this.cursor[0]) + this.T / 2, this.wy(this.cursor[1]) + this.T / 2, true);
     this.note = { text: `resumed: turn ${this.B.turn}`, t: 1800 };
     if (this.B.side === 'blue') this.mode = 'idle'; else this.enemyTurn();
   }
@@ -366,11 +388,60 @@ export class Tactics {
   /** where the mouse rests, in screen px, or null for a finger (edge scrolling and re-pointing while the view moves) */
   hover(x, y) { this.hoverAt = x == null ? null : [x, y]; }
   zoomStep(dir) { const [sx, sy, z] = this.tileScreen(...this.cursor); this.view.step(dir, sx + z / 2, sy + z / 2); }
-  fitView() { this.view.fit(); }
+  /** 0: the whole field; on a big field, 0 again comes back to the usual view on the cursor */
+  fitView() { if (this.mini && this.view.fitted) { this.view.anchor = null; this.view.tz = this.home; this.centerView(); } else this.view.fit(); }
   /** the camera onto the cursor, or the selected unit */
-  centerView() { const [x, y] = this.sel ? [this.sel.x, this.sel.y] : this.cursor; this.view.centerOn(x * 16 + this.x0 + 8, y * 16 + this.y0 + 8); }
+  centerView() { const [x, y] = this.sel ? [this.sel.x, this.sel.y] : this.cursor; this.view.centerOn(this.wx(x) + this.T / 2, this.wy(y) + this.T / 2); }
   panView(dx, dy) { this.view.panBy(-dx * 32, -dy * 32); }
   toggleEdge() { this.edgeScroll = !this.edgeScroll; saveSettings({ ...loadSettings(), edge: this.edgeScroll }); this.note = { text: `edge scrolling ${this.edgeScroll ? 'on' : 'off'}`, t: 1200 }; sfx.play('ui-ok'); }
+  toggleMinimap() { if (!this.mini) return; this.miniOn = !this.miniOn; saveSettings({ ...loadSettings(), minimap: this.miniOn }); this.note = { text: `minimap ${this.miniOn ? 'on' : 'off'}`, t: 1200 }; }
+  toggleHpBars() { this.hpBars = !this.hpBars; saveSettings({ ...loadSettings(), hpbars: this.hpBars }); this.note = { text: `hp bars ${this.hpBars ? 'on' : 'off'}`, t: 1200 }; }
+  /** the selected unit's tile, framed in gold that breathes: where it stands (or has walked to) while its orders are given */
+  drawSelected(ctx, now) {
+    const a = this.S.actor(this.sel.id), T = this.T, X = this.x0 + Math.round(a.x), Y = this.y0 + Math.round(a.y), k = 0.55 + 0.35 * Math.sin(now / 220);
+    ctx.globalAlpha = k; ctx.fillStyle = HM.P.F;
+    ctx.fillRect(X, Y, T, 2); ctx.fillRect(X, Y + T - 2, T, 2); ctx.fillRect(X, Y + 2, 2, T - 4); ctx.fillRect(X + T - 2, Y + 2, 2, T - 4);
+    ctx.globalAlpha = k * 0.35; ctx.fillRect(X + 2, Y + 2, T - 4, T - 4); ctx.globalAlpha = 1;
+  }
+  /** hp under each unit's feet (the setting): ink, then the side's colour for what's left */
+  drawHpBars(ctx, mask) {
+    const B = this.B, T = this.T, w = Math.min(14, T - 4);
+    for (const u of B.units) {
+      if (u.dead || (mask && u.side !== 'blue' && !E.seenBy(B, 'blue', u, mask))) continue;
+      const a = this.S.actor(u.id); if (a.hidden || a.fade >= 1) continue;
+      const X = Math.round(this.x0 + a.x + (T - w) / 2), Y = Math.round(this.y0 + a.y + T - 2), f = Math.max(0, Math.round((w * this.S.hpOf(u)) / u.maxhp));
+      ctx.fillStyle = HM.P.K; ctx.fillRect(X - 1, Y - 1, w + 2, 4);
+      ctx.fillStyle = u.side === 'blue' ? HM.P.b : HM.P.D; ctx.fillRect(X, Y, f, 2);
+    }
+  }
+  /** a tap on the minimap: the camera goes there (the cursor stays where it was) */
+  click() { if (!this.miniHit) return false; this.view.centerOn(...this.miniHit); this.miniHit = null; return true; }
+  /** where the minimap sits on the screen, or null when it isn't shown. It takes the cursor's side of the screen (the
+   *  unit and terrain panels take the other), at the bottom, or at the top when the cursor is in the lower half. */
+  miniBox() {
+    if (!this.mini || !this.miniOn || this.talk || this.banner || !['idle', 'move'].includes(this.mode)) return null; // only while choosing: not in a fight, a scene, or while a target is chosen (the forecast has that corner)
+    const M = this.B.M, s = Math.max(1, Math.min(2, Math.floor(Math.min(56 / M.w, 40 / M.h) * 2) / 2)), w = Math.ceil(M.w * s), h = Math.ceil(M.h * s); // about 54x39 on the Ford
+    const [cx, cy] = this.tileScreen(...this.cursor), left = cx < 160, low = cy + 8 > 90;
+    return { x: left ? 8 : 312 - w, y: low ? 8 : 172 - h, w, h, s }; // the cursor's side (the panels hold the far side), the other end of the screen
+  }
+  /** the whole field small: its ground by colour, everyone the company can see as a dot of their side, and the frame of
+   *  what the camera shows now */
+  drawMinimap(p, now) {
+    const mb = this.miniBox(); if (!mb) return;
+    const B = this.B, { x, y, w, h, s } = mb, m = this.sight();
+    const G = { '.': 'g', '-': 'v', f: 'h', h: 'G', M: 'x', '^': 'k', '~': 't', s: 'T', '=': 'V', v: 'Y', F: 'R', C: 'V', '#': 'k', R: 'r', o: 'L', d: 'V', r: 'x', T: 'w', m: 'x', b: 'D', a: 'l' };
+    HM.panel(p, x - 4, y - 4, w + 8, h + 8, { rule: false }); p.rect(x - 1, y - 1, w + 2, h + 2, 'K'); // the panels' parchment, a dark line round the map
+    const at = (v) => Math.floor(v * s), cell = (tx, ty, c) => p.rect(x + at(tx), y + at(ty), at(tx + 1) - at(tx), at(ty + 1) - at(ty), c);
+    for (let ty = 0; ty < B.M.h; ty++) for (let tx = 0; tx < B.M.w; tx++) cell(tx, ty, G[E.tileAt(B, tx, ty)] || 'g');
+    for (const u of B.units) {
+      if (u.dead || (m && u.side !== 'blue' && !E.seenBy(B, 'blue', u, m))) continue;
+      p.rect(x + at(u.x), y + at(u.y), Math.max(2, Math.ceil(s)), Math.max(2, Math.ceil(s)), u.side === 'blue' ? (u.moved ? 'i' : 'b') : u.side === 'red' ? 'D' : 'Y'); // a dot at least 2 px, to be seen
+    }
+    if (Math.floor(now / 400) % 2) { const [cx, cy] = this.cursor; p.rect(x + at(cx), y + at(cy), Math.max(2, Math.ceil(s)), Math.max(2, Math.ceil(s)), 'w'); } // the cursor, blinking
+    const [vx, vy, vw, vh] = this.view.visible(), fx = (v) => Math.round(((v - this.x0) / this.T) * s), fy = (v) => Math.round(((v - this.y0) / this.T) * s);
+    const X0 = Math.max(0, fx(vx)), Y0 = Math.max(0, fy(vy)), X1 = Math.min(w - 1, fx(vx + vw) - 1), Y1 = Math.min(h - 1, fy(vy + vh) - 1);
+    p.hline(x + X0, x + X1, y + Y0, 'w'); p.hline(x + X0, x + X1, y + Y1, 'w'); p.vline(x + X0, y + Y0, y + Y1, 'w'); p.vline(x + X1, y + Y0, y + Y1, 'w');
+  }
   /** every foe's reach at once: where an enemy could strike next phase */
   toggleThreat() { this.threat = !this.threat; this.note = { text: this.threat ? 'enemy reach shown' : 'enemy reach hidden', t: 1000 }; sfx.play('ui-ok'); }
   threatSet() {
@@ -403,7 +474,7 @@ export class Tactics {
     // the camera: a cursor moved by keys or by the battle (an enemy acting) is kept in view; one moved by the mouse is
     // already where the player is looking. Keys taking the cursor also stop a resting mouse from pointing until it moves
     const c = String(this.cursor);
-    if (c !== this.seenCursor) { if (c !== this.pointedAt) { this.hoverAt = null; this.view.keepInView(this.cursor[0] * 16 + this.x0, this.cursor[1] * 16 + this.y0, 16, 16, 24); } this.seenCursor = c; }
+    if (c !== this.seenCursor) { if (c !== this.pointedAt) { this.hoverAt = null; this.view.keepInView(this.wx(this.cursor[0]), this.wy(this.cursor[1]), this.T, this.T, 24); } this.seenCursor = c; }
     if (this.edgeScroll && this.hoverAt) this.view.edge(...this.hoverAt, dt);
     const moving = this.view.moving || (this.edgeScroll && this.hoverAt && !this.view.fitted);
     this.view.update(dt, this.S.cam.calm);
@@ -422,7 +493,7 @@ export class Tactics {
     const mask = this.sight();
     if (mask) { // the dark: ground no light of the company's reaches is shaded, and whoever stands in it isn't drawn
       ctx.fillStyle = HM.P.K; ctx.globalAlpha = 0.45;
-      for (let i = 0; i < mask.length; i++) if (!mask[i]) { const [x, y] = this.tileOf(i); ctx.fillRect(x * 16 + this.x0, y * 16 + y0, 16, 16); }
+      for (let i = 0; i < mask.length; i++) if (!mask[i]) { const [x, y] = this.tileOf(i); ctx.fillRect(this.wx(x), this.wy(y), this.T, this.T); }
       ctx.globalAlpha = 1;
     }
     // the Star's light coming down the shaft (engine.js starBand): a pale wash where it lies this turn, and a thin edge
@@ -430,18 +501,18 @@ export class Tactics {
     if (B.star) {
       const band = E.starBand(B), next = E.starBand({ ...B, turn: B.turn + 1 }), pulse = 0.22 + 0.06 * Math.sin(now / 400);
       for (let y = 0; y < B.M.h; y++) for (let x = 0; x < B.M.w; x++) {
-        const v = band[0] === 'y' ? y : x, X = x * 16 + this.x0, Y = y * 16 + y0;
-        if (v >= band[1] && v <= band[2]) { ctx.fillStyle = HM.P.w; ctx.globalAlpha = pulse; ctx.fillRect(X, Y, 16, 16); }
-        else if (next && v >= next[1] && v <= next[2]) { ctx.fillStyle = HM.P.F; ctx.globalAlpha = 0.5; ctx.fillRect(band[0] === 'y' ? X : X + 7, band[0] === 'y' ? Y + 7 : Y, band[0] === 'y' ? 16 : 1, band[0] === 'y' ? 1 : 16); }
+        const v = band[0] === 'y' ? y : x, X = this.wx(x), Y = this.wy(y), T = this.T, h = T / 2 - 1;
+        if (v >= band[1] && v <= band[2]) { ctx.fillStyle = HM.P.w; ctx.globalAlpha = pulse; ctx.fillRect(X, Y, T, T); }
+        else if (next && v >= next[1] && v <= next[2]) { ctx.fillStyle = HM.P.F; ctx.globalAlpha = 0.5; ctx.fillRect(band[0] === 'y' ? X : X + h, band[0] === 'y' ? Y + h : Y, band[0] === 'y' ? T : 1, band[0] === 'y' ? 1 : T); }
       }
       ctx.globalAlpha = 1;
     }
     // every foe's reach at once (toggled): ember red, hatched, so it reads without the colour
     if (this.threat && ['idle', 'move'].includes(this.mode)) {
       const set = this.threatSet();
-      this.wash(ctx, set, HM.P.D, HM.P.R, now, 0.28);
-      ctx.fillStyle = HM.P.K; ctx.globalAlpha = 0.35;
-      for (const i of set) { const [x, y] = this.tileOf(i), X = x * 16 + this.x0, Y = y * 16 + y0; for (let d = 0; d < 16; d += 4) ctx.fillRect(X + d, Y + 15 - d, 2, 1); }
+      this.wash(ctx, set, HM.P.A, HM.P.a, now, 0.3); // violet, the foe's colour on the map: not the red of the unit's own attack range
+      ctx.fillStyle = HM.P.Z; ctx.globalAlpha = 0.5;
+      for (const i of set) { const [x, y] = this.tileOf(i), X = this.wx(x), Y = this.wy(y); for (let d = 0; d < this.T; d += 4) ctx.fillRect(X + d, Y + this.T - 1 - d, 2, 1); }
       ctx.globalAlpha = 1;
     }
     // reach: Mist where the unit can go, Clay where it can strike; the grid shows only here
@@ -449,10 +520,11 @@ export class Tactics {
     if (zone) {
       const enemy = this.mode === 'idle';
       const moveSet = zone.move, hit = new Set(); zone.hit.forEach((v, i) => { if (v && !moveSet.has(i)) hit.add(i); });
-      this.wash(ctx, moveSet, enemy ? HM.P.S : HM.P.b, enemy ? HM.P.F : HM.P.U, now);
+      this.wash(ctx, moveSet, enemy ? HM.P.A : HM.P.b, enemy ? HM.P.a : HM.P.U, now);
       this.wash(ctx, hit, HM.P.R, HM.P.S, now);
       if (this.mode === 'move') this.drawPath(ctx);
     }
+    if (this.sel && ['move', 'act', 'items', 'target'].includes(this.mode)) this.drawSelected(ctx, now);
     // a paymaster inspected: the ring of tiles where his soldiers fight for his coin (engine.js isPaid)
     if (this.mode === 'idle' && this.inspect && this.inspect.pays && !this.inspect.dead) {
       const v = this.inspect, ring = new Set();
@@ -468,14 +540,14 @@ export class Tactics {
       this.wash(ctx, new Set([this.idx(t.x, t.y)]), this.targets.kind === 'attack' ? HM.P.R : HM.P.b, HM.P.w, now);
     }
     if (B.R.economy) for (const [k, side] of Object.entries(B.own)) { // who holds what: a pennant on each village, castle and fort
-      const i = +k, [x, y] = this.tileOf(i), X = x * 16 + this.x0 + 12, Y = y * 16 + y0 + 1, c = side === 'blue' ? HM.P.U : HM.P.a;
+      const i = +k, [x, y] = this.tileOf(i), [X0, Y0] = this.o16(x, y), X = X0 + 12, Y = Y0 + 1, c = side === 'blue' ? HM.P.U : HM.P.a;
       ctx.fillStyle = HM.P.K; ctx.fillRect(X - 1, Y - 1, 1, 9); ctx.fillRect(X, Y - 1, 5, 5);
       ctx.fillStyle = c; ctx.fillRect(X, Y, 4, 3);
     }
     // what the lantern found and nobody has taken yet: a glint of gold on the ground, breathing
     for (const [k, v] of Object.entries(B.visits || {})) {
       if (!v.found || v.hidden) continue;
-      const [x, y] = this.tileOf(+k), X = x * 16 + this.x0 + 8, Y = y * 16 + y0 + 9, on = Math.floor(now / 260 + x) % 3;
+      const [x, y] = this.tileOf(+k), [X0, Y0] = this.o16(x, y), X = X0 + 8, Y = Y0 + 9, on = Math.floor(now / 260 + x) % 3;
       ctx.fillStyle = HM.P.y; ctx.fillRect(X - 3, Y + 1, 7, 2);
       ctx.fillStyle = on ? HM.P.Y : HM.P.F; ctx.fillRect(X - 2, Y, 5, 1);
       ctx.fillStyle = HM.P.W; if (on !== 1) { ctx.fillRect(X, Y - 3, 1, 3); ctx.fillRect(X - 1, Y - 2, 3, 1); }
@@ -483,7 +555,7 @@ export class Tactics {
     // people still inside a cottage the raiders mean to fire: a cloth waved from the window, so the player sees who is waiting
     for (const [k, v] of [...Object.entries(B.visits || {}), ...Object.entries(B.homes || {})]) {
       if (!v.cry) continue;
-      const [x, y] = this.tileOf(+k), X = x * 16 + this.x0, Y = y * 16 + y0, up = Math.floor(now / 300 + x) % 2;
+      const [x, y] = this.tileOf(+k), [X, Y] = this.o16(x, y), up = Math.floor(now / 300 + x) % 2;
       if (v.until) { // on a clock: a pip for each turn left, the last one burning
         const left = Math.max(0, v.until - B.turn);
         for (let p = 0; p < Math.min(left + 1, 6); p++) { ctx.fillStyle = HM.P.K; ctx.fillRect(X + 2 + p * 3, Y - 3, 3, 3); ctx.fillStyle = left === 0 || p === left ? HM.P.E : HM.P.F; ctx.fillRect(X + 3 + p * 3, Y - 2, 1, 1); }
@@ -494,7 +566,7 @@ export class Tactics {
     }
     // what the raiders burned: the roof gone, the walls black, embers still going up
     for (const k of B.razedAt || []) {
-      const [x, y] = this.tileOf(k), X = x * 16 + this.x0, Y = y * 16 + y0;
+      const [x, y] = this.tileOf(k), [X, Y] = this.o16(x, y);
       ctx.fillStyle = HM.P.K; ctx.globalAlpha = 0.7; ctx.fillRect(X + 1, Y + 1, 14, 14); ctx.globalAlpha = 1;
       ctx.fillStyle = HM.P.k; ctx.fillRect(X + 3, Y + 7, 2, 8); ctx.fillRect(X + 11, Y + 8, 2, 7); ctx.fillRect(X + 3, Y + 13, 10, 2);
       for (let e = 0; e < 3; e++) { const a = ((now / 1400 + e / 3 + x * 0.17) % 1); ctx.fillStyle = a < 0.4 ? HM.P.F : a < 0.75 ? HM.P.E : HM.P.D; ctx.fillRect(X + 5 + e * 3 + Math.round(Math.sin(a * 6 + e) * 1.5), Y + 10 - Math.round(a * 14), 1, 1); }
@@ -508,6 +580,7 @@ export class Tactics {
         if (!u.dead && u.carrying != null) { const cX = X + 2, cY = Y + 2; c.fillStyle = HM.P.K; c.fillRect(cX - 1, cY - 1, 6, 6); c.fillStyle = HM.P.T; c.fillRect(cX, cY, 4, 4); c.fillStyle = HM.P.w; c.fillRect(cX + 1, cY + 1, 2, 2); } // carrying someone (rescue)
         if (!u.lead) return; const cX = X + 3 + (w - 24) / 2, cY = Y + 3; c.fillStyle = HM.P.Y; c.fillRect(cX, cY, 3, 1); c.fillRect(cX, cY - 1, 1, 1); c.fillRect(cX + 2, cY - 1, 1, 1); }, // a small crown over each commander
     });
+    if (this.hpBars) this.drawHpBars(ctx, mask);
     this.field.front(ctx);
     S.drawOver(ctx, now);
     ctx.restore();
@@ -519,6 +592,7 @@ export class Tactics {
     if (this.mode === 'target') this.drawForecast(p);
     if (['act', 'sys', 'items'].includes(this.mode)) this.drawMenu(p, now);
     if (this.note) { const w = HM.textWidth(this.note.text) + 16; HM.panel(p, 160 - w / 2, 4, w, 20); HM.text(p, this.note.text, 160 - w / 2 + 8, 10, 'k'); }
+    this.drawMinimap(p, now);
     this.drawTurn(p);
     p.draw(ctx, 0, 0);
     if (this.banner) this.drawBanner(ctx, now);
@@ -527,12 +601,12 @@ export class Tactics {
   wash(ctx, set, fill, edge, now, base = 0.42) {
     const y0 = this.y0, a = base + 0.06 * Math.sin(now / 300);
     ctx.fillStyle = fill; ctx.globalAlpha = a;
-    for (const i of set) { const [x, y] = this.tileOf(i); ctx.fillRect(x * 16 + this.x0, y * 16 + y0, 16, 16); }
+    for (const i of set) { const [x, y] = this.tileOf(i); ctx.fillRect(this.wx(x), this.wy(y), this.T, this.T); }
     ctx.globalAlpha = 0.9; ctx.fillStyle = edge;
     for (const i of set) {
-      const [x, y] = this.tileOf(i), X = x * 16 + this.x0, Y = y * 16 + y0, has = (xx, yy) => set.has(this.idx(xx, yy)) && xx >= 0 && xx < this.B.M.w;
-      if (!has(x, y - 1)) ctx.fillRect(X, Y, 16, 1); if (!has(x, y + 1)) ctx.fillRect(X, Y + 15, 16, 1);
-      if (!has(x - 1, y)) ctx.fillRect(X, Y, 1, 16); if (!has(x + 1, y)) ctx.fillRect(X + 15, Y, 1, 16);
+      const [x, y] = this.tileOf(i), X = this.wx(x), Y = this.wy(y), T = this.T, has = (xx, yy) => set.has(this.idx(xx, yy)) && xx >= 0 && xx < this.B.M.w;
+      if (!has(x, y - 1)) ctx.fillRect(X, Y, T, 1); if (!has(x, y + 1)) ctx.fillRect(X, Y + T - 1, T, 1);
+      if (!has(x - 1, y)) ctx.fillRect(X, Y, 1, T); if (!has(x + 1, y)) ctx.fillRect(X + T - 1, Y, 1, T);
     }
     ctx.globalAlpha = 1;
   }
@@ -543,7 +617,7 @@ export class Tactics {
       ctx.fillStyle = col;
       for (let k = 0; k + 1 < path.length; k++) {
         const [ax, ay] = path[k], [bx, by] = path[k + 1];
-        ctx.fillRect(Math.min(ax, bx) * 16 + this.x0 + 6 - pad, Math.min(ay, by) * 16 + this.y0 + 7 - pad, Math.abs(bx - ax) * 16 + 3 + 2 * pad, Math.abs(by - ay) * 16 + 3 + 2 * pad);
+        const T = this.T; ctx.fillRect(this.wx(Math.min(ax, bx)) + T / 2 - 2 - pad, this.wy(Math.min(ay, by)) + T / 2 - 1 - pad, Math.abs(bx - ax) * T + 3 + 2 * pad, Math.abs(by - ay) * T + 3 + 2 * pad);
       }
     }
   }
@@ -560,64 +634,68 @@ export class Tactics {
     if (u) {
       const carried = u.carrying != null ? B.units[u.carrying] : null, nm1 = (v) => (v.name || E.CLASSES[v.cls].name).split(' ').slice(-1)[0];
       const tag = carried ? `carrying ${nm1(carried)}` : E.artInfo(u) ? E.artInfo(u).name.toLowerCase() : u.pays ? 'pays his men' : E.isPaid(B, u) ? 'paid' : E.CLASSES[u.cls].move === 'fly' ? 'flies' : ''; // who it carries, the art, Vantry's ring, or wings
-      const cl = `${E.CLASSES[u.cls].name.toLowerCase()}  lv ${u.level}`, W = Math.max(108, tag ? HM.textWidth(cl) + HM.textWidth(tag) + 26 : 0);
-      const x = right ? 314 - W : 6, name = u.name || (u.side === 'red' ? FOE[u.look] || 'Grey Pennant' : E.CLASSES[u.cls].name);
-      HM.panel(p, x, 6, W, 42);
-      HM.text(p, name.length > 18 ? name.slice(0, 18) : name, x + 8, 11, 'k');
-      HM.text(p, cl, x + 8, 21, 'x'); if (tag) HM.text(p, tag, x + W - 8 - HM.textWidth(tag), 21, carried || E.artInfo(u) ? 'T' : 'a');
-      HM.text(p, 'hp', x + 8, 32, 'k'); HM.hpBar(p, x + 22, 34, this.S.hpOf(u), u.maxhp, 50, u.side === 'blue' ? 'T' : 'R');
-      HM.text(p, `${this.S.hpOf(u)}`, x + 80, 32, 'k');
+      const cl = `${E.CLASSES[u.cls].name.toLowerCase()}  lv ${u.level}`, name = u.name || (u.side === 'red' ? FOE[u.look] || 'Grey Pennant' : E.CLASSES[u.cls].name);
+      const nm = name.length > 18 ? name.slice(0, 18) : name, W = Math.max(88, HM.textWidth(nm) + 16, tag ? HM.textWidth(cl) + HM.textWidth(tag) + 20 : 0), x = right ? 314 - W : 6;
+      HM.panel(p, x, 4, W, 34, { rule: false });
+      HM.text(p, nm, x + 6, 8, 'k');
+      HM.text(p, cl, x + 6, 17, 'x'); if (tag) HM.text(p, tag, x + W - 6 - HM.textWidth(tag), 17, carried || E.artInfo(u) ? 'T' : 'a');
+      HM.text(p, 'hp', x + 6, 26, 'k'); HM.hpBar(p, x + 18, 28, this.S.hpOf(u), u.maxhp, 40, u.side === 'blue' ? 'T' : 'R');
+      HM.text(p, `${this.S.hpOf(u)}`, x + 64, 26, 'k');
     }
     const key = `${cx},${cy}`, T = E.TERRAIN[E.tileAt(B, cx, cy)];
     const label = (this.field.places && this.field.places[key]) || T.name.toLowerCase();
-    const x = right ? 236 : 6, w = Math.max(70, HM.textWidth(label) + 16);
-    HM.panel(p, right ? 314 - w : 6, 148, w, 28);
-    HM.text(p, label, (right ? 314 - w : 6) + 8, 153, 'k');
-    HM.text(p, `def ${T.def}  avo ${T.avo}`, (right ? 314 - w : 6) + 8, 164, 'x');
+    const w = Math.max(60, HM.textWidth(label) + 12, HM.textWidth(`def ${T.def}  avo ${T.avo}`) + 12), x = right ? 314 - w : 6;
+    HM.panel(p, x, 152, w, 24, { rule: false });
+    HM.text(p, label, x + 6, 156, 'k');
+    HM.text(p, `def ${T.def}  avo ${T.avo}`, x + 6, 165, 'x');
   }
   drawForecast(p) {
     const B = this.B, T = this.targets, t = T.list[T.i], u = this.sel, [x, y] = this.tileOf(this.pending);
-    const left = this.tileScreen(t.x, t.y)[0] >= 152, X = left ? 6 : 214, W = 100;
-    HM.panel(p, X, 6, W, 84);
+    // kept off the engagement: the side of the screen away from both fighters, and the bottom when they're up top
+    const [ax, ay, z] = this.tileScreen(x, y), [tx, ty] = this.tileScreen(t.x, t.y), mx = (ax + tx) / 2 + z / 2, my = (ay + ty) / 2 + z / 2;
+    const left = mx >= 160, X = left ? 6 : 214, W = 100;
+    const F0 = T.kind === 'attack' ? this.attackForecast(t) : null;
+    const notes = F0 ? 1 + Math.min(5, F0.why.length) : 0, tall = 84 + (notes ? 2 + 10 + notes * 11 : 0), Y0 = my < 90 ? 174 - tall - 6 : 0;
+    HM.panel(p, X, Y0 + 6, W, 84);
     const nm = (v) => (v.name || (v.side === 'red' ? 'Pennant' : E.CLASSES[v.cls].name)).split(' ').slice(-1)[0];
     if (T.kind === 'attack') {
-      const F = this.attackForecast(t), f = F.f;
-      HM.text(p, nm(u), X + 8, 11, 'u'); HM.text(p, nm(t), X + 58, 11, 's');
-      const row = (label, a, b, k) => { HM.text(p, a, X + 8, 24 + k * 11, 'k'); HM.text(p, label, X + 38, 24 + k * 11, 'x'); HM.text(p, b, X + 70, 24 + k * 11, 'k'); };
+      const F = F0, f = F.f;
+      HM.text(p, nm(u), X + 8, Y0 + 11, 'u'); HM.text(p, nm(t), X + 58, Y0 + 11, 's');
+      const row = (label, a, b, k) => { HM.text(p, a, X + 8, Y0 + 24 + k * 11, 'k'); HM.text(p, label, X + 38, Y0 + 24 + k * 11, 'x'); HM.text(p, b, X + 70, Y0 + 24 + k * 11, 'k'); };
       row('hp', `${this.S.hpOf(u)}`, `${this.S.hpOf(t)}`, 0);
       row('dmg', `${f.A.dmg}${f.A.n > 1 ? 'x2' : ''}`, f.D ? `${f.D.dmg}${f.D.n > 1 ? 'x2' : ''}` : '-', 1);
       row('hit', `${f.A.hit}`, f.D ? `${f.D.hit}` : '-', 2);
       row('crit', `${f.A.crit}`, f.D ? `${f.D.crit}` : '-', 3);
       const tri = E.triangle(B, u, t);
-      if (tri) HM.text(p, tri > 0 ? '▲' : '▼', X + 88, 35, tri > 0 ? 'T' : 'R');
+      if (tri) HM.text(p, tri > 0 ? '▲' : '▼', X + 88, Y0 + 35, tri > 0 ? 'T' : 'R');
       // the weapon, and arrows when there's another that reaches
       const wl = `${F.w.name}${F.uses != null ? ` ${F.uses}` : ''}${F.w.pull ? ': drags' : ''}`;
-      HM.text(p, F.choice ? `< ${wl} >` : wl, X + 8, 70, F.w.pull ? 'T' : F.choice ? 'k' : 'x');
+      HM.text(p, F.choice ? `< ${wl} >` : wl, X + 8, Y0 + 70, F.w.pull ? 'T' : F.choice ? 'k' : 'x');
       // the odds, then why: a second panel under the first
       const lines = [[`kill ${Math.round(F.o.kill * 100)}%${F.o.die > 0 ? `   die ${Math.round(F.o.die * 100)}%` : ''}`, F.o.die > 0 ? 'R' : 'k'], ...F.why.slice(0, 5)];
       const W2 = Math.max(W, ...lines.map(([l]) => HM.textWidth(l) + 16)), X2 = left ? X : 314 - W2;
-      HM.panel(p, X2, 92, W2, 10 + lines.length * 11);
-      lines.forEach(([l, c], k) => HM.text(p, l, X2 + 8, 97 + k * 11, c));
+      HM.panel(p, X2, Y0 + 92, W2, 10 + lines.length * 11);
+      lines.forEach(([l, c], k) => HM.text(p, l, X2 + 8, Y0 + 97 + k * 11, c));
     } else if (T.kind === 'heal') {
-      HM.text(p, `heal ${nm(t)}`, X + 8, 11, 'k'); HM.text(p, `+${E.healAmount(B, u, t)} hp`, X + 8, 24, 'T');
+      HM.text(p, `heal ${nm(t)}`, X + 8, Y0 + 11, 'k'); HM.text(p, `+${E.healAmount(B, u, t)} hp`, X + 8, Y0 + 24, 'T');
     } else if (T.kind === 'rally') {
-      HM.text(p, `rally ${nm(t)}`, X + 8, 11, 'k'); HM.text(p, 'acts again', X + 8, 24, 'T');
+      HM.text(p, `rally ${nm(t)}`, X + 8, Y0 + 11, 'k'); HM.text(p, 'acts again', X + 8, Y0 + 24, 'T');
     } else if (T.kind === 'mark') {
-      HM.text(p, `mark ${nm(t)}`, X + 8, 11, 'k');
-      HM.text(p, `+${E.ARTS.tamsin.dmg} dmg  +${E.ARTS.tamsin.hit} hit`, X + 8, 24, 'T'); HM.text(p, 'on every blow,', X + 8, 35, 'x'); HM.text(p, 'until its phase ends', X + 8, 46, 'x');
+      HM.text(p, `mark ${nm(t)}`, X + 8, Y0 + 11, 'k');
+      HM.text(p, `+${E.ARTS.tamsin.dmg} dmg  +${E.ARTS.tamsin.hit} hit`, X + 8, Y0 + 24, 'T'); HM.text(p, 'on every blow,', X + 8, Y0 + 35, 'x'); HM.text(p, 'until its phase ends', X + 8, Y0 + 46, 'x');
     } else if (T.kind === 'bribe') {
-      HM.text(p, `buy ${nm(t)}`, X + 8, 11, 'k'); HM.text(p, `${t.price} gold`, X + 8, 24, 'Y'); HM.text(p, `you have ${B.gold[u.side]}`, X + 8, 35, 'x'); HM.text(p, 'fights for you', X + 8, 46, 'T');
+      HM.text(p, `buy ${nm(t)}`, X + 8, Y0 + 11, 'k'); HM.text(p, `${t.price} gold`, X + 8, Y0 + 24, 'Y'); HM.text(p, `you have ${B.gold[u.side]}`, X + 8, Y0 + 35, 'x'); HM.text(p, 'fights for you', X + 8, Y0 + 46, 'T');
     } else if (T.kind === 'trade') {
-      HM.text(p, `trade with ${nm(t)}`, X + 8, 11, 'k');
-      t.items.slice(0, 5).forEach((it, k) => HM.text(p, `${E.itemInfo(it.id).name}${E.WEAPONS[it.id] && it.uses != null ? ` ${it.uses}` : ''}`, X + 8, 24 + k * 11, E.tradeable(it) ? 'x' : 'R'));
+      HM.text(p, `trade with ${nm(t)}`, X + 8, Y0 + 11, 'k');
+      t.items.slice(0, 5).forEach((it, k) => HM.text(p, `${E.itemInfo(it.id).name}${E.WEAPONS[it.id] && it.uses != null ? ` ${it.uses}` : ''}`, X + 8, Y0 + 24 + k * 11, E.tradeable(it) ? 'x' : 'R'));
     } else if (T.kind === 'rescue') {
-      HM.text(p, `rescue ${nm(t)}`, X + 8, 11, 'k'); HM.text(p, `build ${t.con} / aid ${E.aidOf(u)}`, X + 8, 24, 'x'); HM.text(p, 'while carried:', X + 8, 35, 'x'); HM.text(p, 'spd, skl halved', X + 8, 46, 'R');
+      HM.text(p, `rescue ${nm(t)}`, X + 8, Y0 + 11, 'k'); HM.text(p, `build ${t.con} / aid ${E.aidOf(u)}`, X + 8, Y0 + 24, 'x'); HM.text(p, 'while carried:', X + 8, Y0 + 35, 'x'); HM.text(p, 'spd, skl halved', X + 8, Y0 + 46, 'R');
     } else if (T.kind === 'drop') {
-      HM.text(p, `set down ${nm(B.units[u.carrying])}`, X + 8, 11, 'k'); HM.text(p, 'here', X + 8, 24, 'T');
+      HM.text(p, `set down ${nm(B.units[u.carrying])}`, X + 8, Y0 + 11, 'k'); HM.text(p, 'here', X + 8, Y0 + 24, 'T');
     } else if (T.kind === 'give' || T.kind === 'take') {
       const who = T.kind === 'give' ? B.units[u.carrying] : B.units[t.carrying];
-      HM.text(p, `${T.kind} ${nm(who)}`, X + 8, 11, 'k'); HM.text(p, `${T.kind === 'give' ? 'to' : 'from'} ${nm(t)}`, X + 8, 24, 'x');
-    } else { HM.text(p, `talk to ${nm(t)}`, X + 8, 11, 'k'); }
+      HM.text(p, `${T.kind} ${nm(who)}`, X + 8, Y0 + 11, 'k'); HM.text(p, `${T.kind === 'give' ? 'to' : 'from'} ${nm(t)}`, X + 8, Y0 + 24, 'x');
+    } else { HM.text(p, `talk to ${nm(t)}`, X + 8, Y0 + 11, 'k'); }
   }
   drawMenu(p, now) {
     const m = this.menu, [cx, cy] = this.cursor, w = Math.max(54, ...m.items.map(([s]) => HM.textWidth(s) + 26)), h = m.items.length * 11 + 10;
@@ -632,7 +710,7 @@ export class Tactics {
     // in the corner the terrain panel already holds (just above it), not over the middle of the field where the fighting is
     if (!['idle', 'move'].includes(this.mode) || this.note) return;
     const right = this.tileScreen(...this.cursor)[0] < 160, x = right ? 314 - w : 6;
-    HM.panel(p, x, 130, w, 16); HM.text(p, s, x + 6, 134, 'x');
+    HM.panel(p, x, 134, w, 15, { rule: false }); HM.text(p, s, x + 6, 138, 'x');
   }
   drawBanner(ctx, now) {
     const b = this.banner, k = b.t / b.dur, p = new HM.Pix(320, 180);

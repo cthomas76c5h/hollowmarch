@@ -25,7 +25,7 @@ window.H = (() => {
   const HIGHLIGHT = /Received:|into the packs|coin, from|lost for good|buried/; // items, coin, the dead: not the routine experience lines
   function sync(s) { // the battle is played in the engine alone: put the stage's figures where the engine has them
     if (!s.S || !s.B) return;
-    for (const u of s.B.units) { const a = s.S.actor(u.id); a.x = u.x * 16; a.y = u.y * 16; a.hp = u.hp; a.fade = u.dead ? 1 : 0; a.flash = 0; a.walk = 0; a.rest(); }
+    for (const u of s.B.units) { const a = s.S.actor(u.id); a.x = u.x * (s.T || 16); a.y = u.y * (s.T || 16); a.hp = u.hp; a.fade = u.dead ? 1 : 0; a.flash = 0; a.walk = 0; a.rest(); }
   }
   function snap(label, tag, overlay = null) {
     if (!D.shots) return;
@@ -113,7 +113,7 @@ window.H = (() => {
       if (B.side === 'blue') for (const u of B.units) if (u.side === 'blue') u.stay = u._stay || (B.turn <= hold && !B.escort && B.timeWin !== 'red' && !sent(u)); // nobody holds a post in an escort (the post is the Folk) or a race against the clock (the Throne Below)
       if (D.shots && tries === 1 && B.side === 'blue' && B.turn !== midTurn) { /* the user: each chapter in the middle. Shot every turn; the middle one is kept */
         midTurn = B.turn; const mine = B.units.filter((u) => u.side === 'blue' && !u.dead);
-        if (mine.length && s.view) { const cx = mine.reduce((n, u) => n + u.x, 0) / mine.length, cy = mine.reduce((n, u) => n + u.y, 0) / mine.length; s.cursor = [Math.round(cx), Math.round(cy)]; s.view.centerOn(cx * 16 + s.x0 + 8, cy * 16 + s.y0 + 8, true); }
+        if (mine.length && s.view) { const cx = mine.reduce((n, u) => n + u.x, 0) / mine.length, cy = mine.reduce((n, u) => n + u.y, 0) / mine.length; s.cursor = [Math.round(cx), Math.round(cy)]; s.view.centerOn(cx * (s.T || 16) + s.x0 + (s.T || 16) / 2, cy * (s.T || 16) + s.y0 + (s.T || 16) / 2, true); }
         const k = shots.length; snap(`${title}: turn ${B.turn}`, 'mid'); if (shots.length > k) midShots.push(shots.pop()); }
       if (D.carry !== false && B.side === 'blue' && B.escort && B.escort.carry && carryEscort(B)) tel.carries = (tel.carries || 0) + 1; /* Phase 3 audit: a player lifts Oswin onto a horse */
       if (D.trade && B.side === 'blue') for (const u of B.units) if (u.side === 'blue' && !u.dead && !u.moved && !(u._traded === B.turn)) { /* M1.5 --trade: the bot passes spare weapons and vulneraries before it moves (engine.js tradePlan) */
