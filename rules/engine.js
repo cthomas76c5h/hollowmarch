@@ -2419,6 +2419,16 @@ function aiPlan(B, P) {
   if (P.random) return randomAction(B, mine[Math.floor(rand(B) * mine.length)]);
   // the marching horn: the AI calls its friends once the fighting has started (its second phase on)
   if (B.turn >= 2) { const h = mine.find((u) => canHorn(B, u)); if (h) return { uid: h.id, to: h.y * B.M.w + h.x, kind: 'horn' }; }
+  // an escort's way out: whoever can step off the field with one of the Folk (or as one) does, before anything else (a
+  // player always would; without this the simulated company stood beside the exit trading blows: the Upper Ferry)
+  if (B.escort && (B.escort.exit || []).length) {
+    const out = new Set(B.escort.exit.map(([x, y]) => y * B.M.w + x));
+    for (const u of mine) {
+      if (u.tag !== 'folk' && !(u.carrying != null && B.units[u.carrying].tag === 'folk')) continue;
+      const to = reach(B, u).tiles.find((i) => out.has(i));
+      if (to != null) return { uid: u.id, to, kind: 'wait' };
+    }
+  }
   const foes = foesOf(B, B.side).filter((v) => !v.stone), maps = threatMaps(B);
   let best = null;
   for (const u of mine) {

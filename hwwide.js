@@ -190,7 +190,12 @@ export function makeHollowwoodWide(T = 20) {
       const ch = t[i]; if (ch !== 'a' && ch !== 's') continue;
       const x = i % w, y = (i / w) | 0, X = px(x), Y = py(y);
       if (ch === 's') { // the fire-ditch, flooded: a line of water under the trees (the brook's own ford is in the picture)
-        if (x !== BROOK) { q.rect(X + Q(2), Y, T - Q(4), T, 'T'); q.rect(X + Q(4), Y, T - Q(8), T, 't'); q.hline(X + Q(5), X + Q(9), Y + Q(4) + (y % 3) * Q(3), 'L'); }
+        if (x !== BROOK) for (let j = 0; j < T; j++) for (let kx = 0; kx < T; kx++) { // water along the old ditch: ragged banks, wet stones, a glint
+          const AX = X + kx, AY = Y + j, e = Math.abs(kx - T / 2 + 0.5) - (Q(5) + (K.vnoise(AX, AY, 4, 7) - 0.5) * Q(4));
+          if (e > 1.5) continue;
+          q.set(AX, AY, e > 0 ? (K.dither(AX, AY, 0.5) ? 'i' : 'l') : K.ramp(AX, AY, 0.3 + (K.vnoise(AX, AY, 5, 3) - 0.5) * 0.4 - e * 0.04, ['k', 'u', 't', 'T']));
+          if (e < -2 && K.h2(AX, AY) % 41 === 0) { q.set(AX, AY, 'U'); q.set(AX + 1, AY, 'T'); }
+        }
         continue;
       }
       // ash: black ground, grey drift, a stump

@@ -58,7 +58,7 @@ test('Cassiel: what Bain holds when the battle opens (scenario.own) is the same 
   }
 });
 
-test('Cassiel: relocate carries scenario.own ([x, y, side]) onto the new quarter', { todo: 'rules/wide.js relocate remaps only `at` and `tiles`: Bain\'s counting houses and watch posts would be held on the old coordinates' }, () => {
+test('Cassiel: relocate carries scenario.own ([x, y, side]) onto the new quarter', () => {
   const ch = CHAPTERS.find((c) => c.id === 'cassiel'), own = relocate(ch, f).scenario.own;
   own.forEach(([x, y, side], i) => { const [ox, oy] = ch.scenario.own[i]; assert.deepEqual([x, y], f.remap(ox, oy)); assert.equal(side, ch.scenario.own[i][2]); });
 });

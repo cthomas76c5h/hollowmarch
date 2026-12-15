@@ -115,7 +115,8 @@ test('the floor of the shaft, expanded: the chapter as dressed, in every state, 
 
 test("the floor of the shaft, expanded: the Star's band begins at the stair and ends on the seat, at the same pace", () => {
   const ch = CHAPTERS.find((c) => c.id === 'shaft'), L = ch.rules.turnLimit;
-  const star = { ...ch.scenario.star, ...SHAFT.MOVED.star }, f = field(SHAFT);
+  const f = field(SHAFT), star = relocate(SH.dress(ch, base()), f).scenario.star; // relocate carries the band (field.moved.star)
+  assert.deepEqual(star, { ...ch.scenario.star, ...SHAFT.MOVED.star });
   const band = (st, turn) => E.starBand({ star: st, R: { turnLimit: L }, turn });
   assert.ok(band(star, 1)[1] <= 0, 'it starts on the stair');
   const last = band(star, L); assert.ok(last[1] <= SHAFT.SEAT[0] && last[2] >= SHAFT.SEAT[0], 'it lies on the seat at the last turn');

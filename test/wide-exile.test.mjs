@@ -71,9 +71,8 @@ test("the Upper Ferry, expanded: Thale's door, and the road west off the field",
   assert.ok(EX.HOUSE[0] <= TH.HOUSE[0] + 4, `${EX.HOUSE[0]} tiles of road against ${TH.HOUSE[0]}`);
 });
 
-// relocate (rules/wide.js) moves `at: [x, y]` and `tiles`; an escort's `at` is a list of places and its exits are
-// `exit` (rules/campaign.js exile, hollowway). Until relocate carries those too, they are checked through the remap above.
-test("the Upper Ferry, expanded: relocate carries the escort (Thale's door, the exits)", { todo: 'rules/wide.js relocate: carry escort.at (a list of places) and escort.exit' }, () => {
+// relocate (rules/wide.js) carries an escort's list of places (`at`) and its exits (`exit`) as well
+test("the Upper Ferry, expanded: relocate carries the escort (Thale's door, the exits)", () => {
   const sc = relocate(chapter().scenario, field);
   assert.deepEqual(sc.escort.at, [EX.HOUSE]);
   assert.deepEqual(sc.escort.exit, TH.EXIT.map(([x, y]) => R(x, y)));

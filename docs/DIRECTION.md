@@ -3147,6 +3147,18 @@ Strategy sims are in tools/fordroutes.py and docs/evidence/fords-routes.json.
   - at Crownfall, a charge now fails while a careful plan wins.
 - The lamphouse descent (Act I's optional adventure) is not expanded: it is rooms, not a battlefield.
 
+**Acts II and III expanded (Dec 15; the user: "Continue with Act 2 and Act 3"):** every battle is now at 20 px, from 28×17 to 40×24. Underground battles are kept enclosed and grown modestly. The originals are kept as `<id>16`.
+
+Rule changes:
+- the Way Under the Leaves' turn limit is 12 → 16, because the road doubled;
+- Cassiel's company lands at the middle pier.
+
+Shared fixes:
+- `relocate` now carries held ground, escort lists, the Star band and field rules;
+- the AI steps off at an escort's exit.
+
+The record is docs/EXPANSION.md; the review set is Downloads/hollowmarch-act2-3-expansion/.
+
 **Act I battlefield expansion (built; see Completed):** Targets (starting points, not mandates): prologue 16×12 to modest; woodland encounters 24×20; Saltmere 32×24; Greywater 40×32; major battles 40–48 × 28–36. Preserve each chapter's art and palette, landmarks, story events, recruitment, objectives and important encounters; extend the playable geography around them; reposition armies; retune pacing, reinforcements and turn limits where needed; keep the original maps for regression. Record per chapter (dimensions, screenshots, gameplay changes, tests) in docs/EXPANSION.md.
 
 ### The record

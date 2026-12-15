@@ -39,9 +39,12 @@ export const XS = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32
 export const YS = [0, 2, 4, 7, 9, 11, 13, 15, 18, 20, 22];
 export const MOVES = {};
 export const DEPLOY = {
-  // the company at the village's west edge, the Folk behind them (FOLK); the Ashen Hand's hunters in the glades
+  // the company at the village's west edge, the Folk behind them (FOLK). The Ashen Hand's hunters: three where the remap
+  // puts the old ones (the glades north and south, the knoll); the two from the old far glades stand as far from the
+  // company as they did (19 tiles, by the stream; 16 and 17 then), not twice as far: waiting at the steadings end of a way twice as long,
+  // they caught the Folk there (sims: 19/36 won against the old field's 31/36; with this, 27/36)
   blue: [[34, 11], [34, 9], [34, 13], [32, 10], [32, 12], [35, 8], [35, 14], [36, 8], [36, 14]],
-  red: [[24, 4], [22, 18], [8, 4], [6, 18], [28, 18]],
+  red: [[24, 4], [22, 18], [20, 6], [19, 15], [28, 18]],
 };
 export const KEEP = { blue: [34, 11], red: [0, 11] };
 /** the Folk, by the company (old WAY_FOLK, in its order), close together as they were */
@@ -67,5 +70,7 @@ export const MOVED = {
   lists: { 'fire.at': FIRE, 'escort.at': FOLK, 'escort.exit': EXIT },
   // the white coats come in from the south wood, nearer the steadings path than the remap puts them
   columns: { 'White coats': [2, 16] },
+  // the way is twice as long: four more turns to walk it (12 on the old field). Read by relocate once it merges
+  // field.moved.rules into the chapter's rules (not yet: docs/EXPANSION.md); until then the chapter keeps its 12
   rules: { turnLimit: 16 },
 };

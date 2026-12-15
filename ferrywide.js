@@ -38,16 +38,11 @@ export function makeFerryWide(T = 20) {
       const n = K.vnoise(X, Y, 14) * 0.7 + K.vnoise(X, Y, 5, 3) * 0.3, lx = ((X - W / 2) / W) * 0.12;
       const tile = at(Math.floor(X / T), Math.floor(Y / T)), sharp = tile === '~' ? '~' : rock(X, Y) && (tile === 'M' || massAt(X, Y) > 0.3) ? 'M' : tile === 'M' ? 'h' : null, c = sharp || loose(X, Y);
       if (sharp === '~') { // the Hollow, fast and dark under the mountains; the current in pale threads, quickening toward the gorge
-        const fast = Math.max(0, 1 - Math.abs(X - px(21)) / Q(90)), thread = (h2((X / (9 - fast * 4)) | 0, Y) % 23 === 0) || ((X + Y * 3 + ((Y * 7) % 11)) % (29 - Math.round(fast * 12)) === 0);
+        const fast = Math.max(0, 1 - Math.abs(X - px(19)) / Q(90)), thread = (h2((X / (9 - fast * 4)) | 0, Y) % 23 === 0) || ((X + Y * 3 + ((Y * 7) % 11)) % (29 - Math.round(fast * 12)) === 0);
         p.set(X, Y, thread ? 'T' : K.ramp(X, Y, 0.36 + (n - 0.5) * 0.35 + lx + fast * 0.08, ['k', 'u', 'u', 't'])); continue;
       }
-      if (sharp === 'M') { // slate in ridges, the east faces taking the dawn, the old snow only on the high tops
-        const r = 1 - Math.abs(2 * K.vnoise(X, Y, 24, 9) - 1), r2 = 1 - Math.abs(2 * K.vnoise(X, Y, 8, 4) - 1);
-        const lit = Math.max(-0.12, Math.min(0.12, (K.vnoise(X + 2, Y, 24, 9) - K.vnoise(X - 2, Y, 24, 9)) * 6)), d = Math.min(4, deepAt(X, Y));
-        if (d > 2.8 && r > 0.8 - (d - 2.8) * 0.1 && lit > -0.02) { p.set(X, Y, r2 > 0.85 && h2(X, Y) % 3 === 0 ? 'w' : K.ramp(X, Y, 0.4 + r2 * 0.5, ['L', 'm', 'm'])); continue; } // snow on the tops
-        if (r > 0.9 && lit < 0) { p.set(X, Y, 'k'); continue; } // the shadow side of a ridge
-        p.set(X, Y, K.ramp(X, Y, 0.3 + r * 0.22 + lit * 1.6 + (r2 - 0.5) * 0.15 + d * 0.025 + lx, ['k', 'I', 'i', 'i', 'l', 'L']));
-        continue;
+      if (sharp === 'M') { // the range's floor between the peaks: dark slate, quiet (the peaks are drawn over it)
+        p.set(X, Y, K.ramp(X, Y, 0.3 + (n - 0.5) * 0.3 + lx, ['k', 'I', 'I', 'i'])); continue;
       }
       if (c === '-') { p.set(X, Y, K.ramp(X, Y, 0.45 + (n - 0.5) * 0.45 + lx, ['q', 'x', 'x', 'v'])); continue; } // the bank road: packed earth
       if (c === 'h') { p.set(X, Y, K.ramp(X, Y, 0.42 + (n - 0.5) * 0.6 + lx, ['s', 'r', 'h', 'R', 'g'])); continue; } // rust bracken through thin grass
@@ -60,8 +55,24 @@ export function makeFerryWide(T = 20) {
       if (here !== '~' && here !== 'M' && above === '~') { for (let k = 0; k < Q(3); k++) p.set(X, Y + k, h2(X, k) % 3 ? 'x' : 'v'); if (h2(X, 2) % 4 === 0) p.set(X, Y + Q(3), 'x'); }
       if (here !== '~' && !rock(X, Y) && rock(X, Y - 1) && (here === 'M' || massAt(X, Y - 1) > 0.3)) { p.set(X, Y, 'k'); p.set(X, Y + 1, h2(X, Y) % 2 ? 'I' : p.get(X, Y + 1)); } // the cliff-foot's shadow
     }
+    // the peaks: one to a mountain tile, back to front, as at Crownfall: the west face in shadow, the east taking the
+    // dawn, a ridge line, and old snow only on the tops deep in the range
+    { const peaks = [];
+      for (let y = 0; y < rows.length; y++) for (let x = 0; x < rows[0].length; x++) if (at(x, y) === 'M') peaks.push([x, y, DEEP[y][x]]);
+      peaks.sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+      for (const [x, y, d] of peaks) {
+        const hh = h2(x * 31, y * 17), big = d >= 3 && hh % 2 === 0; // the range's own rhythm: big peaks deep in, small ones on the shoulders
+        if (!big && d >= 3 && hh % 3) continue; // deep in, not every tile raises its own peak: the big ones carry it
+        const k = big ? 1.7 : 0.8 + d * 0.12, X = x * T + ((hh >> 3) % Q(10)) - Q(5), Y = y * T + ((hh >> 6) % Q(6)) - Q(3);
+        const ax = X + Q(8), ay = Y + Q(16) - Math.round(Q(19) * k), base = Y + Q(17), wl = Math.round(Q(15) * k), wr = Math.round(Q(17) * k);
+        p.poly([[ax - wl, base], [ax, ay], [ax + wr, base]], 'i'); // the lit east face
+        p.poly([[ax - wl, base], [ax, ay], [ax + Math.round(wr * 0.15), base]], 'I'); // the west face, in shadow
+        p.poly([[ax - Math.round(wl * 0.6), base], [ax - 1, ay + Math.round((base - ay) * 0.45)], [ax - Math.round(wl * 0.1), base]], 'k'); // a gully
+        p.line(ax + 1, ay + 1, ax + Math.round(wr * 0.45), base - Q(2), 'l'); // the ridge catching the light
+        if (big && hh % 3 !== 1) { const sh = Math.round((base - ay) * 0.32); p.poly([[ax - Math.round(sh * 0.8), ay + sh], [ax, ay], [ax + sh, ay + sh], [ax + Math.round(sh * 0.4), ay + Math.round(sh * 0.7)], [ax, ay + sh + 1], [ax - Math.round(sh * 0.3), ay + Math.round(sh * 0.65)]], 'L'); p.line(ax, ay, ax + Math.round(sh * 0.6), ay + Math.round(sh * 0.6), 'w'); }
+      } }
     // the gorge: the river comes white out of the rock
-    for (let k = 0; k < 160; k++) { const y = h2(k, 5) % (py(3) - 4), x = px(19) + Q(10) + y * 0.9 + (h2(5, k) % Q(22)); if (at(Math.floor(x / T), Math.floor(y / T)) === '~') { p.set(x, y, k % 3 ? 'U' : 'w'); p.set(x - 1, y, 'T'); } }
+    for (let k = 0; k < 160; k++) { const y = h2(k, 5) % (py(3) - 4), x = px(17) + Q(10) + y * 0.9 + (h2(5, k) % Q(22)); if (at(Math.floor(x / T), Math.floor(y / T)) === '~') { p.set(x, y, k % 3 ? 'U' : 'w'); p.set(x - 1, y, 'T'); } }
 
     // ---------------------------------------------------------------- the ways: the bank road, the track to the landing, the mountain path
     const track = (pts, wdt, keys) => {
@@ -71,10 +82,10 @@ export function makeFerryWide(T = 20) {
           for (let j = -wdt; j <= wdt; j++) for (let i = -wdt; i <= wdt; i++) if (i * i + j * j <= wdt * wdt && h2(Math.round(cx + i), Math.round(cy + j)) % 5) p.set(Math.round(cx + i), Math.round(cy + j), K.ramp(Math.round(cx + i), Math.round(cy + j), 0.5 + (K.vnoise(cx + i, cy + j, 4) - 0.5) * 0.6, keys)); }
       }
     };
-    for (let X = 0; X < px(20); X++) { const y = py(7) + Q(3) + Math.round(Math.sin(X / 37) * 1.5); if (h2(X, 1) % 4) p.set(X, y, 'q'); if (h2(X, 9) % 4) p.set(X, y + Q(9), 'q'); } // wheel ruts
-    track([[13.5, 7.2], [13.4, 5.6], [13.5, 4.2]], Q(3), ['q', 'x', 'v']); // down to the landing
-    track([[22.4, 10.4], [24.4, 10.4], [25.6, 10.2], [26.5, 11.3], [28, 12.3], [29.6, 12.4], [30.5, 13.4], [32, 13.6]], Q(2), ['q', 'x', 'v']); // the mountain path, off the pass
-    track([[21.6, 7.6], [22.2, 9], [22.4, 10.4]], Q(2), ['q', 'x', 'v']); // and round behind the house
+    for (let X = 0; X < px(HOUSE[0]); X++) { const y = py(7) + Q(3) + Math.round(Math.sin(X / 37) * 1.5); if (h2(X, 1) % 4) p.set(X, y, 'q'); if (h2(X, 9) % 4) p.set(X, y + Q(9), 'q'); } // wheel ruts
+    track([[LANDING[0] + 0.5, 7.2], [LANDING[0] + 0.4, 5.6], [LANDING[0] + 0.5, 4.2]], Q(3), ['q', 'x', 'v']); // down to the landing
+    track([[20.4, 10.4], [22.4, 10.4], [23.6, 10.2], [24.5, 11.3], [26, 12.3], [27.6, 12.4], [28.5, 11.4], [30, 10.6], [32, 10.6]], Q(2), ['q', 'x', 'v']); // the mountain path, off the pass
+    track([[19.6, 7.6], [20.2, 9], [20.4, 10.4]], Q(2), ['q', 'x', 'v']); // and round behind the house
 
     // ---------------------------------------------------------------- the hills: boulders and grey stones in the bracken
     for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) if (at(x, y) === 'h' && h2(x, y) % 3 === 0) {
@@ -82,7 +93,7 @@ export function makeFerryWide(T = 20) {
       K.shadowBlob(p, X + 2, Y + 2, Q(3), 2); p.rect(X, Y, Q(4), Q(3), 'i'); p.hline(X, X + Q(4) - 1, Y, 'L'); p.set(X + Q(4) - 1, Y + Q(3) - 1, 'I');
     }
     // ---------------------------------------------------------------- the high pasture: an old stone fold, roofless
-    { const X = px(27) + Q(4), Y = py(9) + Q(4), R = Q(13);
+    { const X = px(26) + Q(4), Y = py(9) + Q(6), R = Q(13);
       for (let a = 0; a < 64; a++) { if (a > 40 && a < 46) continue; const t = (a / 64) * Math.PI * 2, x = Math.round(X + Math.cos(t) * R), y = Math.round(Y + Math.sin(t) * R * 0.7); p.rect(x, y, 2, 2, a % 3 ? 'i' : 'l'); p.set(x, y + 2, 'I'); } }
 
     // ---------------------------------------------------------------- the beacon on the hill: a cairn with a cold fire-basket
@@ -152,10 +163,10 @@ export function makeFerryWide(T = 20) {
     const k = Math.floor(Math.max(0, t) / 140);
     // the current: a few pale glints running downstream (west), and the gorge's foam
     for (let i = 0; i < 22; i++) {
-      const y = 2 + ((i * 37) % (py(3) - 6)), x = (W + px(20) - ((k * 3 + i * 53) % (px(20) + 40))) % px(20);
+      const y = 2 + ((i * 37) % (py(3) - 6)), x = (W + px(18) - ((k * 3 + i * 53) % (px(18) + 40))) % px(18);
       c.fillStyle = HM.P[i % 3 ? 'T' : 'U']; c.fillRect(x, y, Q(4), 1);
     }
-    for (let i = 0; i < 8; i++) { const y = (i * 11 + k * 2) % py(3), x = px(20) + Q(4) + (y * 0.9) + ((i * 7) % Q(14)); c.fillStyle = HM.P[(i + k) % 2 ? 'w' : 'U']; c.fillRect(Math.round(x), y, 2, 1); }
+    for (let i = 0; i < 8; i++) { const y = (i * 11 + k * 2) % py(3), x = px(18) + Q(4) + (y * 0.9) + ((i * 7) % Q(14)); c.fillStyle = HM.P[(i + k) % 2 ? 'w' : 'U']; c.fillRect(Math.round(x), y, 2, 1); }
     if (k % 9) { c.fillStyle = HM.P.F; c.fillRect(LAMP[0] + 2, LAMP[1] - 1, 1, 1); } // the lantern breathes
   }
   return {

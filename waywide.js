@@ -98,10 +98,19 @@ export function makeHollowwayWide(T = 20) {
           q.set(X + k, Y + j, e > Q(4) ? 'k' : K.ramp(X + k, Y + j, 0.55 - (e / Q(1)) * 0.08 + (K.vnoise(X + k, Y + j, 2.5) - 0.5) * 0.3, ['I', 'x', 'l', 'v', 'L']));
         }
         if (h2(x, y) % 2) K.flowers(q, X + Q(4) + (h2(y, x) % Q(8)), Y + Q(4), 0); // a star-flower by the path
-      } else if (ch === 'a') { // ash: black ground, grey drift, a stump
-        for (let j = 0; j < T; j++) for (let k = 0; k < T; k++) q.set(X + k, Y + j, K.ramp(X + k, Y + j, 0.35 + (K.vnoise(X + k, Y + j, 4) - 0.5) * 0.5, ['K', 'k', 'I', 'i']));
-        if (h2(X, Y) % 9 === 0) q.set(X + (h2(Y, X) % (T - 2)) + 1, Y + (h2(X, 5) % (T - 2)) + 1, 'D'); // an ember still alive in it
-        if (rows[y][x] === 'f' && h2(x, y) % 3 === 0) { const sx = X + Q(3) + (h2(y, x) % Q(9)), sy = Y + Q(4) + (h2(x, 9) % Q(6)); q.rect(sx, sy, Q(2), Q(4), 'K'); q.set(sx, sy - 1, 'I'); q.set(sx + Q(2), sy + Q(3), 'k'); } // a stump
+      } else if (ch === 'a') { // ash: grey drift over black, feathered into the ground round it; the wood's snags still standing
+        const ashAt = (xx, yy) => xx >= 0 && yy >= 0 && xx < TW && yy < TH && t[yy * TW + xx] === 'a';
+        for (let j = -Q(3); j < T + Q(3); j++) for (let k = -Q(3); k < T + Q(3); k++) {
+          const out = j < 0 || k < 0 || j >= T || k >= T;
+          if (out) { const nx = x + (k < 0 ? -1 : k >= T ? 1 : 0), ny = y + (j < 0 ? -1 : j >= T ? 1 : 0); if (ashAt(nx, ny)) continue; const d = Math.max(-j, -k, j - T + 1, k - T + 1) / Q(3); if (!K.dither(X + k, Y + j, 0.6 * (1 - d))) continue; }
+          q.set(X + k, Y + j, K.ramp(X + k, Y + j, 0.42 + (K.vnoise(X + k, Y + j, 7) - 0.5) * 0.45 + (K.vnoise(X + k, Y + j, 2.5) - 0.5) * 0.2, ['K', 'k', 'I', 'i', 'l']));
+        }
+        if (h2(X, Y) % 7 === 0) q.set(X + (h2(Y, X) % (T - 2)) + 1, Y + (h2(X, 5) % (T - 2)) + 1, 'D'); // an ember still alive in it
+        if (rows[y][x] === 'f') for (let n = 0; n < 1 + (h2(x, y) % 2); n++) { // a snag: what the fire left of a yew or an oak, black, with a grey lit edge
+          const sx = X + Q(3) + (h2(y + n * 7, x) % Q(11)), top = Y - Q(6) + (h2(x + n, 9) % Q(6)), foot = Y + Q(9) + (h2(x, y + n) % Q(4));
+          q.set(sx - 1, foot + 1, 'K'); q.set(sx + 2, foot + 1, 'K'); q.vline(sx, top, foot, 'K'); q.vline(sx + 1, top + 1, foot, 'k'); q.set(sx + 1, top, 'I');
+          if (h2(x, y + n) % 2) { q.hline(sx - Q(3), sx, top + Q(4), 'K'); q.set(sx - Q(3), top + Q(3), 'k'); } else { q.hline(sx + 1, sx + Q(3), top + Q(3), 'K'); q.set(sx + Q(3), top + Q(2), 'I'); }
+        }
       }
     }
     const cv = canvas(W, H); q.draw(cv.getContext('2d'), 0, 0); return cv;

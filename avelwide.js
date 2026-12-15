@@ -13,7 +13,7 @@ const { Pix, SHADE } = HM;
 const h2 = K.h2;
 
 /** the lamps still standing (rules/avmap.js LAMPS, carried): the two plinths and the great lamp over the stair-house */
-const LAMPS = [[16, 5], [16, 17], [27, 11]];
+const LAMPS = [[16, 6], [16, 16], [27, 11]];
 
 export function makeAvelWide(T = 20, { night = false } = {}) {
   const rows = night ? LAMP_ROWS : ROWS;

@@ -3,6 +3,7 @@
 #
 # Run: python -I tools/fieldcheck.py <out_dir> <battle> [--seeds N] [--old] [--shots-only] [--sims-only]
 #   <battle>: prologue | smoke | greywater | crownfall | band:<id> (b1, b3..b12) | <chapter>@<field> (any chapter, e.g. cassiel@cassiel)
+#   --level=N: the company's named members at level N with expected growth (tools/routes.py's 'measured'), for late chapters
 #   --flags=a,b,c: save flags to set first (what the chapter expects to have happened), for <chapter>@<field>
 #   --old: also play it on the original field (<id>16), for the regression comparison
 # Writes <out_dir>/<battle>-opening.png (the opening view, the standard 400×225), -field.png (the whole field, units on,
@@ -30,11 +31,16 @@ def serve(route):
 
 # open the battle as the game does (the muster marched with its defaults); fieldId: swap FIELDS[base] for another first
 OPEN = r"""
-async ({ battle, field, swap, flags }) => {
+async ({ battle, field, swap, flags, level }) => {
   const G = window.hollowmarch, { FIELDS } = await import('/fields.js');
   const ids = field === 'camp' ? ['camp-day', 'camp-dusk', 'camp-deep'] : [field], keep = ids.map((id) => FIELDS[id]);
   if (swap) ids.forEach((id) => { FIELDS[id] = FIELDS[id + '16']; });
   Object.assign(G.save.flags, flags);
+  if (level && battle.includes('@')) { // the company at a campaign strength: expected growth for its levels
+    const E = await import('/rules/engine.js'), id = battle.split('@')[0], specs = (await import('/rules/campaign.js')).CHAPTERS.find((c) => c.id === id).blue;
+    G.save.roster = G.save.roster || {};
+    for (const sp of specs) if (sp.name) { const g = E.GROWTH[sp.cls], n = level - (sp.level || 1); if (n > 0) G.save.roster[sp.name] = { level, xp: 0, gains: Object.fromEntries(E.STATS.map((k) => [k, Math.round(g[k] * n / 100)])) }; }
+  }
   try {
     if (battle === 'prologue') G.startPrologue();
     else if (battle.startsWith('band:')) G.startBand({ id: battle.slice(5) });
@@ -86,7 +92,7 @@ with sync_playwright() as p:
         pg = b.new_page(viewport={'width': 1280, 'height': 720}); pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
         pg.route('http://game.local/**', serve); pg.goto('http://game.local/index.html'); pg.wait_for_function('window.ready === true', timeout=30000)
         flags = {k: True for k in opt('flags', '').split(',') if k} if '@' in battle else STAGE.get(battle, {'smoke': True})
-        info = pg.evaluate(OPEN, {'battle': battle, 'field': base, 'swap': swap, 'flags': flags})
+        info = pg.evaluate(OPEN, {'battle': battle, 'field': base, 'swap': swap, 'flags': flags, 'level': int(opt('level', '0'))})
         result[label] = {'info': info}
         if not info.get('ok'): pg.close(); continue
         S = 'window.hollowmarch.screen'

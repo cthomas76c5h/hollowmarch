@@ -403,7 +403,7 @@ FIELDS.square16 = FIELDS.square; FIELDS.squarewell16 = FIELDS.squarewell;
 FIELDS.square = widen(FIELDS.square16, SQW, makeSquareWide(20));
 FIELDS.squarewell = { ...FIELDS.square, keep: SQW.KEEP_WELL, old: FIELDS.squarewell16 };
 // the halls under the capital, grown modestly (underground stays intimate): the Throne Below at 28×17, the royal cellars
-// at 28×15 with the stacks (the fire's clock) as they were (rules/wide-throne.js, thronewide.js)
+// at 24×13 with the stacks (the fire's clock) as they were (rules/wide-throne.js, thronewide.js)
 FIELDS.throne16 = FIELDS.throne;
 FIELDS.throne = widen(FIELDS.throne16, THRONE_WIDE, makeThroneWide(20));
 FIELDS.genealogist16 = FIELDS.genealogist;

@@ -59,8 +59,7 @@ for (const [name, data, chapter, oldRows] of [['Sanctuary', AVEL, avel, AV.ROWS]
     assert.equal(after.length, before.length);
     before.forEach((b, i) => {
       const [ox, oy] = b.at, [nx, ny] = after[i].at, was = oldRows[oy][ox], now = at([nx, ny]);
-      if (b.what === 'riders') assert.equal(now, '-', 'the riders come up the east road'); // moved on purpose: MOVED.columns
-      else assert.equal(now, was, `"${b.what}" was on "${was}" at ${ox},${oy}, is on "${now}" at ${nx},${ny}`);
+      assert.equal(now, was, `"${b.what}" was on "${was}" at ${ox},${oy}, is on "${now}" at ${nx},${ny}`);
       assert.ok(passable(now), `"${b.what}" at ${nx},${ny} can be stood on`);
     });
     const [cx, cy] = CACHES[name === 'Sanctuary' ? 'avel' : 'lamps'], [nx, ny] = F.remap(cx, cy);
@@ -100,9 +99,8 @@ test('Avel, expanded: the fire keeps its distances, and the cistern still stops 
   const dry = reach(wet, line); assert.ok(![...dry.keys()].some((k) => { const [x, y] = k.split(',').map(Number); return wet[y][x] === 'v'; }), 'flooded, no hall burns by the fire');
 });
 
-// rules/wide.js relocate moves `at: [x, y]` and `tiles`, but not a list of points under `at` (the fire's line): until it
-// does, the parent's change to make (relocate: `k === 'at' && isPairs(e)` -> each point remapped), this is a todo
-test('Avel, expanded: relocate carries the fire line', { todo: 'rules/wide.js: remap `at: [[x, y], ...]` (scenario.fire)' }, () => {
+// the fire's line is a list of points under `at` (scenario.fire): relocate carries each of them
+test('Avel, expanded: relocate carries the fire line', () => {
   const F = field(AVEL), r = relocate(avel(), F);
   assert.deepEqual(r.scenario.fire.at, AV.FIRE_LINE.map(([x, y]) => F.remap(x, y)));
 });

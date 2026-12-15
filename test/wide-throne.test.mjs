@@ -25,7 +25,7 @@ function places(obj, out = []) {
 const passable = (c) => Number.isFinite(E.COST.foot[c]);
 function shape(D, w, h) {
   assert.equal(D.ROWS.length, D.TH); D.ROWS.forEach((r, y) => assert.equal(r.length, D.TW, `row ${y}`));
-  assert.ok(D.TW <= w + 2 && D.TH <= h + 2 && D.TW * D.TH > 20 * 11 * 1.8, `${D.TW}×${D.TH}: grown, and still a modest hall`);
+  assert.ok(D.TW <= w + 2 && D.TH <= h + 2 && D.TW * D.TH > 20 * 11 * 1.4, `${D.TW}×${D.TH}: grown, and still a modest hall`);
   for (const side of ['blue', 'red']) {
     const seen = new Set();
     for (const [x, y] of D.DEPLOY[side]) { assert.ok(passable(D.ROWS[y][x]) || D.ROWS[y][x] === 'C', `${side} slot ${x},${y} on "${D.ROWS[y][x]}"`); assert.ok(!seen.has(`${x},${y}`)); seen.add(`${x},${y}`); }
@@ -104,7 +104,9 @@ test('the royal cellars, expanded: the fire takes each roll on the turn it did',
   assert.equal(after.size, before.size, 'the same wood to burn, no more');
 });
 
-test('the royal cellars, expanded: the fire is moved with the rest of the chapter', { todo: 'rules/wide.js relocate: an `at` that is a list of tiles (scenario.fire.at)' }, () => {
+test('the royal cellars, expanded: the fire is moved with the rest of the chapter, onto the same shelves', () => {
   const f = field(CELLARS, CE.ROWS), ch = CHAPTERS.find((c) => c.id === 'genealogist');
-  for (const [x, y] of relocate(ch, f).scenario.fire.at) assert.equal(f.rows[y][x], 'f', `fire at ${x},${y}`);
+  const lit = relocate(ch, f).scenario.fire.at;
+  assert.deepEqual(lit, CE.FIRE.map(([x, y]) => f.remap(x, y)), 'every shelf the fire starts on, carried over');
+  for (const [x, y] of lit) assert.equal(f.rows[y][x], 'f', `fire at ${x},${y}`);
 });

@@ -51,8 +51,6 @@ export const DEPLOY = {
   red: [[32, 13], [30, 13], [25, 13], [24, 11], [24, 15], [24, 18], [25, 18], [25, 8], [23, 20], [25, 16]],
 };
 export const KEEP = { blue: [6, 13], red: [32, 13] };
-/** where the fire is lit: the wood behind the Ashen Hand (old column 16), every row of it */
-export const FIRE = Array.from({ length: TH }, (_, y) => [26, y]).filter(([, y]) => y !== 13);
 /** the old fire-ditch, down the wood's whole west edge (old column 11) */
 export const DITCH = Array.from({ length: TH }, (_, y) => [21, y]).filter(([, y]) => y !== 13);
 export const COUNTING = [22, 6];
@@ -63,10 +61,13 @@ export const PLACES = {
 };
 export const MOVED = {
   columns: {
-    outriders: [35, 13], // up the road through the smoke, from the field's east edge
-    'White coats at the brook-head': [8, 0], // round through the old wood, down the brook-head track
+    // (the outriders keep the old place, carried over: up the road behind the fire, where the warden stands)
+    // round through the old wood: they come out of the trees at the head of the brook-head track, as near the
+    // long-house as the old brook-head was (six moves), so the second line is still a threat to whoever holds it
+    'White coats at the brook-head': [6, 7],
     ulla: [0, 13], // Ulla Hask's sellswords, up the forest road from the west
   },
   shifts: { ditch: DITCH }, // the ditch fills along the wood's whole edge, not only the old rows
-  fire: FIRE,
 };
+// (the fire line is carried by relocate, tile by tile, onto old column 16's rows; the rows between catch from them on
+// the next turn, and every house stands on an old row, so each still catches on the turn it always did)

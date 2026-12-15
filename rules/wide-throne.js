@@ -7,11 +7,11 @@
 // dais and the Throne at the east end, the two far vaults and the stairs the Ashen Hand come down. The hall is longer and
 // taller, with two more columns down it and some fallen blocks; the corner rooms and the dais are as they were.
 //
-// What the Genealogist Kept (Act III, depth 2; rules/cemap.js, 20×11) at 28×15. The stacks are NOT grown: the fire's
+// What the Genealogist Kept (Act III, depth 2; rules/cemap.js, 20×11) at 24×13. The stacks are NOT grown: the fire's
 // clock is their length (a shelf a turn: the second roll burns on turn 2, the first on 3, the letter on 5), so they keep
 // their seven shelves and two rows, and the rolls stand where the fire finds them when it did. The wine cellar gained a
-// column, the aisles between the stacks two rows, and the charter halls past the old wall grew into two halls with
-// piers, where the expedition's rearguard has room to stand and Crewe's desk is further off.
+// column, the middle aisle two rows, and the charter halls past the old wall three columns, with piers,
+// where the expedition's rearguard has room to stand.
 
 // ---------------------------------------------------------------- the Throne Below
 export const ROWS = [
@@ -51,35 +51,36 @@ export const MOVED = {};
 
 // ---------------------------------------------------------------- the royal cellars and the charter halls
 export const CE_ROWS = [
-  '############################',
-  '#ooorr#ffffvff#oovooooooooT#',
-  '#ooooo#fffffff#ooroooooooo##',
-  '#ooooooooooooo#oooooo#ooooo#',
-  '#orooooorooooo#oooooo#orooo#',
-  '-ooooooooooooo#oooorooooooo#',
-  '-ooooooooooooo#ooooooooo#oo#',
-  '-ooorooorooooooooooooooooooC',
-  '-ooooooooooooo#ooooooooo#oo#',
-  '-ooooooooooooo#oooorooooooo#',
-  '#orooooorooooo#oooooo#orooo#',
-  '#ooooooooooooo#oooooo#ooooo#',
-  '#ooooo#fffffff#oorooooooooo-',
-  '#ooorr#ffvffvf~~ooooooooooT#',
-  '############################',
+  '########################',
+  '#ooorr#ffffvff#ovoooooT#',
+  '#ooooo#fffffff#orooooo##',
+  '#orooooorooooo#ooooo#ro#',
+  '-ooooooooooooo#oooroooo#',
+  '-ooooooooooooo#oooooooo#',
+  '-ooorooorooooooooooooooC',
+  '-ooooooooooooo#oooooooo#',
+  '-ooooooooooooo#oooroooo#',
+  '#orooooorooooo#ooooo#ro#',
+  '#ooooo#fffffff#oroooooo-',
+  '#ooorr#ffvffvf~~ooooooT#',
+  '########################',
 ];
-export const CE_TW = 28, CE_TH = 15;
-// a column in the wine cellar (after old 2); none through the stacks (old 5 to 13); seven in the charter halls. Rows: one
-// either side of the stacks' aisles and two round the middle aisle, none inside a block of stacks
-export const CE_XS = [0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 19, 21, 26, 27];
-export const CE_YS = [0, 1, 2, 4, 5, 7, 9, 10, 12, 13, 14];
+export const CE_TW = 24, CE_TH = 13;
+// a column in the wine cellar (after old 2); none through the stacks (old 5 to 13); three in the charter halls. Rows: two
+// round the middle aisle, none between it and the stacks, none inside a block of stacks. (First built 28×15: the desk
+// was eight tiles further than the 14-turn limit was set for, and the first roll was never reached before the fire;
+// the sims fell from 6/18 won to 1/18. Here the desk is four further and each roll one.)
+export const CE_XS = [0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 20, 22, 23];
+export const CE_YS = [0, 1, 2, 3, 4, 6, 8, 9, 10, 11, 12];
 export const CE_MOVES = {};
 export const CE_DEPLOY = {
-  blue: [[1, 7], [2, 5], [2, 9], [1, 5], [1, 9], [4, 5], [4, 9], [2, 7], [5, 7], [1, 4], [1, 10], [5, 4]],
+  blue: [[1, 6], [2, 4], [2, 8], [1, 4], [1, 8], [4, 4], [4, 8], [2, 6], [5, 6], [1, 3], [1, 9], [5, 3]],
   // Crewe at his desk; the Ashen Hand in the archive aisles; the expedition's rearguard in the charter halls
-  red: [[27, 7], [10, 5], [11, 9], [12, 4], [12, 10], [13, 7], [15, 7], [17, 9], [19, 4], [19, 10], [9, 7], [21, 2]],
+  red: [[23, 6], [10, 4], [11, 8], [12, 3], [12, 9], [13, 6], [15, 6], [16, 8], [18, 3], [18, 9], [9, 6], [20, 2]],
 };
-export const CE_KEEP = { blue: [1, 7], red: [27, 7] };
-export const CE_DESK = [27, 7];
+export const CE_KEEP = { blue: [1, 6], red: [23, 6] };
+export const CE_DESK = [23, 6];
+export const CE_WATER = [14, 10]; // the old wall by the cistern, where the counters' water-road comes up (old 13,8)
 export const CE_OLD = 14; // the old wall's column: the charter halls east of it
 export const CE_MOVED = {};
 

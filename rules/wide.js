@@ -30,20 +30,29 @@ const isPairs = (v) => Array.isArray(v) && v.every(isPair);
  *   places   title -> [x, y]        a visit or a home by its title
  *   columns  tag or note -> [x, y]  a column (reinforce) by its tag, or the start of its note
  *   shifts   id -> [[x, y], ...]    a shift's tiles by its id (the rain's fields, the moat: they grow with the map)
- * Everything else is copied as it is. Functions stay functions (a chapter's win lines may be one).
+ *   lists    'escort.exit' -> [[x, y], ...]  a list of places by its object's key and its own (the way out, a fire line)
+ *   rules    { turnLimit, ... }  merged into the chapter's rules (a longer road may need more turns: the Way)
+ *   star     { from, to, width }    the star's band (an axis range, which no remap can carry): replaces the scenario's
+ * Also remapped: lists of places under `at` or `exit` (an escort's starts and its way out), and `own: [[x, y, side]]`
+ * (ground held when the battle opens: Bain's counting houses). Everything else is copied as it is. Functions stay functions (a chapter's win lines may be one).
  */
 export function relocate(obj, field) {
   if (!field || !field.remap) return obj;
   const R = field.remap, named = field.moved || {};
-  const walk = (v, key, parent) => {
+  const walk = (v, key, parent, pkey) => {
     if (Array.isArray(v)) {
+      const listed = key && named.lists && named.lists[`${pkey}.${key}`];
+      if (listed && isPairs(v)) return listed.map((p) => [...p]);
+      if ((key === 'at' || key === 'exit') && isPairs(v)) return v.map(([x, y]) => R(x, y));
+      if (key === 'own') return v.map((e) => (Array.isArray(e) && e.length === 3 && Number.isFinite(e[0]) ? [...R(e[0], e[1]), e[2]] : e));
       if (key === 'tiles' && isPairs(v)) {
         const id = parent && parent.id, own = id && named.shifts && named.shifts[id];
         return own ? own.map((p) => [...p]) : v.map(([x, y]) => R(x, y));
       }
-      return v.map((e) => walk(e, null, v));
+      return v.map((e) => walk(e, null, v, key));
     }
     if (v && typeof v === 'object') {
+      if (key === 'star' && named.star) return { ...v, ...named.star };
       const out = {};
       for (const [k, e] of Object.entries(v)) {
         if (k === 'at' && isPair(e)) {
@@ -51,13 +60,15 @@ export function relocate(obj, field) {
           const byTitle = title && named.places && named.places[title];
           const byCol = named.columns && (tag && named.columns[tag] || Object.entries(named.columns).find(([n]) => note.startsWith(n))?.[1]);
           out[k] = byTitle ? [...byTitle] : byCol ? [...byCol] : R(e[0], e[1]);
-        } else out[k] = walk(e, k, v);
+        } else out[k] = walk(e, k, v, key);
       }
       return out;
     }
     return v;
   };
-  return walk(obj, null, null);
+  const out = walk(obj, null, null);
+  if (named.rules && out && out.rules) out.rules = { ...out.rules, ...named.rules };
+  return out;
 }
 
 /** a 'x,y' keyed table (places' names) carried onto the new field */

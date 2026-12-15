@@ -5,7 +5,7 @@
 //   the royal cellars: Avarran brick in Clay west of the old wall, the wine racks and Crewe's wooden stacks; past the wall
 //     the charter halls in Mist, long pale blocks older than the kingdom; Crewe's desk under one lamp at the far end.
 import * as K from './paintkit.js';
-import { ROWS, TW, TH, LAMPS, CE_ROWS, CE_TW, CE_TH, CE_DESK, CE_OLD } from './rules/wide-throne.js';
+import { ROWS, TW, TH, LAMPS, CE_ROWS, CE_TW, CE_TH, CE_DESK, CE_OLD, CE_WATER } from './rules/wide-throne.js';
 const HM = window.HM;
 const { Pix } = HM;
 const h2 = K.h2;
@@ -133,14 +133,14 @@ export function makeCellarsWide(T = 20) {
     // the charter halls' floor: loose leaves the expedition dropped, and a trail of them to the stair down
     for (let k = 0; k < 26; k++) { const x = OLD + 1 + h2(k, 11) % (CE_TW - OLD - 2), y = 1 + h2(11, k) % (CE_TH - 2); if (at(x, y) !== 'o') continue;
       const X = x * T + h2(k, 3) % (T - 6), Y = y * T + h2(3, k) % (T - 5); p.rect(X, Y, Q(3), Q(2), k % 3 ? 'U' : 'w'); p.set(X + 1, Y + 1, 'u'); }
-    for (let k = 0; k < 6; k++) { const X = (21 + k) * T + Q(4) + (k % 2) * Q(5), Y = 11 * T + Q(5) + k * Q(3); if (at(Math.floor(X / T), Math.floor(Y / T)) === 'o') { p.rect(X, Y, Q(3), Q(2), 'U'); p.set(X, Y, 'w'); } }
+    for (let k = 0; k < 5; k++) { const X = (17 + k) * T + Q(4) + (k % 2) * Q(5), Y = (CE_TH - 4) * T + Q(5) + k * Q(4); if (at(Math.floor(X / T), Math.floor(Y / T)) === 'o') { p.rect(X, Y, Q(3), Q(2), 'U'); p.set(X, Y, 'w'); } }
     // the old wall: where the brick stops. A pale seam down its west face
     for (let y = 0; y < CE_TH; y++) if (at(OLD, y) === '#') p.vline(OLD * T, y * T, y * T + T - 1, 'T');
     // Crewe's desk, a lamp on it, and his ink-case
     { const [dx, dy] = CE_DESK, X = dx * T - Q(4), Y = dy * T;
       p.rect(X - Q(6), Y + Q(3), Q(18), Q(9), 'q'); p.hline(X - Q(6), X + Q(11), Y + Q(3), 'S'); p.rect(X - Q(3), Y + Q(4), Q(6), Q(3), 'w'); p.rect(X + Q(4), Y + Q(5), Q(2), Q(2), 'K');
       K.lantern(p, X + Q(6), Y - Q(2)); K.warmPool(p, X + Q(2), Y + Q(6), Q(18), 0.5); }
-    K.warmPool(p, Q(9), 7 * T + T / 2, Q(16), 0.4); // the stair-light from the palace
+    K.warmPool(p, Q(9), CE_DESK[1] * T + T / 2, Q(16), 0.4); // the stair-light from the palace
     K.vignette(p, Q(24));
     return p;
   }
@@ -149,12 +149,13 @@ export function makeCellarsWide(T = 20) {
   function draw(c, now, B) {
     if (!cv) cv = canvasOf(W, H, paint);
     c.drawImage(cv, 0, 0);
-    if (B && B.M && B.M.w === CE_TW && B.M.t[12 * CE_TW + OLD] !== '#') { // the breach: dark water-road under fallen stone
-      const X = OLD * T, Y = 12 * T, Qd = new Pix(T, T);
+    const [wx, wy] = CE_WATER;
+    if (B && B.M && B.M.w === CE_TW && B.M.t[wy * CE_TW + wx] !== '#') { // the breach: dark water-road under fallen stone
+      const X = wx * T, Y = wy * T, Qd = new Pix(T, T);
       Qd.rect(0, 0, T, T, 'K'); Qd.rect(2, T - Q(5), T - 4, Q(4), 'u'); Qd.hline(0, T - 1, 0, 'T'); Qd.rect(1, 1, Q(4), Q(3), 't'); Qd.rect(T - Q(5), 2, Q(4), Q(3), 't');
       Qd.draw(c, X, Y);
     }
   }
   const [dx, dy] = CE_DESK;
-  return { T, W, H, draw, ambience: { wind: 0, lights: [{ x: dx * T - Q(4) + Q(6) + 2, y: dy * T - Q(4), r: Q(14), c: 'E', flicker: 0.3 }] }, focus: [0, 7 * T - 112] };
+  return { T, W, H, draw, ambience: { wind: 0, lights: [{ x: dx * T - Q(4) + Q(6) + 2, y: dy * T - Q(4), r: Q(14), c: 'E', flicker: 0.3 }] }, focus: [0, CE_DESK[1] * T - 112] };
 }

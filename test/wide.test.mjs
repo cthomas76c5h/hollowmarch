@@ -65,6 +65,19 @@ test('relocate: by name first, then by the remap; functions and text untouched',
   assert.deepEqual(ch.scenario.visits[0].at, [0, 0], 'the chapter itself is not changed');
 });
 
+test('relocate: held ground, an escort\'s starts and exits, and the star band', () => {
+  const f = { remap: (x, y) => [x + 10, y + 20], moved: { star: { from: 30, to: 2 } } };
+  const r = relocate({ scenario: { own: [[1, 2, 'red']], escort: { at: [[0, 0], [1, 1]], exit: [[5, 5]] }, star: { axis: 'x', from: 18, to: 1, width: 3 } } }, f);
+  assert.deepEqual(r.scenario.own, [[11, 22, 'red']]);
+  assert.deepEqual(r.scenario.escort.at, [[10, 20], [11, 21]]);
+  assert.deepEqual(r.scenario.escort.exit, [[15, 25]]);
+  assert.deepEqual(r.scenario.star, { axis: 'x', from: 30, to: 2, width: 3 });
+  const named = relocate({ scenario: { escort: { exit: [[0, 0]] }, fire: { at: [[1, 1]] } } }, { remap: f.remap, moved: { lists: { 'escort.exit': [[7, 7], [7, 8]] } } });
+  assert.deepEqual(named.scenario.escort.exit, [[7, 7], [7, 8]], 'a named list wins');
+  assert.deepEqual(named.scenario.fire.at, [[11, 21]], 'an unnamed list follows the remap');
+  assert.deepEqual(relocate({ rules: { turnLimit: 12, seize: 0 } }, { remap: f.remap, moved: { rules: { turnLimit: 16 } } }).rules, { turnLimit: 16, seize: 0 }, 'a field can lengthen the clock');
+});
+
 test('Saltmere (the prologue), expanded: its doors, shrine and ship where the chapter left them', () => {
   checkShape('saltmere', SALT);
   const old = rowsIn('art/saltmere.js'), f = field(SALT, old);

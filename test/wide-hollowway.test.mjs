@@ -20,8 +20,11 @@ test('the way under the leaves: shape, slots, and every old landmark on the same
   assert.equal(WAY.ROWS.length, WAY.TH); WAY.ROWS.forEach((r) => assert.equal(r.length, WAY.TW));
   for (const side of ['blue', 'red']) for (const [x, y] of WAY.DEPLOY[side]) assert.ok(passable(at(x, y)), `${side} slot ${x},${y}`);
   assert.equal(WAY.DEPLOY.blue.length, WAY_DEPLOY.blue.length); assert.equal(WAY.DEPLOY.red.length, WAY_DEPLOY.red.length);
-  // the hunters stand where the remap puts the old ones: the same glades and knoll
-  WAY_DEPLOY.red.forEach(([x, y], k) => assert.deepEqual(R(x, y), WAY.DEPLOY.red[k]));
+  // three hunters stand where the remap puts the old ones (the same glades and knoll); the two from the far glades stand
+  // about as far from the company as they did (within 3 tiles), not twice as far
+  for (const k of [0, 1, 4]) assert.deepEqual(R(...WAY_DEPLOY.red[k]), WAY.DEPLOY.red[k]);
+  const d = ([ax, ay], [bx, by]) => Math.abs(ax - bx) + Math.abs(ay - by);
+  for (const k of [2, 3]) assert.ok(Math.abs(d(WAY.DEPLOY.red[k], WAY.KEEP.blue) - d(WAY_DEPLOY.red[k], WAY_DEPLOY.blue[0])) <= 3, `hunter ${k}`); // 16 and 17 tiles then, 19 now
   // every stream tile, the bridge, the ford, the knolls, the glades and the edges: the same kind of ground
   WAY_ROWS.forEach((r, y) => [...r].forEach((c, x) => { if (c === 'f') return; const [nx, ny] = R(x, y); assert.equal(at(nx, ny), c, `old ${x},${y} "${c}" is "${at(nx, ny)}" at ${nx},${ny}`); }));
 });
@@ -55,10 +58,7 @@ test('the Folk, the way out, the fire and the columns', () => {
   assert.deepEqual(white.at, [2, 16]);
 });
 
-// relocate carries a chapter's lists of tiles (the fire's, the escort's start and way out) only once rules/wide.js knows
-// them (field.moved.lists, keyed '<object's key>.<key>'); until then this stays a todo, not a failure
-const listsKnown = (() => { const r = relocate(ch, f); return JSON.stringify(r.scenario.escort.at) === JSON.stringify(WAY.FOLK); })();
-test('relocate carries the fire, the Folk and the way out', { todo: listsKnown ? false : 'rules/wide.js relocate: field.moved.lists' }, () => {
+test('relocate carries the fire, the Folk and the way out (field.moved.lists)', () => {
   const r = relocate(ch, f);
   assert.deepEqual(r.scenario.escort.at, WAY.FOLK);
   assert.deepEqual(r.scenario.escort.exit, WAY.EXIT);

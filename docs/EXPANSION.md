@@ -217,3 +217,53 @@ A careful plan now beats a charge, which is the field doing its job. Worth a hum
 
 - **The lamphouse and the descent under it** (the Lock-Keeper's Key, Act I's optional adventure). These are rooms and stairs underground, not a battlefield, and the directive's size targets don't name them. They are left at their size and kept playable.
 - **The Fords prototype** (`index.html?proto=ford`) was already at the standard. Its playtest kit is docs/PLAYTEST_FORDS.md.
+
+# Acts II and III
+
+Expanded the same way as Act I (Dec 15). Each battle has its own `rules/wide-<name>.js` data, a native 20 px painter, and a test file that checks every scenario point of the dressed chapter lands on the same kind of ground. Each original stays registered as `<id>16`. **Underground battles were grown modestly and kept enclosed**, as the director wants for the lamphouse: room to manoeuvre, not open fields.
+
+## Changes to the shared code
+
+- **rules/wide.js `relocate` now also carries:**
+  - `own: [[x, y, side]]`: ground held when the battle opens (Bain's counting houses);
+  - lists of places under `at` and `exit`: an escort's starts and its way out, and fire lines;
+  - named overrides in `field.moved`: `lists` (`'escort.exit'`), `star` (the Star's band at the shaft, which no remap can carry) and `rules` (a field may lengthen the clock).
+
+  All of these are tested in test/wide.test.mjs.
+- **rules/engine.js:** the AI now steps off the field at an escort's exit with whoever it is carrying, before anything else. The simulated company used to stand beside the exit trading blows, so the bots understated every escort chapter. This changes bot play only, on the old fields as well as the new.
+- **tools/fieldcheck.py:**
+  - opens any chapter as `<chapter>@<field>`;
+  - `--flags=` sets the save flags the chapter expects;
+  - `--level=N` stages the company at campaign strength, which late chapters need;
+  - it presses through long opening dialogue before the photo.
+- **hollowfolk.js `outcome()`:** reads the village's houses in the new coordinates, so the count of houses left standing is right.
+- **square.js `outcome()`:** reads the water-road from the field's keep instead of a hard-coded old tile.
+
+## Results
+
+Bot sims compare the new field with the original. "Won" counts victories in that many runs.
+
+| Battle | Size: old → new | Won, old | Won, new | Notes |
+|---|---|---|---|---|
+| Ch. 4 The Forty-Seventh Village | 20×11 → 36×26 | 9/18 | 11/18 | More houses burn on the bigger field. The fire still reaches each house on its old turn. |
+| Ch. 5 The Way Under the Leaves | 20×11 → 40×24 | 31/36 | 27/36 | Road twice as long; **turn limit 12 → 16**. Both figures staged with all six parties. Plain staging gives 12/36 → 7/36, the Folk lost more often. |
+| Avel · Sanctuary | 20×11 → 32×26 | 8/30 | 11/30 | One town shared with the Nine Lamps. |
+| Avel · The Nine Lamps | 20×11 → 32×26 | 9/30 | 13/30 | Both plinth lamps lit in 30/30 runs. The north-west hiding room is rarely reached. |
+| The Upper Ferry | 20×11 → 32×22 | 34/36 | 30/36 | Thale's road is 18 tiles (17 before). The mountains are redrawn as a range of peaks. |
+| Ch. 6 The Moneychangers (Cassiel) | 20×11 → 32×24 | 2/18 | 3/18 | The company lands at the middle pier; from the west piers it ran out of turns. |
+| Ch. 7 The Harbour Chain | 20×11 → 36×26 | 17/18 | 15/18 | The aggressive bot chases marines instead of holding the winch. |
+| The Throne Below | 20×11 → 28×17 | 0/18 | 2/18 | Company at level 14. Most runs end when the seat breaks on turn 13, as written. |
+| The Square | 20×11 → 32×24 | 0/18 | 0/18 | The bots can't win this escort on either field. Seraphine is freed later and lives longer. 32×24 rather than 32×28: the turn-12 deadline is fixed. |
+| What the Genealogist Kept | 20×11 → 24×13 | 8/36 | 10/36 | Company at level 16. Kept small: the fire and the 14 turns decide which records can be reached. |
+| The Kings Who Were Asked | 20×11 → 36×19 | 0/18 | 0/18 | Figures 6 tiles apart (3 before): waking one wakes fewer neighbours. |
+| The King's Star (finale) | 20×11 → 32×23 | 0/18 | 0/18 | The bots lose on both fields, usually by Wren falling. 1.7 turns of approach now. |
+
+The generic bots can't play the late Act III chapters well, on either field. Those need a human playthrough more than a sim.
+
+## Known weak spots, for the visual review
+
+- Cassiel and the Harbour Chain draw the town's roofs as a fairly regular grid.
+- In the Way Under the Leaves, the burnt wood reads as a flat dark block with straight lines of flame.
+- The hub scenes of the Forty-Seventh Village and the Upper Ferry (the walk-around before the battle) still use their old pictures. They are separate scenes and were not part of this pass.
+
+**Screenshots:** Downloads/hollowmarch-act2-3-expansion/.

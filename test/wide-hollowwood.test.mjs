@@ -79,30 +79,30 @@ test('the forty-seventh village, expanded: houses, the shrine, the sluice and th
   assert.equal(f.rows[13][21], '-', 'the sluice is where the road goes into the trees');
 });
 
-test('the forty-seventh village, expanded: columns come in on an edge or the road', () => {
-  const f = field(HW), ch = dressed();
-  for (const r of relocate(ch, f).scenario.reinforce) {
+test('the forty-seventh village, expanded: columns come in on an edge, the road, or out of the trees', () => {
+  const f = field(HW), ch = dressed(), dist = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]);
+  const wood = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => (f.rows[y + dy] || '')[x + dx] === 'f');
+  const moved = relocate(ch, f).scenario.reinforce;
+  for (const r of moved) {
     const [x, y] = r.at, c = f.rows[y][x];
     assert.ok(passable(c), `${r.note || r.tag} at ${x},${y} stands on "${c}"`);
-    assert.ok(x === 0 || y === 0 || x === HW.TW - 1 || y === HW.TH - 1, `${r.tag || r.note} comes in at the edge (${x},${y})`);
+    assert.ok(x === 0 || y === 0 || x === HW.TW - 1 || y === HW.TH - 1 || c === '-' || wood(x, y), `${r.tag || r.note} comes in at the edge, the road or a wood's edge (${x},${y})`);
   }
+  // the second line, round by the brook-head: no further from the long-house than it was
+  const k = ch.scenario.reinforce.findIndex((r) => (r.note || '').startsWith('White coats')), was = ch.scenario.reinforce[k].at;
+  assert.ok(dist(moved[k].at, HW.KEEP.blue) <= dist(was, [0, 5]) + 1, 'the brook-head party is as near the long-house as it was');
 });
 
-test('the forty-seventh village, expanded: the fire reaches each house on the turn it always did, and the ditch stops it', () => {
-  const f = field(HW), oldFire = fireTurns(OLD, FIRE_LINE), newFire = fireTurns(HW.ROWS, HW.MOVED.fire);
-  // every lit tile of the old line is on the new line; the new one only adds the rows between
-  for (const [x, y] of FIRE_LINE) assert.ok(HW.MOVED.fire.some(([a, b]) => { const [nx, ny] = f.remap(x, y); return a === nx && b === ny; }));
+test('the forty-seventh village, expanded: the fire is lit in the new wood and reaches each house on the turn it always did', () => {
+  const f = field(HW), lit = relocate(dressed(), f).scenario.fire.at;
+  assert.equal(lit.length, FIRE_LINE.length);
+  for (const [x, y] of lit) { assert.equal(x, 26, 'old column 16'); assert.equal(f.rows[y][x], 'f', `the fire is lit in the wood at ${x},${y}`); }
+  const oldFire = fireTurns(OLD, FIRE_LINE), newFire = fireTurns(HW.ROWS, lit);
   for (let y = 0; y < OLD.length; y++) for (let x = 0; x < OLD[0].length; x++) if (OLD[y][x] === 'v') {
     const [nx, ny] = f.remap(x, y);
     assert.equal(newFire(nx, ny), oldFire(x, y), `the house at ${x},${y} (now ${nx},${ny}) catches on the same turn`);
   }
-  // flooded, the ditch holds on every row: no house west of it ever burns, and nothing west of the ditch's column catches
-  const wet = fireTurns(HW.ROWS, HW.MOVED.fire, HW.DITCH);
+  // flooded, the ditch holds on every row: nothing west of its column ever catches
+  const wet = fireTurns(HW.ROWS, lit, HW.DITCH);
   for (let y = 0; y < HW.TH; y++) for (let x = 0; x < 21; x++) assert.equal(wet(x, y), null, `${x},${y} burns past the flooded ditch`);
-});
-
-test('the forty-seventh village, expanded: relocate carries the fire line onto the new wood', { todo: 'rules/wide.js relocate does not yet carry an `at` list of tiles (scenario.fire.at)' }, () => {
-  const f = field(HW), fire = relocate(dressed(), f).scenario.fire.at;
-  for (const [x, y] of fire) assert.equal(f.rows[y][x], 'f', `the fire is lit in the wood at ${x},${y}`);
-  assert.ok(fire.some(([x]) => x === 26));
 });
