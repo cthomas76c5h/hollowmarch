@@ -50,3 +50,65 @@ test('the Nine Lamps keep their own fixed ground: every hall ash but the two roo
   assert.equal(lit, 2);
   assert.deepEqual(AV.LAMP_ROWS, AV.burnRows(AV.HALL_KEYS).map((r, y) => [...r].map((c, x) => ((x === 11 && y === 6) || (x === 20 && y === 16) ? 'v' : c)).join('')));
 });
+
+// ---------------------------------------------------------------- the College's own people (the twelfth review)
+const AVM = await import('../rules/avmap.js');
+const { AVEL_PEOPLE, AVEL_THINGS, AVEL_LIFE } = await import('../charter.js');
+const facts = (burned, carried) => ({ flags: { avel: 1 }, found: { av: { burned, carried } }, save: {}, w: new Set() });
+const A = facts(['scripture', 'letter'], ['veyrian', 'chronicle', 'floor']), B = facts(['chronicle', 'scripture', 'letter'], []);
+const text = (n, c) => n.lines(c).map((l) => l[1]).join(' ');
+const here = (c) => ROOM.npcs.filter((n) => !n.when || n.when(c));
+
+for (const [label, c] of [['before', ctxFor(null)], ['after, nothing burned', ctxFor([])], ['after A', A], ['after B', B], ['after, every hall', ctxFor(AV.HALL_KEYS)]]) {
+  test(`the College's people, ${label}: everyone stands and walks on open ground, a tile at a time`, () => {
+    const { grid } = placeOf(c);
+    for (const n of here(c)) {
+      for (const [x, y] of [n.at, ...(n.with || []).map((w) => w.at), ...(n.route || [])]) assert.ok(!ROOM.solid.includes(grid[y][x]), `${n.id} at ${x},${y}`);
+      if (n.route) { assert.deepEqual(n.route[0], n.at, `${n.id} starts its round where it stands`); n.route.forEach((p, i) => { const q = n.route[(i + 1) % n.route.length]; assert.equal(Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]), 1, `${n.id} steps a tile at a time`); }); }
+    }
+    const ids = here(c).map((n) => n.id), at = here(c).flatMap((n) => [n.at, ...(n.with || []).map((w) => w.at)]).map(String);
+    assert.equal(new Set(at).size, at.length, 'nobody stands where somebody else does');
+    assert.ok(ids.includes('cook') && ids.includes('reader'), 'the cook and the reader are always there');
+  });
+}
+
+test("what the walk shows of the battle is where the battle has it: each account in its hall, the cistern wheel", () => {
+  for (const b of AV.HALLS.filter((h) => h.key)) {
+    assert.deepEqual(b.account, AV.AVEL.MOVES[`${AVM.HALLS[b.key]}`], `${b.key}: the account lies where the battle's visit is`);
+    assert.ok(AV.hallTiles(b.key).some(([x, y]) => x === b.account[0] && y === b.account[1]), `${b.key}: inside its own hall`);
+  }
+  // what the doors say: left of the door, right of the door, straight back, back and right
+  const d = (k) => AV.hallDoor(k), a = (k) => AV.HALLS.find((h) => h.key === k).account;
+  assert.deepEqual(a('chronicle'), [d('chronicle')[0] - 1, d('chronicle')[1]]); assert.ok(/left of the door/.test(AVEL_LIFE.doors.chronicle[1]));
+  assert.deepEqual(a('scripture'), [d('scripture')[0] + 1, d('scripture')[1]]); assert.ok(/right of the door/.test(AVEL_LIFE.doors.scripture[1]));
+  assert.equal(a('veyrian')[0], d('veyrian')[0]); assert.ok(a('veyrian')[1] < d('veyrian')[1]); assert.ok(/straight back/.test(AVEL_LIFE.doors.veyrian[1]));
+  assert.deepEqual(a('letter'), [d('letter')[0] + 1, d('letter')[1] - 1]); assert.ok(/back, right of the door/.test(AVEL_LIFE.doors.letter[1]));
+  // the wheel: the battle's (charter.js dress WHEEL, the old field's [12, 4]) carried onto this field
+  assert.deepEqual(AV.POINTS.wheel, [AV.XS[12], AV.YS[4]]);
+});
+
+test('after the fire, people answer to what it did: A (the crown\'s hall stood) and B (it burned, nothing carried)', () => {
+  const ids = (c) => here(c).map((n) => n.id);
+  assert.ok(ids(A).includes('oldscholar') && !ids(A).includes('oldscholar2'), 'A: the old scholar is back on his bench');
+  assert.match(text(ROOM.npcs.find((n) => n.id === 'oldscholar'), A), /Line nine hundred and four/);
+  assert.ok(ids(B).includes('oldscholar2') && !ids(B).includes('oldscholar'), "B: he is in the ash of the crown's hall");
+  assert.match(text(ROOM.npcs.find((n) => n.id === 'oldscholar2'), B), /corner of a page/);
+  // the hall and what was in it are two facts: burned, but its account carried out
+  assert.match(text(ROOM.npcs.find((n) => n.id === 'oldscholar2'), facts(['chronicle'], ['chronicle'])), /carried out the Chronicle/);
+  for (const c of [A, B]) {
+    assert.ok(ids(c).includes('students-veyrian'), 'the students camp by the Veyrian hall, which stood both times');
+    assert.ok(ids(c).includes('lecturer2') && ids(c).includes('gardener2'), 'sorting leaves, and an infirmary in the garden');
+    assert.match(text(ROOM.npcs.find((n) => n.id === 'reader'), c), /never going back/);
+  }
+  assert.match(text(ROOM.npcs.find((n) => n.id === 'lecturer2'), A), /taller than I dared/); // three carried
+  assert.match(text(ROOM.npcs.find((n) => n.id === 'lecturer2'), B), /keep the third pile/);
+  assert.ok(ids(B).includes('students-veyrian') && ids(facts(['veyrian'], [])).includes('students-chronicle'), 'the first hall standing');
+  assert.ok(ids(facts(AV.HALL_KEYS, [])).includes('students-none'), 'or the refectory');
+});
+
+test('every new thing to look at is one of four kinds, most of them just the place', () => {
+  const kinds = AVEL_THINGS.map((t) => t.kind);
+  for (const k of kinds) assert.ok(['observation', 'knowledge', 'utility', 'mystery'].includes(k));
+  assert.ok(kinds.filter((k) => k === 'observation').length > kinds.length / 2);
+  assert.ok(AVEL_PEOPLE.every((n) => n.lines && n.sprite), 'everyone speaks, and is drawn from art that exists');
+});

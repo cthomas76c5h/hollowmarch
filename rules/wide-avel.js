@@ -46,18 +46,27 @@ export const TW = 32, TH = 26;
 // (avelwide.js), and the College hub walks it (charter.js ROOM.place). Nothing here is rules: PROPS never reach a battle.
 
 /** points with names, in this field's tiles */
-export const POINTS = { road: [0, 11], gate: [3, 11], reading: [17, 11], stair: [27, 11], wheel: [19, 11] };
+export const POINTS = {
+  road: [0, 11], gate: [3, 11], reading: [17, 11], stair: [27, 11], wheel: [19, 11],
+  // what the College hub lets Wren look at (charter.js ROOM.things); each is the tile the thing is on
+  garden: [[3, 5], [5, 5]], well: [5, 8], basin: [6, 7], lectern: [14, 4], desk: [17, 4], shelves: [19, 4], table: [21, 13],
+};
+/** the cloister: an arcade round the garth between the crown's hall and the chapel-library, in front of the cells.
+ *  Drawn only (avelwide.js): the arcade stands on ground both battles walk, and is never in their way */
+export const CLOISTER = { x0: 13, x1: 18, y0: 4, y1: 6 };
 /** the halls (their 'v' tiles), each drawn as its own building. key: the account kept in it (charter.js ACCOUNTS); a
  *  hall burns as one, porch or apse with it (of: the hall it belongs to). door: where along its front the door is */
 export const HALLS = [
-  { key: 'chronicle', x: 8, y: 4, w: 4, h: 3, roof: 'slate', ridge: 'x', door: 0.55, seed: 3 }, // the crown's hall
+  { key: 'chronicle', x: 8, y: 4, w: 4, h: 3, roof: 'slate', ridge: 'x', door: 0.55, seed: 3, great: true, account: [9, 6] }, // the crown's hall
   { of: 'chronicle', x: 9, y: 3, w: 2, h: 1, roof: 'tile', ridge: 'y', door: null, seed: 9, tower: true }, // its porch tower
-  { key: 'scripture', x: 19, y: 4, w: 5, h: 3, roof: 'lead', ridge: 'x', door: 0.4, seed: 5, bell: true }, // the chapel-library
+  { key: 'scripture', x: 19, y: 4, w: 5, h: 3, roof: 'lead', ridge: 'x', door: 0.4, seed: 5, bell: true, library: true, account: [22, 6] }, // the chapel-library
   { of: 'scripture', x: 21, y: 3, w: 2, h: 1, roof: 'lead', ridge: 'y', door: null, seed: 11, apse: true }, // its apse
-  { key: 'veyrian', x: 8, y: 16, w: 3, h: 3, roof: 'shingle', ridge: 'y', door: 0.5, seed: 7 }, // the Veyrian hall
-  { key: 'letter', x: 20, y: 16, w: 4, h: 2, roof: 'thatch', ridge: 'x', door: 0.3, seed: 13 }, // the east hall
+  { key: 'veyrian', x: 8, y: 16, w: 3, h: 3, roof: 'shingle', ridge: 'y', door: 0.5, seed: 7, account: [9, 16] }, // the Veyrian hall
+  { key: 'letter', x: 20, y: 16, w: 4, h: 2, roof: 'thatch', ridge: 'x', door: 0.3, seed: 13, account: [22, 16] }, // the east hall
 ];
 export const HALL_KEYS = HALLS.filter((b) => b.key).map((b) => b.key);
+/** the halls by name, as people in the College say them */
+export const HALL_NAMES = { chronicle: "the crown's hall", scripture: 'the chapel-library', veyrian: 'the Veyrian hall', letter: 'the east hall' };
 /** the community's own buildings, on their '#' tiles */
 export const HOUSES = [
   { x: 13, y: 3, w: 3, h: 1, roof: 'tile', ridge: 'x', wall: 'plaster', cells: 3, seed: 21 }, // the cells
@@ -93,10 +102,14 @@ export const LAMP_ROWS = burnRows(HALL_KEYS).map((r, y) => [...r].map((c, x) => 
  */
 export const PROPS = [
   // the herb garden by the north-west gate, fenced in wattle against the goats
-  { k: 'gardenBed', at: [3.3, 3.3], w: 1.5, h: 1.2, crop: 'herbs', seed: 3.3 * 7, block: [[3, 3], [4, 3], [3, 4], [4, 4]] },
-  { k: 'gardenBed', at: [5.1, 3.3], w: 1.6, h: 1.2, crop: 'flowers', seed: 5.1 * 7, block: [[5, 3], [6, 3], [5, 4], [6, 4]] },
-  { k: 'gardenBed', at: [3.3, 4.8], w: 1.5, h: 1.3, crop: 'greens', seed: 3.3 * 7, block: [[3, 5], [4, 5]] },
-  { k: 'gardenBed', at: [5.1, 4.8], w: 1.6, h: 1.3, crop: 'herbs', seed: 5.1 * 7, block: [[5, 5], [6, 5]] },
+  // the physic garden: every bed labelled, a sundial where the paths cross, a basin to wash the earth off before the
+  // library. After the fire, picked to the stalks for the burns (trample)
+  { k: 'gardenBed', at: [3.3, 3.3], w: 1.5, h: 1.2, crop: 'herbs', seed: 3.3 * 7, physic: true, trample: true, block: [[3, 3], [4, 3], [3, 4], [4, 4]] },
+  { k: 'gardenBed', at: [5.1, 3.3], w: 1.6, h: 1.2, crop: 'flowers', seed: 5.1 * 7, physic: true, block: [[5, 3], [6, 3], [5, 4], [6, 4]] },
+  { k: 'gardenBed', at: [3.3, 4.8], w: 1.5, h: 1.3, crop: 'greens', seed: 3.3 * 7, physic: true, block: [[3, 5], [4, 5]] },
+  { k: 'gardenBed', at: [5.1, 4.8], w: 1.6, h: 1.3, crop: 'herbs', seed: 5.1 * 7, physic: true, trample: true, block: [[5, 5], [6, 5]] },
+  { k: 'sundial', at: [[4, 15, 0], [4, 10, 0]], block: false },
+  { k: 'basin', at: [[6, 10, 0], [7, 10, 0]] },
   { k: 'fence', at: [[3, 0, 2], [3, 0, 2]], to: [[7, 0, -2], [3, 0, 2]], kind: 'wattle', seed: 1, block: false },
   { k: 'fence', at: [[7, 0, -2], [3, 0, 4]], to: [[7, 0, -2], [6, 0, 4]], kind: 'wattle', block: false },
   { k: 'fence', at: [[3, 0, 2], [6, 0, 6]], to: [[3, 10, 0], [6, 0, 6]], kind: 'wattle', seed: 2, block: false },
@@ -125,14 +138,30 @@ export const PROPS = [
   // benches round the plaza, a pot of something at the reading room's step
   { k: 'bench', at: [[14, 0, 3], [9, 4, 0]], len: [10] }, { k: 'bench', at: [[19, 0, 3], [13, 9, 0]], len: [10] },
   { k: 'pot', at: [[18, 4, 0], [12, 4, 0]] }, { k: 'pot', at: [[15, 12, 0], [10, 4, 0]] },
+  // the cloister's furniture: a chained book on a lectern, a copying desk, the old scholar's bench
+  { k: 'lectern', at: [[14, 10, 0], [4, 14, 0]] },
+  { k: 'desk', at: [[17, 2, 0], [4, 8, 0]], w: [14] },
+  { k: 'bench', at: [[13, 2, 0], [5, 12, 0]], len: [13], block: false },
+  // the captains' table on the old stone
+  { k: 'stoneTable', at: [[21, 2, 0], [13, 6, 0]], w: [13] },
+  // after the fire (state 'after': the College the morning after, with halls burned): the garden an infirmary, the
+  // leaves that came out of the fire sorted on the cloister walk
+  { k: 'bedroll', at: [[3, 3, 0], [7, 5, 0]], cloth: 'canvas', when: 'after', block: false },
+  { k: 'bedroll', at: [[3, 3, 0], [7, 12, 0]], cloth: 'grey', when: 'after', block: false },
+  { k: 'bedroll', at: [[3, 3, 0], [8, 6, 0]], cloth: 'clay', when: 'after', block: false },
+  { k: 'manuscripts', at: [[16, 0, 0], [4, 12, 0]], burnt: true, when: 'after', block: false },
+  { k: 'manuscripts', at: [[13, 10, 0], [6, 10, 0]], burnt: true, seed: 3, when: 'after', block: false },
 ];
+/** when a prop is there: day (before the fire and after it), night (the Nine Lamps), before (the evening before only),
+ *  after (the College after the fire took halls). state: 'before' | 'after' | 'night' ('day' is 'before') */
+export const shows = (pr, state) => { const st = state === 'day' ? 'before' : state; return !pr.when || pr.when === st || (pr.when === 'day' && st !== 'night'); };
 /** a prop's position in pixels at tile size T */
 export const propPx = (v, T) => (Array.isArray(v) ? v[0] * T + Math.round(((v[1] || 0) * T) / 16) + (v[2] || 0) : Math.round(v * T));
 /** the tiles the props fill (at the field's own size), in this light ('day' or 'night') */
 export function propTiles(light = 'day', T = 20) {
   const out = [];
   for (const pr of PROPS) {
-    if (pr.block === false || (pr.when && pr.when !== light)) continue;
+    if (pr.block === false || !shows(pr, light)) continue;
     if (pr.block) { out.push(...pr.block); continue; }
     out.push([Math.floor(propPx(pr.at[0], T) / T), Math.floor(propPx(pr.at[1], T) / T)]);
   }
@@ -148,7 +177,19 @@ export function propTiles(light = 'day', T = 20) {
  */
 export const HUB = {
   start: [4, 11], exit: POINTS.road, solid: '#vTFCs',
-  people: { wenna: [4, 10], merrin: [16, 11], clerk: [13, 10], officers: [[20, 13], [21, 13]] },
+  people: {
+    wenna: [4, 10], merrin: [16, 11], clerk: [13, 10], officers: [[20, 13], [22, 13]], // the captains either side of their table
+    whiteCoats: [[26, 10], [26, 12]], // on the stair-house steps, the evening before
+    // the College's own (the twelfth review): each where what they want takes them
+    lecturer: [[20, 7], [11, 7]], lecturerAfter: [17, 5], // from beside the library door to beside the crown's hall door, through the birch (never on a doorstep); after, on the cloister walk
+    students: [[17, 5], [18, 5]], // at the copying desk in the cloister
+    oldScholar: [13, 5], oldScholarAsh: [9, 5], // on his bench in the cloister; after, in the ash of the crown's hall
+    gardener: [[4, 6], [5, 6]], gardenerAfter: [4, 7], // along the physic garden's lower beds; after, among the bedrolls
+    cook: [[4, 19], [8, 19]], // the refectory door to the kitchen garden's far end
+    reader: [14, 22], // under an apple tree in the orchard, where nobody from the library will look
+    // the students, after: camped beside (never on) the step of the first hall that still stands (this order), or the refectory if none does
+    displaced: { veyrian: [[10, 19], [11, 19]], chronicle: [[11, 7], [12, 7]], scripture: [[19, 7], [20, 7]], letter: [[22, 18], [23, 18]], none: [[6, 17], [6, 18]] },
+  },
 };
 // grow(20, { 2: 1, 6: 1, 8: 1, 11: 1, 15: 1 }, 3) and grow(11, { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 8: 1, 9: 1 }, 4)
 // (rules/wide.js): the road outside the west gate, a yard inside it, a fourth bay in each hall, a wider walk either side

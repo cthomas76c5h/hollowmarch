@@ -266,3 +266,129 @@ export function campfire(p, X, Y, { spit = true } = {}) {
 }
 /** a split log to sit on */
 export function logSeat(p, X, Y, w = 8) { p.rect(X + 1, Y + 2, w, 1, 'h'); p.rect(X, Y, w, 2, 'r'); p.hline(X, X + w - 1, Y, 'R'); p.vline(X, Y, Y + 1, 'S'); }
+
+// ---------------------------------------------------------------- the College (the twelfth review, Dec 15: Avel the first
+// fully realised place). What says "a college" and not "a village": the cloister, the great hall, the physic garden,
+// the library, and what a fire leaves of them.
+//   arcade(p, X0, X1, Y, { roof, seed })               a cloister walk along a wall: lean-to roof, then columns and round
+//                                                        arches facing us, the walk in shade through them
+//   arcadeSide(p, X, Y0, Y1, { face, roof })            the same walk down one side of a garth, seen from above: the roof
+//                                                        strip and a column head at each bay. face: 'e' or 'w' (the garth)
+//   greatHall(p, X, Y, w, h, front, { door, seed })     dresses a building() as a great hall: buttresses, tall pointed
+//                                                        windows lit warm, a lantern on the ridge
+//   libraryDoor(p, X, Y, w, h, { seed })                a doorway standing open on shelves of books, lamplit
+//   lectern(p, X, Y)  desk(p, X, Y, w)  sundial(p, X, Y)  basin(p, X, Y)  stoneTable(p, X, Y, w)
+//   labels(p, X, Y, w, h)                               a physic bed's name-stakes, one to a row
+//   manuscripts(p, X, Y, { burnt, seed })               loose leaves sorted into piles, stones on them against the wind
+//   ruin(p, X, Y, w, h, { roof, front, shell, seed })   what a fire leaves of a timber hall on its stone footings: no roof,
+//                                                        charred posts and a rafter or two, a fallen piece of the roof,
+//                                                        rubble, scorched stone. shell: a stone part (a porch tower, an
+//                                                        apse) left standing roofless
+const SPINES = ['R', 'u', 'y', 'n', 'S', 'B', 'q', 'A'];
+export function arcade(p, X0, X1, Y, { roof: kind = 'lead', seed = 0 } = {}) {
+  const R = ROOFS[kind] || ROOFS.lead;
+  for (let x = X0; x <= X1; x++) for (let j = 0; j < 5; j++) p.set(x, Y + j, j === 0 ? R.line : (x + j * 2 + seed) % 5 === 0 ? R.line : j < 2 ? R.lit[0] : R.dark[0]);
+  p.hline(X0, X1, Y + 5, 'V'); p.hline(X0, X1, Y + 6, 'v'); // the string course over the arches
+  for (let x = X0; x <= X1; x++) {
+    const b = (x - X0) % 7;
+    if (b < 2) { for (let y = Y + 7; y <= Y + 12; y++) p.set(x, y, b ? 'L' : 'l'); p.set(x, Y + 7, 'm'); } // a column, its capital
+    else { const top = Math.abs(b - 4) <= 1 ? Y + 7 : Y + 8; for (let y = Y + 7; y <= Y + 12; y++) p.set(x, y, y < top ? 'v' : y === top ? 'k' : 'I'); } // the arch, the walk in its shade
+  }
+  p.hline(X0, X1, Y + 13, 'x'); p.hline(X0, X1, Y + 14, SHADE[p.get(X0, Y + 14)] || 'k');
+}
+export function arcadeSide(p, X, Y0, Y1, { face = 'e', roof: kind = 'lead' } = {}) {
+  const R = ROOFS[kind] || ROOFS.lead, x0 = face === 'e' ? X : X - 5, edge = face === 'e' ? X + 5 : X - 6;
+  for (let y = Y0; y <= Y1; y++) for (let i = 0; i < 5; i++) p.set(x0 + i, y, (y + i) % 5 === 0 ? R.line : i < 2 === (face === 'e') ? R.dark[0] : R.lit[0]);
+  for (let y = Y0; y <= Y1; y++) { p.set(edge, y, 'k'); p.set(edge + (face === 'e' ? 1 : -1), y, SHADE[p.get(edge + (face === 'e' ? 1 : -1), y)] || 'k'); }
+  for (let y = Y0 + 3; y <= Y1 - 2; y += 7) { p.rect(edge - (face === 'e' ? 1 : 0), y, 2, 3, 'L'); p.set(edge - (face === 'e' ? 1 : 0), y, 'm'); } // a column head at each bay
+}
+export function greatHall(p, X, Y, w, h, front, { door: d = 0.5, seed = 0 } = {}) {
+  const rh = h - front, top = Y + rh, foot = Y + h - 1, dx = X + Math.round((w - 5) * d) + 2;
+  const n = Math.max(3, Math.round(w / 14)), bays = [];
+  for (let k = 0; k <= n; k++) bays.push(X + 1 + Math.round((k * (w - 4)) / n));
+  for (let k = 0; k < n; k++) { // a tall pointed window in each bay, lit, with a stone mullion
+    const cx = Math.round((bays[k] + bays[k + 1] + 2) / 2); if (Math.abs(cx - dx) < 5) continue;
+    p.rect(cx - 2, top + 3, 4, front - 5, 'k'); p.set(cx - 2, top + 3, 'v'); p.set(cx + 1, top + 3, 'v');
+    for (let y = top + 4; y < foot - 1; y++) { p.set(cx - 1, y, (y + seed) % 3 ? 'F' : 'E'); p.set(cx, y, 'x'); }
+    p.set(cx - 1, top + 3, 'k'); p.set(cx, top + 2, 'k');
+  }
+  for (const bx of bays) { // the buttresses, stepped, standing proud of the wall
+    p.rect(bx, top - 1, 2, front + 3, 'V'); p.vline(bx + 2, top, foot + 2, 'x'); p.set(bx, top - 1, 'w'); p.hline(bx, bx + 1, top + Math.floor(front / 2), 'x');
+    p.hline(bx - 1, bx + 2, foot + 3, SHADE[p.get(bx - 1, foot + 3)] || 'k');
+  }
+  const lx = X + Math.round(w / 2), ly = Y + Math.floor(rh / 2) - 1; // the lantern on the ridge: louvred, under a little lead spire
+  p.rect(lx - 3, ly - 6, 7, 6, 'v'); p.vline(lx + 3, ly - 6, ly - 1, 'x'); for (let y = ly - 5; y < ly - 1; y += 2) p.hline(lx - 2, lx + 1, y, 'k');
+  p.poly([[lx - 4, ly - 6], [lx, ly - 11], [lx + 4, ly - 6]], 'n'); p.line(lx, ly - 11, lx + 4, ly - 6, 'N'); p.set(lx, ly - 12, 'Y');
+}
+export function libraryDoor(p, X, Y, w, h, { seed = 0 } = {}) {
+  p.rect(X - 1, Y - 1, w + 2, h + 1, 'k'); p.rect(X, Y, w, h, 'Q');
+  for (let j = 1; j < h; j += 3) { // shelves, a row of spines on each
+    p.hline(X, X + w - 1, Y + j + 2, 'q');
+    for (let i = 0; i < w; i++) p.set(X + i, Y + j + (h2(i + seed, j) % 3 === 0 ? 1 : 0), SPINES[h2(i * 3 + seed, j) % SPINES.length]), p.set(X + i, Y + j + 1, SPINES[h2(i * 3 + seed, j) % SPINES.length]);
+  }
+  p.vline(X - 2, Y, Y + h - 1, 'B'); p.vline(X + w + 1, Y, Y + h - 1, 'B'); // the leaves stand open
+  p.hline(X - 1, X + w, Y + h, 'F'); // lamplight on the step
+}
+export function lectern(p, X, Y) {
+  shadow(p, [[X - 4, Y], [X + 1, Y], [X - 1, Y + 3], [X - 6, Y + 3]]);
+  p.vline(X, Y - 6, Y, 'Q'); p.hline(X - 2, X + 2, Y, 'Q');
+  p.rect(X - 3, Y - 9, 7, 3, 'q'); p.hline(X - 3, X + 3, Y - 9, 'p'); p.rect(X - 2, Y - 10, 5, 2, 'w'); p.set(X, Y - 10, 'x'); p.line(X + 3, Y - 7, X + 5, Y - 3, 'l'); // the book, and its chain
+}
+export function desk(p, X, Y, w = 12) {
+  shadow(p, [[X - 2, Y + 1], [X + w, Y + 1], [X + w - 2, Y + 6], [X - 4, Y + 6]]);
+  p.rect(X, Y, w, 3, 'q'); p.hline(X, X + w - 1, Y, 'p'); p.vline(X, Y + 3, Y + 5, 'Q'); p.vline(X + w - 1, Y + 3, Y + 5, 'Q');
+  p.rect(X + 2, Y, 4, 2, 'w'); p.rect(X + 6, Y + 1, 3, 1, 'V'); p.set(X + w - 3, Y, 'K'); p.set(X + w - 3, Y - 1, 'w'); // leaves, an inkpot, a pen in it
+}
+export function sundial(p, X, Y) {
+  p.rect(X - 1, Y - 2, 3, 4, 'V'); p.vline(X + 1, Y - 2, Y + 1, 'x'); p.ellipse(X, Y - 3, 3, 1, 'w'); p.line(X, Y - 3, X + 2, Y - 5, 'K'); p.set(X - 2, Y - 3, 'x'); p.hline(X - 1, X + 2, Y + 2, SHADE[p.get(X, Y + 2)] || 'k');
+}
+export function basin(p, X, Y) {
+  p.rect(X - 1, Y, 3, 3, 'v'); p.ellipse(X, Y - 1, 5, 3, 'x'); p.ellipse(X, Y - 1, 4, 2, 'V'); p.ellipse(X, Y - 1, 3, 1, 't'); p.set(X + 1, Y - 2, 'U'); p.hline(X - 2, X + 2, Y + 3, SHADE[p.get(X, Y + 3)] || 'k');
+}
+export function stoneTable(p, X, Y, w = 12) {
+  shadow(p, [[X - 2, Y + 2], [X + w, Y + 2], [X + w - 2, Y + 7], [X - 4, Y + 7]]);
+  p.rect(X, Y, w, 4, 'V'); p.hline(X, X + w - 1, Y, 'w'); p.hline(X, X + w - 1, Y + 4, 'x'); p.rect(X + 2, Y + 5, 2, 2, 'v'); p.rect(X + w - 4, Y + 5, 2, 2, 'v');
+  p.vline(X + 3, Y - 3, Y, 'G'); p.set(X + 3, Y - 4, 'h'); p.rect(X + 6, Y + 1, 3, 2, 'w'); p.set(X + 7, Y + 1, 'D'); // a bottle, a hand of cards
+}
+export function labels(p, X, Y, w, h) {
+  for (let j = 2; j < h - 1; j += 3) { p.vline(X + 1, Y + j - 2, Y + j, 'Q'); p.rect(X, Y + j - 3, 2, 1, 'w'); }
+}
+export function manuscripts(p, X, Y, { burnt = false, seed = 0 } = {}) {
+  for (let k = 0; k < 3; k++) {
+    const x = X + k * 6, y = Y + (h2(k, seed) % 2), n = burnt ? 3 - k : 2 + k; // legible, half, and ash that was writing once
+    for (let j = 0; j < n; j++) p.rect(x + (j % 2), y - j, 4, 3, burnt && k === 2 ? 'I' : 'w');
+    p.hline(x, x + 4, y + 2, 'x');
+    if (burnt && k > 0) { p.set(x + 3, y - n + 1, 'k'); p.set(x, y + 1, k === 2 ? 'k' : 'q'); p.set(x + 1, y - n + 2, 'q'); }
+    p.set(x + 2, y - n + 1, 'l'); // a stone on top against the wind
+  }
+}
+export function ruin(p, X, Y, w, h, { roof: kind = 'slate', front = 11, shell = false, seed = 0 } = {}) {
+  const R = ROOFS[kind] || ROOFS.slate, rh = h - front, top = Y + rh, foot = Y + h - 1;
+  // scorch spreads out over the ground round it
+  p.tint(SHADE, (x, y) => (x < X || x >= X + w || y < Y || y > foot) && h2(x + seed, y) % 3 !== 0, X - 3, Y - 2, X + w + 2, foot + 3);
+  const scorch = (x, y, j, hgt) => (j >= hgt - 2 ? (h2(x, y + seed) % 3 ? 'k' : 'I') : j >= hgt - 4 && h2(x + 1, y) % 2 ? 'i' : h2(x, y) % 4 ? 'v' : 'x');
+  if (shell) { // stone: the walls stand to their full height, the roof is gone, the floor open to the sky
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const edge = i < 3 || i >= w - 3 || j < 3; if (edge) p.set(X + i, Y + j, j < 3 && h2(i, seed) % 5 === 0 ? 'k' : (i + j) % 6 === 0 ? 'x' : 'v'); }
+    for (let x = X; x < X + w; x++) { const hgt = front - 2 - (h2(x >> 1, seed) % 4); for (let j = 0; j < hgt; j++) p.set(x, foot - j, scorch(x, foot - j, j, hgt)); }
+    for (let k = 0; k < 4; k++) p.ellipse(X + 5 + (h2(k, seed) % Math.max(1, w - 10)), Y + 5 + (h2(seed, k) % Math.max(1, rh - 4)), 2, 1, 'l');
+    return;
+  }
+  // the footings: the stone the timber stood on, a course or two high, broken, black where the fire licked it
+  for (let x = X; x < X + w; x++) { const hgt = 2 + (h2(x >> 2, seed + 1) % 3); for (let j = 0; j < hgt; j++) p.set(x, Y + 3 + j, scorch(x, Y + 3, j, hgt)); }
+  for (const x of [X, X + 1, X + w - 2, X + w - 1]) for (let y = Y + 3; y < foot; y++) p.set(x, y, h2(x, y + seed) % 5 ? 'v' : 'k');
+  for (let x = X; x < X + w; x++) { const hgt = 3 + (h2(x >> 2, seed) % 4); for (let j = 0; j < hgt; j++) p.set(x, foot - j, scorch(x, foot - j, j, hgt)); } // the front, broken off at knee height
+  // a piece of the roof come down whole, tilted into the ash
+  const fx = X + 4 + (h2(seed, 3) % Math.max(1, w - 22)), fy = Y + 6 + (h2(seed, 5) % Math.max(1, rh - 8)), fw = Math.max(10, Math.round(w * 0.32)), fh = Math.max(6, Math.round(rh * 0.5));
+  for (let j = 0; j < fh; j++) for (let i = 0; i < fw; i++) {
+    const x = fx + i + Math.round(j * 0.6), y = fy + j; if (h2(i + seed, j) % 9 === 0 || (i > fw - 4 && h2(j, i) % 2)) continue; // broken off ragged
+    p.set(x, y, i === 0 || j === fh - 1 ? 'K' : j % 3 === 2 ? R.line : (i + j) % 7 === 0 ? 'k' : R.lit[0]);
+  }
+  // the frame: charred posts still standing along the walls, a rafter or two fallen across
+  for (let x = X + 4; x < X + w - 3; x += 10 + (h2(x, seed) % 5)) for (const y of [Y + 5, foot - 3]) {
+    const hgt = 4 + (h2(x, y + seed) % 9); p.vline(x, y - hgt, y, 'K'); p.vline(x + 1, y - hgt + 1, y, 'k'); p.set(x, y - hgt - 1, 'I');
+  }
+  for (let k = 0; k < 2; k++) { const x0 = X + 5 + (h2(seed, k * 9) % Math.max(1, w - 14)), x1 = x0 + 6 + (h2(k, seed) % 9); p.line(x0, Y + 5, x1, foot - 4, 'K'); p.line(x0 + 1, Y + 5, x1 + 1, foot - 4, 'k'); }
+  // rubble, and a last ember
+  for (let k = 0; k < Math.round(w / 5); k++) { const x = X + 4 + (h2(k, seed * 3) % Math.max(1, w - 8)), y = Y + 7 + (h2(seed, k * 5) % Math.max(1, h - 12)); p.ellipse(x, y, 2, 1, 'v'); p.set(x - 1, y - 1, 'V'); p.set(x + 1, y + 1, 'x'); }
+  p.set(X + 6 + (h2(7, seed) % Math.max(1, w - 12)), Y + 8 + (h2(seed, 11) % Math.max(1, h - 14)), 'E');
+}

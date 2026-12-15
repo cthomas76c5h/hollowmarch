@@ -11,7 +11,7 @@
 // people on it, the lamps and the halls come first.
 import * as K from './paintkit.js';
 import * as A from './art/kit20.js';
-import { ROWS, LAMP_ROWS, TW, TH, HALLS, HOUSES, LAMP_POSTS as LAMPS, PROPS, propPx, burnRows } from './rules/wide-avel.js';
+import { ROWS, LAMP_ROWS, TW, TH, HALLS, HOUSES, LAMP_POSTS as LAMPS, PROPS, CLOISTER, propPx, burnRows, shows } from './rules/wide-avel.js';
 const HM = window.HM;
 const { Pix, SHADE } = HM;
 const h2 = K.h2;
@@ -30,9 +30,17 @@ export function makeAvelWide(T = 20, { night = false, burned = null } = {}) {
   const housed = (x, y) => HOUSES.some((b) => x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h && at(x, y) === '#');
   const dim = night ? -0.12 : 0;
   const STONE = 'oTFCh';
+  const after = !night && !!(burned && burned.length), state = night ? 'night' : after ? 'after' : 'before';
+
+  // what people can walk behind (the College hub, interior.js): the trees, the buildings, the tall things, painted a
+  // second time on their own (o), each with the box it covers and the line its foot stands on. A figure whose feet are
+  // above that line is behind it. The battles never use it: in a battle every unit stands in front of everything
+  let o = null; const occList = [];
+  const twice = (fn, x0, y0, x1, y1, base) => { fn(cur); if (o) { const keep = cur; cur = o; fn(o); cur = keep; } occList.push({ x0, y0, x1, y1, base }); };
+  let cur = null;
 
   function paint() {
-    const p = new Pix(W, H);
+    const p = new Pix(W, H); cur = p; o = new Pix(W, H); occList.length = 0;
     // ---------------------------------------------------------------- the ground: quiet, so what stands on it reads
     for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) {
       const x = Math.floor(X / T), y = Math.floor(Y / T), c = at(x, y) || '.';
@@ -43,7 +51,7 @@ export function makeAvelWide(T = 20, { night = false, burned = null } = {}) {
         continue;
       }
       if (c === '-') { p.set(X, Y, K.ramp(X, Y, 0.45 + (n - 0.5) * 0.2 + lx, ['x', 'q', 'x'])); continue; } // the walks: packed earth
-      if (c === 'r') { p.set(X, Y, K.ramp(X, Y, 0.35 + (n - 0.5) * 0.25 + lx, ['k', 'I', 'I'])); continue; } // ash
+      if (c === 'r') { p.set(X, Y, K.ramp(X, Y, 0.35 + (n - 0.5) * 0.25 + lx, after ? ['I', 'i', 'l'] : ['k', 'I', 'I'])); continue; } // ash: by night black, by day the grey of a cold hearth
       if (c === 's') { p.set(X, Y, K.ramp(X, Y, 0.45 + (n - 0.5) * 0.2 + lx, ['u', 't', 't'])); continue; } // water
       if (c === 'f' || c === '.') { // grass; under the trees it darkens in soft patches, not tile squares
         const fx = X / T - 0.5, fy = Y / T - 0.5, x0 = Math.floor(fx), y0 = Math.floor(fy), ax = fx - x0, ay = fy - y0;
@@ -92,17 +100,32 @@ export function makeAvelWide(T = 20, { night = false, burned = null } = {}) {
     // ---------------------------------------------------------------- the gardens, the yard, the human things
     // the things standing about (rules/wide-avel.js PROPS), in their order
     const P0 = (v) => propPx(v, T), S0 = (v) => (Array.isArray(v) ? Q(v[0]) : Math.round(v * T));
+    // the cloister first: what stands in it (the lectern, the desk) stands in front of its arcade
+    { const C = CLOISTER, X0 = px(C.x0), X1 = px(C.x1 + 1) - 1, Y0 = py(C.y0);
+      A.arcade(p, X0, X1, Y0, { roof: 'lead', seed: 4 });
+      A.arcadeSide(p, X0, Y0 + 15, py(C.y1 + 1) - 4, { face: 'e' }); A.arcadeSide(p, X1, Y0 + 15, py(C.y1 + 1) - 4, { face: 'w' }); }
     for (const pr of PROPS) {
-      if (pr.when && pr.when !== (night ? 'night' : 'day')) continue;
+      if (!shows(pr, state)) continue;
       const X = P0(pr.at[0]), Y = P0(pr.at[1]);
       switch (pr.k) {
-        case 'gardenBed': A.gardenBed(p, X, Y, S0(pr.w), S0(pr.h), { crop: pr.crop, seed: pr.seed }); break;
+        case 'gardenBed': {
+          const w = S0(pr.w), h = S0(pr.h);
+          A.gardenBed(p, X, Y, w, h, { crop: after && pr.trample ? 'bare' : pr.crop, seed: pr.seed });
+          if (pr.physic) A.labels(p, X, Y, w, h);
+          break;
+        }
+        case 'desk': twice((q) => A.desk(q, X, Y, S0(pr.w)), X - 2, Y - 3, X + S0(pr.w) + 2, Y + 6, Y + 5); break;
+        case 'stoneTable': A.stoneTable(p, X, Y, S0(pr.w)); break;
+        case 'manuscripts': A.manuscripts(p, X, Y, { burnt: pr.burnt, seed: pr.seed || 0 }); break;
+        case 'bedroll': A.bedroll(p, X, Y, { cloth: pr.cloth }); break;
+        case 'lectern': twice((q) => A.lectern(q, X, Y), X - 4, Y - 11, X + 6, Y + 1, Y); break;
+        case 'well': twice((q) => A.well(q, X, Y), X - 9, Y - 15, X + 9, Y + 5, Y + 3); break;
         case 'fence': A.fence(p, X, Y, P0(pr.to[0]), P0(pr.to[1]), { kind: pr.kind, ...(pr.seed != null ? { seed: pr.seed } : {}) }); break;
         case 'washingLine': A.washingLine(p, X, Y, P0(pr.to[0]), { seed: pr.seed }); break;
         case 'bench': A.bench(p, X, Y, S0(pr.len)); break;
         case 'woodpile': A.woodpile(p, X, Y, S0(pr.len)); break;
-        case 'stall': A.stall(p, X, Y, { w: S0(pr.w), awning: pr.awning, seed: pr.seed }); break;
-        case 'cart': A.cart(p, X, Y, { seed: pr.seed }); break;
+        case 'stall': twice((q) => A.stall(q, X, Y, { w: S0(pr.w), awning: pr.awning, seed: pr.seed }), X - 5, Y - 8, X + S0(pr.w) + 5, Y + 11, Y + 9); break;
+        case 'cart': twice((q) => A.cart(q, X, Y, { seed: pr.seed }), X - 4, Y - 8, X + 24, Y + 10, Y + 8); break;
         default: A[pr.k](p, X, Y); // beehive, well, barrel, sack, pot
       }
     }
@@ -133,14 +156,18 @@ export function makeAvelWide(T = 20, { night = false, burned = null } = {}) {
     for (const t of trees) {
       if (t.kind === 'fruit') {
         K.shadowBlob(p, t.X - 2, t.Y + 6, t.r + 2, 3);
-        p.vline(t.X, t.Y, t.Y + Q(8), 'Q'); p.set(t.X + 1, t.Y + Q(8), 'Q');
-        K.leafClump(p, t.X, t.Y, t.r, { seed: t.s });
-        if (!night) for (let k = 0; k < 4; k++) p.set(t.X - t.r + 1 + (h2(t.s, k) % (t.r * 2 - 1)), t.Y - t.r + 2 + (h2(k, t.s) % (t.r * 2 - 2)), k % 2 ? 'R' : 'S'); // apples
+        twice((q) => {
+          q.vline(t.X, t.Y, t.Y + Q(8), 'Q'); q.set(t.X + 1, t.Y + Q(8), 'Q');
+          K.leafClump(q, t.X, t.Y, t.r, { seed: t.s });
+          if (!night) for (let k = 0; k < 4; k++) q.set(t.X - t.r + 1 + (h2(t.s, k) % (t.r * 2 - 1)), t.Y - t.r + 2 + (h2(k, t.s) % (t.r * 2 - 2)), k % 2 ? 'R' : 'S'); // apples
+        }, t.X - t.r - 2, t.Y - t.r - 2, t.X + t.r + 2, t.Y + Q(8) + 1, t.Y + Q(8));
         continue;
       }
       const tall = 8 + t.r * 2;
-      for (let j = 0; j < tall; j++) { p.set(t.X, t.Y + j, j % 4 === 1 ? 'k' : 'w'); if (t.r > 4) p.set(t.X + 1, t.Y + j, j % 3 === 2 ? 'I' : 'm'); }
-      K.leafClump(p, t.X + 1, t.Y + 1, t.r + 1, { seed: t.s, cool: true });
+      twice((q) => {
+        for (let j = 0; j < tall; j++) { q.set(t.X, t.Y + j, j % 4 === 1 ? 'k' : 'w'); if (t.r > 4) q.set(t.X + 1, t.Y + j, j % 3 === 2 ? 'I' : 'm'); }
+        K.leafClump(q, t.X + 1, t.Y + 1, t.r + 1, { seed: t.s, cool: true });
+      }, t.X - t.r - 2, t.Y - t.r - 2, t.X + t.r + 4, t.Y + tall, t.Y + tall);
     }
 
     // ---------------------------------------------------------------- the halls: each its own building
@@ -149,48 +176,64 @@ export function makeAvelWide(T = 20, { night = false, burned = null } = {}) {
       if (tiles.every((c) => c === 'r')) continue; // burned: the ash is drawn below
       if (night) continue; // only single rooms stand the next night, drawn below
       const X = px(b.x), Y = py(b.y) - Q(4), w = b.w * T, h = b.h * T + Q(4);
-      if (b.tower) { A.building(p, X + 2, Y - Q(6), w - 4, h + Q(6), { roof: b.roof, ridge: b.ridge, wall: 'stone', front: Q(9), door: null, windows: 1, seed: b.seed }); continue; }
-      if (b.apse) { A.building(p, X + 2, Y, w - 4, h, { roof: b.roof, ridge: b.ridge, wall: 'stone', front: Q(6), door: null, windows: 1, seed: b.seed }); continue; }
-      A.building(p, X, Y, w, h, { roof: b.roof, ridge: b.ridge, wall: 'timber', front: Q(9), door: b.door, windows: b.w, seed: b.seed, paint: 'B' });
-      if (b.bell) { const bx = X + Math.round(w * 0.75), by = Y + 2; p.rect(bx - 3, by - 7, 7, 8, 'v'); p.rect(bx - 2, by - 5, 5, 4, 'K'); p.set(bx, by - 3, 'y'); p.poly([[bx - 4, by - 7], [bx, by - 11], [bx + 4, by - 7]], 'n'); } // the bell-cote
+      if (b.tower) { twice((q) => A.building(q, X + 2, Y - Q(6), w - 4, h + Q(6), { roof: b.roof, ridge: b.ridge, wall: 'stone', front: Q(9), door: null, windows: 1, seed: b.seed }), X, Y - Q(6) - 2, X + w, Y + h + 2, Y + h); continue; }
+      if (b.apse) { twice((q) => A.building(q, X + 2, Y, w - 4, h, { roof: b.roof, ridge: b.ridge, wall: 'stone', front: Q(6), door: null, windows: 1, seed: b.seed }), X, Y - 2, X + w, Y + h + 2, Y + h); continue; }
+      twice((q) => {
+        A.building(q, X, Y, w, h, { roof: b.roof, ridge: b.ridge, wall: 'timber', front: Q(9), door: b.door, windows: b.great ? 0 : b.w, seed: b.seed, paint: 'B' });
+        // the crown's hall is the College's great hall: buttresses, tall windows lit, a lantern on the ridge
+        if (b.great) A.greatHall(q, X, Y, w, h, Q(9), { door: b.door, seed: b.seed });
+        // the chapel-library stands open in the evening: shelves to the roof, seen through the door
+        if (b.library) A.libraryDoor(q, X + Math.round((w - 5) * b.door) - 2, Y + h - Q(9) + 1, 9, Q(9) - 1, { seed: b.seed });
+        if (b.bell) { const bx = X + Math.round(w * 0.75), by = Y + 2; q.rect(bx - 3, by - 7, 7, 8, 'v'); q.rect(bx - 2, by - 5, 5, 4, 'K'); q.set(bx, by - 3, 'y'); q.poly([[bx - 4, by - 7], [bx, by - 11], [bx + 4, by - 7]], 'n'); } // the bell-cote
+      }, X - 2, Y - 14, X + w + 4, Y + h + 4, Y + h);
     }
     // the ash the first night left: charred posts standing out of it, a scatter of black, the line of the old eaves
     for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) if (at(x, y) === 'r') {
       const X = px(x), Y = py(y), s = h2(x, y);
-      for (let k = 0; k < 14; k++) p.set(X + (h2(s, k) % T), Y + (h2(k, s) % T), k % 3 ? 'K' : 'l'); // char and grey ash
+      for (let k = 0; k < 14; k++) p.set(X + (h2(s, k) % T), Y + (h2(k, s) % T), k % 3 ? (after ? 'k' : 'K') : (after ? 'm' : 'l')); // char and grey ash
       // the stone footings survive where the timber walls stood
       if (!is(x, y - 1, 'vr')) { p.hline(X, X + T - 1, Y, 'l'); p.hline(X, X + T - 1, Y + 1, 'x'); }
       if (!is(x, y + 1, 'vr')) { p.hline(X, X + T - 1, Y + T - 2, 'l'); p.hline(X, X + T - 1, Y + T - 1, 'k'); }
       if (!is(x - 1, y, 'vr')) { p.vline(X, Y, Y + T - 1, 'l'); p.vline(X + 1, Y, Y + T - 1, 'x'); }
       if (!is(x + 1, y, 'vr')) { p.vline(X + T - 2, Y, Y + T - 1, 'l'); p.vline(X + T - 1, Y, Y + T - 1, 'k'); }
       // a fallen beam, a charred post still standing, and the odd ember
+      if (after) continue; // in daylight the ruin draws its own frame (A.ruin)
       if (s % 2 === 0) { const y0 = Y + 4 + (s % 7), y1 = Y + T - 5 - (s % 5); p.line(X + 3, y0, X + T - 4, y1, 'K'); p.line(X + 3, y0 - 1, X + T - 4, y1 - 1, 'p'); }
       if (s % 3 === 0) { p.vline(X + 4 + (s % 9), Y + 2, Y + T - 5, 'K'); p.set(X + 5 + (s % 9), Y + 2, 'I'); }
       if (s % 4 === 1) { p.set(X + 6 + (s % 7), Y + 9 + (s % 5), 'D'); p.set(X + 7 + (s % 7), Y + 9 + (s % 5), 'E'); }
     }
+    // after the fire, in daylight: what the fire left of each hall it took (the twelfth review: not a darker roof, a ruin)
+    if (after) for (const b of HALLS) {
+      const tiles = []; for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) tiles.push(at(x, y));
+      if (!tiles.every((c) => c === 'r')) continue;
+      const X = px(b.x), Y = py(b.y) - Q(4), w = b.w * T, h = b.h * T + Q(4);
+      if (b.tower || b.apse) A.ruin(p, X + 2, b.tower ? Y - Q(6) : Y, w - 4, b.tower ? h + Q(6) : h, { shell: true, seed: b.seed });
+      else A.ruin(p, X, Y, w, h, { roof: b.roof, front: Q(9), seed: b.seed });
+    }
     // the rooms still standing in the ash: roof on, the door shut on whoever is inside, a line of light under it
     if (night) for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) if (at(x, y) === 'v') {
       const X = px(x), Y = py(y) - Q(3);
-      A.building(p, X + 1, Y, T - 2, T + Q(3), { roof: 'slate', ridge: 'x', wall: 'timber', front: Q(9), door: 0.5, windows: 0, seed: x * 7 + y, paint: 'B' });
+      twice((q) => A.building(q, X + 1, Y, T - 2, T + Q(3), { roof: 'slate', ridge: 'x', wall: 'timber', front: Q(9), door: 0.5, windows: 0, seed: x * 7 + y, paint: 'B' }), X - 2, Y - 2, X + T + 2, py(y) + T + 2, py(y) + T);
       p.hline(X + Q(7), X + Q(10), py(y) + T - 2, 'E');
     }
     // the community's own buildings
     for (const b of HOUSES) {
       const X = px(b.x), Y = py(b.y) - Q(4), w = b.w * T, h = b.h * T + Q(4);
       if (b.cells) { // a range of cells under one roof, a door to each
-        A.building(p, X, Y, w, h, { roof: b.roof, ridge: b.ridge, wall: b.wall, front: Q(9), door: null, windows: 0, seed: b.seed });
-        for (let k = 0; k < b.cells; k++) { A.door(p, X + Math.round(((k + 0.5) * w) / b.cells) - 2, Y + h - Q(9) + 2, { w: 4, h: Q(9) - 3, paint: 'B' }); }
+        twice((q) => {
+          A.building(q, X, Y, w, h, { roof: b.roof, ridge: b.ridge, wall: b.wall, front: Q(9), door: null, windows: 0, seed: b.seed });
+          for (let k = 0; k < b.cells; k++) { A.door(q, X + Math.round(((k + 0.5) * w) / b.cells) - 2, Y + h - Q(9) + 2, { w: 4, h: Q(9) - 3, paint: 'B' }); }
+        }, X - 2, Y - 6, X + w + 2, Y + h + 2, Y + h);
         continue;
       }
-      A.building(p, X, Y, w, h, { roof: b.roof, ridge: b.ridge, wall: b.wall, front: Q(9), door: b.door, windows: b.windows, chimney: b.chimney, lit: night ? false : b.lit, seed: b.seed, paint: 'Q' });
+      twice((q) => A.building(q, X, Y, w, h, { roof: b.roof, ridge: b.ridge, wall: b.wall, front: Q(9), door: b.door, windows: b.windows, chimney: b.chimney, lit: night ? false : b.lit, seed: b.seed, paint: 'Q' }), X - 2, Y - 6, X + w + 2, Y + h + 2, Y + h);
     }
 
     // ---------------------------------------------------------------- plinths, the reading room, the stair-house
     const plinth = (x, y, lit) => {
       const X = cx(x), Y = py(y) + Q(10);
       A.shadow(p, [[X - 9, Y + 1], [X + 3, Y + 1], [X + 1, Y + 6], [X - 11, Y + 6]]);
-      p.rect(X - 5, Y - 2, 11, 6, 'V'); p.hline(X - 5, X + 5, Y + 4, 'x');
-      p.vline(X, Y - 13, Y - 3, 'y'); p.rect(X - 2, Y - 17, 5, 5, lit ? 'F' : 'I'); p.set(X, Y - 18, 'y');
+      twice((q) => { q.rect(X - 5, Y - 2, 11, 6, 'V'); q.hline(X - 5, X + 5, Y + 4, 'x'); q.vline(X, Y - 13, Y - 3, 'y'); q.rect(X - 2, Y - 17, 5, 5, lit ? 'F' : 'I'); q.set(X, Y - 18, 'y'); }, X - 6, Y - 19, X + 6, Y + 5, Y + 4);
       if (lit) { K.warmPool(p, X, Y - 10, 12, 0.9); p.set(X, Y - 15, 'E'); }
     };
     for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) {
@@ -198,14 +241,17 @@ export function makeAvelWide(T = 20, { night = false, burned = null } = {}) {
       if (c === 'T') plinth(x, y, false);
       if (c === 'F') { // the reading room: a low old building under a stone roof, one window lit
         const X = px(x), Y = py(y) - Q(3);
-        A.building(p, X + 1, Y, T - 2, T + Q(3), { roof: 'slate', ridge: 'y', wall: 'ashlar', front: Q(8), door: null, windows: 0, seed: 31 });
-        A.casement(p, X + Q(6), Y + T + Q(3) - Q(7), { w: 5, h: 4, lit: true }); K.warmPool(p, X + T / 2, py(y) + T + 2, 16, 1);
+        twice((q) => { A.building(q, X + 1, Y, T - 2, T + Q(3), { roof: 'slate', ridge: 'y', wall: 'ashlar', front: Q(8), door: null, windows: 0, seed: 31 }); A.casement(q, X + Q(6), Y + T + Q(3) - Q(7), { w: 5, h: 4, lit: true }); }, X - 2, Y - 2, X + T + 2, py(y) + T + 2, py(y) + T);
+        K.warmPool(p, X + T / 2, py(y) + T + 2, 16, 1);
       }
       if (c === 'C') { // the stair-house: older still, square, a sun-disc over a door that opens downward
-        const X = px(x), Y = py(y); p.rect(X + 1, Y - 4, T - 2, T + 3, 'V'); for (let j = 0; j < T + 2; j += 5) p.hline(X + 1, X + T - 2, Y - 4 + j, 'v');
-        p.vline(X + T - 2, Y - 4, Y + T - 2, 'x'); p.hline(X + 1, X + T - 2, Y - 4, 'w'); p.hline(X, X + T - 1, Y + T - 1, 'k');
-        p.rect(X + 6, Y + 10, 8, 9, 'K'); for (let j = 0; j < 3; j++) p.hline(X + 7, X + 12, Y + 12 + j * 2, 'I');
-        K.sunStone(p, X + 10, Y + 3, 3);
+        const X = px(x), Y = py(y);
+        twice((q) => {
+          q.rect(X + 1, Y - 4, T - 2, T + 3, 'V'); for (let j = 0; j < T + 2; j += 5) q.hline(X + 1, X + T - 2, Y - 4 + j, 'v');
+          q.vline(X + T - 2, Y - 4, Y + T - 2, 'x'); q.hline(X + 1, X + T - 2, Y - 4, 'w'); q.hline(X, X + T - 1, Y + T - 1, 'k');
+          q.rect(X + 6, Y + 10, 8, 9, 'K'); for (let j = 0; j < 3; j++) q.hline(X + 7, X + 12, Y + 12 + j * 2, 'I');
+          K.sunStone(q, X + 10, Y + 3, 3);
+        }, X - 1, Y - 5, X + T + 1, Y + T + 1, Y + T);
       }
     }
     if (night) for (const [x, y] of LAMPS) if (at(x, y) === 'C') K.warmPool(p, cx(x), py(y) + 8, 10, 0.4);
@@ -213,16 +259,23 @@ export function makeAvelWide(T = 20, { night = false, burned = null } = {}) {
     return p;
   }
 
-  let cv = null;
-  function draw(c) {
-    if (!cv) { cv = document.createElement('canvas'); cv.width = W; cv.height = H; paint().draw(cv.getContext('2d')); }
-    c.drawImage(cv, 0, 0);
+  let cv = null, ov = null;
+  function ensure() {
+    if (cv) return;
+    cv = document.createElement('canvas'); cv.width = W; cv.height = H; paint().draw(cv.getContext('2d'));
+    ov = document.createElement('canvas'); ov.width = W; ov.height = H; o.draw(ov.getContext('2d')); o = null;
   }
+  function draw(c) { ensure(); c.drawImage(cv, 0, 0); }
+  /** what a walker can pass behind: { canvas, list: [{ x0, y0, x1, y1, base }] } (interior.js) */
+  function occ() { ensure(); return { canvas: ov, list: occList }; }
+  const ruins = after ? HALLS.filter((b) => b.key && burned.includes(b.key)).map((b) => [px(b.x) + (b.w * T) / 2, py(b.y)]) : [];
   return {
-    T, W, H, draw, front: () => {},
+    T, W, H, draw, occ, front: () => {},
     ambience: night
       ? { wind: 0.2, lights: [{ x: cx(17), y: cx(11) + Q(2), r: Q(14), c: 'E', flicker: 0.4 }, { x: cx(3) + Q(6), y: py(18) + Q(6), r: Q(8), c: 'E', flicker: 0.2 }] }
-      : { wind: 0.4, smoke: [[px(3) + Q(10), py(17) - Q(6)], [cx(26), py(4)], [cx(26), py(17)]], lights: [{ x: cx(17), y: cx(11) + Q(2), r: Q(18), c: 'E', flicker: 0.3 }] },
+      : after // the morning after: the refectory cooking for everyone, and a thread of smoke still off each ruin
+        ? { wind: 0.4, smoke: [[px(3) + Q(10), py(17) - Q(6)], ...ruins], lights: [{ x: cx(17), y: cx(11) + Q(2), r: Q(18), c: 'E', flicker: 0.3 }] }
+        : { wind: 0.4, smoke: [[px(3) + Q(10), py(17) - Q(6)], [cx(26), py(4)], [cx(26), py(17)]], lights: [{ x: cx(17), y: cx(11) + Q(2), r: Q(18), c: 'E', flicker: 0.3 }] },
     focus: night ? [cx(17) - 200, cx(11) - 112] : [0, cx(11) - 112],
   };
 }

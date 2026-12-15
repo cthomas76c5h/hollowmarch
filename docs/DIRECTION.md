@@ -3091,6 +3091,151 @@ The Bastion was resampled to 22×28 from its original sheet (director's pick of 
 
 *Director, sixth review (Dec 15): the battlefield scale and camera phase is closed. Freeze the rendering architecture and the visual scale. Next: expand the existing chapters, preserving them, through Act I in chapter order ("expand, preserve and refine; do not reinvent").*
 
+*Director, fifteenth and sixteenth reviews (Dec 15): landscape first, and Wren.*
+- **The maps are tile grids with scenery on top.** The grid must not dictate the composition.
+- **Separate the visual layer from the mechanical layer:**
+  - visual: organic paths, irregular edges, silhouettes, overlapping scenery;
+  - mechanical: costs, collision, sight, bonuses, positions.
+
+  The tactical precision stays.
+- **Environmental art doctrine:**
+  - geography before grid placement;
+  - architecture before building assets;
+  - composition before detail;
+  - vegetation grows in communities;
+  - paths connect destinations, not tiles;
+  - every place has a dominant landmark;
+  - empty space is a tool;
+  - every map is interesting with no units or UI.
+- **Requirements:**
+  - large, medium and small masses;
+  - compressed and expansive spaces in rhythm;
+  - asymmetry;
+  - elevation (terraces, retaining walls, slopes, steps);
+  - far less dithering;
+  - silhouettes that read in black;
+  - local identity (a university is not a village).
+- **Improve by subtraction and rearrangement, not addition.**
+- **Avel:** three alternative layouts in flat colour, no texture. The live battle map is unchanged until one is approved.
+  - *Done:* A The Hill, B The Bend, C The Precinct, plus a silhouette sheet (Downloads/hollowmarch-art-direction/).
+  - The "less grid-like paths" warp was reverted as random variation.
+- **Wren** reads as a hunched dark NPC. She needs a design from first principles: the wilderness girl who is unknowingly a princess, alert, with expressive hair, a cloak with a silhouette, and confident with a sword. Her promotion reconciles the two. Someone should want to draw fan art of her.
+  - *Done:* the brief is docs/WREN_DESIGN_BRIEF.md.
+  - *Interim:* sprites.js puts Wren in the director's own Duelist and Blademaster art in place of the old hand-drawn units.js sprite.
+- **Visual scores** (from the video):
+
+  | Aspect | Score |
+  |---|---|
+  | Composition | 4 |
+  | Architecture | 4 |
+  | Character appeal | 3 |
+  | Colour | 4 |
+  | Atmosphere | 3 |
+  | Visual storytelling | 4 |
+  | Overall | 3.5 |
+
+  Everything is muted. Avel should be beautiful before it burns: destruction matters when something beautiful is lost.
+- **Suspended:** map expansion, decoration, new locations, character sprites generated in code.
+- **Next milestone, four benchmarks:**
+  1. an appealing Wren design;
+  2. a Fire Emblem-quality Wren sheet;
+  3. one beautifully composed section of Avel;
+  4. a 30-second sequence at the intended quality.
+
+  The goal: someone sees a screenshot and wants to play.
+
+*Director, fourteenth review (Dec 15): an art department.* The Avel work so far builds a map; it does not compose a place. Without its label, Avel reads as an ordinary fortified village.
+
+| Area | Problem |
+|---|---|
+| Buildings | Boxes with different roofs |
+| Trees | Placed everywhere, noisy, hiding buildings |
+| Ground | Dithering that competes with everything |
+| Paths | Painted on a grid |
+| Institution | No stature |
+| People | Read as tactical units |
+| Emphasis | Equal everywhere |
+| Lighting | No depth or time of day |
+
+- **Avel needs an architectural vocabulary:**
+  - a monumental great hall dominating the skyline;
+  - a central quadrangle;
+  - stone-arched covered walks;
+  - a library with tall narrow windows;
+  - a symmetrical enclosed physic garden;
+  - old foundations with newer additions;
+  - a bell tower as a landmark.
+
+  Humble buildings are humble on purpose: contrast creates significance.
+- **Composition before texture:** a dominant building, a defined courtyard, framing, an arrival axis. The layout should work as blocks before any detail.
+- **Workflow from now on:** the coding agent no longer makes major artistic decisions on its own.
+  1. concept art;
+  2. architectural studies;
+  3. composition mockups;
+  4. art approval;
+  5. implementation reproducing the approved designs;
+  6. visual review of screenshots against the mockups.
+
+  Tests say nothing about beauty.
+- **Location expansion is frozen.** Avel becomes the first art-directed environment. The exploration technology stays; the visual language is reconsidered.
+- *Already done before this review, at the user's direct request ("less grid like paths"):* Avel's road edges were warped and its worn paths bent (avelwide.js). This is art only and awaits review under the new workflow.
+
+*Director, thirteenth review (Dec 15, on the Avel iteration):* Avel stays the experimental ground until exploring it is enjoyable outside combat.
+- **Architecture communicates the culture:** what Avel preserves, who may study, its wealth and influence, how its scholars differ from clergy and nobility. Answer these through buildings, clothing, gardens and manuscripts, not exposition.
+- **Characters have intentions, not just routines.** The intention informs the lines, placement and behaviour even when it's never said:
+
+  | Person | Intention |
+  |---|---|
+  | Old scholar | Finish his life's work |
+  | Students | Prove their reading |
+  | Gardener | Keep practical knowledge alive |
+  | Cook | Keep the college running |
+  | Walking scholar | Duty to his students |
+
+- **Discovery without a checklist:** observation, knowledge, utility, mystery. Not everything rewards; occasionally curiosity leads somewhere unexpected.
+- **The loop:** exploration (learn the geography, people and significance) → battle (apply it under pressure) → return (the human consequences) → memory (carried through the campaign). Battle knowledge should come from having walked the place, not from a briefing.
+- **East halls:** don't fix automatically. Distinguish an unavoidable loss, a tactical failure and a sacrifice, and never present an unavoidable loss as a preventable failure.
+- **The next review wants a continuous gameplay recording:**
+  1. arrive;
+  2. wander;
+  3. meet people;
+  4. examine things;
+  5. the battle;
+  6. return;
+  7. revisit the same people.
+
+  Screenshots can't show pacing, atmosphere, curiosity or emotional continuity.
+- *"Fire Emblem gives us a reason to care about our company. Hollowmarch should also give us a reason to care about the places our company fights for."*
+
+*Director, twelfth review (Dec 15, after the Avel pilot):* the shared world is validated.
+
+Scores: 7/10 as a technical pilot, 5.5/10 as an exploration experience.
+
+| Aspect | Score |
+|---|---|
+| Spatial continuity | 9 |
+| Camera and scale | 8 |
+| Visual cohesion | 7.5 |
+| Environmental storytelling | 6 |
+| Architectural identity | 5 (it reads as an agricultural village, not a college) |
+| Sense of life | 4 (people stationed, not living there) |
+| Visible consequences | 5 (persistent but understated) |
+| Exploration appeal | 5 |
+
+- **Make Avel the first fully realised location before converting any other.**
+- **Authorised:**
+  - occlusion behind trees and roofs;
+  - named interaction points;
+  - fix the two mismatches (the white coats, the table);
+  - limited college architecture (cloister, great-hall silhouette, physic garden, library);
+  - NPC activities with simple authored movement and contextual lines. *This lifts the narrative freeze for Avel's people only.*
+  - a more expressive aftermath: rubble, beams, ash, and the same people with a changed purpose. For example, an old scholar who spent forty years on one manuscript, after the fire either working on or searching the ruins.
+- **Approved:** the pilot (committed by the user, b0acd79) and the shared map architecture.
+- **Kept frozen:** battle balance.
+- **Deferred:** other locations.
+- **A separate balance question, later:** can the two east halls be saved at all? If not, either it's intended or it's a tactical problem to fix.
+- *"The player should remember what stood there, not merely recognise that a tile has changed."* The hall's survival and its contents' survival are separate facts.
+
 *Director, eleventh review (Dec 15, on the Avel pilot's scope):* the scope is right. The most important part is that the aftermath is drawn from what actually burned: the world remembers.
 - **The loop Avel establishes:**
   1. arrival (the community and its people);

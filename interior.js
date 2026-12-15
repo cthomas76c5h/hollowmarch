@@ -33,7 +33,7 @@ export class Interior {
     this.npcs = here.map((n) => ({ ...n, x: n.at[0], y: n.at[1], px: n.at[0] * T, py: n.at[1] * T, k: 0, t: 0, from: null, flip: !!n.flip }));
     if (pl) { // the people, as the battle draws them: Wren first, then everyone else
       const units = [{ id: 0, side: 'blue', name: 'Wren', cls: 'lord', x, y, hp: 1, maxhp: 1 },
-        ...this.npcs.map((n, i) => ({ id: i + 1, side: 'blue', name: n.sprite.name, cls: n.sprite.cls, look: n.sprite.look, map: n.sprite.map || null, x: n.x, y: n.y, hp: 1, maxhp: 1 }))];
+        ...this.npcs.map((n, i) => ({ id: i + 1, side: n.sprite.side || 'blue', name: n.sprite.name, cls: n.sprite.cls, look: n.sprite.look, map: n.sprite.map || null, x: n.x, y: n.y, hp: 1, maxhp: 1 }))];
       this.S = new Stage({ B: { units }, field: pl.field, spriteOf, seed: 5 });
       this.S.spriteScale = 0.8; this.S.rings = false; // nobody is on a side here
       this.npcs.forEach((n, i) => { n.uid = i + 1; this.S.actor(i + 1).face = n.flip ? -1 : 1; });
@@ -213,9 +213,43 @@ export class Interior {
     c.fillStyle = HM.P.K; c.fillRect(0, 0, VW, VH);
     c.save(); c.scale(this.z, this.z); c.translate(-cx, -cy);
     f.draw(c, now);
-    S.drawUnits(c, now, { mapFor: (u) => u.map });
+    if (f.occ) this.drawPeople(c, now, f.occ()); else S.drawUnits(c, now, { mapFor: (u) => u.map });
     f.front(c); S.drawOver(c, now);
     c.restore();
+  }
+  /** the people, and what they can walk behind (the twelfth review: Wren passes behind the trees and the roofs). Back
+   *  to front: each figure, and each tree or building whose foot is below someone's feet, drawn again over that someone
+   *  only. Wren, if anything hides her, shows through it faintly, so the player never loses her */
+  drawPeople(c, now, occ) {
+    const S = this.S, mapFor = (u) => u.map, k = S.spriteScale || 1;
+    S.amb.drawGround(c);
+    const figs = S.B.units.map((u) => S.actor(u.id)).filter(Boolean).map((a) => {
+      const [fx, fy] = S.feet(a), h = Math.round(S.heightOf(a) * k);
+      return { a, key: fy, x0: fx - 11, x1: fx + 11, y0: fy - h - 1, y1: fy + 1 };
+    });
+    const over = (o, f) => o.x0 < f.x1 && o.x1 > f.x0 && o.y0 < f.y1 && o.y1 > f.y0;
+    const items = figs.map((f) => ({ f, key: f.key }));
+    for (const o of occ.list) { const behind = figs.filter((f) => f.key < o.base && over(o, f)); if (behind.length) items.push({ o, behind, key: o.base }); }
+    items.sort((p, q) => p.key - q.key || (p.f ? 1 : 0) - (q.f ? 1 : 0));
+    let hidden = false;
+    for (const it of items) {
+      if (it.f) { S.drawActor(c, it.f.a, now, mapFor, null); continue; }
+      for (const f of it.behind) {
+        const x0 = Math.max(it.o.x0, f.x0), y0 = Math.max(it.o.y0, f.y0), x1 = Math.min(it.o.x1, f.x1), y1 = Math.min(it.o.y1, f.y1);
+        if (x1 <= x0 || y1 <= y0) continue;
+        c.drawImage(occ.canvas, x0, y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0);
+        if (f.a.id === 0) hidden = true;
+      }
+    }
+    if (hidden) this.ghost(c, now, figs.find((f) => f.a.id === 0));
+  }
+  /** Wren, faint, over whatever she has walked behind */
+  ghost(c, now, f) {
+    if (!f) return;
+    const w = 40, h = 48, g = (this.ghostCv = this.ghostCv || document.createElement('canvas')); g.width = w; g.height = h;
+    const gc = g.getContext('2d'), X = Math.round(f.x0 + 11 - w / 2), Y = Math.round(f.y1 - h + 4);
+    gc.save(); gc.translate(-X, -Y); this.S.drawActor(gc, f.a, now, (u) => u.map, null); gc.restore();
+    c.globalAlpha = 0.42; c.drawImage(g, X, Y); c.globalAlpha = 1;
   }
   draw(c, now) {
     const cx = Math.round(this.cam[0]), cy = Math.round(this.cam[1]);

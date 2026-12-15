@@ -12,7 +12,7 @@
 // The region's belief to test: that an official history can be trusted. Its Answerer strand (evidence only): two copies
 // of one charter law, forty years apart, the right of refusal ruled out of the second.
 import { CISTERN } from './rules/avmap.js';
-import { HUB, POINTS, HALL_KEYS, hallDoor, hallTiles, propTiles, TW, TH } from './rules/wide-avel.js';
+import { HUB, POINTS, HALLS, HALL_KEYS, HALL_NAMES, hallDoor, hallTiles, propTiles, TW, TH } from './rules/wide-avel.js';
 import { avelState } from './avelwide.js';
 import { note } from './progress.js';
 /** a line for the company's record, once (docs/HISTORY.md: the fragments) */
@@ -40,11 +40,11 @@ export const ACCOUNTS = { 'The census roll': 'census', 'The Royal Chronicle': 'c
 // (avelwide.js avelState): the evening before; after, the same evening light on the halls the fire actually took
 // (found.av.burned, written by outcome() from the battle's own ground). Where everyone stands is HUB's.
 /** the ground as walked: the props stand in the way (p), and the Avel road out west is the way out (g) */
-function walkGrid(rows) {
-  const block = new Set(propTiles('day').map(([x, y]) => `${x},${y}`));
+function walkGrid(rows, state) {
+  const block = new Set(propTiles(state).map(([x, y]) => `${x},${y}`));
   return rows.map((r, y) => [...r].map((c, x) => (x === HUB.exit[0] && y === HUB.exit[1] ? 'g' : block.has(`${x},${y}`) ? 'p' : c)).join(''));
 }
-export function placeOf(c) { const field = avelState(done(c) ? { burned: av(c).burned || [] } : {}); return { field, grid: walkGrid(field.rows) }; }
+export function placeOf(c) { const field = avelState(done(c) ? { burned: av(c).burned || [] } : {}); return { field, grid: walkGrid(field.rows, fire(c) ? 'after' : 'before') }; }
 
 /** the people of Avel, as the battle would draw them: the militia's cut, recoloured (scholars' ink-blue and ivory, a
  *  scholar's red), Merrin as himself, and the two captains in their own companies' colours */
@@ -54,9 +54,131 @@ const DAUNE = { cls: 'duelist', look: 'veyr' }, TULL = { cls: 'warden', look: 'p
 
 const done = (c) => !!c.flags.avel;
 const av = (c) => c.found.av || {};
+/** after the fire, and it took at least one hall */
+const fire = (c) => done(c) && (av(c).burned || []).length > 0;
+const burnt = (c, k) => done(c) && (av(c).burned || []).includes(k);
+const carried = (c, k) => (av(c).carried || []).includes(k);
 const has = (c, who) => c.w.has(who);
 const ysolde = (c) => !!(c.save.joined || {})['Dame Ysolde Marr'] && !((c.save.roster || {})['Dame Ysolde Marr'] || {}).fallen;
 const rook = (c) => !!(c.save.joined || {}).Rook && !((c.save.roster || {}).Rook || {}).fallen;
+
+
+// ================================================================ THE COLLEGE'S OWN PEOPLE (twelfth review, Dec 15)
+// New writing, for review: every line in this block is new since the narrative freeze, which the user lifted for
+// exactly this (people going about Avel, and what the fire changed for each). Nothing else in the file changed in
+// substance. What the College values, without anyone saying it: knowledge open to whoever walks in (a book chained
+// long enough to sit down with), students from both sides of the border arguing in the same cloister, a garden kept
+// for what it heals, plain cloth and ink-stained hands (no robes of office, no gold), and a charter that forbids
+// blades. Rich in copies, poor in everything else: honey and copies sold at the gate.
+// Each person: what they want (the intention, never said), where it puts them, a line before the fire and one after.
+// Each thing: its kind (observation: the place's character; knowledge: history, culture, people; utility: what the
+// battle will use; mystery: something that means more later, an existing thread only). Fewer, better.
+// the College's cloth: the militia's own figures (the user's art), their greens and golds dyed. Ink-blue gowns for
+// those who teach, faded grey for the oldest, a Veyrian's violet and an Avarran's red side by side at one desk, plain
+// brown for the garden and the reader, the cook's linen. No gold on anyone: the College is rich only in copies
+const GOWN = { G: 't', g: 'u', Y: 'T', y: 't' }, FADED = { g: 'i', G: 'L', Y: 'm', y: 'l' }, PLAIN = { g: 'q', G: 'p', Y: 'V', y: 'v' };
+const VIOLET = { g: 'Z', G: 'A', Y: 'a', y: 'A', r: 'Z', R: 'A' }, CRIMSON = { y: 'r', Y: 'R', g: 's', G: 'r' };
+const SMOCK = { y: 'q', Y: 'p' }, LINEN = { g: 'x', G: 'v' }, WHITE = { r: 'V', R: 'w', s: 'x' };
+/** a walk back and forth along one row, a tile at a time (interior.js routes) */
+const along = ([ax, y], [bx]) => { const d = Math.sign(bx - ax), out = []; for (let x = ax; x !== bx + d; x += d) out.push([x, y]); return out; };
+const pace = (a, b) => [...along(a, b), ...along(b, a).slice(1, -1)];
+const restAt = (ends, ms) => (n) => (ends.some(([x, y]) => n.x === x && n.y === y) ? ms : 0);
+/** the first hall still standing, where the students have camped (or the refectory, if none is) */
+const shelter = (c) => ['veyrian', 'chronicle', 'scripture', 'letter'].find((k) => !burnt(c, k)) || 'none';
+
+export const AVEL_LIFE = {
+  // utility: where each account lies, said at its door as the battle has it (rules/wide-avel.js HALLS account)
+  doors: {
+    chronicle: [null, "The crown's hall, the College's great hall. Just inside, left of the door: the Royal Chronicle, on a stand where the crown can see it."],
+    scripture: [null, 'The chapel-library, standing open. Just inside, right of the door: the Starward Scripture, on the altar-shelf.'],
+    veyrian: [null, 'The Veyrian hall. Their history is at the far end, straight back from the door.'],
+    letter: [null, "The east hall. Wenna's letter is in a case at the back, right of the door. The birch outside is close enough to touch the eaves."],
+  },
+};
+
+export const AVEL_PEOPLE = [
+  // the walking scholar. Intention: his duty to his students, whatever the evening brings
+  { id: 'lecturer', name: 'a lecturer', npc: true, at: HUB.people.lecturer[0], sprite: { cls: 'mender', look: 'militia', map: GOWN },
+    route: pace(...HUB.people.lecturer), pace: 380, rest: restAt(HUB.people.lecturer, 2600), when: (c) => !fire(c), lines: (c) => [done(c)
+      ? [null, '"Sunset lecture, as usual. Four students and a dog. I have never been so glad to see a dog."']
+      : [null, '"I give the sunset lecture on the first fire. Usually four students and a dog. Tonight everyone wants to know what time it starts."']] },
+  { id: 'lecturer2', name: 'the lecturer', npc: true, at: HUB.people.lecturerAfter, sprite: { cls: 'mender', look: 'militia', map: GOWN }, when: fire, lines: (c) => [
+    [null, 'The lecturer is on the cloister walk, sorting leaves into three piles: legible, half, and ash that was writing once.'],
+    [null, (av(c).carried || []).length >= 3 ? '"The first pile is taller than I dared hope. Tonight\'s lecture will run long."' : '"We keep the third pile too. We\'re a college. We don\'t know how to throw anything away."'],
+  ] },
+  // the two students, a Veyrian and an Avarran at one desk. Intention: each wants to prove their reading right
+  { id: 'students', name: 'two students', npc: true, at: HUB.people.students[0], sprite: { cls: 'duelist', look: 'militia', map: VIOLET },
+    with: [{ at: HUB.people.students[1], sprite: { cls: 'mender', look: 'militia', map: CRIMSON }, flip: true }], when: (c) => !fire(c), lines: (c) => (done(c)
+      ? [[null, '"Harvest." "Tax." They have not stopped, and they look as if they never mean to.']]
+      : [[null, 'Two students over one manuscript, both pointing at the same word.'], [null, '"It says harvest." "It says tax." "In this province it was the same word." They both look delighted.']]) },
+  ...Object.entries(HUB.people.displaced).map(([k, [a, b]]) => ({
+    id: `students-${k}`, name: 'two students', npc: true, at: a, sprite: { cls: 'duelist', look: 'militia', map: VIOLET },
+    with: [{ at: b, sprite: { cls: 'mender', look: 'militia', map: CRIMSON }, flip: true }], when: (c) => fire(c) && shelter(c) === k,
+    lines: () => [[null, `The two students are camped on the step of ${k === 'none' ? 'the refectory' : HALL_NAMES[k]}. "Forty of us in there now. Somebody snores in three languages."`]] })),
+  // the old scholar. Intention: to finish his life's work before he dies. It is kept in the crown's hall
+  { id: 'oldscholar', name: 'an old scholar', npc: true, at: HUB.people.oldScholar, sprite: { cls: 'arcanist', look: 'militia', map: FADED }, when: (c) => !burnt(c, 'chronicle'), lines: (c) => (done(c)
+    ? [[null, '"Line nine hundred and four," says the old scholar. "Still doesn\'t scan." He has never looked happier.']]
+    : [[null, 'An old scholar on a bench under the arcade, a page on his knee and a pen behind each ear.'],
+      [null, '"Forty years I\'ve been putting one Veyrian poem into Avarran. It doesn\'t scan. Third desk in the crown\'s hall, if you want to make it worse."']]) },
+  { id: 'oldscholar2', name: 'the old scholar', npc: true, at: HUB.people.oldScholarAsh, sprite: { cls: 'arcanist', look: 'militia', map: FADED }, when: (c) => burnt(c, 'chronicle'), lines: (c) => [
+    [null, "The old scholar is in the ash of the crown's hall, turning it over with a stick."],
+    [null, '"Third desk. About here."'],
+    carried(c, 'chronicle') ? [null, '"They carried out the Chronicle. Right choice. Nobody needs a poem that doesn\'t scan."'] : [null, 'He finds the corner of a page, reads it, and puts it in his pocket.'],
+  ] },
+  // the gardener. Intention: to keep the knowledge that heals, as well as the knowledge that argues
+  { id: 'gardener', name: 'the gardener', npc: true, at: HUB.people.gardener[0], sprite: { cls: 'mender', look: 'militia', map: SMOCK },
+    route: pace(...HUB.people.gardener), pace: 900, rest: () => 2200, when: (c) => !fire(c), lines: (c) => [done(c)
+      ? [null, '"Nobody burned. A whole bed of self-heal and nobody to use it on." She looks happier than anyone in Avel.']
+      : [null, 'The gardener does not look up from the self-heal. "Every bed\'s labelled. The students still eat the rue. Scholars."']] },
+  { id: 'gardener2', name: 'the gardener', npc: true, at: HUB.people.gardenerAfter, sprite: { cls: 'mender', look: 'militia', map: SMOCK }, when: fire, lines: () => [
+    [null, 'Bedrolls by the garden gate. The gardener has picked the self-heal to the stalk, for the burns. "Thin bed next year," she says. That is all she says.'],
+  ] },
+  // the cook. Intention: to keep the College running, fire or no fire
+  { id: 'cook', name: 'the cook', npc: true, at: HUB.people.cook[0], sprite: { cls: 'reaver', look: 'militia', map: LINEN },
+    route: pace(...HUB.people.cook), pace: 500, rest: restAt(HUB.people.cook, 2000), lines: (c) => [!done(c)
+      ? [null, 'The cook, with an armful of leeks. "Every scholar here hates leeks. Every scholar here eats them. That\'s a college."']
+      : fire(c) ? [null, '"Soup for the scholars, soup for the soldiers, soup for anyone who stands still." He does not. "More leeks."']
+        : [null, '"A night like that and not a roof lost. I\'m making the good soup. Not leeks."']] },
+  // the reader. Intention: an hour with a book nobody will ask her for
+  { id: 'reader', name: 'a reader', npc: true, at: HUB.people.reader, sprite: { cls: 'arcanist', look: 'militia', map: PLAIN }, flip: true, lines: (c) => (!done(c)
+    ? [[null, 'A woman reading under an apple tree, a finger in her place. "I\'m meant to be in the library. Don\'t tell them." She turns a page.']]
+    : burnt(c, 'scripture')
+      ? [[null, 'The reader is under her apple tree. The book in her lap is the only one off her shelf that wasn\'t in the library last night.'], [null, '"I\'m never going back inside," she says, and turns a page.']]
+      : [[null, '"Back in the library, officially," she says, from under the apple tree.']]) },
+  // the white coats on the stair-house steps (the intro says they are there; now they are). The evening before only
+  { id: 'whitecoats', name: 'white coats', npc: true, at: HUB.people.whiteCoats[0], sprite: { cls: 'duelist', look: 'ashen', side: 'red', map: WHITE },
+    with: [{ at: HUB.people.whiteCoats[1], sprite: { cls: 'duelist', look: 'ashen', side: 'red', map: WHITE } }], when: (c) => !done(c), lines: () => [
+      [null, "Two of the Inquisitor's men on the stair-house steps, in white coats that have never been near a fire. They watch Wren, and say nothing."],
+    ] },
+];
+
+export const AVEL_THINGS = [
+  { id: 'garden', name: 'the physic garden', kind: 'observation', at: POINTS.garden, lines: (c) => [fire(c)
+    ? [null, 'The physic garden, picked to the stalks. The stakes still name what grew there.']
+    : [null, 'Every bed has a stake and every stake a name, in three languages. Under RUE someone has added: NOT FOR EATING. AGAIN.']] },
+  { id: 'well', name: 'the well', kind: 'observation', at: [POINTS.well], lines: (c) => [fire(c)
+    ? [null, "The College well, and a line of buckets beside it that wasn't there yesterday."]
+    : [null, 'The College well. A notice on the post: SCHOLARS WILL NOT WASH INK IN THE WELL. Under it, in another hand: WHICH SCHOLARS?']] },
+  { id: 'basin', name: 'a stone basin', kind: 'observation', at: [POINTS.basin], lines: (c) => [burnt(c, 'scripture')
+    ? [null, 'The basin by the garden gate. Cut in the rim: WASH BEFORE THE BOOKS. The water is grey with ash.']
+    : [null, 'A stone basin by the garden gate. Cut in the rim: WASH BEFORE THE BOOKS.']] },
+  { id: 'lectern', name: 'a chained book', kind: 'knowledge', at: [POINTS.lectern], lines: (c) => [fire(c)
+    ? [null, "The lectern's book is gone. The chain is still there. Someone has tied a ribbon to the end of it, to keep the place."]
+    : [null, 'A book chained to a lectern under the arcade, open to whoever comes by. The chain is long enough to sit down with it.']] },
+  // mystery: Avel's empty presses, whose shelf-marks Merrin finds again under the capital (docs/HISTORY.md: avelshelves)
+  { id: 'shelves', name: 'the library window', kind: 'mystery', at: [POINTS.shelves], lines: (c) => (burnt(c, 'scripture')
+    ? [[null, 'Where the library window was: ash, and one charred shelf-board with a number on it, that never held a book.']]
+    : [[null, 'Through the library window: shelf-marks running on past the last book, whole presses numbered and empty.'], [null, 'Nobody in the College can say where those went. "Before my time," says everyone.']]) },
+  { id: 'table', name: 'a stone table', kind: 'observation', at: [POINTS.table], lines: (c) => [done(c)
+    ? [null, 'The stone table. The cards are squared into a neat pile, as if someone means to come back for the game.']
+    : [null, 'A stone table on the old stone, worn smooth by elbows. A bottle, a hand of cards, no blades.']] },
+  // utility: the cistern wheel, where the battle has it (charter.js dress: WHEEL, relocated)
+  { id: 'wheel', name: 'an iron wheel', kind: 'utility', at: [POINTS.wheel], lines: (c) => [done(c)
+    ? [null, 'The cistern wheel, beside the reading-room door. Somebody has oiled it since.']
+    : c.found.avCistern ? [null, 'The cistern wheel, beside the reading-room door. Under the east walk, Merrin says, there is still water.']
+      : [null, 'An iron wheel beside the reading-room door, rusted stiff, on a shaft that goes down into the stone.']] },
+];
+// ================================================================ end of the College's own people
 
 export const ROOM = {
   id: 'avel', name: 'the College of Avel', place: placeOf, start: HUB.start, leave: 'go back to the Avel road',
@@ -136,10 +258,15 @@ export const ROOM = {
       ] : []),
     ] },
     { id: 'stairhouse', name: 'the stair-house', at: [POINTS.stair], lines: (c) => [[null, done(c) ? 'The stair-house: old stone, unscorched. Its door opens downward, onto a seal with three hollows in it.' : 'The stair-house: old stone, unscorched by any fire. Calder\'s white coats are on its steps.']] },
-    // each hall's own door: after, ash only where the fire actually took it (found.av.burned)
-    ...HALL_KEYS.map((k) => ({ id: k === 'chronicle' ? 'halls' : `halls-${k}`, name: 'a hall door', at: [hallDoor(k)], lines: (c) => [[null, done(c) && (av(c).burned || []).includes(k) ? 'Ash, and the old stone floor under it, clean.' : 'A timber hall, twenty years old, built on stone a thousand. Shelves to the roof.']] })),
+    // each hall's own door: before, where its account lies inside (just where the battle has it: HALLS account); after,
+    // ash only where the fire actually took it (found.av.burned)
+    ...HALL_KEYS.map((k) => ({ id: k === 'chronicle' ? 'halls' : `halls-${k}`, name: HALL_NAMES[k], kind: 'utility', at: [hallDoor(k)], lines: (c) => [
+      done(c) ? [null, burnt(c, k) ? 'Ash, and the old stone floor under it, clean.' : 'A timber hall, twenty years old, built on stone a thousand. Shelves to the roof. It stood.'] : AVEL_LIFE.doors[k],
+    ] })),
+    ...AVEL_THINGS,
   ],
 };
+ROOM.npcs.push(...AVEL_PEOPLE);
 
 // ---------------------------------------------------------------- the optional encounter: the guides (bands.js b11)
 export const GUIDES = {
