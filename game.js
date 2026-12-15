@@ -21,7 +21,7 @@ import { earn as earnSupport } from './supports.js';
 import { Afterwards } from './afterwards.js'; // what became of each of the company
 import { Campfire } from './campfire.js';
 import { SIEGE } from './siege.js';
-import { VALE, RIDERS } from './vale.js';
+import { VALE, RIDERS, withDeserters } from './vale.js';
 import { hiddenLines, visit, goatLines, earlyLines, PASSES } from './explore.js';
 import { Interior } from './interior.js';
 import { ROOMS } from './rooms.js';
@@ -458,9 +458,6 @@ function surveyMap(fieldId, blue) {
 }
 
 const STORY = { levels: true, promoteAt: Infinity }; // rank is the company's to give (progress.js), never automatic
-const HIRED = { turn: 3, side: 'blue', at: [1, 7], note: 'Petra Voss and her deserters come down a sheep-track behind the castle!', units: [
-  { cls: 'duelist', name: 'Petra Voss', look: 'militia', guest: true, level: 5, items: ['sword', 'vulnerary'], boost: { hp: 2, skl: 2 } },
-  { cls: 'archer', name: 'Deserter archer', look: 'militia', guest: true, level: 4 }, { cls: 'rider', name: 'Deserter rider', look: 'militia', guest: true, level: 4 }] };
 const TOLLEY = { cls: 'warden', name: 'Sergeant Bram Tolley', look: 'guard', items: ['lance', 'javelin', 'vulnerary'], boost: { hp: 4, def: 1, skl: 2 }, level: 4 };
 /** Remember what the company earned in a battle it won; in classic, what it lost in it. Returns the lines that say so. */
 let fought = null; // the id of the battle being fought (set where its log is opened)
@@ -871,7 +868,7 @@ const CHAPTER_STEPS = {
   crownfall: {
     prepare: (chapter) => {
       chapter = vale(chapter);
-      if (fate('b7') === 'hired') chapter.scenario = { ...chapter.scenario, reinforce: [...chapter.scenario.reinforce, HIRED] }; // the deserters the company paid on the vale road (bands.js b7): down a sheep-track behind the castle on the third turn
+      if (fate('b7') === 'hired') chapter.scenario = withDeserters(chapter.scenario); // the deserters the company paid on the vale road (bands.js b7): down a sheep-track behind the castle on the third turn
       return chapter;
     },
     conclude: (B, log, specs, chapter, id) => {

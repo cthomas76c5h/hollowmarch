@@ -8,7 +8,7 @@ import * as E from '../rules/engine.js';
 import { CHAPTERS } from '../rules/campaign.js';
 import { remapper, relocate } from '../rules/wide.js';
 import * as CROWN from '../rules/wide-crownfall.js';
-import { VALE } from '../vale.js';
+import { VALE, HIRED, withDeserters } from '../vale.js';
 
 const rowsIn = (file, name = 'rows') => {
   const src = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'), m = src.match(new RegExp(`${name} = \\[([^\\]]*)\\]`));
@@ -29,7 +29,6 @@ const passable = (c) => Number.isFinite(E.COST.foot[c]);
 const VISIT_AT = { 'Border shepherds': [6, 1], 'The old watch house': [7, 7], 'A Veyrian deserter': [16, 2], 'A hilltop shrine': [16, 8] };
 const ENTRIES = [[8, 0], [0, 9], [8, 0], [0, 9]];
 const HORN = [1, 7], SURVEY = [[9, 3], [7, 2], [10, 3]];
-const HIRED = { turn: 3, side: 'blue', at: [1, 7], note: 'Petra Voss and her deserters come down a sheep-track behind the castle!', units: [] };
 
 /** the chapter as fightChapter builds it on the old field, before the relocation */
 function dressed() {
@@ -87,4 +86,25 @@ test('Crownfall, expanded: the head sits under the sisters\' scene', () => {
   for (const [x, y] of [[13, 7], [14, 7], [14, 8]]) { const [nx, ny] = f.remap(x, y); assert.equal(f.rows[ny][nx], 'r', `the head's rubble at ${nx},${ny}`); }
   const [vx, vy] = f.remap(136 / 16, 60 / 16); // HEAD_VIEW, through campfire.js: 10×5.6 tiles from here frame the head
   assert.ok(vx <= 24 && vx + 10 >= 26 && vy <= 16 && vy + 5.6 >= 18, `view at ${vx},${vy}`);
+});
+
+// Regression (the chapter registry, Dec 15): the deserters used to be added after the Survey and the horn; they are now
+// added first, in CHAPTER_STEPS.crownfall.prepare. Neither of those steps touches the columns, so the order must not matter.
+test('Crownfall: the hired deserters arrive the same whichever step adds them first', () => {
+  const old = rowsIn('crownfall.js'), f = field(CROWN, old), ch = dressed();
+  const horn = (c) => ({ ...c, scenario: { ...c.scenario, horn: { at: HORN, units: [{ name: 'a friend' }], note: 'the horn' } } });
+  const surveyed = (c) => ({ ...c, intro: [...(c.intro || []), ['wren', 'the Survey road']] }); // the Survey changes the map and the intro only
+  const now = relocate(horn(surveyed({ ...ch, scenario: withDeserters(ch.scenario) })), f);
+  const before = relocate((() => { const c = horn(surveyed(ch)); return { ...c, scenario: { ...c.scenario, reinforce: [...c.scenario.reinforce, HIRED] } }; })(), f);
+  assert.deepEqual(now.scenario.reinforce, before.scenario.reinforce);
+  const cols = now.scenario.reinforce, them = cols[cols.length - 1];
+  assert.equal(cols.length, ch.scenario.reinforce.length + 1, 'one column more, and only one');
+  assert.equal(them.note, HIRED.note, 'the deserters come last, after the raiders');
+  assert.equal(them.turn, 3); assert.equal(them.side, 'blue');
+  assert.deepEqual(them.at, f.remap(...HIRED.at), 'on the sheep-track');
+  assert.deepEqual(them.at, [0, 14]);
+  assert.ok(passable(f.rows[14][0]));
+  assert.deepEqual(them.units.map((u) => u.name), ['Petra Voss', 'Deserter archer', 'Deserter rider']);
+  assert.ok(them.units.every((u) => u.guest), 'guests: they leave after');
+  assert.equal(withDeserters({}).reinforce.length, 1, 'a chapter with no columns of its own still gets them');
 });

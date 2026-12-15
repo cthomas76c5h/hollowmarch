@@ -169,3 +169,10 @@ export const RIDERS = {
     ['garran', "I did. I never doubted your report; I doubted the rag you used to wear. It's a bad rule, and nine shepherds paid for it, not me. When you say riders, this company rides."],
   ],
 };
+
+/** the deserters the company paid on the vale road (bands.js b7): down a sheep-track behind the castle, on turn 3 */
+export const HIRED = { turn: 3, side: 'blue', at: [1, 7], note: 'Petra Voss and her deserters come down a sheep-track behind the castle!', units: [
+  { cls: 'duelist', name: 'Petra Voss', look: 'militia', guest: true, level: 5, items: ['sword', 'vulnerary'], boost: { hp: 2, skl: 2 } },
+  { cls: 'archer', name: 'Deserter archer', look: 'militia', guest: true, level: 4 }, { cls: 'rider', name: 'Deserter rider', look: 'militia', guest: true, level: 4 }] };
+/** Crownfall's columns, with the hired deserters last (game.js CHAPTER_STEPS.crownfall) */
+export const withDeserters = (scenario) => ({ ...scenario, reinforce: [...(scenario.reinforce || []), HIRED] });

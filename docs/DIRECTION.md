@@ -3727,7 +3727,11 @@ A **contained** consolidation, not a new engineering phase.
 - **The campaign state inventory:** docs/CAMPAIGN_STATE.md, covering 25 top-level fields and 21 writing modules, grouped into the director's domains. Findings:
   - `found` mixes discoveries, persistent consequences and transient hand-offs, and is written by 11 or more modules;
   - `coin`, `packs` and `leverage` have six writers each;
-  - the save has no version.
+  - the save is versioned, not unversioned as first written: `SAVE_V` is stored as `v` in the persisted data (the storage key is fixed). A mismatched `v` is rejected, not migrated, so raising it today would discard every existing save.
 
   It proposes an order: version and validation, then economy operations, then splitting `found`, Avel first.
+- **The director's ruling on both (Dec 15):** approved; committed as the architectural baseline before the Avel implementation.
+  - **The Crownfall regression test:** `HIRED` moved verbatim from game.js to vale.js, with `withDeserters(scenario)`. test/wide-crownfall.test.mjs now proves that adding the deserters before or after the Survey and the horn gives identical columns once relocated: the deserters come last, on turn 3, at the sheep-track [0,14]. `npm test` 347/347.
+  - **State migrations later:** prove them with several seeds and several region orders, not one.
+  - **Deferred:** economy centralisation (after Avel); root folder reorganisation; general engine refactoring. Balance stays frozen.
 - **Next:** the canonical Avel on C2, as designed. Named places are Avel's; the encounters name places; the continuity test enforces the split.
