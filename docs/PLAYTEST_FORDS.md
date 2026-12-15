@@ -82,6 +82,21 @@ Answer each from what you saw, using **yes**, **partly**, or **no**, and add a l
 14. Did the mill, the prisoner and the farms feel like one situation, or like three chores?
 15. Did the result feel like it mattered (who was saved, what burned)?
 
+## The experience: eight things to judge (the director's priority over difficulty)
+
+Write a line of evidence for each.
+
+| Quality | What to look for |
+|---|---|
+| Geography | Do they remember the battlefield, or keep checking the minimap? |
+| Anticipation | Do they see a problem developing several turns before it arrives? |
+| Command | Do they split the company into groups without being told? |
+| Character | Do they give particular units particular jobs because of their strengths? |
+| Movement | Are they advancing with purpose, or just spending turns walking? |
+| Tension | Do they have to give up something they really wanted to save? |
+| Replayability | After the battle, do they want to try a different way? |
+| Narrative | Can they tell you the story of their battle afterwards? |
+
 ## Questions to ask afterwards
 
 Ask these in this order. Write down their words.
@@ -91,6 +106,7 @@ Ask these in this order. Write down their words.
 3. "Was there a moment you were bored?"
 4. "Was there a moment something happened you didn't see coming? Was that fair?"
 5. "Would you play it again a different way? Which way?"
+6. "Tell me what happened in your battle, as a story." (Write it down word for word. A good battle produces stories nobody wrote.)
 
 ## For the director: what the simulations say
 

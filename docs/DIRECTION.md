@@ -3091,6 +3091,22 @@ The Bastion was resampled to 22×28 from its original sheet (director's pick of 
 
 *Director, sixth review (Dec 15): the battlefield scale and camera phase is closed. Freeze the rendering architecture and the visual scale. Next: expand the existing chapters, preserving them, through Act I in chapter order ("expand, preserve and refine; do not reinvent").*
 
+*Director, seventh review (Dec 15, after the Act I expansion):*
+- The expansion changed the nature of the battles, not just their size. The campaign now has a geographic progression: Saltmere introduces warfare, the Fords strategy, Greywater a fortress, and Crownfall a climax-sized battle.
+- **Don't equalise the Fords routes.** The centre is military expediency; the north accepts risk to protect people; the south and split reward better command. The player decides as Wren, not as an optimiser, and victory need not mean success in every respect.
+- **Not to be changed until a human has played:** enemy statistics and composition, route difficulty and objective deadlines, movement ranges, the lamphouse descent (it stays an intimate dungeon, a contrast to open war), and Act I's narrative structure.
+- **The playtest judges experience more than difficulty:** geography, anticipation, command, character, movement, tension, replayability, and whether the player can tell the story of their battle afterwards. These are in docs/PLAYTEST_FORDS.md.
+- **Next milestone: make Act I enjoyable to play from beginning to end. No new systems.** The acceptance checklist:
+  1. the screenshots reviewed against the originals;
+  2. Act I played through without developer help;
+  3. the Fords replayed with a different strategy;
+  4. camera, terrain readability and pacing evaluated;
+  5. a targeted balance pass from human experience;
+  6. cavalry art;
+  7. the expanded Act I established as the baseline for Acts II and III.
+- **Git checkpoint:** keep the expansion as its own commit before any balance change, once the visual review is satisfactory. The user handles git.
+- **Recorded, not built (the narrative is frozen):** a consequence of letting the mill burn, felt later without a cutscene (for example, it fed the surrounding villages).
+
 **Approved standards (frozen; not reopened per chapter):**
 
 | Property | Standard |
