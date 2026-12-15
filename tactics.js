@@ -629,7 +629,10 @@ export class Tactics {
   }
   drawTurn(p) {
     const B = this.B, s = `turn ${B.turn}${B.timeWin === 'blue' ? ` of ${B.R.turnLimit}` : ''}${B.R.economy ? `   gold ${B.gold.blue}` : ''}`, w = HM.textWidth(s) + 12;
-    if (['idle', 'move'].includes(this.mode) && !this.note && this.tileScreen(...this.cursor)[1] > 24) { HM.panel(p, 160 - w / 2, 2, w, 16); HM.text(p, s, 160 - w / 2 + 6, 6, 'x'); }
+    // in the corner the terrain panel already holds (just above it), not over the middle of the field where the fighting is
+    if (!['idle', 'move'].includes(this.mode) || this.note) return;
+    const right = this.tileScreen(...this.cursor)[0] < 160, x = right ? 314 - w : 6;
+    HM.panel(p, x, 130, w, 16); HM.text(p, s, x + 6, 134, 'x');
   }
   drawBanner(ctx, now) {
     const b = this.banner, k = b.t / b.dur, p = new HM.Pix(320, 180);

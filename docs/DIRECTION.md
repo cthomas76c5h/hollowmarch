@@ -3069,3 +3069,18 @@ Three bot bugs surfaced on the way and are fixed. A real player would never make
 1. The bot handed Oswin to the mounted mender, who has the most carrying capacity. The AI's mender rule ran before the escort rule, so he spent the battle healing with Oswin on his saddle. Now a carrier's errand to the exit comes first, and `carryPlan` prefers anyone but a mender.
 2. A carrier stopped one tile short of a threatened exit. Carriers now share the escort's own policy (low risk, strong advance).
 3. `tools/experiment.py` had its own battle loop without the carry step, and `campaign.py` doesn't save `carry` events. The decision now lives in the engine (`carryPlan`), so both tools use it, and every battle's telemetry counts `carries`.
+
+## Sprite scale reference (Dec 15)
+
+*Director: promotion is advancement in equipment and training, not physical growth. A Blademaster need not be taller than a Duelist, but a Bastion must look unmistakably more heavily protected than a Warden. Settle infantry proportions before converting the remaining base classes. Art conforms to the rules, never the rules to the art (the Warden stays lance-only though its sheet swings a sword).*
+
+The reference figure is the **Warden** (art/warden.js, 22×28). Every human, base or promoted, is sampled to it:
+
+- **Height:** head-top to sole = **28 rows**, for every tier. Helmet crests, raised weapons and banners may rise above it. Measure the body, not the bounding box.
+- **Ground:** soles on the frame's last row. stage.js puts that row at the tile's bottom centre.
+- **Head:** the same size as the Warden's, about 7 rows with the helmet. A promotion that adds armour changes width and silhouette, never the head.
+- **Width** follows build: light (Duelist, Archer, Arcanist, Mender) about 20–22; armoured or shielded (Warden 22; Bastion, Vanguard, Housecarl, Ravager) wider through pauldrons, shield and stance, never through horizontal stretching.
+- **Mounted and fliers:** the rider is sampled at the infantry head size, and the horse or heron adds whatever height and width it needs.
+- **Conversion:** pick the sampling grid so the figure's head-to-sole is 28 rows, at the sheet's true aspect. If the sheet's own pixel grid is coarser than that (Bastion, 20×26 native), resample from the original and hand-correct damaged clusters. Never stretch the shipped array.
+
+The Bastion was resampled to 22×28 from its original sheet (director's pick of experiments/art/provided/bastion-scale-comparison.png; the 20×26 is retired). Marcher (29×28), Marksman (30×32, bow above), Ravager (30×30, axe above) and Blademaster (26×28) were resampled the same way on Dec 15; the old grids are kept as experiments/art/provided/*-retired.txt. A lineup of every foot class against the 28-row line is experiments/art/provided/infantry-lineup.png. Still short of the line: Housecarl (about 25) and Mender (about 26).

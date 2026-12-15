@@ -184,11 +184,14 @@ export class Stage {
       ctx.globalAlpha = 1;
     }
     const flip = a.face < 0, map = a.flash > 0 ? FLASH() : mapFor(u, a);
-    const cv = canvasOf(frame, flip, map), line = outlineOf(frame, flip, team.line);
-    const dw = Math.max(1, Math.round(w * a.sx)), dh = Math.max(1, Math.round(h * a.sy));
+    // HM.mapLook (for comparing looks; the defaults are the game's): line 'team' rings the figure in its side's colour,
+    // 'neutral' in dark ink (the side then shows in the ring and the cloth); scale draws the figure smaller on the map
+    const look = HM.mapLook || {}, ink = look.line === 'neutral' ? (spent ? 'i' : 'K') : team.line, k = look.scale || 1;
+    const cv = canvasOf(frame, flip, map), line = outlineOf(frame, flip, ink);
+    const dw = Math.max(1, Math.round(w * a.sx * k)), dh = Math.max(1, Math.round(h * a.sy * k));
     const X = Math.round(fx - dw / 2), Y = Math.round(fy - dh) + (moving ? 0 : 0);
     ctx.globalAlpha = 1 - a.fade;
-    if (wade) { ctx.drawImage(line, 0, 0, w + 2, h + 2 - wade, X - 1, Y - 1 + wade, dw + 2, Math.round((h + 2 - wade) * a.sy)); ctx.drawImage(cv, 0, 0, w, h - wade, X, Y + wade, dw, Math.round((h - wade) * a.sy)); } // stood in water to the shins
+    if (wade) { ctx.drawImage(line, 0, 0, w + 2, h + 2 - wade, X - 1, Y - 1 + Math.round(wade * k), dw + 2, Math.round((h + 2 - wade) * a.sy * k)); ctx.drawImage(cv, 0, 0, w, h - wade, X, Y + Math.round(wade * k), dw, Math.round((h - wade) * a.sy * k)); } // stood in water to the shins
     else { ctx.drawImage(line, X - 1, Y - 1, dw + 2, dh + 2); ctx.drawImage(cv, X, Y, dw, dh); }
     // the Old Guard insignia, pinned at the shoulder of anyone the company has promoted; it catches the light now and then
     if (PROMOTED.has(u.cls) && u.side === 'blue' && a.fade < 1) {
