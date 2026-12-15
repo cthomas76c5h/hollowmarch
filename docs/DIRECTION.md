@@ -2735,7 +2735,7 @@ A chapter's `foeLevel` sets only what a foe is worth in experience. Its numbers 
    - Reaver: Ravager, or Housecarl (axe and bow).
    - Archer: Marksman, or Outrider (mounted bow and sword).
    - Arcanist: Magister, or Spellrider (mounted tome).
-   - Rider: Paladin, or Banneret (adjacent allies +10 hit and avoid; lance and bow since Dec 15, to fit the director's art, was lance and sword).
+   - Rider: Paladin, or Banneret (adjacent allies +10 hit and avoid; lance and bow since Dec 15, to fit the director's art, was lance and sword). Since Dec 15 a promotion that takes up a new kind of weapon comes with that kind's plain weapon, at rank E (progress.js issueArms): in hand, or in the packs if hands are full.
    - Mender: Hierarch, or Wayfarer (mounted staff).
    - Garran's Keeper branch from the oath scene stays.
 3. **Growths, promotion gains and caps.** Class growths now include luck. Personal growth and base adjustments for fifteen named people (`PERSONAL`). Garran's growth is the lowest, as the bible's veteran. Caps: 20 per stat (luck 30, HP 60) unpromoted, 25 promoted. The promotion gain is the difference in class bases.

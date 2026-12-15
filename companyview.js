@@ -99,10 +99,10 @@ export class CompanyView {
   doPromote(spec, kit, rank) {
     {
       const before = this.stats(spec), from = spec.cls;
-      const to = promote(this.save, spec.name, spec.cls, kit, rank); if (!to) return;
+      const out = {}, to = promote(this.save, spec.name, spec.cls, kit, rank, out); if (!to) return;
       const after = this.stats({ ...spec, cls: to });
       // the ceremony: the badge pinned (their own words), then the change itself, stat by stat (levelpanel.js)
-      this.talk = new Dialogue([...promotionLines(keyOf(spec.name), SHORT(spec.name), to).slice(0, -1),
+      this.talk = new Dialogue([...promotionLines(keyOf(spec.name), SHORT(spec.name), to).slice(0, -1), ...(out.lines || []),
         { promotion: { name: spec.name, look: spec.look, from, to, before, after } }], { dim: 0.2 });
       this.menu = null; this.refresh();
     }

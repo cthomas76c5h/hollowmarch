@@ -235,7 +235,20 @@ export function canPromote(save, name, cls) {
   if (MILITIA.has(name) && !Object.entries(save.roster || {}).some(([n, r]) => r && r.cls && !MILITIA.has(n))) return { ok: false, why: 'the first badge goes to one of the company' };
   return { ok: true, to: E.PROMOTE[base] };
 }
-export function promote(save, name, cls, items, choice = null) {
+/** A promotion that takes up a new kind of weapon comes with that kind's plain weapon (rank E, which the new kind
+ *  starts at), so a Banneret can loose a bow and a Harrier mend on their first day: in hand if there is room, else in
+ *  the packs. A kind they already carry a weapon of gets nothing. Returns the lines that say so. */
+export function issueArms(save, rec, from, to) {
+  const lines = [], had = E.WIELD[from] || [], a = (n) => (/^[aeiou]/i.test(n) ? 'an ' : 'a ') + n;
+  for (const kind of (E.WIELD[to] || []).filter((k) => k !== 'bare' && !had.includes(k))) {
+    if (!E.WEAPONS[kind] || (rec.items || []).some((it) => (E.WEAPONS[it.id] || {}).kind === kind)) continue;
+    const it = { id: kind, uses: usesOf(kind) };
+    if (rec.items.length < CARRY) { rec.items.push(it); lines.push([null, `With the badge comes ${a(nameOf(kind))}.`]); }
+    else { initKit(save); save.packs.push(it); lines.push([null, `With the badge comes ${a(nameOf(kind))}. Their hands are full: it goes in the packs.`]); }
+  }
+  return lines;
+}
+export function promote(save, name, cls, items, choice = null, out = null) {
   const c = canPromote(save, name, cls); if (!c.ok) return null;
   if (choice && ranksFor(save, name, cls).includes(choice)) c.to = choice;
   save.packs.splice(save.packs.findIndex((p) => p.id === 'insignia'), 1);
@@ -245,6 +258,7 @@ export function promote(save, name, cls, items, choice = null) {
   rec.ranked = rec.level || 1; rec.level = 1; rec.xp = 0;
   rec.cls = c.to; if (!rec.items) rec.items = items.map((it) => ({ ...it }));
   if (rec.wexp) for (const k of E.WIELD[c.to]) rec.wexp[k] = rec.wexp[k] || 0; // a new kind of weapon starts at rank E
+  const lines = issueArms(save, rec, cls, c.to); if (out) out.lines = lines;
   return c.to;
 }
 /** what each person says when the company pins rank on them (the company, not a king) */

@@ -139,3 +139,23 @@ test("the fords can't stall: Odo comes down from the fort himself on a late turn
   const ch = CHAPTERS.find((c) => c.id === 'smoke'), sh = (ch.scenario.shifts || []).find((s) => s.id === 'odo');
   assert.ok(sh && Array.isArray(sh.rouse) && sh.rouse.includes('Odo Brask') && sh.turn < ch.rules.turnLimit);
 });
+
+test('a promotion that takes up a new kind of weapon comes with its plain weapon: in hand, or in the packs if hands are full', async () => {
+  const { promote, ranksFor } = await import('../progress.js');
+  const mk = (cls, items) => ({ packs: [{ id: 'insignia' }], roster: { Wren: { level: 10, xp: 0, gains: {}, cls, items, wexp: { [E.WIELD[cls][0]]: 30 } } } });
+  assert.ok(ranksFor(mk('rider', []), 'Wren', 'rider').includes('banneret'));
+  let save = mk('rider', [{ id: 'lance', uses: 40 }, { id: 'vulnerary', uses: 3 }]), out = {};
+  assert.equal(promote(save, 'Wren', 'rider', [], 'banneret', out), 'banneret');
+  const rec = save.roster.Wren;
+  assert.ok(rec.items.some((it) => it.id === 'bow'), 'a Banneret is handed a bow');
+  assert.ok(!rec.items.some((it) => it.id === 'sword'), 'nothing for a kind the Rider already wielded');
+  assert.ok(E.wields({ cls: rec.cls, wexp: rec.wexp }, 'bow'), 'and can draw it at once');
+  assert.equal(out.lines.length, 1);
+  save = mk('fenwing', ['lance', 'javelin', 'vulnerary', 'torch', 'spyglass'].map((id) => ({ id, uses: 1 })));
+  assert.equal(promote(save, 'Wren', 'fenwing', [], 'harrier'), 'harrier');
+  assert.equal(save.roster.Wren.items.length, 5);
+  assert.ok(save.packs.some((it) => it.id === 'staff'), "a Harrier's Mend Staff goes in the packs when hands are full");
+  save = mk('rider', [{ id: 'lance', uses: 40 }, { id: 'longbow', uses: 20 }]);
+  promote(save, 'Wren', 'rider', [], 'banneret');
+  assert.ok(!save.roster.Wren.items.some((it) => it.id === 'bow'), 'nothing given for a kind already carried');
+});
