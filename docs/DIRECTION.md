@@ -2735,7 +2735,7 @@ A chapter's `foeLevel` sets only what a foe is worth in experience. Its numbers 
    - Reaver: Ravager, or Housecarl (axe and bow).
    - Archer: Marksman, or Outrider (mounted bow and sword).
    - Arcanist: Magister, or Spellrider (mounted tome).
-   - Rider: Paladin, or Banneret (adjacent allies +10 hit and avoid).
+   - Rider: Paladin, or Banneret (adjacent allies +10 hit and avoid; lance and bow since Dec 15, to fit the director's art, was lance and sword).
    - Mender: Hierarch, or Wayfarer (mounted staff).
    - Garran's Keeper branch from the oath scene stays.
 3. **Growths, promotion gains and caps.** Class growths now include luck. Personal growth and base adjustments for fifteen named people (`PERSONAL`). Garran's growth is the lowest, as the bible's veteran. Caps: 20 per stat (luck 30, HP 60) unpromoted, 25 promoted. The promotion gain is the difference in class bases.
@@ -2916,7 +2916,9 @@ The goal now is an excellent, complete Fire Emblem-style game with an original s
 | Weapon ranks and experience, durability | ✔ | ✔ | Durability now has a smith (repair, below). |
 | Doubling, attack speed | ✔ | ✔ | |
 | **Rescue / Drop / Give / Take**, aid against build | ✔ | **✔ new** | Carrying halves the carrier's speed and skill. A carrier who falls sets the carried down alive. |
-| **Fliers** (move over anything, bows effective, no terrain bonus) | ✔ | **✔ new** | The Fenwing line (Stormwing, Harrier); Veyr's heron scouts at the harbour; Hesper Quill recruitable. |
+| **Fliers** (move over anything, bows effective, no terrain bonus) | ✔ | **✔ new** | The Fenwing line (Stormwing; Harrier, since Dec 15 a flying healer with staff and lance, to fit the director's heron art, was lance and axe); Veyr's heron scouts at the harbour; Hesper Quill recruitable. |
+
+*Director, Dec 15: every flier is a heron rider. No pegasi, griffins or wyverns: the heron riders are one of Hollowmarch's distinctive visual features. The Fenwing rides a small white heron (a basic aerial rider). The Stormwing rides a large white heron (sleek, sweeping wings, offensive posture). The Harrier rides a grey-blue heron (broader wings, reinforced riding equipment). All three keep long pointed beaks, long necks, feathered wings and trailing legs. Both promote from the Fenwing. Asked whether "reinforced riding equipment" meant an armoured fighter, the director kept the Harrier a healer (staff and lance).*
 | Branching promotion with an item | FE8 | ✔ | Two branches per class; Insignia; preview and confirmation. |
 | Trainee classes | FE8 | ✗ | Not planned. |
 | Supports with conversations, bonuses in range | ✔ | ✔ | Bonds, ranks 1–3, +hit/avoid within 3. |

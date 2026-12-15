@@ -290,8 +290,8 @@ export const WIELD = {
   // promoted classes
   folk: ['bare'], // nothing to strike with
   blademaster: ['sword'], bastion: ['lance', 'axe'], ravager: ['axe', 'sword'], marksman: ['bow'], magister: ['tome'], paladin: ['lance', 'sword', 'axe'], hierarch: ['staff'], keeper: ['lance', 'sword'],
-  marcher: ['sword', 'bow'], vanguard: ['lance', 'sword', 'axe'], housecarl: ['axe', 'bow'], outrider: ['bow', 'sword'], spellrider: ['tome'], banneret: ['lance', 'sword'], wayfarer: ['staff'],
-  stormwing: ['lance', 'sword'], harrier: ['lance', 'axe'],
+  marcher: ['sword', 'bow'], vanguard: ['lance', 'sword', 'axe'], housecarl: ['axe', 'bow'], outrider: ['bow', 'sword'], spellrider: ['tome'], banneret: ['lance', 'bow'], wayfarer: ['staff'],
+  stormwing: ['lance', 'sword'], harrier: ['lance', 'staff'],
 };
 /** Starting kits: `basic` is the standard weapon alone; `full` adds a situational weapon and a vulnerary; `scout` is `full` plus a torch, flare or spyglass, for fog. */
 export const KITS = {
@@ -331,7 +331,7 @@ export const CLASSES = {
   // a branch, not a promotion: Garran's, once he knows what the Guard first swore (progress.js BRANCH; docs/HISTORY.md)
   keeper: { name: 'Keeper', tier: 2, feat: 'Allies beside him take 2 less damage.', ward: 2, w: 'lance', move: 'horse', mov: 7, hp: 30, str: 9, mag: 0, skl: 7, spd: 8, lck: 5, def: 10, res: 5, con: 12, crit: 0, value: 15, cost: 1000 },
   stormwing: { name: 'Stormwing', tier: 2, feat: 'Flies further, and takes up swords as well as lances.', w: 'lance', move: 'fly', mov: 8, hp: 22, str: 8, mag: 2, skl: 11, spd: 14, lck: 7, def: 6, res: 10, con: 6, crit: 0, value: 15, cost: 1000, caps: { spd: 28, res: 27 } },
-  harrier: { name: 'Harrier', tier: 2, feat: 'A heavier bird and a heavier hand: takes up axes as well as lances.', w: 'lance', move: 'fly', mov: 7, hp: 26, str: 11, mag: 0, skl: 9, spd: 11, lck: 6, def: 9, res: 6, con: 8, crit: 0, value: 15, cost: 1000, caps: { str: 28, def: 26 } },
+  harrier: { name: 'Harrier', tier: 2, feat: 'Heals from the air, and keeps the lance: takes up staves as well as lances.', w: 'staff', move: 'fly', mov: 7, hp: 23, str: 7, mag: 8, skl: 8, spd: 12, lck: 8, def: 5, res: 11, con: 6, crit: 0, value: 18, cost: 1000, caps: { mag: 25, res: 28, spd: 26 } },
   hierarch: { name: 'Hierarch', tier: 2, feat: 'Heals from two tiles away.', healRange: 2, w: 'staff', move: 'foot', mov: 6, hp: 22, str: 0, mag: 10, skl: 7, spd: 8, lck: 6, def: 3, res: 11, con: 6, crit: 0, value: 18, cost: 1000, caps: { mag: 28, res: 30 } },
   wayfarer: { name: 'Wayfarer', tier: 2, feat: 'Rides: heals where the fighting is.', w: 'staff', move: 'horse', mov: 7, hp: 23, str: 0, mag: 9, skl: 6, spd: 9, lck: 7, def: 4, res: 10, con: 7, crit: 0, value: 18, cost: 1000, caps: { mag: 25, res: 27, spd: 25 } },
 };
