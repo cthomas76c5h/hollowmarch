@@ -6,6 +6,8 @@
 // The castle, the watchtower and the forts are drawn for their tiles at this size (the user, Dec 15: cleaned up now
 // they are bigger), not scaled up from the 16px picture.
 import * as K from './paintkit.js';
+import { meadow, fieldTree, copse, rises } from './woodkit.js';
+import { lane as roadLane, tent as kitTent } from './art/kit20.js';
 import { ROWS as rows, TW, TH } from './rules/wide-crownfall.js';
 const HM = window.HM;
 const { Pix, SHADE, LIGHT } = HM;
@@ -34,11 +36,8 @@ export function makeCrownWide(T = 20) {
   function paint() {
     const p = new Pix(W, H);
     // ---------------------------------------------------------------- the vale floor: noon, bright, quiet
-    p.rect(0, 0, W, H, 'G');
-    for (let k = 0; k < 46; k++) { // drifts of lighter grass and darker, broad and few
-      const x = K.h2(k, 5) % W, y = K.h2(5, k) % H, rx = Q(18 + (K.h2(k, k) % 16)), ry = Q(6 + (K.h2(k, 9) % 4));
-      p.ellipse(x, y, rx, ry, k % 3 ? 'H' : 'g');
-    }
+    meadow(p, W, H, { lift: 0.05 }); // woodkit.js: the Fords' meadow, the outdoor fields' one convention (the ninth review)
+    rises(p, T, W, H, (tx, ty) => (at(Math.max(0, Math.min(TW - 1, tx)), Math.max(0, Math.min(TH - 1, ty))) === 'h' ? 1 : 0)); // the hills: one rise each
     // meadow flowers in drifts, the march's colours
     for (let k = 0; k < 70; k++) { const x = K.h2(k, 51) % W, y = K.h2(51, k) % H; if (at(Math.floor(x / T), Math.floor(y / T)) !== '.') continue; const c = ['w', 'a', 'S', 'm'][k % 4]; p.set(x, y, c); p.set(x + 1, y, LIGHT[c]); p.set(x, y + 1, 'g'); p.set(x + 2, y + 1, c); }
 
@@ -55,18 +54,14 @@ export function makeCrownWide(T = 20) {
     plot(13, 20, 2, 2, 'wheat'); plot(35, 22, 4, 2, 'plough'); plot(31, 5, 2, 2, 'wheat');
 
     // ---------------------------------------------------------------- lanes: each road tile joined to its neighbours
-    const lane = (ax, ay, bx, by, w) => {
-      const n = Math.ceil(Math.hypot(bx - ax, by - ay)) || 1;
-      for (let s = 0; s <= n; s++) p.ellipse(Math.round(ax + ((bx - ax) * s) / n), Math.round(ay + ((by - ay) * s) / n), w, Math.max(1, w - 2), 'v');
-      for (let s = 0; s <= n; s += 3) p.set(Math.round(ax + ((bx - ax) * s) / n) - 1, Math.round(ay + ((by - ay) * s) / n) - 1, 'V');
-    };
+    const lane = (ax, ay, bx, by, w) => roadLane(p, ax, ay, bx, by, w); // art/kit20.js: the Fords' road
     const JOIN = new Set(['-', '=', 'F']);
     for (let ty = 0; ty < TH; ty++) for (let tx = 0; tx < TW; tx++) if (at(tx, ty) === '-') {
       const cx = px(tx) + T / 2, cy = py(ty) + T / 2;
-      for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { const c = at(tx + dx, ty + dy); if (c === null) lane(cx, cy, cx + dx * T, cy + dy * T, Q(4)); else if (JOIN.has(c) || c === 's') lane(cx, cy, cx + dx * T, cy + dy * T, Q(4)); }
-      for (const [dx, dy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) if (at(tx + dx, ty + dy) === '-' && at(tx + dx, ty) !== '-' && at(tx, ty + dy) !== '-') lane(cx, cy, cx + dx * T, cy + dy * T, Q(4));
+      for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { const c = at(tx + dx, ty + dy); if (c === null) lane(cx, cy, cx + dx * T, cy + dy * T, Q(5)); else if (JOIN.has(c) || c === 's') lane(cx, cy, cx + dx * T, cy + dy * T, Q(5)); }
+      for (const [dx, dy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) if (at(tx + dx, ty + dy) === '-' && at(tx + dx, ty) !== '-' && at(tx, ty + dy) !== '-') lane(cx, cy, cx + dx * T, cy + dy * T, Q(5));
     }
-    lane(px(12) + T / 2, py(14) + T / 2, px(13) + T / 2, py(14) + T / 2, Q(4)); // out of the gate
+    lane(px(12) + T / 2, py(14) + T / 2, px(13) + T / 2, py(14) + T / 2, Q(5)); // out of the gate
     // footpaths to each door
     for (let ty = 0; ty < TH; ty++) for (let tx = 0; tx < TW; tx++) if (at(tx, ty) === 'v') {
       let best = null; for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) if (at(tx + dx, ty + dy) === '-' && (!best || Math.abs(dx) + Math.abs(dy) < best[2])) best = [tx + dx, ty + dy, Math.abs(dx) + Math.abs(dy)];
@@ -114,25 +109,14 @@ export function makeCrownWide(T = 20) {
       p.line(ax + 1, ay + Q(3), ax + Q(5), Y + Q(15), 'I');
       if (high || ay < Y - Q(6)) p.poly([[ax - Q(5), ay + Q(8)], [ax, ay], [ax + Q(5), ay + Q(8)], [ax + Q(2), ay + Q(6)], [ax, ay + Q(9)], [ax - Q(2), ay + Q(6)]], 'w');
     }
-    // hills
-    for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) if (at(x, y) === 'h') {
-      const X = px(x), Y = py(y);
-      shadow([[X + Q(2), Y + Q(14)], [X + Q(18), Y + Q(13)], [X + Q(19), Y + Q(17)], [X + Q(3), Y + Q(18)]]);
-      p.ellipse(X + Q(8), Y + Q(10), Q(9), Q(6), 'g'); p.ellipse(X + Q(7), Y + Q(9), Q(8), Q(5), 'G'); p.ellipse(X + Q(5), Y + Q(7), Q(5), Q(2), 'H'); p.ellipse(X + Q(11), Y + Q(11), Q(2), 1, 'v');
-    }
+    // hills: the rise is painted with the meadow (woodkit.js rises); a stone on each
+    for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) if (at(x, y) === 'h') { const X = px(x), Y = py(y); p.ellipse(X + Q(11), Y + Q(11), Q(2), 1, 'v'); p.hline(X + Q(10), X + Q(12), Y + Q(10), 'V'); }
     // woods: crownfall's oaks and pines, three to a tile, sorted by their feet
-    const tree = (X, Y, r, kind) => {
-      shadow([[X - 1, Y + r - 1], [X + r + 3, Y + r - 2], [X + r + 4, Y + r + 2], [X, Y + r + 2]]);
-      p.rect(X, Y + r - 2, 2, Q(4), 's');
-      if (kind === 'pine') { p.poly([[X + 1, Y - r - Q(4)], [X + r + 1, Y + r - 1], [X - r + 1, Y + r - 1]], 'h'); p.poly([[X + 1, Y - r - Q(4)], [X + 1, Y + r - 1], [X - r + 1, Y + r - 1]], 'g'); return; }
-      p.ellipse(X + 1, Y + 1, r, r - 1, 'h'); p.ellipse(X, Y, r, r - 1, 'g'); p.ellipse(X - 1, Y - 1, r - 2, r - 3, 'G'); p.set(X - 2, Y - 3, 'H'); p.set(X - 1, Y - 3, 'H');
-    };
-    const SPOTS = [[[4, 5, 6], [11, 9, 5], [5, 13, 4]], [[10, 4, 6], [4, 10, 5], [12, 13, 4]], [[7, 6, 7], [3, 13, 4], [13, 12, 4]]];
-    const trees = [];
-    for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) if (at(x, y) === 'f') SPOTS[(x * 3 + y) % 3].forEach(([dx, dy, r], k) => trees.push([px(x) + Q(dx), py(y) + Q(dy), Q(r), (x + y + k) % 3 === 0 ? 'pine' : 'oak']));
+    // the Fords' copses (woodkit.js): each wood on a floor of leaf-litter, its trees on a jittered grid
+    const trees = copse(p, T, W, H, (tx, ty) => at(Math.max(0, Math.min(TW - 1, tx)), Math.max(0, Math.min(TH - 1, ty))) === 'f');
     // single trees in the open: field-edge oaks, never on a road, the water or anything built
     for (let k = 0; k < 70; k++) { const tx = K.h2(k, 19) % TW, ty = K.h2(19, k) % TH; if (k % 3 || at(tx, ty) !== '.' || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => !['.', 'f', 'h', null].includes(at(tx + dx, ty + dy)))) continue; if (tx >= 5 && tx <= 13 && ty >= 10 && ty <= 18) continue; trees.push([px(tx) + Q(5 + (k % 7)), py(ty) + Q(6), Q(5 + (k % 2)), k % 4 ? 'oak' : 'pine']); }
-    trees.sort((a, b) => a[1] - b[1]).forEach(([X, Y, r, kind]) => tree(X, Y, r, kind));
+    trees.sort((a, b) => a[1] - b[1]).forEach(([X, Y, r, kind]) => fieldTree(p, X, Y, r, kind));
 
     // ---------------------------------------------------------------- the head of Crownfall
     // A colossal crowned head, older than the Empire (gold seams are the Well-Cities'), sunk to the chin where it fell,
@@ -262,12 +246,8 @@ export function makeCrownWide(T = 20) {
     for (const [x, y] of [[2.3, 26.4], [3.1, 27.2], [22.6, 27.4], [23.4, 26.6], [13.4, 20.6], [36.2, 22.5]]) { const X = px(x), Y = py(y); p.poly([[X - Q(3), Y + Q(3)], [X, Y - Q(3)], [X + Q(3), Y + Q(3)]], 'Y'); p.line(X, Y - Q(3), X + Q(3), Y + Q(3), 'y'); }
 
     // ---------------------------------------------------------------- Veyr's camp: violet pavilions, an ivory standard
-    const tent = (X, Y, s, c) => {
-      shadow([[X - s + 2, Y], [X + s + 3, Y - 2], [X + s + 4, Y + 3], [X - s + 3, Y + 3]]);
-      p.poly([[X - s, Y], [X, Y - s - Q(3)], [X + s, Y]], SHADE[c]); p.poly([[X - s, Y], [X, Y - s - Q(3)], [X, Y]], c);
-      p.line(X, Y - s - Q(3), X, Y - s - Q(6), 'x'); p.set(X + 1, Y - s - Q(6), 'a');
-      p.vline(X, Y - Q(3), Y - 1, 'K'); p.hline(X - s, X + s, Y, SHADE[SHADE[c]]);
-    };
+    // the kit's ridge tent (art/kit20.js), in Veyr's two cloths: ivory and violet
+    const tent = (X, Y, s, c) => kitTent(p, X, Y, s, { cloth: c === 'A' ? ['Z', 'A', 'a'] : ['v', 'V', 'w'], seed: X + Y });
     for (const [x, y, s, c] of [[26.2, 10.6, 7, 'w'], [29.0, 10.9, 8, 'A'], [31.6, 11.4, 8, 'w'], [25.0, 11.9, 8, 'A'], [29.8, 12.9, 7, 'A'], [32.4, 13.4, 7, 'w'], [26.6, 14.8, 7, 'w'], [28.6, 15.4, 8, 'A'], [30.6, 15.0, 9, 'A'], [32.4, 15.8, 8, 'w'], [29.6, 17.0, 7, 'w'], [33.6, 12.0, 7, 'A']]) tent(px(x), py(y) + Q(12), Q(s), c);
     // the horse lines and a wagon behind the camp
     { const Y = py(12) + Q(4); p.hline(px(34), px(37), Y, 's'); for (const x of [34, 37]) p.vline(px(x), Y - Q(3), Y + Q(6), 's');

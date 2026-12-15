@@ -129,7 +129,8 @@ test("the floor of the shaft, expanded: the Star's band begins at the stair and 
   assert.ok(!(band(star, L - 1)[2] >= SHAFT.SEAT[0]), 'and not a turn before');
   // the turn the light first reaches each place that matters is the turn it reached it on the old floor
   const first = (st, x) => { for (let t = 1; t <= L; t++) { const b = band(st, t); if (x >= b[1] && x <= b[2]) return t; } return null; };
-  for (const [what, [x]] of [['the page', SHM.PAGE], ["the Hand's drain", SHM.HAND_SEATSIDE], ['the west gap', SHM.GAPS.w], ['the seat', SHM.SEAT]]) {
+  // (the seat is held to the last turn above: with the limit at 13, Dec 15, the old floor would have lit it a turn early)
+  for (const [what, [x]] of [['the page', SHM.PAGE], ["the Hand's drain", SHM.HAND_SEATSIDE], ['the west gap', SHM.GAPS.w]]) {
     assert.equal(first(star, f.remap(x, 5)[0]), first(ch.scenario.star, x), `the light reaches ${what} on the same turn`);
   }
 });

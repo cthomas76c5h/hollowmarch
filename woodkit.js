@@ -132,3 +132,97 @@ export function fireTile(q, T, X, Y, x, y, f, { tree = true } = {}) {
   for (let s = 0; s < 3; s++) { const sy = Y - ((f * 2 + s * 9 + x * 5) % Q(22)), sx = X + Q(5) + s * Q(3) + Math.round(Math.sin((f + s * 7) / 4) * 2); q.set(sx, sy, s % 2 ? 'E' : 'F'); }
   for (let s = 0; s < 5; s++) { const sy = Y - Q(6) - ((f + s * 4 + x * 3) % Q(16)), sx = X + Q(8) + Math.round(Math.sin((f + s * 3 + y) / 5) * Q(3)) + (s >> 1); if (K.dither(sx, sy, 0.5)) q.set(sx, sy, s % 2 ? 'I' : 'i'); }
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The open country, in the Twin Fords' hand (fordwide.js; the ninth review, Dec 15: "the Fords should be the reference
+// standard for outdoor environments ... consolidate the strongest existing assets into a consistent visual language").
+// Daylight convention: lit from the upper left, shadows to the lower right. The Fords, Greywater and the band camps all
+// paint their meadow, trees, copses and hills with these, so the outdoor fields read as one world; each place keeps
+// its own light (Greywater's lilac evening, the camps' dusk and deep shade) as a tint over the top.
+
+/** one pixel of meadow turf for a value v (0..1): four greens, dithered only right at the boundaries */
+export function turf(X, Y, v) {
+  const keys = ['h', 'g', 'G', 'H'], cuts = [0.36, 0.58, 0.8];
+  let k = 0; while (k < cuts.length && v >= cuts[k]) k++;
+  for (let c = 0; c < cuts.length; c++) { const d = v - cuts[c]; if (Math.abs(d) < 0.035) return keys[K.dither(X, Y, 0.5 + d / 0.07) ? c + 1 : c]; }
+  return keys[k];
+}
+/** the meadow over the whole picture: broad patches of one tone, the grain faint, long grass where nobody walks, tufts */
+export function meadow(p, W, H, { lift = 0 } = {}) { // lift: the whole meadow a little lighter (a field that a tint darkens after)
+  const longGrass = (X, Y) => K.vnoise(X, Y, 22, 4) > 0.58;
+  for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) {
+    const n = K.vnoise(X, Y, 90, 11) * 0.45 + K.vnoise(X, Y, 40) * 0.35 + K.vnoise(X, Y, 14, 3) * 0.16 + K.vnoise(X, Y, 4, 7) * 0.04;
+    const v = 0.6 + lift + (n - 0.5) * 0.5 + ((W - X) / W + (H - Y) / H) * 0.1 - (longGrass(X, Y) ? 0.07 : 0);
+    p.set(X, Y, turf(X, Y, v));
+  }
+  for (let Y = 2; Y < H; Y++) for (let X = 1; X < W - 1; X++) {
+    const h = K.h2(X, Y), long = longGrass(X, Y);
+    if (h % (long ? 89 : 977)) continue;
+    p.set(X, Y, 'h'); p.set(X - 1, Y - 1, 'g'); p.set(X + 1, Y - 1, 'g'); p.set(X, Y - 2, long ? 'G' : 'g'); if (long && h % 2) p.set(X + 1, Y - 2, 'H');
+  }
+}
+/** a leaf clump: ragged outline, lit upper left, a dark underside */
+export function clump(p, cx, cy, r, seed = 0, dark = 0) {
+  for (let y = -r; y <= r; y++) for (let x = -r - 1; x <= r + 1; x++) {
+    const d = (x * x) / ((r + 1) * (r + 1)) + (y * y) / (r * r);
+    if (d > 1 + (K.vnoise(cx + x, cy + y, 3, seed) - 0.5) * 0.5) continue;
+    const l = (-x * 0.55 - y * 0.85) / r, tex = K.vnoise(cx + x, cy + y, 2.2, seed + 3) - 0.5;
+    p.set(cx + x, cy + y, K.ramp(cx + x, cy + y, 0.45 + l * 0.36 + tex * 0.35 - dark - (d > 0.7 && y > 0 ? 0.25 : 0), ['k', 'h', 'g', 'G', 'H']));
+  }
+}
+/** a soft elliptical shadow on the ground */
+export function softShadow(p, cx, cy, rx, ry) {
+  const { SHADE } = window.HM;
+  p.tint(SHADE, (x, y) => { const dx = (x - cx) / rx, dy = (y - cy) / ry, d = dx * dx + dy * dy; return d < 1 && (d < 0.55 || K.dither(x, y, 1 - d)); }, Math.floor(cx - rx), Math.floor(cy - ry), Math.ceil(cx + rx), Math.ceil(cy + ry));
+}
+/** a field tree: an oak of four clumps or a stepped pine, its trunk and a soft shadow to the lower right */
+export function fieldTree(p, X, Y, r, kind, seed = X * 7 + Y) {
+  softShadow(p, X + r * 0.8, Y + r * 0.9, r * 1.5, r * 0.75);
+  p.rect(X, Y + r - 2, 2, 4, 's'); p.set(X, Y + r - 2, 'r');
+  if (kind === 'pine') { for (let j = 0; j <= r * 2 + 3; j++) { const hw = Math.round((j / (r * 2 + 3)) * r); for (let i = -hw; i <= hw; i++) p.set(X + 1 + i, Y - r - 3 + j, i < -hw / 3 ? (j % 3 ? 'g' : 'h') : i > hw / 2 ? 'k' : (j % 3 === 2 ? 'k' : 'h')); } return; }
+  for (const [dx, dy, s] of [[-r * 0.5, r * 0.15, 0.7], [r * 0.55, 0, 0.7], [0, -r * 0.45, 0.78], [r * 0.1, r * 0.35, 0.6]]) clump(p, Math.round(X + dx), Math.round(Y + dy), Math.max(2, Math.round(r * s)), seed + dx);
+}
+/**
+ * Woods as copses: each on its own floor of leaf-litter, the trees on a jittered grid through it, pine or oak by where
+ * they stand (pine above `pines` on a broad noise). isWood(tx, ty) says which tiles are wood. Returns the stands
+ * [X, Y, r, kind] (not yet drawn) so a painter can add its own before drawing them back to front with fieldTree.
+ */
+export function copse(p, T, W, H, isWood, { pines = 0.58 } = {}) {
+  const { SHADE } = window.HM, Q = (n) => Math.round((n * T) / 16);
+  const woodAt = (tx, ty) => (isWood(tx, ty) ? 1 : 0);
+  const wood = (X, Y) => {
+    const fx = (X - T / 2) / T, fy = (Y - T / 2) / T, x0 = Math.floor(fx), y0 = Math.floor(fy), ax = fx - x0, ay = fy - y0;
+    return (woodAt(x0, y0) * (1 - ax) + woodAt(x0 + 1, y0) * ax) * (1 - ay) + (woodAt(x0, y0 + 1) * (1 - ax) + woodAt(x0 + 1, y0 + 1) * ax) * ay + (K.vnoise(X, Y, 11, 9) - 0.5) * 0.35;
+  };
+  p.tint(SHADE, (X, Y) => { const w = wood(X, Y); return w > 0.42 && (w > 0.5 || K.dither(X, Y, 0.5)); }); // the floor: leaf-litter and shade
+  const stands = [];
+  for (let gy = 0; gy < H + T; gy += Q(6)) for (let gx = 0; gx < W + T; gx += Q(7)) {
+    const X = gx + (K.h2(gx, gy) % Q(5)) - Q(2), Y = gy + (K.h2(gy, gx) % Q(5)) - Q(2);
+    if (wood(X, Y) < 0.58) continue;
+    const pine = K.vnoise(X, Y, 40, 17) > pines, r = Q(4 + (K.h2(X, Y) % 4));
+    stands.push([X, Y, pine ? Math.max(3, r - 1) : r, pine ? 'pine' : 'oak']);
+  }
+  return stands;
+}
+/**
+ * Hills as one rise of ground: hillAt(tx, ty) gives 1 for a hill tile, 1.6 for a crown, 0 elsewhere; neighbouring hill
+ * tiles make one rise, lit on the faces turned to the upper left, a shadow thrown to the lower right beyond the foot.
+ * Returns height(X, Y) so a painter can put rocks or a summit on it.
+ */
+export function rises(p, T, W, H, hillAt) {
+  const { SHADE } = window.HM, Q = (n) => Math.round((n * T) / 16);
+  const height = (X, Y) => {
+    const fx = (X - T / 2) / T, fy = (Y - T / 2) / T, x0 = Math.floor(fx), y0 = Math.floor(fy), ax = fx - x0, ay = fy - y0, sx = ax * ax * (3 - 2 * ax), sy = ay * ay * (3 - 2 * ay);
+    const v = (hillAt(x0, y0) * (1 - sx) + hillAt(x0 + 1, y0) * sx) * (1 - sy) + (hillAt(x0, y0 + 1) * (1 - sx) + hillAt(x0 + 1, y0 + 1) * sx) * sy;
+    return v > 0 ? v + (K.vnoise(X, Y, 9, 13) - 0.5) * 0.22 : 0;
+  };
+  const RISE = 0.3;
+  p.tint(SHADE, (X, Y) => height(X, Y) < RISE && height(X - Q(4), Y - Q(3)) > RISE + 0.15 && (K.dither(X, Y, 0.7)));
+  for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) {
+    const h0 = height(X, Y); if (h0 < RISE) continue;
+    const gx = height(X + 2, Y) - height(X - 2, Y), gy = height(X, Y + 2) - height(X, Y - 2), lit = Math.max(-0.5, Math.min(0.5, (gx * 0.6 + gy * 0.8) * (T / 12)));
+    const foot = h0 < RISE + 0.08, v = 0.52 + lit * 0.8 + (h0 - 1) * 0.1 + (K.vnoise(X, Y, 3, 5) - 0.5) * 0.1;
+    p.set(X, Y, foot ? (lit > 0 ? 'G' : 'h') : K.ramp(X, Y, v, ['h', 'g', 'G', 'H']));
+  }
+  return height;
+}

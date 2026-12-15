@@ -6,6 +6,8 @@
 import * as K from './paintkit.js';
 import { ROWS as rows, TW, TH, XS, YS } from './rules/wide-camp.js';
 import { remapper } from './rules/wide.js';
+import { meadow, fieldTree, copse, rises } from './woodkit.js';
+import { road, tent, bedroll, crate, campfire, logSeat, sack } from './art/kit20.js';
 const HM = window.HM;
 const { Pix, SHADE, WARM } = HM;
 
@@ -14,6 +16,8 @@ const EVENING = {
   S: 'R', R: 'r', r: 's', Y: 'y', F: 'E', a: 'A', A: 'Z',
 };
 const DEEP = { ...EVENING, G: 'g', H: 'g', g: 'h', h: 'k', V: 'L', v: 'l', w: 'L', Y: 's', y: 's', L: 'I', l: 'k' };
+// the road's own light at dusk and in the deep shade: earth darkening, not turning lilac (the Fords' road, kit20.js)
+const ROAD_DUSK = { V: 'v' }, ROAD_DEEP = { V: 'v', v: 'x' };
 const LIGHT_R = { day: 0, dusk: 30, deep: 34 };
 
 export function makeCampWide(T = 20) {
@@ -39,8 +43,7 @@ export function makeCampWide(T = 20) {
   function paint(mood) {
     const p = new Pix(W, H);
     // ---------------------------------------------------------------- meadow, in broad drifts
-    p.rect(0, 0, W, H, 'G');
-    for (let k = 0; k < 16; k++) { const x = K.h2(k, 7) % W, y = K.h2(7, k) % H; p.ellipse(x, y, Q(18 + (k * 7) % 16), Q(6 + (k * 3) % 5), k % 3 ? 'H' : 'g'); }
+    meadow(p, W, H, { lift: mood === 'day' ? 0 : 0.1 }); // woodkit.js: the Fords' meadow (the ninth review: consolidate)
     // ---------------------------------------------------------------- the brook, the fords above and below the bridge
     const wet = field((c) => c === '~' || c === 's' || c === '='), shallow = field((c) => c === 's');
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -53,20 +56,16 @@ export function makeCampWide(T = 20) {
       if (at(tx, ty) === 's') for (let i = 0; i < 5; i++) { const X = px(tx) + 1 + i * Q(3) + (i % 2), Y = py(ty) + Q(4) + ((i * 5) % Q(9)); p.ellipse(X, Y, 1, 1, 'v'); p.set(X - 1, Y - 1, 'V'); p.set(X + 2, Y + 1, 'w'); }
     }
     // ---------------------------------------------------------------- the road, and the tracks through the woods
-    const lane = (pts, w) => {
-      for (let k = 0; k + 1 < pts.length; k++) {
-        const [ax, ay] = pts[k], [bx, by] = pts[k + 1], n = Math.ceil(Math.hypot(bx - ax, by - ay));
-        for (let s = 0; s <= n; s++) p.ellipse(Math.round(ax + ((bx - ax) * s) / n), Math.round(ay + ((by - ay) * s) / n), w, Math.max(1, w - 2), 'v');
-        for (let s = 0; s <= n; s += 3) p.set(Math.round(ax + ((bx - ax) * s) / n) - 1, Math.round(ay + ((by - ay) * s) / n) - 1, 'V');
-      }
-    };
+    const roadMask = new Uint8Array(W * H); // the Fords' road (art/kit20.js), kept apart for the light
+    const lane = (pts, w) => road(p, pts, w, { mask: roadMask });
     const tl = (pts) => pts.map(([x, y]) => [px(x), py(y)]);
-    lane(tl([[-0.4, 10.6], [3.2, 10.55], [6.5, 10.4], [10, 10.5], [13, 10.55], [14.6, 10.55]]), Q(4));
-    lane(tl([[16.5, 10.55], [18, 10.4], [19.5, 10.6]]), Q(3));
+    lane(tl([[-0.4, 10.6], [3.2, 10.55], [6.5, 10.4], [10, 10.5], [13, 10.55], [14.6, 10.55]]), Q(5.5));
+    lane(tl([[16.5, 10.55], [18, 10.4], [19.5, 10.6]]), Q(5));
     lane(tl([[19.5, 10.6], [21, 9.2], [22.3, 8.4], [24.4, 8.2]]), Q(2)); // the cart track, out east through the trees
     lane(tl([[16.3, 7.5], [18.2, 8.6], [19.4, 9.8]]), Q(2)); // trodden down to the upper ford
     lane(tl([[9.5, -0.4], [9.6, 2.6], [11, 4.4], [13.4, 5.6], [14.6, 7.3]]), Q(2)); // the forest track from the north
     lane(tl([[12.5, 20.4], [12.6, 18.2], [13.6, 16.6], [14.6, 14.6]]), Q(2)); // the deer path from the south
+    const roadUnder = p.a.slice(), onRoad = (i) => roadMask[i] && (p.a[i] === roadUnder[i] || p.a[i] === SHADE[roadUnder[i]] || p.a[i] === SHADE[SHADE[roadUnder[i]]]); // still the road: not under a tree, a tent, the bridge
     // ---------------------------------------------------------------- what stands up casts a shadow to the lower right
     const shadow = (pts) => { const q = new Pix(W, H); q.poly(pts, 'K'); p.tint(SHADE, (x, y) => !!q.get(x, y)); };
     // the timber bridge
@@ -78,12 +77,9 @@ export function makeCampWide(T = 20) {
       p.hline(X0, X1, Y + Q(2), 's'); p.hline(X0, X1, Y + Q(13), 's'); p.hline(X0, X1, Y + Q(13) + 1, 'k');
       for (const x of [X0 + 1, X1 - 2]) { p.rect(x, Y + Q(13) + 1, 2, Q(3), 's'); p.hline(x - 1, x + 3, Y + Q(17), 'L'); }
     }
-    // hills: one rolling rise each, a rise of two run together
-    for (let ty = 0; ty < TH; ty++) for (let tx = 0; tx < TW; tx++) if (at(tx, ty) === 'h') {
-      const X = px(tx), Y = py(ty);
-      shadow([[X + Q(4), Y + Q(14)], [X + Q(22), Y + Q(12)], [X + Q(24), Y + Q(18)], [X + Q(6), Y + Q(19)]]);
-      p.ellipse(X + Q(8), Y + Q(10), Q(9), Q(6), 'g'); p.ellipse(X + Q(7), Y + Q(9), Q(8), Q(5), 'G'); p.ellipse(X + Q(5), Y + Q(7), Q(5), Q(2), 'H'); p.ellipse(X + Q(11), Y + Q(11), Q(2), 1, 'v'); p.set(X + Q(10), Y + Q(10), 'V');
-    }
+    // hills: one rise of ground, a rise of two run together (woodkit.js rises, as the Fords' are), a stone on each
+    rises(p, T, W, H, (tx, ty) => (at(Math.max(0, Math.min(TW - 1, tx)), Math.max(0, Math.min(TH - 1, ty))) === 'h' ? 1 : 0));
+    for (let ty = 0; ty < TH; ty++) for (let tx = 0; tx < TW; tx++) if (at(tx, ty) === 'h' && (tx + ty) % 2) { const X = px(tx) + T / 2, Y = py(ty) + Q(9); p.ellipse(X + Q(3), Y + Q(2), Q(2), 1, 'v'); p.hline(X + Q(2), X + Q(4), Y + Q(2) - 1, 'V'); p.hline(X + Q(2), X + Q(5), Y + Q(4), 'h'); }
     // the waystation: the imperial post the band uses for walls, its stumps on the rubble tiles
     for (const [ox, oy, hgt] of [[15, 3, 12], [17, 3, 7], [15, 6, 9]]) {
       const [X0, Y0] = P(ox * 16 + 3, 2 + oy * 16 + 14), X = X0, Y = Y0, h = Q(hgt), w = Q(10);
@@ -94,33 +90,17 @@ export function makeCampWide(T = 20) {
       for (const [dx, dy] of [[-4, 1], [12, 0], [-2, -2]]) { p.rect(X + Q(dx), Y + Q(dy), Q(3), 2, 'V'); p.set(X + Q(dx) + 2, Y + Q(dy) + 1, 'v'); }
     }
     // ---------------------------------------------------------------- the woods: masses on a floor of shade, trees placed one by one
-    const tree = (X, Y, r, kind) => {
-      shadow([[X, Y + r], [X + r * 2 + 2, Y + r - 2], [X + r * 2 + 4, Y + r + 2], [X + 2, Y + r + 3]]);
-      p.rect(X, Y + r - 2, 2, Q(4), 's');
-      if (kind === 'pine') { p.poly([[X + 1, Y - r - Q(4)], [X + r + 1, Y + r - 1], [X - r + 1, Y + r - 1]], 'h'); p.poly([[X + 1, Y - r - Q(4)], [X + 1, Y + r - 1], [X - r + 1, Y + r - 1]], 'g'); return; }
-      p.ellipse(X + 1, Y + 1, r, r - 1, 'h'); p.ellipse(X, Y, r, r - 1, 'g'); p.ellipse(X - 1, Y - 1, r - 2, r - 3, 'G'); p.set(X - 2, Y - 3, 'H'); p.set(X - 1, Y - 3, 'H');
-    };
-    const wood = field((c) => c === 'f', 2);
-    p.tint(SHADE, (X, Y) => { const w = wood(X, Y) + (K.vnoise(X, Y, 9, 3) - 0.5) * 0.3; return w > 0.48 && (w > 0.56 || K.dither(X, Y, 0.5)); });
-    const stands = [];
-    for (let gy = -Q(4); gy < H + T; gy += Q(7)) for (let gx = -Q(4); gx < W + T; gx += Q(8)) {
-      const X = gx + (K.h2(gx, gy) % Q(6)) - Q(3), Y = gy + (K.h2(gy, gx) % Q(6)) - Q(3);
-      if (wood(X, Y) < 0.6) continue;
-      const pine = K.vnoise(X, Y, 36, 11) > (mood === 'deep' ? 0.42 : 0.6);
-      stands.push([X, Y, Q(4 + (K.h2(X, Y) % 4)), pine ? 'pine' : 'oak']);
-    }
-    stands.sort((a, b) => a[1] - b[1]).forEach(([X, Y, r, kind]) => tree(X, Y, r, kind));
+    // the Fords' copses (woodkit.js): a floor of leaf-litter, the trees on a jittered grid, more pine in the deep shade
+    const stands = copse(p, T, W, H, (tx, ty) => at(Math.max(0, Math.min(TW - 1, tx)), Math.max(0, Math.min(TH - 1, ty))) === 'f', { pines: mood === 'deep' ? 0.42 : 0.58 });
+    stands.sort((a, b) => a[1] - b[1]).forEach(([X, Y, r, kind]) => fieldTree(p, X, Y, r, kind));
     // ---------------------------------------------------------------- the band's camp
-    const tent = (X, Y, w) => {
-      shadow([[X + w, Y - Q(12)], [X + w + Q(10), Y - Q(2)], [X + w + Q(8), Y + Q(3)], [X, Y + Q(3)]]);
-      p.poly([[X - w, Y + Q(2)], [X, Y - Q(12)], [X + w, Y + Q(2)]], 'l'); p.poly([[X - w, Y + Q(2)], [X, Y - Q(12)], [X, Y + Q(2)]], 'L');
-      p.line(X, Y - Q(12), X, Y + 1, 'I'); p.poly([[X - Q(3), Y + Q(2)], [X, Y - Q(5)], [X + Q(3), Y + Q(2)]], 'k');
-      p.rect(X + Q(3), Y - Q(4), Q(3), Q(3), 'r'); p.set(X - 1, Y - Q(13), 's'); p.set(X, Y - Q(14), 's');
-    };
-    tent(...P(16 * 16 + 6, 2 + 4 * 16 + 6), Q(9)); tent(...P(18 * 16 + 6, 2 + 6 * 16 + 10), Q(8)); tent(...P(14 * 16 + 10, 2 + 7 * 16 + 12), Q(7));
-    { const [X, Y] = FIRE; // the cook fire: a ring of stones and a pot on a tripod
-      p.ellipse(X, Y + 2, Q(6), Q(3), 'k'); for (let a = 0; a < 10; a++) p.set(X + Math.round(Math.cos(a * 0.628) * Q(6)), Y + 2 + Math.round(Math.sin(a * 0.628) * Q(3)), 'L');
-      p.line(X - Q(5), Y + 2, X, Y - Q(9), 's'); p.line(X + Q(5), Y + 2, X, Y - Q(9), 's'); p.vline(X, Y - Q(9), Y - Q(4), 'x'); p.rect(X - Q(2), Y - Q(4), Q(5), Q(3), 'I'); p.hline(X - Q(2), X + Q(2), Y - Q(4), 'i'); }
+    // the band's tents, grey canvas (art/kit20.js tent), the cook fire with its spit, bedrolls and seats round it, stores
+    for (const [ox, oy, w, k] of [[16 * 16 + 6, 2 + 4 * 16 + 6, 9, 1], [18 * 16 + 6, 2 + 6 * 16 + 10, 8, 2], [14 * 16 + 10, 2 + 7 * 16 + 12, 7, 3]]) { const [X, Y] = P(ox, oy); tent(p, X, Y + Q(2), Q(w), { cloth: 'grey', seed: k }); }
+    { const [X, Y] = FIRE;
+      campfire(p, X, Y + 2);
+      logSeat(p, X - Q(12), Y + Q(6), Q(6)); logSeat(p, X + Q(5), Y + Q(7), Q(6));
+      bedroll(p, X - Q(16), Y + Q(13), { seed: 4 }); bedroll(p, X - Q(3), Y + Q(15), { cloth: 'grey', seed: 5 });
+      crate(p, X + Q(16), Y - Q(6)); crate(p, X + Q(21), Y - Q(3)); sack(p, X - Q(19), Y - Q(3)); }
     { const [X, Y] = P(18 * 16 + 10, 2 + 3 * 16 + 14); // the grey rag on its pole
       shadow([[X, Y], [X + Q(10), Y - Q(4)], [X + Q(12), Y], [X + 2, Y + 2]]);
       p.vline(X, Y - Q(22), Y, 's'); p.vline(X + 1, Y - Q(22), Y, 'r');
@@ -140,8 +120,9 @@ export function makeCampWide(T = 20) {
     const r = Q(LIGHT_R[mood]);
     if (r) {
       const inside = (x, y, k) => { const d = Math.hypot(x - FIRE[0], (y - FIRE[1]) * 1.2); return d < r - k || (d < r - k + 2 && (x + y) % 2 === 0); };
-      p.tint(mood === 'deep' ? DEEP : EVENING, (x, y) => !inside(x, y, 2));
-      p.tint(WARM, (x, y) => inside(x, y, Q(12)));
+      p.tint(mood === 'deep' ? ROAD_DEEP : ROAD_DUSK, (x, y) => onRoad(y * W + x) && !inside(x, y, 2));
+      p.tint(mood === 'deep' ? DEEP : EVENING, (x, y) => !onRoad(y * W + x) && !inside(x, y, 2));
+      p.tint(WARM, (x, y) => inside(x, y, Q(22))); // warm only in the fire's own reach; the rest of the pool is just lit, not coloured
     }
     return p;
   }

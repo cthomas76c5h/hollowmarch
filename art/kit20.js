@@ -25,8 +25,15 @@
 //   woodpile(p, X, Y, w)                                   split logs stacked, ends to us
 //   washingLine(p, X0, Y, X1, { seed })                    two posts, a line, linen hung on it
 //   barrel(p, X, Y)  beehive(p, X, Y)  cart(p, X, Y, { seed })  sack(p, X, Y)  pot(p, X, Y)
+//
+// The outdoor road and the camp (the ninth review, Dec 15: the Twin Fords are the reference standard; consolidate):
+//   lane(p, ax, ay, bx, by, w, { mask })                   one stretch of the Fords' cart road: worn dirt, two ruts, a crown
+//   road(p, pts, w, { mask, wet, seed })                   the same road along a polyline; wet: rain standing in the ruts
+//   tent(p, X, Y, w, { cloth, cast, seed })                a ridge tent, gable to us, guy-lines and pegs; (X, Y) foot middle
+//   bedroll(p, X, Y, { cloth, seed })  crate(p, X, Y)  campfire(p, X, Y, { spit })  logSeat(p, X, Y, w)
 const HM = window.HM;
 const { SHADE, Pix } = HM;
+import * as K from '../paintkit.js';
 const h2 = (a, b) => (((a * 73856093) ^ (b * 19349663)) >>> 0) % 997;
 
 export function shadow(p, pts) { const q = new Pix(p.w, p.h); q.poly(pts, 'K'); p.tint(SHADE, (x, y) => !!q.get(x, y)); }
@@ -192,3 +199,70 @@ export function cart(p, X, Y, { seed = 0 } = {}) {
   for (let i = 1; i < 14; i += 3) if (h2(i, seed) % 2) { p.set(X + i, Y - 1, 'v'); p.set(X + i + 1, Y - 1, 'V'); } // a load under sacking
   p.ellipse(X + 4, Y + 7, 3, 3, 'Q'); p.ellipse(X + 4, Y + 7, 1, 1, 'q'); p.line(X + 15, Y + 4, X + 21, Y + 6, 'Q'); // a wheel, the shafts
 }
+
+// ---------------------------------------------------------------------------------------------------------------- the road
+const markMask = (mask, w, x, y) => { if (mask && x >= 0 && y >= 0 && x < w) mask[y * w + x] = 1; };
+/** one stretch of the Fords' road (fordwide.js): worn dirt in three tones, feathered at its edge, two ruts. mask, if
+ *  given (a Uint8Array the picture's size), is marked under every pixel the road paints, so a painter can light it apart */
+export function lane(p, ax, ay, bx, by, w, { mask } = {}) {
+  const n = Math.ceil(Math.hypot(bx - ax, by - ay)) || 1, rh = Math.max(1, w - 2);
+  for (let s = 0; s <= n; s++) { const cx = Math.round(ax + ((bx - ax) * s) / n), cy = Math.round(ay + ((by - ay) * s) / n); for (let yy = -rh; yy <= rh; yy++) for (let xx = -w; xx <= w; xx++) { const d = (xx * xx) / (w * w) + (yy * yy) / (rh * rh); if (d <= 1 && (d < 0.7 || K.dither(cx + xx, cy + yy, 0.6))) { p.set(cx + xx, cy + yy, K.ramp(cx + xx, cy + yy, 0.5 + (K.vnoise(cx + xx, cy + yy, 3, 8) - 0.5) * 0.7, ['x', 'v', 'V'])); markMask(mask, p.w, cx + xx, cy + yy); } } }
+  for (let s = 0; s <= n; s += 2) { const cx = ax + ((bx - ax) * s) / n, cy = ay + ((by - ay) * s) / n, nx = -(by - ay) / n, ny = (bx - ax) / n; for (const o of [-1.5, 1.5]) { const x = Math.round(cx + nx * o), y = Math.round(cy + ny * o); p.set(x, y, 'x'); markMask(mask, p.w, x, y); } }
+}
+/** the road along a polyline (pixels). wet: the rain standing in the ruts, small pools holding the sky */
+export function road(p, pts, w, { mask, wet = false, seed = 0 } = {}) {
+  for (let k = 0; k + 1 < pts.length; k++) lane(p, pts[k][0], pts[k][1], pts[k + 1][0], pts[k + 1][1], w, { mask });
+  if (!wet) return;
+  for (let k = 0; k + 1 < pts.length; k++) {
+    const [ax, ay] = pts[k], [bx, by] = pts[k + 1], n = Math.ceil(Math.hypot(bx - ax, by - ay)) || 1;
+    for (let s = 3; s < n - 3; s += 7) {
+      if (h2(Math.round(ax + s), Math.round(ay + s + seed)) % 3) continue;
+      const cx = Math.round(ax + ((bx - ax) * s) / n), cy = Math.round(ay + ((by - ay) * s) / n), nx = -(by - ay) / n, ny = (bx - ax) / n, o = h2(s, seed) % 2 ? 1.5 : -1.5;
+      const X = Math.round(cx + nx * o), Y = Math.round(cy + ny * o), r = 1 + (h2(cx, cy) % 3);
+      p.ellipse(X, Y, r + 1, 1, 'x'); p.hline(X - r, X + r, Y, 'T'); if (r > 1) p.set(X - r + 1, Y, 'U');
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------- the camp
+const CLOTH = { canvas: ['x', 'v', 'V'], grey: ['I', 'l', 'L'], mist: ['u', 't', 'T'], clay: ['s', 'r', 'R'] };
+/** a ridge tent, its gable toward us: the near slope lit, the far in shade, a door flap, guy-lines out to pegs.
+ *  (X, Y) is the middle of its foot; w its half-width. cast: +1 throws the shadow lower right (the Fords' light), -1
+ *  lower left (the kit's) */
+export function tent(p, X, Y, w, { cloth = 'canvas', cast = 1, seed = 0 } = {}) {
+  const [dk, md, lt] = CLOTH[cloth] || cloth, h = Math.round(w * 1.25), d = Math.round(w * 0.9) + (h2(seed, 5) % 3);
+  shadow(p, cast > 0 ? [[X + w, Y + 1], [X, Y - h], [X + 3, Y - h - d + 2], [X + w + d, Y + 2]] : [[X - w, Y + 1], [X, Y - h], [X - 3, Y - h - d + 2], [X - w - d, Y + 2]]);
+  const lit = cast > 0 ? -1 : 1; // the slope toward the light
+  p.poly([[X + lit * w, Y], [X, Y - h], [X, Y - h - d], [X + lit * w, Y - d]], lt); // the roof, the lit slope
+  p.poly([[X - lit * w, Y], [X, Y - h], [X, Y - h - d], [X - lit * w, Y - d]], md); // the far slope
+  p.line(X, Y - h, X, Y - h - d, dk); // the ridge
+  p.poly([[X - w, Y], [X, Y - h], [X + w, Y]], md); p.line(X - w, Y, X, Y - h, lt); p.line(X, Y - h, X + w, Y, dk); // the gable
+  p.poly([[X - Math.round(w * 0.35), Y], [X, Y - Math.round(h * 0.6)], [X + Math.round(w * 0.35), Y]], 'k'); // the door, dark inside
+  p.line(X, Y - Math.round(h * 0.6), X + Math.round(w * 0.45), Y, lt); // the flap tied back
+  p.hline(X - w, X + w, Y, dk);
+  p.vline(X, Y - h - 2, Y - h, 's'); // the pole's head
+  for (const [gx, gy, ex, ey] of [[X - w + 1, Y - 2, X - w - 4, Y + 2], [X + w - 1, Y - 2, X + w + 4, Y + 2], [X, Y - h - d, X + lit * 2, Y - h - d - 3]]) { p.line(gx, gy, ex, ey, 'x'); p.set(ex, ey, 'Q'); } // guy-lines and pegs
+}
+/** a bedroll laid out on the ground, a blanket folded back at the head, a rolled pack for a pillow */
+export function bedroll(p, X, Y, { cloth = 'clay', seed = 0 } = {}) { // laid across, low: it must never read as somebody standing
+  const [dk, md, lt] = CLOTH[cloth] || cloth, l = 9 + (h2(X, seed) % 3);
+  p.hline(X + 1, X + l, Y + 3, SHADE.g || 'h');
+  p.rect(X, Y, l, 3, lt); p.hline(X, X + l - 1, Y + 2, md); p.vline(X + 3, Y, Y + 2, md); p.vline(X + 4, Y, Y + 2, dk); // the blanket folded back
+  p.rect(X - 2, Y, 2, 3, 'V'); p.set(X - 2, Y + 2, 'v'); // the pack at its head
+}
+export function crate(p, X, Y) {
+  shadow(p, [[X + 6, Y], [X + 8, Y + 1], [X + 8, Y + 6], [X + 1, Y + 6]]);
+  p.rect(X, Y, 6, 5, 'q'); p.hline(X, X + 5, Y, 'p'); p.rect(X, Y + 1, 6, 1, 'p'); p.vline(X, Y + 1, Y + 4, 'Q'); p.vline(X + 5, Y + 1, Y + 4, 'Q'); p.line(X + 1, Y + 4, X + 4, Y + 2, 'Q');
+}
+/** a cook fire, unlit (the painter flickers its own flames over it): a ring of stones on an ash bed, logs laid in a
+ *  cross; spit: two forked stakes and a bar with a pot hung on it */
+export function campfire(p, X, Y, { spit = true } = {}) {
+  p.ellipse(X, Y, 5, 3, 'k'); p.ellipse(X, Y, 3, 2, 'I');
+  for (let a = 0; a < 10; a++) { const x = X + Math.round(Math.cos(a * 0.628) * 6), y = Y + Math.round(Math.sin(a * 0.628) * 3); p.set(x, y, a % 3 ? 'L' : 'l'); p.set(x, y + 1, 'I'); }
+  p.line(X - 3, Y + 1, X + 3, Y - 1, 's'); p.line(X - 3, Y - 1, X + 3, Y + 1, 'r');
+  if (!spit) return;
+  for (const sx of [X - 7, X + 7]) { p.vline(sx, Y - 9, Y + 1, 'Q'); p.set(sx - 1, Y - 10, 'Q'); p.set(sx + 1, Y - 10, 'Q'); }
+  p.hline(X - 7, X + 7, Y - 9, 'Q'); p.vline(X, Y - 8, Y - 6, 'I'); p.ellipse(X, Y - 4, 2, 2, 'I'); p.hline(X - 1, X + 1, Y - 6, 'i'); // the pot
+}
+/** a split log to sit on */
+export function logSeat(p, X, Y, w = 8) { p.rect(X + 1, Y + 2, w, 1, 'h'); p.rect(X, Y, w, 2, 'r'); p.hline(X, X + w - 1, Y, 'R'); p.vline(X, Y, Y + 1, 'S'); }

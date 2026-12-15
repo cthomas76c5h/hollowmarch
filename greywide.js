@@ -9,10 +9,14 @@
 // battle's own map, as greywater.js does.
 import * as K from './paintkit.js';
 import { ROWS as rows, TW, TH, MOVED } from './rules/wide-greywater.js';
+import { meadow, fieldTree, copse, rises } from './woodkit.js';
+import { road, tent, bedroll, crate, campfire, logSeat, sack, barrel } from './art/kit20.js';
 const HM = window.HM;
 const { Pix, SHADE, LIGHT, WARM } = HM;
 
 // Evening: one step down every ramp, greens toward Dusk, ivory stone to Lilac (greywater.js)
+// the road's own evening: the earth darkens and stays earth (not lilac), wet, the rain in its ruts taking the sky
+const ROAD_EVENING = { V: 'v', T: 't', U: 'T' };
 const EVENING = {
   G: 'g', H: 'G', g: 'h', h: 'I', T: 't', U: 'T', t: 'u', u: 'k', w: 'm', V: 'm', v: 'L', x: 'l', m: 'L', L: 'l', l: 'I',
   S: 'R', R: 'r', r: 's', Y: 'y', F: 'E', a: 'A', A: 'Z',
@@ -46,16 +50,13 @@ export function makeGreyWide(T = 20) {
     };
   };
 
-  let solid = null; // 1: something stands here, 2: a shadow lies here
+  let solid = null, roadMask = null; // solid: 1, something stands here; 2, a shadow lies here
   function paint() {
     const p = new Pix(W, H);
     // ---------------------------------------------------------------- meadow, in broad drifts
-    p.rect(0, 0, W, H, 'G');
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { // broad drifts, long east-west as greywater.js's are
-      const v = K.vnoise(x, y * 2.2, Q(44), 5), d = K.vnoise(x, y * 1.6, Q(36), 11);
-      if (v > 0.76 || (v > 0.72 && K.dither(x, y, (v - 0.72) / 0.04))) p.set(x, y, 'H');
-      else if (d < 0.16 || (d < 0.2 && K.dither(x, y, (0.2 - d) / 0.04))) p.set(x, y, 'g');
-    }
+    meadow(p, W, H, { lift: 0.1 }); // woodkit.js: the Fords' meadow, the outdoor fields' one convention (the ninth review: consolidate)
+    // hills: one rise of ground each, lit upper left, as the Fords' are (woodkit.js rises)
+    rises(p, T, W, H, (tx, ty) => { const c = at(Math.max(0, Math.min(TW - 1, tx)), Math.max(0, Math.min(TH - 1, ty))); return c === 'h' ? 1 : 0; });
 
     // ---------------------------------------------------------------- the sea: sand, then shallows, then deep
     const sea = field((c, x, y) => c === '~' && !moat(x, y)), sand = field((c) => c === 'd');
@@ -81,15 +82,12 @@ export function makeGreyWide(T = 20) {
       const Y = py(15); p.rect(X - Q(3), Y, px(33) - X + Q(3), Q(3), 'V'); p.hline(X - Q(3), px(33) - 1, Y, 'v'); p.hline(X - Q(3), px(33) - 1, Y + Q(3) - 1, 'x'); for (let x = X + Q(6); x < px(33); x += Q(11)) p.vline(x, Y, Y + Q(3) - 1, 'x'); }
 
     // ---------------------------------------------------------------- lanes: the southern road to the bridge, and a track to each door
-    const lane = (pts, w) => {
-      for (let k = 0; k + 1 < pts.length; k++) {
-        const [ax, ay] = pts[k], [bx, by] = pts[k + 1], n = Math.ceil(Math.hypot(bx - ax, by - ay));
-        for (let s = 0; s <= n; s++) p.ellipse(Math.round(ax + ((bx - ax) * s) / n), Math.round(ay + ((by - ay) * s) / n), w, Math.max(1, w - 2), 'v');
-        for (let s = 0; s <= n; s += 3) p.set(Math.round(ax + ((bx - ax) * s) / n) - 1, Math.round(ay + ((by - ay) * s) / n) - 1, 'V');
-      }
-    };
+    // the Fords' road (art/kit20.js road): worn earth in three tones, feathered, two ruts, the rain standing in them.
+    // roadMask keeps where it runs, so the evening can darken it as earth and not turn it lilac
+    roadMask = new Uint8Array(W * H);
+    let laneSeed = 0; const lane = (pts, w) => road(p, pts, w, { mask: roadMask, wet: true, seed: laneSeed++ });
     const c = (x, y) => [px(x), py(y)]; // tile units -> pixels
-    lane([c(-0.3, 19.5), c(6, 19.5), c(11.5, 19.4), c(13.5, 17.5), c(15, 16.5), c(16.8, 16.2), c(18, 15.5), c(24, 15.5), c(26.5, 15.4), c(26.5, 15)], Q(5));
+    lane([c(-0.3, 19.5), c(6, 19.5), c(11.5, 19.4), c(13.5, 17.5), c(15, 16.5), c(16.8, 16.2), c(18, 15.5), c(24, 15.5), c(26.5, 15.4), c(26.5, 15)], Q(5.5));
     lane([c(26.6, 15.6), c(28, 16.8), c(29.4, 18.4), c(29.6, 20.4), c(30.4, 22)], Q(3)); lane([c(28.4, 17.2), c(30.2, 17.8), c(31.2, 17.8)], Q(2)); // the coast road to the hamlet
     lane([c(10.5, 19.4), c(10.5, 21.6), c(12.4, 22.6), c(13.4, 22.8)], Q(3)); lane([c(10.5, 21.6), c(10.5, 23.8)], Q(2)); // to the tenant farm
     lane([c(8.4, 19.3), c(8.6, 13), c(8.5, 10.9)], Q(2)); lane([c(8.6, 10.6), c(9.4, 8.6), c(10.5, 6.5), c(13, 5.4)], Q(1)); // up to the miller's widow
@@ -129,12 +127,7 @@ export function makeGreyWide(T = 20) {
     hedge(px(1), py(18) + 4, px(5), py(18) + 4); hedge(px(1), py(21) - 3, px(1), py(25));
     hedge(px(9) + 8, py(13), px(13), py(13)); hedge(px(13), py(8), px(13), py(13)); hedge(px(1), py(9), px(7), py(9));
     hedge(px(21), py(20), px(26), py(19) + 6); hedge(px(4), py(29) + 6, px(10), py(29) + 6);
-    // hills: low mounds (greywater.js's, at this size)
-    for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) if (at(x, y) === 'h') {
-      const X = px(x), Y = py(y);
-      shadow([[X + Q(4), Y + Q(14)], [X + Q(22), Y + Q(12)], [X + Q(24), Y + Q(18)], [X + Q(6), Y + Q(19)]]);
-      p.ellipse(X + Q(8), Y + Q(10), Q(9), Q(6), 'g'); p.ellipse(X + Q(7), Y + Q(9), Q(8), Q(5), 'G'); p.ellipse(X + Q(5), Y + Q(7), Q(5), Q(2), 'H'); p.ellipse(X + Q(11), Y + Q(11), Q(2), 1, 'v'); p.set(X + Q(10), Y + Q(10), 'V');
-    }
+    for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) if (at(x, y) === 'h') { const X = px(x) + T / 2, Y = py(y) + Q(9); p.ellipse(X + Q(3), Y + Q(2), Q(2), 1, 'v'); p.hline(X + Q(2), X + Q(4), Y + Q(2) - 1, 'V'); p.hline(X + Q(2), X + Q(5), Y + Q(4), 'h'); } // a stone on each rise
     // the mountains in the north-west corner: lilac stone, one snow-capped
     for (const [X, Y, top, snow, s] of [[px(2) + Q(4), py(2) + Q(4), -2, false, 1.1], [px(0) + Q(2), py(2) + Q(10), 0, false, 1.2], [px(3) + Q(6), py(1) - Q(2), -4, false, 0.9], [px(1) + Q(4), py(1) + Q(2), -14, true, 1.4], [px(0) - Q(2), py(0) + Q(10), -8, true, 1.1]]) {
       const R = (n) => Math.round(Q(n) * s);
@@ -143,19 +136,11 @@ export function makeGreyWide(T = 20) {
       p.poly([[X - R(4), Y + R(4)], [X + R(6), Y - R(12) + R(top)], [X + R(7), Y + R(2)]], 'm'); p.line(X + R(7), Y - R(9) + R(top), X + R(12), Y + R(11), 'I');
       if (snow) p.poly([[X + R(1), Y - R(3) + R(top)], [X + R(6), Y - R(12) + R(top)], [X + R(11), Y - R(3) + R(top)], [X + R(6), Y - R(5) + R(top)]], 'w');
     }
-    // trees: round oaks and dark pines, a few to a wood tile, never in a row
-    const tree = (X, Y, r, kind) => {
-      shadow([[X, Y + r], [X + r * 2 + 2, Y + r - 2], [X + r * 2 + 4, Y + r + 2], [X + 2, Y + r + 3]]);
-      p.rect(X, Y + r - 2, 2, Q(4), 's');
-      if (kind === 'pine') { p.poly([[X + 1, Y - r - Q(4)], [X + r + 1, Y + r - 1], [X - r + 1, Y + r - 1]], 'h'); p.poly([[X + 1, Y - r - Q(4)], [X + 1, Y + r - 1], [X - r + 1, Y + r - 1]], 'g'); return; }
-      p.ellipse(X + 1, Y + 1, r, r - 1, 'h'); p.ellipse(X, Y, r, r - 1, 'g'); p.ellipse(X - 1, Y - 1, r - 2, r - 3, 'G'); p.set(X - 2, Y - 3, 'H'); p.set(X - 1, Y - 3, 'H');
-    };
-    const SPOTS = [[[4, 5, 6], [12, 9, 5], [5, 14, 4], [15, 15, 4]], [[11, 4, 6], [4, 11, 5], [13, 14, 4]], [[8, 6, 7], [3, 14, 4], [15, 12, 4], [16, 3, 3]]];
-    const TREES = [];
-    for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) if (at(x, y) === 'f') SPOTS[(x * 3 + y) % 3].forEach(([dx, dy, r], k) => TREES.push([px(x) + Q(dx), py(y) + Q(dy), Q(r), (x + y + k) % 4 === 0 ? 'pine' : 'oak']));
+    // trees: the Fords' copses (woodkit.js copse, fieldTree), each wood on its own floor of leaf-litter
+    const TREES = copse(p, T, W, H, (tx, ty) => at(Math.max(0, Math.min(TW - 1, tx)), Math.max(0, Math.min(TH - 1, ty))) === 'f', { pines: 0.55 });
     // lone trees along the hedgerows and the road, out in the open
-    for (let k = 0; k < 40; k++) { const tx = K.h2(k, 29) % TW, ty = K.h2(29, k) % TH; if (at(tx, ty) !== '.' || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => ['-', '~', 'v', '#', 'd'].includes(at(tx + dx, ty + dy))) || k % 3) continue; TREES.push([px(tx) + Q(6 + (k % 6)), py(ty) + Q(7), Q(5), k % 4 ? 'oak' : 'pine']); }
-    TREES.sort((a, b) => a[1] - b[1]).forEach(([X, Y, r, kind]) => tree(X, Y, r, kind));
+    for (let k = 0; k < 40; k++) { const tx = K.h2(k, 29) % TW, ty = K.h2(29, k) % TH; if (at(tx, ty) !== '.' || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => ['-', '~', 'v', '#', 'd'].includes(at(tx + dx, ty + dy))) || k % 3) continue; if (tx <= 9 && ty >= 20 && ty <= 25) continue; /* the camp */ TREES.push([px(tx) + Q(6 + (k % 6)), py(ty) + Q(7), Q(4 + (k % 2)), k % 4 ? 'oak' : 'pine']); }
+    TREES.sort((a, b) => a[1] - b[1]).forEach(([X, Y, r, kind]) => fieldTree(p, X, Y, r, kind));
 
     // ---------------------------------------------------------------- the castle
     shadow([[cx1, cy0], [cx1 + Q(12), cy0 + Q(10)], [cx1 + Q(12), cy1 + Q(16)], [cx0 + Q(10), cy1 + Q(16)], [cx0 + Q(10), cy1]]);
@@ -292,20 +277,31 @@ export function makeGreyWide(T = 20) {
     for (let x = px(32) + Q(4); x < px(34) + Q(8); x++) p.vline(x, py(17) + Q(6), py(17) + Q(10), (x >> 2) % 2 ? 'R' : 'r');
     for (const x of [px(33) + Q(4), px(34) + Q(6)]) { p.vline(x, py(17) + Q(10), py(17) + Q(14), 's'); p.hline(x - 1, x + 2, py(17) + Q(14), 'U'); }
 
-    // ---------------------------------------------------------------- Hollowmarch's camp on the road: a tent, a banner, a fire
-    { const X = px(4) + Q(10), Y = py(21) + Q(2);
-      shadow([[X + Q(10), Y - Q(12)], [X + Q(22), Y - Q(2)], [X + Q(20), Y + Q(4)], [X, Y + Q(4)]]);
-      p.poly([[X - Q(11), Y + Q(3)], [X, Y - Q(13)], [X + Q(11), Y + Q(3)]], 't'); p.poly([[X - Q(11), Y + Q(3)], [X, Y - Q(13)], [X, Y + Q(3)]], 'T'); p.vline(X, Y - Q(4), Y + Q(2), 'k');
-      p.vline(X + Q(16), Y - Q(22), Y + Q(2), 'x'); p.rect(X + Q(17), Y - Q(22), Q(8), Q(5), 'U'); p.set(X + Q(25), Y - Q(20), 'U'); p.hline(X + Q(17), X + Q(24), Y - Q(18), 'T');
-      p.ellipse(CAMP[0], CAMP[1] + Q(2), Q(5), Q(2), 'x'); p.hline(CAMP[0] - Q(4), CAMP[0] + Q(4), CAMP[1] + Q(1), 's');
-      for (const [dx, dy] of [[-Q(8), Q(4)], [Q(7), Q(5)]]) { p.rect(CAMP[0] + dx, CAMP[1] + dy, Q(5), Q(2), 'r'); p.hline(CAMP[0] + dx, CAMP[0] + dx + Q(5) - 1, CAMP[1] + dy, 'R'); } // logs to sit on
+    // ---------------------------------------------------------------- Hollowmarch's camp off the road (art/kit20.js): three
+    // tents pitched against the weather, bedrolls and seats round the cook fire, the stores stacked by the road, the banner
+    { const [FX, FY] = CAMP;
+      campfire(p, FX, FY + 1);
+      tent(p, FX - Q(26), FY + Q(2), Q(8), { seed: 1 }); tent(p, FX + Q(30), FY - Q(8), Q(7), { cloth: 'grey', seed: 2 }); tent(p, FX - Q(42), FY + Q(30), Q(7), { cloth: 'mist', seed: 3 });
+      logSeat(p, FX - Q(11), FY + Q(6), Q(6)); logSeat(p, FX + Q(4), FY + Q(5), Q(6));
+      bedroll(p, FX - Q(20), FY + Q(12), { seed: 1 }); bedroll(p, FX + Q(14), FY + Q(12), { cloth: 'grey', seed: 2 }); bedroll(p, FX - Q(2), FY + Q(16), { cloth: 'mist', seed: 3 });
+      crate(p, FX + Q(24), FY + Q(16)); crate(p, FX + Q(30), FY + Q(19)); sack(p, FX + Q(23), FY + Q(26)); barrel(p, FX + Q(37), FY + Q(9));
+      const X = FX + Q(44), Y = FY - Q(10); // the banner, by the road
+      shadow([[X, Y], [X + Q(10), Y - Q(4)], [X + Q(12), Y], [X + 2, Y + 2]]);
+      p.vline(X, Y - Q(22), Y, 'x'); p.rect(X + 1, Y - Q(22), Q(8), Q(5), 'U'); p.set(X + Q(9), Y - Q(20), 'U'); p.hline(X + 1, X + Q(8), Y - Q(18), 'T');
     }
 
     // ---------------------------------------------------------------- evening falls on all of it, except where fire is
     // what stands on the ground (not its shadow): the rain's mud goes round it
     solid = new Uint8Array(W * H);
     for (let i = 0; i < W * H; i++) { const a = p.a[i], u = under[i]; if (a !== u && a !== SHADE[u] && a !== SHADE[SHADE[u]]) solid[i] = 1; else if (a !== u) solid[i] = 2; }
+    const onRoad = (x, y) => roadMask[y * W + x] && solid[y * W + x] !== 1;
+    p.tint(ROAD_EVENING, (x, y) => {
+      if (!onRoad(x, y)) return false;
+      for (const [lx, ly, r] of LIGHTS) { const d = Math.hypot(x - lx, (y - ly) * 1.2); if (d < r - 2 || (d < r && (x + y) % 2 === 0)) return false; }
+      return true;
+    });
     p.tint(EVENING, (x, y) => {
+      if (roadMask[y * W + x] && solid[y * W + x] !== 1) return false;
       for (const [lx, ly, r] of LIGHTS) { const d = Math.hypot(x - lx, (y - ly) * 1.2); if (d < r - 2 || (d < r && (x + y) % 2 === 0)) return false; }
       return true;
     });

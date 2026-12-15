@@ -1051,7 +1051,7 @@ export const CHAPTERS = [
     place: 'The floor of the shaft, under the Star',
     map: 'shaft',
     mood: 'deep',
-    rules: { seize: 1, commander: true, economy: false, turnLimit: 10 },
+    rules: { seize: 1, commander: true, economy: false, turnLimit: 13 },
     scenario: {
       foeGrowth: 3, seizers: ['blue'], timeWin: 'red', depth: 4,
       star: { axis: 'x', from: 0, to: SH.SEAT[0], width: 3 },
@@ -1066,7 +1066,7 @@ export const CHAPTERS = [
         { at: SH.RIM, title: 'The rim of the old square', text: 'Round the rim of the old square, cut small and worn smooth: WE ARE THE ANSWER. WE STAY SO THAT NO ONE HAS TO.' },
       ],
     },
-    goal: 'Reach the seat on the well-head, or deal with Morvane, before the Star\'s light lies on the seat at the end of turn 10. The light heals whoever bears the regalia and burns everyone else. The people in stone in the gaps sleep: strike one, or stop beside one, and it wakes. Wren must live.',
+    goal: 'Reach the seat on the well-head, or deal with Morvane, before the Star\'s light lies on the seat at the end of turn 13. The light heals whoever bears the regalia and burns everyone else. The people in stone in the gaps sleep: strike one, or stop beside one, and it wakes. Wren must live.',
     blue: [WREN2, GARRAN2, TAMSIN2, MAUD2, ANSEL2, CORLIS2, ROOK, SERA],
     red: [
       { ...who('chancellor'), items: ['thunder', 'lamplight', 'elixir'], boost: { hp: 28, mag: 5, skl: 5, spd: 2, def: 7, res: 10 }, stay: true, rooted: true, boss: true,

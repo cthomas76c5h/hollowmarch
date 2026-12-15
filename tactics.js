@@ -76,11 +76,15 @@ export class Tactics {
   startTour(then) {
     if (!this.mini) return false;
     const B = this.B, W = B.M.w, stops = [], seen = new Set(), add = (x, y, text) => { const k = `${x},${y}`; if (stops.length < 5 && !seen.has(k)) { seen.add(k); stops.push({ x, y, text }); } };
+    // what is at stake first (the people, the prisoner), at most two stops, then the briefing: who leads them, what to
+    // take, the way out, who is coming (the ninth review: show something worth caring about before it is in danger)
+    const stakes = [];
+    for (const [k, v] of Object.entries(B.visits || {})) if (v && !v.hidden && (v.until > 0 || v.cry)) stakes.push([+k % W, (+k / W) | 0, `${(v.title || 'people').replace(/^A /, 'a ')}${v.until > 0 ? `: before turn ${v.until}` : ''}`]);
+    for (const u of B.units) if (u.bound && !u.dead) stakes.push([u.x, u.y, 'a prisoner, in chains']);
+    for (const st of stakes.slice(0, 2)) add(...st);
     const boss = B.units.find((u) => u.side === 'red' && u.lead && !u.dead);
     if (boss) add(boss.x, boss.y, boss.name ? `${boss.name}: their commander` : 'their commander');
     if (B.R.seize && B.M.keeps && B.M.keeps.red && (!B.seizers || B.seizers.includes('blue'))) add(...B.M.keeps.red, 'the keep to take');
-    for (const [k, v] of Object.entries(B.visits || {})) if (v && !v.hidden && (v.until > 0 || v.cry)) add(+k % W, (+k / W) | 0, `${(v.title || 'people').replace(/^A /, 'a ')}${v.until > 0 ? `: before turn ${v.until}` : ''}`);
-    for (const u of B.units) if (u.bound && !u.dead) add(u.x, u.y, 'a prisoner, in chains');
     if (B.escort && (B.escort.exit || []).length) add(...B.escort.exit[0], 'the way out');
     for (const r of B.reinforce || []) if (r.side === 'red' && r.at && !r.quiet) add(...r.at, `more of them, turn ${r.turn}`);
     if (!stops.length) return false;

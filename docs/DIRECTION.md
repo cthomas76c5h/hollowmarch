@@ -3091,6 +3091,81 @@ The Bastion was resampled to 22×28 from its original sheet (director's pick of 
 
 *Director, sixth review (Dec 15): the battlefield scale and camera phase is closed. Freeze the rendering architecture and the visual scale. Next: expand the existing chapters, preserving them, through Act I in chapter order ("expand, preserve and refine; do not reinvent").*
 
+*Director, ninth review (Dec 15, after the environment pass):* art, play and story are starting to reinforce one another, but quality is uneven between environments.
+
+Scores:
+
+| Field | Score |
+|---|---|
+| The King's Star | 8.5 (was 4.5) |
+| Twin Fords | 8.5 |
+| The Throne Below | 7 |
+| The cellars | 6.5 |
+| Interface and camera | 8 |
+
+Avel and the woodland are not yet seen.
+
+- **Twin Fords is the reference standard for outdoor fields.** Stop inventing per-map styles; consolidate the strongest assets into one visual language:
+  - trees from the best woodland;
+  - roads with natural edges and junctions;
+  - the architectural kit;
+  - camps with tents, supplies, bedrolls, wagons and cooking;
+  - underground walls with depth and elevation;
+  - lighting with each place's palette, restrained;
+  - weather in the place.
+
+  The rainy camp (Greywater) is the named weak example.
+
+  *Built (Dec 15):*
+  - Greywater, the three band camps and Crownfall now use the Fords' meadow, roads, copses and hills, moved into woodkit.js and art/kit20.js, with kit tents, fires, bedrolls and stores. The Fords render is pixel-identical.
+  - Saltmere, the ferry, the woodland and the towns keep their own looks as distinct places.
+  - Review set: Downloads/hollowmarch-outdoor-consolidation/.
+  - The exploration design is in docs/EXPLORATION_PLAN.md.
+- **The Throne Below** wants stronger wall faces, elevation changes and architectural framing.
+- **The cellars** want more evidence of occupation and history.
+- **The King's Star**, restrained:
+  - dust in the starlight;
+  - inscriptions in the radial architecture;
+  - broken statues and ceremonial fragments;
+  - reflected light on nearby units;
+  - its own soundscape;
+  - light changing as the battle goes on.
+
+  Don't fill the empty space; it carries the monumentality.
+- **Two kinds of introduction:** a military briefing (commander, objectives, reinforcements, crossings, exits) and a dramatic establishment (why the place matters). Show what is threatened before how to win: at the Fords, the miller's cottage before Odo. *Built: the opening sweep now shows the stakes first (at most two stops: people in danger, a prisoner), then the briefing.*
+- **Balance:**
+  - Avel: deferred to the human playtest.
+  - The King's Star: investigate the turn limit by comparing the current limit, +2 and +4, with the enemy unchanged. The results are diagnostic, not automatically adopted. Prefer more turns over a shorter approach: the walk to the Star is part of the drama.
+
+    *Measured (Dec 15).* Level 16, 12 seeds × 3 policies, run with `tools/fieldcheck.py shaft@shaft --turns=N`. The data is untouched.
+
+    | Limit | Cautious | Tactician | Aggressive | All | Blue lost per game |
+    |---|---|---|---|---|---|
+    | 10 (was) | 0/12 | 0/12 | 3/12 | 3/36 | 0.53 |
+    | 12 (+2) | 0/12 | 0/12 | 7/12 | 7/36 | 0.67 |
+    | **13 (adopted)** | 0/12 | 0/12 | 8/12 | 8/36 | 0.89 |
+    | 14 (+4) | 0/12 | 0/12 | 5/12 | 5/36 | 0.78 |
+
+    - Only a committed push wins. The cautious and tactician bots never win at any limit. They lose almost nobody, so time isn't their problem; they never go for the seat.
+    - For the push, two more turns more than double the wins (3 → 7 of 12, with more commander kills and seizes). Four more add nothing over two.
+    - First contact is on turn 3 in every case.
+    - Reading: the approach costs about two turns, and +2 gives them back.
+    - **The user set the limit to 13 (Dec 15)**, in rules/campaign.js. The Star's band now reaches the seat on turn 13, the last turn. test/wide-deep.test.mjs holds the seat to the last turn instead of the old floor's turn.
+    - An earlier version of this table labelled the limits 11, 13 and 15. The sims report one turn past the limit, because the battle ends when the turn exceeds it.
+- **Next major phase, exploration:** arrive, explore and meet people; fight through the same geography; return and see what survived and changed.
+  - One shared environment representation for walk-around and battle, with separate interaction rules and scenario state. Not two independently built versions of a place.
+  - Avel is the example: walk its gardens and refectory by day, then fight through them at night in the fire.
+- **Milestones**, 11 in all.
+  - Done (5): battlefield expansion; camera and interface; architectural kit; underground pass; King's Star redesign.
+  - Remaining (6):
+    1. consolidate outdoor assets;
+    2. unify exploration and battle environments;
+    3. post-battle environmental consequences;
+    4. cavalry and remaining character art;
+    5. a human playthrough of all three acts;
+    6. a final balance and presentation pass.
+- **Checkpoint the current work before the exploration changes.** The user handles git.
+
 *Director, eighth review (Dec 15, after the Acts II–III screenshots):* the scale migration is complete, and accepted as an engineering milestone. Still to come: a review of the coordinate migrations, and a human test of the late Act III battles. The next phase is **environmental design**: places that happen to become battlefields, not enlarged boards.
 
 Scores, provisional, art direction only:
