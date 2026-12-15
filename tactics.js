@@ -8,6 +8,7 @@ import { Stage, loadSettings, saveSettings } from './stage/stage.js';
 import { View } from './stage/view.js';
 import { sfx } from './stage/audio.js';
 import { GOD } from './god.js';
+import { Recorder } from './rules/record.js';
 
 const HM = window.HM;
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -20,8 +21,11 @@ export class Tactics {
   constructor({ field, map, chapter, seed = 1, onEnd, onEvents, onSuspend = null, viewWidth = null }) {
     this.field = field; this.ch = chapter; this.onEnd = onEnd;
     this.onEvents = onEvents; // (B, events): every rules event, as it happens (the chronicle listens here)
-    this.B = E.newBattle({ map, blue: chapter.blue, red: chapter.red, rules: chapter.rules, seed,
-      scenario: { ...chapter.scenario, levels: true, foeLevel: chapter.foeLevel || 1 } });
+    const setup = { map, blue: chapter.blue, red: chapter.red, rules: chapter.rules, seed, scenario: { ...chapter.scenario, levels: true, foeLevel: chapter.foeLevel || 1 } };
+    // the playtest recording (rules/record.js): what the battle was given, before the rules touch any of it
+    const md = E.MAPS[map];
+    this.recorder = new Recorder({ ...setup, foe: chapter.foe || 'tactician', mapDef: md || null }); // the whole map, as registered (a field's is made at run time)
+    this.B = E.newBattle(setup);
     this.B.god = GOD; // god mode (god.js), for playtesting: read live by the engine
     this.policy = E.POLICIES[chapter.foe || 'tactician'];
     this.y0 = field.y0 || 0; this.x0 = field.x0 || 0;
@@ -350,10 +354,10 @@ export class Tactics {
   /** Every change to the battle goes through here, as a plain command, and is written down: { a: action } for the
    *  player, { ai: action } for the enemy, { end: 1 } for a phase's end, { t: [...] } for a trade. The rules are
    *  deterministic, so the battle is its seed plus this list (game.js keeps it, and resumes from it). */
-  command(c) { this.log.push(JSON.parse(JSON.stringify(c))); return this.rule(E.runCommand(this.B, c, this.policy)); } // a copy: what was asked, not what the rules made of it
+  command(c) { const asked = JSON.parse(JSON.stringify(c)); this.log.push(asked); const ev = E.runCommand(this.B, c, this.policy); this.recorder.command(asked, ev, this.B); return this.rule(ev); } // a copy: what was asked, not what the rules made of it
   /** quietly bring the battle back to where a list of commands left it: no animation, no talk, the record fed as it goes */
   resume(log) {
-    for (const c of log) { this.log.push(c); this.rule(E.runCommand(this.B, c, this.policy)); }
+    for (const c of log) { this.log.push(c); const asked = JSON.parse(JSON.stringify(c)); const ev = E.runCommand(this.B, c, this.policy); this.recorder.command(asked, ev, this.B); this.rule(ev); }
     this.S.actors.clear(); for (const u of this.B.units) if (u.dead) this.S.actor(u.id).fade = 1;
     this.talk = null; this.after = null; this.banner = null; this.sel = null; this.inspect = null; this.savedAt = this.log.length;
     if (this.B.over) { this.finish(); return; }

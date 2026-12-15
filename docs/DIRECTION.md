@@ -3829,3 +3829,52 @@ The director's acceptance checklist for the canonical Avel, and where each item 
   - In the baseline, the processional ended in five time-out draws at the turn limit, the campaign runner's cap. The run stopped there with 17 wins.
   - On C2 the same battle was won by seizing on turn 11 of 12, and the run went on through the shaft to an ending: 19 wins.
   - So the processional is a knife-edge for the bot in both. The difference is that battle's margin, not an easier Avel.
+
+## Playtest infrastructure (Dec 15, after the merge)
+
+The next engineering priority (the director). What exists now:
+
+- **Recordings (rules/record.js).** Every battle is recorded as it is played (tactics.js). A recording holds:
+  - the setup E.newBattle was given: map definition, both armies, rules, scenario and seed. Infinity is kept losslessly, because JSON would turn a chapter's `promoteAt: Infinity` into null and units would promote on a replay;
+  - every command, copied as asked, before the rules run it;
+  - a digest of the battle at each phase's end, with the time;
+  - the objectives secured and lost;
+  - whether god mode was used.
+
+  game.js keeps the last 60, stamped with the build and the rules' fingerprint (fnv of rules/engine.js). It saves at each quiet moment and at the end; a battle begun again is a new recording, and the old one stays unfinished. The title offers **export playtest record**, which downloads one file holding every recording and the save.
+- **Replay validation:** `node tools/replay.mjs <file>` replays each recording and reports PASS, FAIL (with the first checkpoint that differs) or SKIP (god mode).
+- **Report:** `node tools/playtest_report.mjs <file>` writes, per battle and attempt:
+  - the result and the turns used;
+  - the mission (secured and lost, kept apart from the victory);
+  - who fell, the minutes taken, and the slowest player phases.
+- **Bot diagnostics:** `python -I tools/battle-odds.py avel,lamps` now runs any chapter and reports, per AI style:
+  - the objectives secured and lost;
+  - the clean wins, meaning victories that lost nothing.
+- **Build:** tools/build_playtest.py includes all of this unchanged. docs/PLAYTEST_GUIDE.md steps 8–9 now say to export, check and report.
+- **Tests (test/record.test.mjs):**
+  - battles recorded the way the game plays them (the enemy asked, then run as a command) replay exactly: Avel, the Nine Lamps, Crownfall;
+  - a changed command or another seed is caught;
+  - god mode is never passed off as the rules;
+  - Infinity survives.
+- **End to end:** two battles played through the real game in the browser, exported from it, replayed exactly by the tool, and reported.
+
+**Avel and the Nine Lamps, mission against victory** (battle-odds, 20 seeds per style, no balance changes):
+
+| | Wins | Secured | Lost | Clean wins |
+|---|---|---|---|---|
+| Avel, tactician | 3/20 | 2.1 of 6 | 3 | 0 |
+| Avel, aggressive | 2/20 | 2.1 | 3 | 0 |
+| Avel, cautious | 13/20 | 1.1 | 3 | 0 |
+| Nine Lamps, tactician | 4/20 (10 draws) | 3.2 of 5 | 1 | 0 |
+| Nine Lamps, aggressive | 17/20 | 3.5 | 0.9 | 0 |
+| Nine Lamps, cautious | 2/20 (10 draws) | 3.0 | 0.9 | 0 |
+
+- **Avel:** the director's suspicion holds. The cautious style wins by holding until the fire burns out, and rescues about half as much as the others.
+- **The Nine Lamps:** aggressive lighting wins, the passive styles run out the night, and no style saves both hiding rooms.
+
+These are bot findings for the human playtest to confirm or overturn. Nothing changes until then.
+
+**Not done:**
+- **A frozen build.** Builds are permanent, so cut one (`python -I tools/build_playtest.py playtest-5`) when the playtest is ready to start.
+- **Distribution beyond a local server.** Players still need `python -m http.server`.
+- **The old suspend record** still drops Infinity-free data only. It never held a setup, so it never had the problem.

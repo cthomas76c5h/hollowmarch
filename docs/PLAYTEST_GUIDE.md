@@ -28,8 +28,13 @@ Within each group, everyone plays the same frozen build, and it doesn't change b
 4. When a new march begins, the game asks **casual or classic**. Let the player choose, and write down which.
 5. Tell the player only this: "Arrow keys or WASD to move, z to choose, x to go back. Play as you like. Think aloud if you can." Nothing else.
 6. **Watch before you help.** If they're stuck for more than five minutes, write down where and why, then give the smallest hint you can and write that down too.
-7. Note the clock time at the start and end of each battle.
-8. **Keep the save.** After the session, copy the save with `copy(localStorage.getItem('hollowmarch-world/save'))` in devtools and paste it into a file named after the player. It records what they fought, spared, found and promoted, and the build it came from.
+7. Note the clock time at the start and end of each battle. (The game records every battle anyway: each command, how long each turn took, what was saved and what was lost. Your notes are for what the record can't see: where they looked confused, what they said.)
+8. **Keep the record.** After the session, reload, and choose **export playtest record** on the title. It downloads one file holding every battle they played and their save, stamped with the build and the rules. Rename it after the player. (If the title has no such line, nothing was recorded: say so in your notes.)
+9. **Check it and report it**, from `games/hollowmarch/`:
+   - `node tools/replay.mjs <file>` replays every battle from its record. Each must say PASS (SKIP means god mode was on). A FAIL is a bug in the game: report it with the file.
+   - `node tools/playtest_report.mjs <file> > <player>.md` writes the table for the record sheet: each battle and attempt, the result, the turns, the mission (what was secured and lost, apart from winning), who fell, the minutes, and their slowest turns.
+
+Before each player, `localStorage.clear()` (step 3) also clears the last player's recordings: export them first.
 
 A lost battle restarts at once. Experience earned in a lost attempt is not kept. Every battle's menu also has **begin again**; note whether they use it.
 

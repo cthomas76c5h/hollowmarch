@@ -22,6 +22,7 @@ import { Afterwards } from './afterwards.js'; // what became of each of the comp
 import { Campfire } from './campfire.js';
 import { SIEGE } from './siege.js';
 import { VALE, RIDERS, withDeserters } from './vale.js';
+import { fnv } from './rules/record.js';
 import { hiddenLines, visit, goatLines, earlyLines, PASSES } from './explore.js';
 import { Interior } from './interior.js';
 import { ROOMS } from './rooms.js';
@@ -127,7 +128,8 @@ const title = {
   items() {
     const sus = readSuspend();
     return [...(sus ? [['resume the battle', () => resumeBattle(sus)]] : []),
-      ['continue', () => { clearSuspend(); return save.flags.ending ? enterRoom('spring') : startWorld(resumeLines()); }], ['new game', () => { screen = modeSelect(); }]];
+      ['continue', () => { clearSuspend(); return save.flags.ending ? enterRoom('spring') : startWorld(resumeLines()); }], ['new game', () => { screen = modeSelect(); }],
+      ...(readRecords().length ? [['export playtest record', () => { exportRecordings(); }]] : [])];
   },
   confirm() { if (hasSave || readSuspend()) this.items()[this.i][1](); else screen = modeSelect(); },
   cancel() {},
@@ -225,13 +227,36 @@ const snapSave = () => JSON.parse(JSON.stringify(save));
 /** an entry is resumable only if it is plain data (a story band with its own ending can only be begun again) */
 const plain = (x) => { try { JSON.stringify(x, (k, v) => { if (typeof v === 'function') throw 0; return v; }); return true; } catch { return false; } };
 let resuming = null; // the commands to replay into the next battle that starts
+// ---------------------------------------------------------------- playtest recordings (rules/record.js)
+// Every battle is recorded as it is played: kept at each quiet moment and at its end, the last RECORDS_MAX of them, and
+// exported from the title (or window.hollowmarch.exportRecordings()) as one file, with the save, for the playtest's
+// report (tools/replay.mjs checks each replays exactly; tools/playtest_report.mjs reads them). A battle begun again is a
+// new recording; the one left behind stays, unfinished.
+const RECORDS_KEY = SAVE_KEY + '/recordings', RECORDS_MAX = 60;
+let ENGINE = null; // the rules' fingerprint (rules/record.js fnv of rules/engine.js), so a replay knows it has the same rules
+fetch(new URL('./rules/engine.js', import.meta.url)).then((r) => r.text()).then((s) => { ENGINE = fnv(s); }).catch(() => {});
+const readRecords = () => { try { const d = JSON.parse(localStorage.getItem(RECORDS_KEY) || '[]'); return Array.isArray(d) ? d : []; } catch { return []; } };
+function keepRecord(rec) {
+  const all = readRecords().filter((r) => r.id !== rec.id); all.push(rec);
+  while (all.length > RECORDS_MAX) all.shift();
+  for (;;) { try { localStorage.setItem(RECORDS_KEY, JSON.stringify(all)); return; } catch { if (all.length <= 1) return; all.shift(); } } // full: the oldest go first
+}
+function exportRecordings() {
+  const blob = new Blob([JSON.stringify({ v: 1, build: BUILD, engine: ENGINE, at: new Date().toISOString(), save, recordings: readRecords() })], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `hollowmarch-playtest-${String(BUILD).replace(/[^\w-]+/g, '_')}-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.json`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
 /** start a battle screen: the Tactics, with its record kept and cleared */
 function battle(opts, entry, pre) {
   const ok = entry && plain(entry), end = opts.onEnd;
   clearSuspend(); // a new battle (or one begun again) replaces whatever was suspended
+  const id = `${Date.now().toString(36)}-${Math.floor(Math.random() * 1296).toString(36)}`; // not the battle's dice: Math.random never reaches the rules
+  const kept = (t, B) => keepRecord({ id, build: BUILD, engine: ENGINE, entry: ok ? entry : { fn: entry && entry.fn, id: entry && entry.id }, mode: save.mode || null,
+    battles: (save.chron || {}).battles || 0, ...(B ? t.recorder.finish(B) : t.recorder.rec) });
   const t = new Tactics({ ...opts,
-    onSuspend: ok ? (log) => { try { localStorage.setItem(SUSPEND_KEY, JSON.stringify({ v: 1, build: BUILD, entry, save: pre, log })); } catch {} } : null,
-    onEnd: (who, B) => { clearSuspend(); end && end(who, B); } });
+    onSuspend: (log) => { if (ok) try { localStorage.setItem(SUSPEND_KEY, JSON.stringify({ v: 1, build: BUILD, entry, save: pre, log })); } catch {} kept(t); },
+    onEnd: (who, B) => { clearSuspend(); kept(t, B); end && end(who, B); } });
   if (resuming) { const log = resuming; resuming = null; t.resume(log); }
   return t;
 }
@@ -1298,5 +1323,5 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.hollowmarch = { get screen() { return screen; }, set screen(v) { screen = v; }, startPrologue, enterRoom, wickRoom, goDown, startChapter, siege, vale, HEAD_SEATS, HEAD_VIEW, startWorld, startBand, joryAmbush, company, save, writeSave, SAVE_KEY, camp, Campfire, CompanyView, music };
+window.hollowmarch = { get screen() { return screen; }, set screen(v) { screen = v; }, exportRecordings, readRecords, startPrologue, enterRoom, wickRoom, goDown, startChapter, siege, vale, HEAD_SEATS, HEAD_VIEW, startWorld, startBand, joryAmbush, company, save, writeSave, SAVE_KEY, camp, Campfire, CompanyView, music };
 window.ready = true;
