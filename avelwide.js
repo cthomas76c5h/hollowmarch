@@ -1,4 +1,4 @@
-// Avel, expanded (rules/wide-avel.js; docs/EXPANSION.md), painted natively at a tile pitch of T (20), in two lights:
+// Avel (rules/avel-place.js: the C2 layout, its only geography), painted natively at a tile pitch of T (20), in two lights:
 // Sanctuary at dusk, and the Nine Lamps the next night. Redrawn for the eighth review ("a living religious community",
 // not a park with four halls) with the architectural kit (art/kit20.js). The original's language stays: honey-pale old
 // stone that never burned, the College's newer timber halls (each its own: the crown's hall under slate with its porch
@@ -11,12 +11,12 @@
 // people on it, the lamps and the halls come first.
 import * as K from './paintkit.js';
 import * as A from './art/kit20.js';
-import { ROWS, LAMP_ROWS, TW, TH, HALLS, HOUSES, LAMP_POSTS as LAMPS, PROPS, CLOISTER, propPx, burnRows, shows } from './rules/wide-avel.js';
+import { ROWS, LAMP_ROWS, TW, TH, HALLS, HOUSES, LAMP_POSTS as LAMPS, PROPS, CLOISTER, propPx, burnRows, shows, places } from './rules/avel-place.js';
 const HM = window.HM;
 const { Pix, SHADE } = HM;
 const h2 = K.h2;
 
-// the halls, the community's buildings, the lamps and the props are the place's own data (rules/wide-avel.js), read by
+// the halls, the community's buildings, the lamps and the props are the place's own data (rules/avel-place.js), read by
 // the battles and the College hub too
 
 /** night: the Nine Lamps (its own fixed ground); burned: the halls the first night actually burned (save.found.av.burned),
@@ -52,7 +52,9 @@ export function makeAvelWide(T = 20, { night = false, burned = null } = {}) {
       }
       if (c === '-') { p.set(X, Y, K.ramp(X, Y, 0.45 + (n - 0.5) * 0.2 + lx, ['x', 'q', 'x'])); continue; } // the walks: packed earth
       if (c === 'r') { p.set(X, Y, K.ramp(X, Y, 0.35 + (n - 0.5) * 0.25 + lx, after ? ['I', 'i', 'l'] : ['k', 'I', 'I'])); continue; } // ash: by night black, by day the grey of a cold hearth
-      if (c === 's') { p.set(X, Y, K.ramp(X, Y, 0.45 + (n - 0.5) * 0.2 + lx, ['u', 't', 't'])); continue; } // water
+      if (c === '~') { p.set(X, Y, K.ramp(X, Y, 0.3 + (n - 0.5) * 0.25 + lx + ((X + Y * 3) % 23 === 0 ? 0.3 : 0), ['t', 't', 'u'])); continue; } // the run: deep, slow
+      if (c === 's') { p.set(X, Y, K.ramp(X, Y, 0.5 + (n - 0.5) * 0.2 + lx, ['u', 'u', 't'])); continue; } // a ford: shallows
+      if (c === '=') { const sy = Y % T; p.set(X, Y, sy < 2 || sy > T - 3 ? 'x' : K.ramp(X, Y, 0.55 + (n - 0.5) * 0.12 + lx, ['v', 'v', 'V'])); continue; } // the bridge's deck
       if (c === 'f' || c === '.') { // grass; under the trees it darkens in soft patches, not tile squares
         const fx = X / T - 0.5, fy = Y / T - 0.5, x0 = Math.floor(fx), y0 = Math.floor(fy), ax = fx - x0, ay = fy - y0;
         const fv = (a, b) => (at(a, b) === 'f' ? 1 : 0);
@@ -68,14 +70,13 @@ export function makeAvelWide(T = 20, { night = false, burned = null } = {}) {
     }
     // paths worn where people walk: to the halls' doors, the refectory, the cells, the gardens, the gates, the well
     const P = (pts) => A.path(p, pts.map(([x, y]) => [Math.round(x * T), Math.round(y * T)]), Q(2), { tone: ['x', 'q'], seed: pts.length });
-    P([[3, 11.3], [3.4, 9.2], [2.6, 6.5]]); // the road to the north-west gate, through the herb garden's gate
-    P([[4.5, 11.5], [4.2, 14.5], [4.5, 16.8]]); // to the refectory door
-    P([[2.5, 16.5], [3.5, 14]]); // the south-west gate
-    P([[10, 10.7], [10, 9], [10, 7.2]]); P([[10.5, 12.3], [10.5, 15.4]]); // to the west halls' doors
-    P([[21.5, 10.6], [21.3, 7.3]]); P([[21.3, 12.4], [21.5, 15.6]]); // to the east halls'
-    P([[14.5, 6.5], [14.5, 4.2]]); // up to the cells
-    P([[10.6, 18.8], [10.5, 20.9]]); P([[6, 19.6], [9, 19.6], [10.5, 19.5]]); // past the workshop to the kitchen garden
-    P([[22, 18.6], [22, 20.9]]); // to the storehouse
+    P([[4.2, 10.8], [3.4, 8.6], [2.6, 6.4]]); // the north-west gate
+    P([[4.5, 11.6], [4.2, 15], [2.6, 16.4]]); // the south-west gate
+    P([[4.4, 13], [4.5, 19.6], [6.5, 19.6]]); // round to the Veyrian hall's door
+    P([[10.6, 10.4], [10.4, 3.4]]); P([[10.3, 12.4], [10.6, 16.8], [11.5, 17.5]]); // to the fords
+    P([[14, 3.5], [20.5, 3.2]]); // over the north ford, under the great hall's windows
+    P([[14.5, 17.5], [17.5, 17.5]]); P([[18.4, 20.4], [21.5, 20.4], [23.5, 20.4]]); // the south walk, the refectory, the east hall's door
+    P([[23.5, 13.6], [23.5, 14.6]]); // the captains' table
     // the terraces east of the stair-house step down toward the east road, and the vines are on them
     for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) if (at(x, y) === 'h') {
       const X = px(x), Y = py(y);
@@ -90,15 +91,29 @@ export function makeAvelWide(T = 20, { night = false, burned = null } = {}) {
         if (h2(X, Y) % (j ? 4 : 3)) p.set(X, Y, j ? 'k' : 'I');
       }
     }
-    // the fire-pools: a stone kerb round still water
-    for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) if (at(x, y) === 's') {
-      const X = px(x), Y = py(y);
-      p.rect(X, Y, T, 2, 'V'); p.rect(X, Y + T - 2, T, 2, 'x'); p.rect(X, Y, 2, T, 'V'); p.rect(X + T - 2, Y, 2, T, 'x');
-      p.hline(X + 5, X + 9, Y + 7, 'U'); p.hline(X + 11, X + 13, Y + 12, 'T');
+    // the run: its banks cut a little into the grass; the fords' stepping stones (or, flooded, the cistern's water
+    // over the birch); the bridge's parapets
+    for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) {
+      const c = at(x, y), X = px(x), Y = py(y);
+      if (c === '~' || c === 's') for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        if (is(x + dx, y + dy, '~s=') || at(x + dx, y + dy) == null) continue;
+        for (let k = 0; k < T; k++) for (let j = 0; j < 2; j++) {
+          const Xx = X + (dx === 1 ? T - 1 - j : dx === -1 ? j : k), Yy = Y + (dy === 1 ? T - 1 - j : dy === -1 ? j : k);
+          if (j === 0 || h2(Xx, Yy) % 2) p.set(Xx, Yy, j ? 'q' : 'k');
+        }
+      }
+      if (c === 's' && (is(x - 1, y, '~s') || is(x + 1, y, '~s'))) for (let k = 0; k < 3; k++) { // stepping stones across
+        const sx = X + 2 + k * 6 + (h2(x, k) % 2), sy = Y + 6 + (h2(k, y) % 6);
+        p.rect(sx, sy, 4, 3, 'V'); p.hline(sx, sx + 3, sy + 3, 'x');
+      }
+      if (c === '=') {
+        if (!is(x, y - 1, '=')) { p.rect(X, Y, T, 3, 'V'); p.hline(X, X + T - 1, Y + 3, 'x'); }
+        if (!is(x, y + 1, '=')) { p.rect(X, Y + T - 4, T, 3, 'V'); p.hline(X, X + T - 1, Y + T - 1, 'k'); }
+      }
     }
 
     // ---------------------------------------------------------------- the gardens, the yard, the human things
-    // the things standing about (rules/wide-avel.js PROPS), in their order
+    // the things standing about (rules/avel-place.js PROPS), in their order
     const P0 = (v) => propPx(v, T), S0 = (v) => (Array.isArray(v) ? Q(v[0]) : Math.round(v * T));
     // the cloister first: what stands in it (the lectern, the desk) stands in front of its arcade
     { const C = CLOISTER, X0 = px(C.x0), X1 = px(C.x1 + 1) - 1, Y0 = py(C.y0);
@@ -144,7 +159,7 @@ export function makeAvelWide(T = 20, { night = false, burned = null } = {}) {
     }
 
     // ---------------------------------------------------------------- trees: birch grown back in clumps, the orchard in rows
-    const orchard = (x, y) => y >= 21 && y <= 23 && x >= 9 && x <= 20; // where the birch was cleared and fruit planted
+    const orchard = (x, y) => y >= 22 && y <= 23 && x >= 13 && x <= 22; // where the birch was cleared and fruit planted
     const trees = [];
     for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) if (at(x, y) === 'f') {
       const s = h2(x * 5, y * 7);
@@ -268,15 +283,17 @@ export function makeAvelWide(T = 20, { night = false, burned = null } = {}) {
   function draw(c) { ensure(); c.drawImage(cv, 0, 0); }
   /** what a walker can pass behind: { canvas, list: [{ x0, y0, x1, y1, base }] } (interior.js) */
   function occ() { ensure(); return { canvas: ov, list: occList }; }
+  const [rx, ry] = places.readingRoom.at, RX = cx(rx), RY = cx(ry) + Q(2); // the reading room's one lamp
+  const CHIMNEY = [px(18) + Q(10), py(18) - Q(6)]; // the refectory's
   const ruins = after ? HALLS.filter((b) => b.key && burned.includes(b.key)).map((b) => [px(b.x) + (b.w * T) / 2, py(b.y)]) : [];
   return {
     T, W, H, draw, occ, front: () => {},
     ambience: night
-      ? { wind: 0.2, lights: [{ x: cx(17), y: cx(11) + Q(2), r: Q(14), c: 'E', flicker: 0.4 }, { x: cx(3) + Q(6), y: py(18) + Q(6), r: Q(8), c: 'E', flicker: 0.2 }] }
+      ? { wind: 0.2, lights: [{ x: RX, y: RY, r: Q(14), c: 'E', flicker: 0.4 }, { x: cx(18), y: py(18) + Q(6), r: Q(8), c: 'E', flicker: 0.2 }] }
       : after // the morning after: the refectory cooking for everyone, and a thread of smoke still off each ruin
-        ? { wind: 0.4, smoke: [[px(3) + Q(10), py(17) - Q(6)], ...ruins], lights: [{ x: cx(17), y: cx(11) + Q(2), r: Q(18), c: 'E', flicker: 0.3 }] }
-        : { wind: 0.4, smoke: [[px(3) + Q(10), py(17) - Q(6)], [cx(26), py(4)], [cx(26), py(17)]], lights: [{ x: cx(17), y: cx(11) + Q(2), r: Q(18), c: 'E', flicker: 0.3 }] },
-    focus: night ? [cx(17) - 200, cx(11) - 112] : [0, cx(11) - 112],
+        ? { wind: 0.4, smoke: [CHIMNEY, ...ruins], lights: [{ x: RX, y: RY, r: Q(18), c: 'E', flicker: 0.3 }] }
+        : { wind: 0.4, smoke: [CHIMNEY, [cx(29), py(15)], [cx(29), py(21)]], lights: [{ x: RX, y: RY, r: Q(18), c: 'E', flicker: 0.3 }] },
+    focus: night ? [RX - 200, RY - 112] : [0, RY - 112],
   };
 }
 

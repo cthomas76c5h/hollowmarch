@@ -1,6 +1,6 @@
 // Thale's exile: the upper ferry on the Hollow (Act II: docs/ACT_II_PLAN.md, "Thale's exile"). One grid, shared by the
 // engine (MAPS.exile), the chapter (rules/campaign.js exile), the painted field (ferry.js) and the hub (exile.js), as
-// avmap.js is for Avel. The old Lord Chamberlain has kept a ferry nobody uses for twelve years, under the mountains where
+// avel-place.js is for Avel. The old Lord Chamberlain has kept a ferry nobody uses for twelve years, under the mountains where
 // the river comes down; tonight the Ashen Hand have found him. The company takes him west along the bank road.
 //   ~ the Hollow  M the mountains  - the bank road west  v the ferry-house  o the ferry landing  h the beacon hill
 //   f alder and bracken  . meadow

@@ -8,7 +8,7 @@
 /** Who speaks: name, class and palette for the portrait. */
 import { FIRE_LINE as HW_FIRE, WAY_FIRE, WAY_FOLK, WAY_EXIT, WAYS } from './hwmap.js'; // where the Ashen Hand fire the wood; Rook's ways west
 import { LEDGERS, HOARD, COUNTING as CS_COUNTING, HILL_POST, HARBOUR_POST, WINCH, STAGES } from './csmap.js'; // Cassiel's quarter and harbour
-import * as AV from './avmap.js'; // Avel: the College's halls, the fire, the lamps
+import * as avel from './avel-place.js'; // Avel: its places, crossings and gates, the fire, the lamps (C2: the only geography)
 import * as TH from './thmap.js'; // the upper ferry
 import * as TB from './tbmap.js'; // the halls under the capital
 import * as SQ from './sqmap.js'; // the square above them (Act III's first chapter)
@@ -517,24 +517,24 @@ export const CHAPTERS = [
       foeGrowth: 6,
       raze: 2, // the torch-bearers burn the halls they stop at from the second turn; a torched hall spreads the fire
       timeWin: 'blue', // hold the ruins until the fire has burned out (the end of turn 12), or fell the Inquisitor
-      fire: { turn: 2, at: AV.FIRE_LINE, burn: 2, dmg: 5, burnsOn: true, note: 'The Ashen Hand fire the birch behind the halls. It comes west a tile a turn: the old stone will not burn.' },
+      fire: { turn: 2, at: avel.fire.line, burn: 2, dmg: 5, burnsOn: true, note: 'The Ashen Hand fire the birch behind the halls. It comes west a tile a turn: the old stone will not burn.' },
       reinforce: [
-        { turn: 4, side: 'red', at: [1, 0], tag: 'guides', note: 'Torch-bearers at the north-west gate, behind you! Someone showed them the old way in.', units: [{ cls: 'duelist', look: 'ashen' }, { cls: 'reaver', look: 'ashen' }] },
-        { turn: 4, side: 'red', at: [1, 10], tag: 'guides', units: [{ cls: 'duelist', look: 'ashen' }, { cls: 'archer', look: 'ashen' }] },
-        { turn: 6, side: 'red', at: [18, 4], tag: 'riders', note: 'Ashen Hand riders, up the east road past the stair-house!', units: [{ cls: 'rider', look: 'ashen' }, { cls: 'rider', look: 'ashen', items: ['lance', 'javelin'] }] },
+        { turn: 4, side: 'red', at: avel.gates.northWest, tag: 'guides', note: 'Torch-bearers at the north-west gate, behind you! Someone showed them the old way in.', units: [{ cls: 'duelist', look: 'ashen' }, { cls: 'reaver', look: 'ashen' }] },
+        { turn: 4, side: 'red', at: avel.gates.southWest, tag: 'guides', units: [{ cls: 'duelist', look: 'ashen' }, { cls: 'archer', look: 'ashen' }] },
+        { turn: 6, side: 'red', at: avel.gates.eastRoad, tag: 'riders', note: 'Ashen Hand riders, up the east road past the stair-house!', units: [{ cls: 'rider', look: 'ashen' }, { cls: 'rider', look: 'ashen', items: ['lance', 'javelin'] }] },
       ],
       visits: [
-        { at: AV.HALLS.chronicle, title: 'The Royal Chronicle', item: 'vulnerary', ev: { event: 'The Burning of Avel', source: 'The Royal Chronicle' }, lost: 'The crown\'s hall goes up. The Royal Chronicle burns with it, twice now.',
+        { at: avel.places.greatHall.account, title: 'The Royal Chronicle', item: 'vulnerary', ev: { event: 'The Burning of Avel', source: 'The Royal Chronicle' }, lost: 'The crown\'s hall goes up. The Royal Chronicle burns with it, twice now.',
           text: '"King Aldren III, finding Avel consumed by a corruption that spread from its lower archives, did in mercy cleanse it with fire."' },
-        { at: AV.HALLS.scripture, title: 'The Starward Scripture', item: 'vulnerary', ev: { event: 'The Burning of Avel', source: 'The Church of the Star' }, lost: 'The chapel-library catches. The Scripture\'s account of the fire is lost to fire.',
+        { at: avel.places.library.account, title: 'The Starward Scripture', item: 'vulnerary', ev: { event: 'The Burning of Avel', source: 'The Church of the Star' }, lost: 'The chapel-library catches. The Scripture\'s account of the fire is lost to fire.',
           text: '"Avel turned its eyes from the Star and studied what lay beneath it. The Star withdrew its light, and the city burned."' },
-        { at: AV.HALLS.veyrian, title: 'A Veyrian history', item: 'elixir', ev: { event: 'The Burning of Avel', source: 'A Veyrian historian' }, lost: 'The Veyrian hall burns. Nobody on this side of the border will miss the book.',
+        { at: avel.places.veyrianHall.account, title: 'A Veyrian history', item: 'elixir', ev: { event: 'The Burning of Avel', source: 'A Veyrian historian' }, lost: 'The Veyrian hall burns. Nobody on this side of the border will miss the book.',
           text: '"The Avarran king could not abide a city that treated with nine kingdoms as an equal. Aldren burned it and called it medicine."' },
-        { at: AV.HALLS.letter, title: 'A survivor\'s letter', item: 'shortbow', ev: { event: 'The Burning of Avel', source: 'A survivor' }, lost: 'The east hall goes up with the survivor\'s letter in it. Whoever she was, she is unwitnessed again.',
+        { at: avel.places.eastHall.account, title: 'A survivor\'s letter', item: 'shortbow', ev: { event: 'The Burning of Avel', source: 'A survivor' }, lost: 'The east hall goes up with the survivor\'s letter in it. Whoever she was, she is unwitnessed again.',
           text: '"The gates were barred before the fires began. From the outside. The king\'s men stood on the walls and did not throw water. They were weeping."' },
-        { at: AV.FLOOR, title: 'The scorch lines', only: ['Tamsin Hale'], ev: { event: 'The Burning of Avel', source: 'The ruins themselves' },
+        { at: avel.places.northLamp.at, title: 'The scorch lines', only: ['Tamsin Hale'], ev: { event: 'The Burning of Avel', source: 'The ruins themselves' },
           text: 'Tamsin kneels by the scorch lines. "The new halls burned to the ground. The old stone hasn\'t a mark. Fire doesn\'t choose. Someone did."' },
-        { at: [10, 7], title: 'The south lamp-plinth', item: 'elixir', text: 'A College lamp on its plinth, cold. Somebody has trimmed its wick anyway. In the niche below: a flask, and a note: FOR WHOEVER COMES.' },
+        { at: avel.places.southLamp.at, title: 'The south lamp-plinth', item: 'elixir', text: 'A College lamp on its plinth, cold. Somebody has trimmed its wick anyway. In the niche below: a flask, and a note: FOR WHOEVER COMES.' },
       ],
     },
     goal: 'Carry out what the halls hold before they burn: stop a unit in a hall. The fire comes west a tile a turn; torch-bearers burn any hall they stand in. Tamsin can read the scorch lines on the old floor. Hold until the fire burns out (the end of turn 12), or fell Inquisitor Calder on the stair-house. Wren must live.',
@@ -585,15 +585,15 @@ export const CHAPTERS = [
       // the halls on a clock; the dark comes in pairs, off the west road and (from turn 5) over the east terraces. Merrin
       // is the only one left who knows the stair-house door, so he has to live: the company can't all walk with him.
       protect: ['Master Merrin Lisle'],
-      reinforce: [2, 3, 4, 5, 6, 7, 8, 9, 10].map((turn, k) => ({ turn, side: 'red', tag: 'dark', at: turn >= 5 && k % 2 ? [19, 0] : [[1, 0], [1, 10]][k % 2],
+      reinforce: [2, 3, 4, 5, 6, 7, 8, 9, 10].map((turn, k) => ({ turn, side: 'red', tag: 'dark', at: turn >= 5 && k % 2 ? avel.gates.terraces : [avel.gates.northWest, avel.gates.southWest][k % 2],
         ...(k ? {} : { note: 'White coats out of the dark on the west road. They will keep coming until the College is lit.' }),
         ...(turn === 5 ? { note: 'More of them, over the east terraces now.' } : {}),
         units: [{ cls: ['duelist', 'reaver', 'archer', 'rider'][k % 4], look: 'ashen' }, { cls: ['reaver', 'archer', 'duelist', 'duelist'][k % 4], look: 'ashen' }] })),
       visits: [
-        ...AV.LAMPS.map((at, k) => ({ at, title: ['The north lamp', 'The south lamp', 'The stair-house lamp'][k], kindle: true, ...(k === 2 ? { only: ['Master Merrin Lisle'] } : {}),
+        ...avel.LAMP_POSTS.map((at, k) => ({ at, title: ['The north lamp', 'The south lamp', 'The stair-house lamp'][k], kindle: true, ...(k === 2 ? { only: ['Master Merrin Lisle'] } : {}),
           text: ['The wick takes the taper. "Six kingdoms gone," Merrin calls across the dark. "We light it anyway."', 'The south lamp catches. Somewhere out in the ruins, somebody who has been hiding in the dark sees it, and stops hiding.', 'The great lamp over the stair-house door. Merrin lights it last, the way he has every night for twenty years.'][k] })),
-        { at: AV.LAMP_HIDE[0], title: 'The north-west hall', item: 'vulnerary', cry: true, until: 5, lost: 'The white coats find the north-west hall first.', text: 'Two copyists under a fallen beam, still holding their pens. "We thought you were them."' },
-        { at: AV.LAMP_HIDE[1], title: 'The south-east hall', item: 'elixir', cry: true, until: 6, lost: 'A torch goes into the south-east hall, and nobody comes out.', text: 'The College\'s old porter, with a lamp he never dared light. He gives you the oil for it.' },
+        { at: avel.places.greatHall.hide, title: 'The north-west hall', item: 'vulnerary', cry: true, until: 5, lost: 'The white coats find the north-west hall first.', text: 'Two copyists under a fallen beam, still holding their pens. "We thought you were them."' },
+        { at: avel.places.eastHall.hide, title: 'The south-east hall', item: 'elixir', cry: true, until: 6, lost: 'A torch goes into the south-east hall, and nobody comes out.', text: 'The College\'s old porter, with a lamp he never dared light. He gives you the oil for it.' },
       ],
     },
     goal: 'Light the College\'s three lamps by stopping on each. Anyone can light the two on the plinths; only Merrin Lisle can light the great lamp over the stair-house door. When every lamp is lit, the charter\'s signal is up and the battle is won. Light them before dawn (the end of turn 14), or nobody will see the signal. The hunters come in pairs, from the west and, later, the east. Two people hide in the halls: reach the north-west hall by turn 5 and the south-east hall by turn 6. It is dark, and Merrin\'s lamp shows him to the enemy. Merrin and Wren must live.',

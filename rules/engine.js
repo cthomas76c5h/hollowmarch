@@ -5,7 +5,7 @@
 // ---------------------------------------------------------------- rules (every one is an experiment knob)
 import * as HW from './hwmap.js';
 import * as CS from './csmap.js';
-import * as AV from './avmap.js';
+import * as AVEL from './avel-place.js';
 import * as TH from './thmap.js';
 import * as TB from './tbmap.js';
 import * as SQ from './sqmap.js'; // the square above them
@@ -696,16 +696,16 @@ MAPS.hollowway = { // the way under the leaves, west of the village (rules/hwmap
   rows: HW.WAY_ROWS, deploy: HW.WAY_DEPLOY, keep: HW.WAY_KEEP,
   armies: { blue: ['duelist', 'archer', 'rider', 'arcanist', 'archer', 'mender', 'reaver', 'rider'], red: ['archer', 'reaver', 'duelist', 'reaver', 'archer'] },
 };
-MAPS.avel = { // the charter city of scholars (rules/avmap.js; painted by avel.js)
+MAPS.avel = { // the charter city of scholars (rules/avel-place.js; painted by avelwide.js)
   name: 'Ruins of Avel',
   note: 'A scenario: the burned city of scholars. Its newer timber halls burn; its oldest stone never has.',
-  rows: AV.ROWS, deploy: AV.DEPLOY, keep: AV.KEEP,
+  rows: AVEL.ROWS, deploy: AVEL.SANCTUARY.deploy, keep: AVEL.SANCTUARY.keep,
   armies: { blue: ['duelist', 'arcanist', 'rider', 'archer', 'warden', 'reaver', 'mender', 'archer', 'duelist'], red: ['arcanist', 'duelist', 'reaver', 'archer', 'warden', 'duelist', 'archer', 'rider', 'reaver', 'archer'] },
 };
-MAPS.lamps = { // the nine lamps: the same ground the next night (rules/avmap.js)
+MAPS.lamps = { // the nine lamps: the same ground the next night (rules/avel-place.js)
   name: 'The Nine Lamps',
   note: 'A scenario: night in the ruins of Avel. Light the lamps.',
-  rows: AV.LAMP_ROWS, deploy: AV.LAMP_DEPLOY, keep: AV.LAMP_KEEP,
+  rows: AVEL.LAMP_ROWS, deploy: AVEL.NIGHT.deploy, keep: AVEL.NIGHT.keep,
   armies: { blue: ['duelist', 'arcanist', 'rider', 'archer', 'warden', 'reaver', 'mender', 'archer', 'duelist'], red: ['arcanist', 'duelist', 'reaver', 'archer', 'warden', 'duelist', 'archer', 'rider'] },
 };
 MAPS.exile = { // the upper ferry on the Hollow, where Thale keeps a ferry nobody uses (rules/thmap.js; painted by ferry.js)

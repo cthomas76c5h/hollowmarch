@@ -11,8 +11,7 @@
 //   - a letter home (letter()), and leverage for the capital: the accounts the company carries
 // The region's belief to test: that an official history can be trusted. Its Answerer strand (evidence only): two copies
 // of one charter law, forty years apart, the right of refusal ruled out of the second.
-import { CISTERN } from './rules/avmap.js';
-import { HUB, POINTS, HALLS, HALL_KEYS, HALL_NAMES, hallDoor, hallTiles, propTiles, TW, TH } from './rules/wide-avel.js';
+import { HUB, POINTS, HALL_KEYS, HALL_NAMES, hallDoor, hallTiles, propTiles, places, gates, fire as FIRE } from './rules/avel-place.js';
 import { avelState } from './avelwide.js';
 import { note } from './progress.js';
 /** a line for the company's record, once (docs/HISTORY.md: the fragments) */
@@ -36,7 +35,7 @@ export const MARKS = {
 export const ACCOUNTS = { 'The census roll': 'census', 'The Royal Chronicle': 'chronicle', 'The Starward Scripture': 'scripture', 'A Veyrian history': 'veyrian', "A survivor's letter": 'letter', 'The scorch lines': 'floor' };
 
 // ---------------------------------------------------------------- the hub: the College at dusk, the evening before
-// The College is walked on the ground both its battles are fought on (rules/wide-avel.js), painted as they paint it
+// The College is walked on the ground both its battles are fought on (rules/avel-place.js), painted as they paint it
 // (avelwide.js avelState): the evening before; after, the same evening light on the halls the fire actually took
 // (found.av.burned, written by outcome() from the battle's own ground). Where everyone stands is HUB's.
 /** the ground as walked: the props stand in the way (p), and the Avel road out west is the way out (g) */
@@ -87,12 +86,12 @@ const restAt = (ends, ms) => (n) => (ends.some(([x, y]) => n.x === x && n.y === 
 const shelter = (c) => ['veyrian', 'chronicle', 'scripture', 'letter'].find((k) => !burnt(c, k)) || 'none';
 
 export const AVEL_LIFE = {
-  // utility: where each account lies, said at its door as the battle has it (rules/wide-avel.js HALLS account)
+  // utility: where each account lies, said at its door as the battle has it (rules/avel-place.js places: account)
   doors: {
     chronicle: [null, "The crown's hall, the College's great hall. Just inside, left of the door: the Royal Chronicle, on a stand where the crown can see it."],
-    scripture: [null, 'The chapel-library, standing open. Just inside, right of the door: the Starward Scripture, on the altar-shelf.'],
+    scripture: [null, 'The chapel-library, standing open. Up the nave from the door, near the far end: the Starward Scripture, on the altar-shelf.'],
     veyrian: [null, 'The Veyrian hall. Their history is at the far end, straight back from the door.'],
-    letter: [null, "The east hall. Wenna's letter is in a case at the back, right of the door. The birch outside is close enough to touch the eaves."],
+    letter: [null, "The east hall. Wenna's letter is in a case at the back, straight in from the door. The birch outside is close enough to touch the eaves."],
   },
 };
 
@@ -172,7 +171,7 @@ export const AVEL_THINGS = [
   { id: 'table', name: 'a stone table', kind: 'observation', at: [POINTS.table], lines: (c) => [done(c)
     ? [null, 'The stone table. The cards are squared into a neat pile, as if someone means to come back for the game.']
     : [null, 'A stone table on the old stone, worn smooth by elbows. A bottle, a hand of cards, no blades.']] },
-  // utility: the cistern wheel, where the battle has it (charter.js dress: WHEEL, relocated)
+  // utility: the cistern wheel, where the battle has it (charter.js dress: places.cisternWheel)
   { id: 'wheel', name: 'an iron wheel', kind: 'utility', at: [POINTS.wheel], lines: (c) => [done(c)
     ? [null, 'The cistern wheel, beside the reading-room door. Somebody has oiled it since.']
     : c.found.avCistern ? [null, 'The cistern wheel, beside the reading-room door. Under the east walk, Merrin says, there is still water.']
@@ -294,7 +293,7 @@ const fateOf = (save, id) => ((save.bands || {})[id] || {}).fate || null;
 export const guidesGone = (save) => ['turned', 'beaten', 'hired'].includes(fateOf(save, 'b11'));
 
 // ---------------------------------------------------------------- the battle, with what the ruins gave
-const WHEEL = [12, 4];
+const WHEEL = places.cisternWheel.at;
 /** the chapter as written, plus the finds (the cistern, the charter table, Wenna's bar), the guides dealt with, and
  *  Cassiel's leverage: Bain's ledgers name the Ashen Hand's paymaster */
 export function dress(ch, save) {
@@ -302,7 +301,7 @@ export function dress(ch, save) {
   let reinforce = [...(sc.reinforce || [])], visits = [...(sc.visits || [])], red = ch.red, intro = [...ch.intro], goal = ch.goal;
   if (f.avCistern) {
     visits.push({ at: WHEEL, title: 'The cistern wheel', text: 'The wheel is stiff with twenty years, and then it isn\'t. Under the east walk, water.',
-      shift: { id: 'cistern', tiles: CISTERN, to: 's', note: 'The east walk floods. The fire will not cross it: only a torch can burn the east halls now.' } });
+      shift: { id: 'cistern', tiles: FIRE.cistern, to: 's', note: 'The east walk floods. The fire will not cross it: only a torch can burn the east halls now.' } });
     goal += ' The cistern wheel is by the reading-room door: turn it, and the east walk floods.';
   }
   if (f.avTruce) { reinforce = reinforce.filter((r) => r.tag !== 'riders'); intro.push(['garran', 'Daune and Tull hold the east road. Whatever comes, it won\'t come that way.']); }
@@ -310,13 +309,13 @@ export function dress(ch, save) {
   if (f.avTull) goal += ' Captain Tull\'s men will come in by the west gate, on the College\'s side.';
   if (f.avKnot) goal += ' Rook can carry the census roll out of the reading room.';
   if (!guidesGone(save) && f.avBar) goal += ' Wenna\'s bar holds the north-west gate: nobody comes in by it.';
-  if (f.avTull) { reinforce.push({ turn: 2, side: 'blue', tag: 'tull', at: [0, 4], note: 'Captain Tull\'s men in at the west gate, on the College\'s side!', units: [
+  if (f.avTull) { reinforce.push({ turn: 2, side: 'blue', tag: 'tull', at: gates.road, note: 'Captain Tull\'s men in at the west gate, on the College\'s side!', units: [
     { cls: 'warden', name: 'Captain Brannoc Tull', look: 'pennant', guest: true, level: 9, items: ['lance', 'javelin'] },
     { cls: 'duelist', name: 'One of Tull\'s lads', look: 'pennant', guest: true, level: 8, items: ['sword'] }] }); }
-  if (f.avKnot) visits.push({ at: [10, 4], title: 'The census roll', only: ['Rook'], ev: { event: 'The Forty-Seventh Village', source: 'The College census, with a counter\'s mark' },
+  if (f.avKnot) visits.push({ at: places.readingRoom.census, title: 'The census roll', only: ['Rook'], ev: { event: 'The Forty-Seventh Village', source: 'The College census, with a counter\'s mark' },
     text: 'Rook takes the census roll off its shelf and puts it inside his coat. "Forty-seven," he says. "Somebody wrote it down once."' });
   if (guidesGone(save)) { reinforce = reinforce.filter((r) => r.tag !== 'guides'); intro.push(['tamsin', 'Nobody will show them the old gates tonight.']); }
-  else if (f.avBar) { reinforce = reinforce.filter((r) => !(r.tag === 'guides' && r.at[1] === 0)); const k = reinforce.findIndex((r) => r.tag === 'guides'); if (k >= 0) reinforce[k] = { ...reinforce[k], note: 'Torch-bearers at the south-west gate, behind you! Wenna\'s bar held the other.' }; }
+  else if (f.avBar) { reinforce = reinforce.filter((r) => !(r.tag === 'guides' && `${r.at}` === `${gates.northWest}`)); const k = reinforce.findIndex((r) => r.tag === 'guides'); if (k >= 0) reinforce[k] = { ...reinforce[k], note: 'Torch-bearers at the south-west gate, behind you! Wenna\'s bar held the other.' }; }
   if (lev.ledgers) { // Bain paid the Ashen Hand's paymaster for years: whoever knows it can talk him out of the fight
     // Tamsin reads it to him: she is always on this field (Ysolde, who stood on Bain's gate, is not fielded here)
     red = red.map((u) => (u.name === 'Paymaster Joss Arden' ? { ...u, talk: { by: 'Tamsin Hale', wounded: false, lines: [['tamsin', 'Arden. Bain\'s ledgers have a page for you, Paymaster. Twelve years of Morna silver. Shall the Inquisitor read it?'], ['calder', '...'], [null, 'Joss Arden looks at the stair-house, and puts his sword down, and walks away down the Avel road.']] } } : u));
@@ -329,10 +328,8 @@ export function dress(ch, save) {
 export function outcome(B, log, save) {
   const carried = log.visits.map(([v]) => ACCOUNTS[v]).filter(Boolean);
   // which halls burned: read off the battle's own ground at the end (a hall whose timber is alight or ash), whatever
-  // was carried out of it first. On the original small field, which accounts were lost (the old reckoning)
-  const wide = B.M.w === TW && B.M.h === TH;
-  const burned = wide ? HALL_KEYS.filter((k) => hallTiles(k).some(([x, y]) => 'ab'.includes(B.M.t[y * B.M.w + x])))
-    : Object.entries(ACCOUNTS).filter(([t, k]) => k !== 'floor' && k !== 'census' && !carried.includes(k) && !Object.values(B.visits).some((v) => v.title === t)).map(([, k]) => k);
+  // was carried out of it first
+  const burned = HALL_KEYS.filter((k) => hallTiles(k).some(([x, y]) => 'ab'.includes(B.M.t[y * B.M.w + x])));
   const calder = B.units.find((u) => u.name === 'Inquisitor Calder');
   const res = { carried, burned, calder: calder && calder.dead ? 'fell' : 'fled', how: B.reason, turn: B.turn, arden: log.talked.includes('Paymaster Joss Arden') };
   save.found = save.found || {}; save.found.av = res;

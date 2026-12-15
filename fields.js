@@ -7,7 +7,6 @@ import { drawGreywater, OY as GREY_Y, rows as GREY_ROWS } from './greywater.js';
 import { drawCamp, OY as CAMP_Y, rows as CAMP_ROWS, DEPLOY as CAMP_DEPLOY, KEEP as CAMP_KEEP } from './camp.js';
 import { drawCrownfall, OY as CROWN_Y, rows as CROWN_ROWS, ENTRIES as CROWN_ENTRIES } from './crownfall.js';
 import { drawCassiel, drawHarbour, OY as CS_Y } from './cassiel.js';
-import { drawAvel, drawLamps, OY as AV_Y } from './avel.js';
 import { drawFerry, OY as TH_Y } from './ferry.js';
 import { ROWS as TH_ROWS, DEPLOY as TH_DEPLOY, KEEP as TH_KEEP } from './rules/thmap.js';
 import { drawThrone, drawSquare, drawCellars, drawWay, drawShaft, OY as TB_Y } from './throne.js';
@@ -16,7 +15,6 @@ import { ROWS as KG_ROWS, DEPLOY as KG_DEPLOY, KEEP as KG_KEEP } from './rules/k
 import { ROWS as CE_ROWS, DEPLOY as CE_DEPLOY, KEEP as CE_KEEP, DESK as CE_DESK } from './rules/cemap.js';
 import { ROWS as SQ_ROWS, DEPLOY as SQ_DEPLOY, KEEP as SQ_KEEP, KEEP_WELL as SQ_KEEP_WELL } from './rules/sqmap.js';
 import { ROWS as TB_ROWS, DEPLOY as TB_DEPLOY, KEEP as TB_KEEP } from './rules/tbmap.js';
-import { ROWS as AV_ROWS, DEPLOY as AV_DEPLOY, KEEP as AV_KEEP, LAMP_ROWS as AVL_ROWS, LAMP_DEPLOY as AVL_DEPLOY, LAMP_KEEP as AVL_KEEP } from './rules/avmap.js';
 const px16 = (x) => x * 16;
 import { ROWS as CS_ROWS, DEPLOY as CS_DEPLOY, KEEP as CS_KEEP, CHAIN_ROWS, CHAIN_DEPLOY, CHAIN_KEEP } from './rules/csmap.js';
 import { drawHollowwood, drawHollowway, OY as HW_Y, rows as HW_ROWS, DEPLOY as HW_DEPLOY, KEEP as HW_KEEP, WAY_ROWS, WAY_DEPLOY, WAY_KEEP } from './hollowwood.js';
@@ -40,7 +38,7 @@ import * as CS_WIDE from './rules/wide-cassiel.js'; // Chapter 6's quarter at 32
 import { makeCassielWide } from './cassielwide.js';
 import * as HARBOUR from './rules/wide-harbour.js';
 import { makeHarbourWide } from './harbourwide.js';
-import { AVEL as AVELW, LAMPS as LAMPSW } from './rules/wide-avel.js';
+import * as AVEL from './rules/avel-place.js';
 import { avelState } from './avelwide.js';
 import * as EXILE from './rules/wide-exile.js';
 import { makeFerryWide } from './ferrywide.js';
@@ -225,23 +223,6 @@ FIELDS.harbour = {
   caches: [],
 };
 
-// Avel (Act II): the College ruins at dusk, and the same ground the next night (avel.js)
-const AV_PLACES = { '5,1': 'The crown\'s hall', '14,1': 'The chapel-library', '5,7': 'The Veyrian hall', '14,7': 'The east hall', '10,1': 'The north lamp-plinth', '10,7': 'The south lamp-plinth',
-  '11,4': 'The reading room', '19,4': 'The stair-house', '0,4': 'The west gate', '12,4': 'The cistern wheel', '1,0': 'The north-west gate', '1,10': 'The south-west gate' };
-FIELDS.avel = {
-  name: 'Avel', rows: AV_ROWS, y0: AV_Y,
-  draw: (c) => drawAvel(c), front: () => {},
-  ambience: { wind: 0.4, smoke: [[px16(18), AV_Y + 20], [px16(18), AV_Y + 140]], lights: [{ x: px16(11) + 8, y: AV_Y + 72, r: 18, c: 'E', flicker: 0.3 }] },
-  deploy: AV_DEPLOY, keep: AV_KEEP, places: AV_PLACES, visitAt: {},
-  caches: [{ at: [8, 9], title: 'A fallen shelf', item: 'elixir', text: 'Under a shelf that fell twenty years ago: a physician\'s flask, still stoppered. The lantern finds what the fire missed.' }],
-};
-FIELDS.lamps = {
-  name: 'The Nine Lamps', rows: AVL_ROWS, y0: AV_Y,
-  draw: (c) => drawLamps(c), front: () => {},
-  ambience: { wind: 0.2, lights: [{ x: px16(11) + 8, y: AV_Y + 72, r: 14, c: 'E', flicker: 0.4 }] },
-  deploy: AVL_DEPLOY, keep: AVL_KEEP, places: { ...AV_PLACES, '19,4': 'The stair-house lamp', '10,1': 'The north lamp', '10,7': 'The south lamp' }, visitAt: {},
-  caches: [{ at: [3, 9], title: 'The porters\' niche', item: 'torch', text: 'A niche the College porters kept their torches in. Only a lamp held close shows the door of it.' }],
-};
 
 // Thale's exile (Act II): the upper ferry on the Hollow, before dawn (ferry.js)
 FIELDS.exile = {
@@ -390,10 +371,14 @@ FIELDS.cassiel = widen(FIELDS.cassiel16, CS_WIDE, makeCassielWide(20));
 // Cassiel harbour, the night of the chain, at 36×26 (rules/wide-harbour.js; harbourwide.js)
 FIELDS.harbour16 = FIELDS.harbour;
 FIELDS.harbour = widen(FIELDS.harbour16, HARBOUR, makeHarbourWide(20));
-// Avel at 32×26 (rules/wide-avel.js): both its battles on one recomposed town, Sanctuary at dusk and the Nine Lamps the
-// next night; the originals stay as avel16 and lamps16
-FIELDS.avel16 = FIELDS.avel; FIELDS.avel = widen(FIELDS.avel16, AVELW, avelState());
-FIELDS.lamps16 = FIELDS.lamps; FIELDS.lamps = widen(FIELDS.lamps16, LAMPSW, avelState({ night: true }));
+// Avel (rules/avel-place.js, the C2 layout): one place, written once, for both its battles, Sanctuary at dusk and the
+// Nine Lamps the next night. Nothing is carried from an older map: no remap, no old field
+function avelField(name, painted, rows, { deploy, keep, caches }) {
+  return { name, rows, W: painted.W, H: painted.H, T: painted.T, x0: 0, y0: 0, draw: painted.draw, front: painted.front, ambience: painted.ambience,
+    deploy, keep, places: AVEL.NAMES, caches, visitAt: {}, reinforceAt: [] };
+}
+FIELDS.avel = avelField('Avel', avelState(), AVEL.ROWS, AVEL.SANCTUARY);
+FIELDS.lamps = avelField('The Nine Lamps', avelState({ night: true }), AVEL.LAMP_ROWS, AVEL.NIGHT);
 // the Upper Ferry (Thale's exile) at 32×22: the gorge, the glen behind the house, the hills to the south (rules/wide-exile.js)
 FIELDS.exile16 = FIELDS.exile;
 FIELDS.exile = widen(FIELDS.exile16, EXILE, makeFerryWide(20));

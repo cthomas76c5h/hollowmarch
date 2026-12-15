@@ -3179,7 +3179,7 @@ Hollowmarch moves from establishing what the game is to making it a game someone
 1. [x] Approve the finished evening study (approved by the user, Dec 15).
 2. [ ] The civilian scholar artwork (from the user).
 3. [ ] Wren's original artwork (from the user; docs/WREN_DESIGN_BRIEF.md).
-4. [ ] Build the full C2 environment.
+4. [~] Build the full C2 environment. *The ground, both battles and the hub are on C2 (Dec 15, below); the painter is functional on it, not yet at the study's standard.*
 5. [ ] Populate the College exploration hub.
 6. [ ] The fire-state environment.
 7. [ ] Playtest the race to the halls.
@@ -3188,7 +3188,7 @@ Hollowmarch moves from establishing what the game is to making it a game someone
 10. [ ] Capture a complete gameplay demonstration.
 
 **Order of work (decided):**
-- 4 first: the C2 grid into rules/wide-avel.js, the battles' deploys, objectives and fire timing moved onto it, and the painter rebuilt to the study's standard.
+- 4 first: the C2 grid into rules/avel-place.js (superseding rules/wide-avel.js, as the director ruled), the battles' deploys, objectives and fire timing moved onto it, and the painter rebuilt to the study's standard.
 - Then 6, then 5.
 - Then 7, 8 and 9 by simulation, as preparation for the human playtest, which can start as soon as 4 is playable.
 - 2 and 3 slot in whenever the art arrives.
@@ -3735,3 +3735,54 @@ A **contained** consolidation, not a new engineering phase.
   - **State migrations later:** prove them with several seeds and several region orders, not one.
   - **Deferred:** economy centralisation (after Avel); root folder reorganisation; general engine refactoring. Balance stays frozen.
 - **Next:** the canonical Avel on C2, as designed. Named places are Avel's; the encounters name places; the continuity test enforces the split.
+
+### The canonical Avel (Dec 15, after the baseline commit)
+
+The director's acceptance checklist for the canonical Avel, and where each item stands:
+
+| | Item | State |
+|---|---|---|
+| 1 | C2 is the authoritative geography | Done. rules/avel-place.js is Avel's only geography: 32×26 ROWS, `places`, `crossings`, `gates`, `fire`. rules/avmap.js, rules/wide-avel.js and avel.js (the 20×11 painter) are deleted. |
+| 2 | No dependency on old-map relocation | Done. FIELDS.avel and FIELDS.lamps have no remap and no old field, so `relocate()` passes the chapters through unchanged. |
+| 3 | Both battles reference the same named landmarks | Done. campaign.js and charter.js name `avel.places.greatHall.account`, `gates.northWest`, `fire.line`, and so on. The scorch lines and the south plinth of the first night are the north and south lamps of the second. |
+| 4 | The College hub uses the same geography | Done. HUB, POINTS and PROPS sit on the C2 tiles; the hub walk test covers four burn states. |
+| 5 | Fire damage persists into later visits | Done. `outcome()` now always reads the burned halls off the battle's ground (the small-field fallback is gone); the hub after draws them as ash. |
+| 6 | All objectives and entrances reachable as intended | Done, tested from the deploys on foot. Every wave of the Nine Lamps can bring horses in. |
+| 7 | Bridge and ford restrictions preserved | Done. Without the bridge or a ford no mover crosses the run. Fords cost foot 3, armour 4, and horses can't use them. Holding the bridge shuts out horses, not men on foot. |
+| 8 | Existing fire deadlines unchanged | Done. Fire on turn 2, burn 2, damage 5, raze 2; Avel's limit 12, the Nine Lamps' 14; hiding rooms 5 and 6; guides 4, riders 6, Tull 2; waves 2–10. Both east accounts are 6 fire steps in, as they were. The cistern still stops the fire. |
+| 9 | Continuity and deterministic replay tests pass | Done. test/avel-place.test.mjs is the contract; it includes a seed replay on the new ground. `npm test` passes 347/347. |
+| 10 | Diagnostic sims without balance adjustments | Done. Results below. |
+
+**Decisions made in building it** (open to the director):
+- **The fire's geography.** The fire is lit in the birch south-east of the College. It comes up through a birch belt between the library and the east wall, and that belt is what the cistern floods.
+  - The gate walk on row 11 breaks the belt, so the fire never reaches the crown's hall.
+  - The run keeps it from the Veyrian hall.
+  - Only torches burn those two. On the live field they were at fire step 21, which is past the turn limit, so nothing that could happen has changed.
+- **The library is a range of two blocks** with a passage between them. Its door is at the south end, and the Scripture lies near the far end.
+  - Two door lines change to match: the Scripture is "up the nave, near the far end", and the letter is "straight in from the door". These are utility lines, tested against the battle's positions.
+- **Re-placed for the hub:**
+  - Wenna by the old gate;
+  - Merrin on the reading room's north step;
+  - the captains' table on the quad;
+  - the cloister along the quad's north side;
+  - the physic garden between the west town's two paths;
+  - the kitchen garden and orchard south of the refectory.
+
+  The cells, the workshop and the storehouse have no place in C2 and are gone.
+
+**Diagnostic odds** (battle-odds, 10 seeds per AI style, no balance changes):
+
+| | Tactician | Aggressive | Cautious | Turns |
+|---|---|---|---|---|
+| Avel, before | 5/10 | 0/10 | 2/10 | 7–9 |
+| Avel, C2 | 4/10 | 1/10 | 7/10 | 10–12 |
+| Nine Lamps, before | 1/10 | 10/10 | 1/10 | |
+| Nine Lamps, C2 | 1/10 (5 draws) | 9/10 | 1/10 (5 draws) | |
+
+- On Avel, fights run longer: the run slows contact, and holding until the fire burns out works better.
+- On the Nine Lamps, the lighting play still wins. The passive styles now run out the night instead of losing Merrin.
+
+**Seeded campaign** (`tools/campaign.py mixed 1`):
+- The run is identical to the baseline up to the Avel battle, the first entry that differs.
+- The campaign completes with 19 battles won and none lost (the baseline won 17; later differences follow from the changed Avel).
+- On C2, Avel was won by holding: the Veyrian history and the scorch lines carried, and the crown's hall torched. The Nine Lamps were lit in 4 turns, as before.

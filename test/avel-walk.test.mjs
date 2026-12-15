@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 globalThis.window = globalThis.window || {};
 window.HM = window.HM || { units: {}, tiles: {} };
 const { ROOM, placeOf } = await import('../charter.js');
-const AV = await import('../rules/wide-avel.js');
+const AV = await import('../rules/avel-place.js');
 
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const ctxFor = (burned) => ({ flags: burned ? { avel: 1, lamps: 1 } : {}, found: burned ? { av: { burned, carried: [] } } : {}, save: {}, w: new Set() });
@@ -48,11 +48,11 @@ test('the hub after shows the halls the battle burned, on the ground the battle 
 test('the Nine Lamps keep their own fixed ground: every hall ash but the two rooms where people hide', () => {
   const lit = AV.LAMP_ROWS.join('').split('').filter((c) => c === 'v').length;
   assert.equal(lit, 2);
-  assert.deepEqual(AV.LAMP_ROWS, AV.burnRows(AV.HALL_KEYS).map((r, y) => [...r].map((c, x) => ((x === 11 && y === 6) || (x === 20 && y === 16) ? 'v' : c)).join('')));
+  const hide = [AV.places.greatHall.hide, AV.places.eastHall.hide];
+  assert.deepEqual(AV.LAMP_ROWS, AV.burnRows(AV.HALL_KEYS).map((r, y) => [...r].map((c, x) => (hide.some(([a, b]) => a === x && b === y) ? 'v' : c)).join('')));
 });
 
 // ---------------------------------------------------------------- the College's own people (the twelfth review)
-const AVM = await import('../rules/avmap.js');
 const { AVEL_PEOPLE, AVEL_THINGS, AVEL_LIFE } = await import('../charter.js');
 const facts = (burned, carried) => ({ flags: { avel: 1 }, found: { av: { burned, carried } }, save: {}, w: new Set() });
 const A = facts(['scripture', 'letter'], ['veyrian', 'chronicle', 'floor']), B = facts(['chronicle', 'scripture', 'letter'], []);
@@ -72,19 +72,18 @@ for (const [label, c] of [['before', ctxFor(null)], ['after, nothing burned', ct
   });
 }
 
-test("what the walk shows of the battle is where the battle has it: each account in its hall, the cistern wheel", () => {
-  for (const b of AV.HALLS.filter((h) => h.key)) {
-    assert.deepEqual(b.account, AV.AVEL.MOVES[`${AVM.HALLS[b.key]}`], `${b.key}: the account lies where the battle's visit is`);
-    assert.ok(AV.hallTiles(b.key).some(([x, y]) => x === b.account[0] && y === b.account[1]), `${b.key}: inside its own hall`);
-  }
-  // what the doors say: left of the door, right of the door, straight back, back and right
-  const d = (k) => AV.hallDoor(k), a = (k) => AV.HALLS.find((h) => h.key === k).account;
+test("what the walk shows of the battle is where the battle has it: each account in its hall, the cistern wheel", async () => {
+  const { CHAPTERS } = await import('../rules/campaign.js'), { ACCOUNTS } = await import('../charter.js');
+  const visits = CHAPTERS.find((ch) => ch.id === 'avel').scenario.visits;
+  const a = (k) => AV.places[AV.HALLS.find((h) => h.key === k).place].account, d = (k) => AV.hallDoor(k);
+  for (const k of AV.HALL_KEYS) assert.deepEqual(visits.find((v) => ACCOUNTS[v.title] === k).at, a(k), `${k}: the account lies where the battle's visit is`);
+  // what the doors say: left of the door; up the nave, near the far end; straight back; straight in
   assert.deepEqual(a('chronicle'), [d('chronicle')[0] - 1, d('chronicle')[1]]); assert.ok(/left of the door/.test(AVEL_LIFE.doors.chronicle[1]));
-  assert.deepEqual(a('scripture'), [d('scripture')[0] + 1, d('scripture')[1]]); assert.ok(/right of the door/.test(AVEL_LIFE.doors.scripture[1]));
+  assert.equal(a('scripture')[0], d('scripture')[0]); assert.ok(d('scripture')[1] - a('scripture')[1] >= 2); assert.ok(/near the far end/.test(AVEL_LIFE.doors.scripture[1]));
   assert.equal(a('veyrian')[0], d('veyrian')[0]); assert.ok(a('veyrian')[1] < d('veyrian')[1]); assert.ok(/straight back/.test(AVEL_LIFE.doors.veyrian[1]));
-  assert.deepEqual(a('letter'), [d('letter')[0] + 1, d('letter')[1] - 1]); assert.ok(/back, right of the door/.test(AVEL_LIFE.doors.letter[1]));
-  // the wheel: the battle's (charter.js dress WHEEL, the old field's [12, 4]) carried onto this field
-  assert.deepEqual(AV.POINTS.wheel, [AV.XS[12], AV.YS[4]]);
+  assert.deepEqual(a('letter'), [d('letter')[0], d('letter')[1] - 1]); assert.ok(/straight in from the door/.test(AVEL_LIFE.doors.letter[1]));
+  // the wheel the hub shows is the battle's
+  assert.deepEqual(AV.POINTS.wheel, AV.places.cisternWheel.at);
 });
 
 test('after the fire, people answer to what it did: A (the crown\'s hall stood) and B (it burned, nothing carried)', () => {
