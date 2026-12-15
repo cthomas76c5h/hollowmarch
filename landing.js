@@ -22,7 +22,11 @@ export class Landing {
   }
   cancel() {}
   draw(c, now) {
-    this.field.draw(c, now, null);
+    const f = this.field, big = (f.W || 320) > 320 || (f.H || 180) > 180;
+    if (big) { // an expanded field: the middle of it, at the standard view (400 of its pixels across)
+      const z = 320 / 400, fx = f.focus ? f.focus[0] : (f.W - 400) / 2, fy = f.focus ? f.focus[1] : (f.H - 225) / 2;
+      c.save(); c.scale(z, z); c.translate(-Math.max(0, Math.min(f.W - 400, fx)), -Math.max(0, Math.min(f.H - 225, fy))); f.draw(c, now, null); c.restore();
+    } else f.draw(c, now, null);
     c.fillStyle = HM.P.K; c.globalAlpha = 0.55; c.fillRect(0, 0, 320, 180); c.globalAlpha = 1;
     const p = new HM.Pix(320, 180), ppl = this.people(), opts = this.options();
     HM.panel(p, 8, 8, 304, 18 + Math.ceil(ppl.length / 2) * 11);

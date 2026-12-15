@@ -26,7 +26,12 @@ export class Campfire {
   /** lines: the conversation; mood: 'dusk' | 'deep'; done(): when it is over.
    *  Another field can stage a scene too: field (a FIELDS id), seats ([x, y, face] in tiles), view (the shot's corner). */
   constructor({ lines, mood = 'dusk', done, field = null, seats = SEATS, view = VIEW }) {
-    this.field = FIELDS[field || 'camp-' + mood]; this.done = done; this.view = view;
+    this.field = FIELDS[field || 'camp-' + mood]; this.done = done;
+    // an expanded field (rules/wide.js): the seats and the shot were placed on the old ground; carry them over, and frame
+    // the same amount of the world (the zoom drops as the tiles grow)
+    const f = this.field, k = (f.T || 16) / 16;
+    if (f.remap) { seats = seats.map(([x, y, face]) => [...f.remap(x, y), face]); const [vx, vy] = f.remap(view[0] / 16, view[1] / 16); view = [Math.round(vx * f.T), Math.round(vy * f.T)]; }
+    this.view = view; this.zoom = ZOOM / k;
     const who = [...new Set(lines.map(([k]) => k).filter((k) => UNIT[k]))];
     const units = who.map((k, i) => { const [x, y] = seats[i % seats.length]; return { id: i, side: 'blue', look: 'hollow', ...UNIT[k], x, y, hp: 1, maxhp: 1 }; });
     this.S = new Stage({ B: { units }, field: this.field, spriteOf, seed: 5 });
@@ -43,7 +48,7 @@ export class Campfire {
   }
   draw(ctx, now) {
     ctx.fillStyle = HM.P.K; ctx.fillRect(0, 0, 320, 180);
-    ctx.save(); ctx.scale(ZOOM, ZOOM); ctx.translate(-this.view[0], -this.view[1]);
+    ctx.save(); ctx.scale(this.zoom, this.zoom); ctx.translate(-this.view[0], -this.view[1]);
     this.field.draw(ctx, now);
     this.S.drawUnits(ctx, now);
     this.field.front(ctx);

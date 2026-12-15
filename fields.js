@@ -22,7 +22,35 @@ import { ROWS as CS_ROWS, DEPLOY as CS_DEPLOY, KEEP as CS_KEEP, CHAIN_ROWS, CHAI
 import { drawHollowwood, drawHollowway, OY as HW_Y, rows as HW_ROWS, DEPLOY as HW_DEPLOY, KEEP as HW_KEEP, WAY_ROWS, WAY_DEPLOY, WAY_KEEP } from './hollowwood.js';
 import { drawLamphouse, OX as LAMP_X, OY as LAMP_Y, rows as LAMP_ROWS, DEPLOY as LAMP_DEPLOY, KEEP as LAMP_KEEP, LEVELS as DEEP } from './lamphouse.js';
 
+import { remapper, rekey } from './rules/wide.js';
+import * as SALT from './rules/wide-saltmere.js';
+import { makeSaltWide } from './saltwide.js';
+import * as FORD from './rules/wide-ford.js';
+import * as CAMP from './rules/wide-camp.js';
+import { makeCampWide } from './campwide.js';
+import * as GREY from './rules/wide-greywater.js';
+import { makeGreyWide } from './greywide.js';
+import * as CROWN from './rules/wide-crownfall.js';
+import { makeCrownWide } from './crownwide.js';
 const HM = window.HM;
+
+/**
+ * An Act I field given more physical space (docs/EXPANSION.md): the same place, its landmarks where they were, more
+ * ground between and past its old edges, painted natively at 20px. `old` is the original field, kept for regression
+ * (and for whatever was written in its coordinates: game.js relocates every chapter and scene onto the new ground).
+ * data: rules/wide-*.js (ROWS, XS, YS, MOVES, DEPLOY, KEEP, MOVED, PLACES?); painted: { W, H, draw, front?, ambience? }.
+ */
+function widen(old, data, painted, extra = {}) {
+  const remap = remapper({ xs: data.XS, ys: data.YS, moves: data.MOVES });
+  return {
+    name: old.name, rows: data.ROWS, W: painted.W, H: painted.H, T: painted.T || 20, x0: 0, y0: 0,
+    draw: painted.draw, front: painted.front || (() => {}), ambience: painted.ambience || {},
+    deploy: data.DEPLOY, keep: data.KEEP, hold: old.hold,
+    places: data.PLACES || rekey(old.places, remap),
+    caches: (old.caches || []).map((c) => ({ ...c, at: (data.MOVED && data.MOVED.places && data.MOVED.places[c.title]) || remap(c.at[0], c.at[1]) })),
+    visitAt: {}, reinforceAt: [], remap, moved: data.MOVED || {}, old, ...extra,
+  };
+}
 
 // The Twin Fords at the director's map standard (docs/DIRECTION.md, "Battlefield scale and camera"): 36×26, larger
 // than the screen, seen through the camera, painted natively at tile pitch T (20: the approved standard, Dec 15).
@@ -307,6 +335,28 @@ for (const [mood, name] of [['day', 'A Pennant camp'], ['dusk', 'A Pennant camp 
     visitAt: {},
   };
 }
+
+// ---------------------------------------------------------------- Act I, expanded (docs/EXPANSION.md)
+// Each expanded field takes the old one's name; the original stays as `<id>16`, for regression and comparison.
+FIELDS.saltmere16 = FIELDS.saltmere;
+FIELDS.saltmere = widen(FIELDS.saltmere16, SALT, makeSaltWide(20));
+// Chapter 1 on the Twin Fords at 36×26 (the prototype's valley): its own forts (the far one is the chapel the Pennants
+// burned), its own armies' ground (rules/wide-ford.js)
+FIELDS.ford16 = FIELDS.ford;
+{ const F = makeFordWide(20, { forts: [[3, 11, 'keep'], [9, 4, 'watch'], [27, 9, 'camp'], [32, 13, 'chapel']] }), T = 20, [sx, sy] = F.MILL_SMOKE;
+  FIELDS.ford = widen(FIELDS.ford16, FORD, { ...F, ambience: { weather: ['pollen'], smoke: [F.MILL_SMOKE, [32 * T + 6, 13 * T - 4]], lights: [{ x: sx, y: sy + 50, r: 22, c: 'E', flicker: 0.25 }, { x: 32 * T + 10, y: 13 * T + 8, r: 18, c: 'E', flicker: 0.3 }], wind: 0.5 } }); }
+
+FIELDS.greywater16 = FIELDS.greywater;
+FIELDS.greywater = widen(FIELDS.greywater16, GREY, makeGreyWide(20));
+FIELDS.crownfall16 = FIELDS.crownfall;
+FIELDS.crownfall = widen(FIELDS.crownfall16, CROWN, makeCrownWide(20));
+// the woodland encounters (every band, and the evening's talk round the fire) on the camp at 24×20, in its three lights
+{ const C = makeCampWide(20), [fx, fy] = C.FIRE;
+  for (const mood of ['day', 'dusk', 'deep']) {
+    const id = 'camp-' + mood, old = FIELDS[id]; FIELDS[id + '16'] = old;
+    FIELDS[id] = widen(old, CAMP, { T: 20, W: C.W, H: C.H, draw: (c, t) => C.draw(c, t, mood), focus: [fx - 200, fy - 112],
+      ambience: { smoke: [[fx, fy - 6]], lights: [{ x: fx, y: fy + 2, r: mood === 'day' ? 20 : 38, c: 'E', flicker: 0.2 }], fireflies: mood === 'day' ? 0 : mood === 'dusk' ? 14 : 28, wind: 0.3 } });
+  } }
 
 export function registerField(id) {
   const f = FIELDS[id];

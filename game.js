@@ -4,6 +4,7 @@ import * as E from './rules/engine.js';
 import { CHAPTERS } from './rules/campaign.js';
 import { PLACES, BANDS, regionOf } from './world.js';
 import { FIELDS, registerField } from './fields.js';
+import { relocate } from './rules/wide.js';
 import { Tactics } from './tactics.js';
 import { fordPrototype } from './prototype.js';
 import { Dialogue, setAbsent } from './dialogue.js';
@@ -88,13 +89,13 @@ addEventListener('resize', fit); fit();
 
 // ---------------------------------------------------------------- the prologue, on the painted harbour
 function prologue() {
-  const ch = CHAPTERS.find((c) => c.id === 'prologue'), f = FIELDS.saltmere;
-  const visits = ch.scenario.visits.map((v) => ({ ...v, at: f.visitAt[v.title] || v.at }));
-  return {
+  const ch = CHAPTERS.find((c) => c.id === 'prologue'), f = FIELDS.saltmere, was = f.old || f;
+  const visits = ch.scenario.visits.map((v) => ({ ...v, at: was.visitAt[v.title] || v.at }));
+  return relocate({ // written on the old harbour: carried onto the town as it is now (rules/wide.js)
     ...ch,
     scenario: { ...ch.scenario, visits },
     rules: { ...ch.rules },
-  };
+  }, f);
 }
 
 // ---------------------------------------------------------------- screens
@@ -445,7 +446,8 @@ const SURVEY = {
 /** who takes the surveyed road: never Wren (the company's colours stay with the column), the best suited first */
 const SURVEY_FIRST = ['archer', 'marksman', 'duelist', 'blademaster', 'reaver', 'ravager', 'arcanist', 'magister', 'warden', 'bastion', 'rider', 'paladin', 'keeper', 'mender', 'hierarch'];
 function surveyMap(fieldId, blue) {
-  const f = FIELDS[fieldId], sv = SURVEY[fieldId], base = E.MAPS['field-' + fieldId];
+  const f = FIELDS[fieldId], sv0 = SURVEY[fieldId], base = E.MAPS['field-' + fieldId];
+  const sv = { ...sv0, slots: (f.moved && f.moved.survey) || (f.remap ? sv0.slots.map(([x, y]) => f.remap(x, y)) : sv0.slots) }; // onto an expanded field
   const ok = blue.map((sp, i) => [sp, i]).filter(([sp, i]) => i > 0 && i < f.deploy.blue.length && sp.name && !sp.guest && !CITY.has(sp.name) && (!sv.foot || E.CLASSES[sp.cls].move === 'foot'));
   ok.sort((a, b) => SURVEY_FIRST.indexOf(a[0].cls) - SURVEY_FIRST.indexOf(b[0].cls) || a[1] - b[1]);
   const picked = new Set(ok.slice(0, sv.n).map(([, i]) => i));
@@ -564,10 +566,10 @@ function fightBand(band, opts, specs) {
   const army = bandArmy(def.id, regionOf(def.at[0], def.at[1]).level), arm = rearm(save, specs);
   save.bands[def.id] = save.bands[def.id] || { x: def.at[0], y: def.at[1] };
   const talker = P.talk && specs.some((sp) => sp.name === P.talk.by); // only someone on the field can talk the leader down
-  const chapter = {
+  let chapter = {
     id: `band:${def.id}`, blue: raise(specs), red: army.red, foeLevel: army.foeLevel, foe: army.foe || undefined,
     rules: { seize: 0, commander: true, economy: false, turnLimit: 20 },
-    scenario: { promoteAt: Infinity, visits: [...(P.cart ? [{ at: P.cart.at, title: P.cart.title, text: P.cart.text }] : []), ...lampCaches(f)] },
+    scenario: { promoteAt: Infinity, visits: P.cart ? [{ at: P.cart.at, title: P.cart.title, text: P.cart.text }] : [] },
     goal: opts.goal || (P.cart && P.cart.goal) || `Fell ${P.leader.name}, or rout the band.${talker ? ` ${P.talk.by === 'Sir Garran Vale' ? 'Garran' : P.talk.by.split(' ')[0]} could talk ${P.leader.name} down${P.talk.wounded ? ', once they are losing' : ''}.` : ''} Wren commands: if Wren falls, the company falls back.`,
     intro: opts.intro || (P.cart && P.cart.intro) || [['wren', 'Shields up. Nobody chases them into the trees.']],
     win: [], lose: [[null, 'The company falls back up the road, carrying its wounded.']], fall: lastWords, restart: () => startBand(band, opts),
@@ -575,6 +577,8 @@ function fightBand(band, opts, specs) {
   chapter.intro = [...chapter.intro, ...artCues(save, chapter.blue)]; // the newly promoted say what's changed
   fought = 'band'; const log = battleLog('band', def.id), then = opts.then || ((lines) => startWorld(afterBattle(lines)));
   if (arm.length) chapter.intro = [...arm, ...(chapter.intro || [])];
+  chapter = relocate(chapter, f); // onto the expanded camp ground (rules/wide.js)
+  chapter.scenario.visits = [...chapter.scenario.visits, ...lampCaches(f)];
   screen = battle({ field: f, map, chapter, seed: 23 + BANDS.indexOf(def), onEvents: listen(log), onEnd: (who, B) => {
     const s = save.bands[def.id];
     commit(save.chron, log, who === 'blue', B);
@@ -831,11 +835,12 @@ function startChapter(id, fieldId, way = null) {
 }
 function fightChapter(id, fieldId, specs, way = null) {
   const pre = snapSave();
-  const ch = CHAPTERS.find((c) => c.id === id), f = FIELDS[fieldId]; let map = registerField(fieldId);
-  // the chapter's visits, moved onto this field's own doors
-  const visits = [...(ch.scenario.visits || []).map((v) => ({ ...v, at: f.visitAt[v.title] || v.at })), ...lampCaches(f)];
+  const ch = CHAPTERS.find((c) => c.id === id), f = FIELDS[fieldId], was = f.old || f; let map = registerField(fieldId);
+  // the chapter's visits, moved onto this field's own doors (in the coordinates it was written in: an expanded field
+  // relocates the whole chapter onto its new ground below, once it is dressed, and adds its own caches after)
+  const visits = (ch.scenario.visits || []).map((v) => ({ ...v, at: was.visitAt[v.title] || v.at }));
   // and its columns, onto this field's own passes and roads
-  const reinforce = (ch.scenario.reinforce || []).map((r, k) => ({ ...r, at: (f.reinforceAt || [])[k] || r.at }));
+  const reinforce = (ch.scenario.reinforce || []).map((r, k) => ({ ...r, at: (was.reinforceAt || [])[k] || r.at }));
   fought = id; const log = battleLog('chapter', id), arm = rearm(save, specs);
   let chapter = { ...ch, fall: lastWords, restart: () => startChapter(id, fieldId), blue: raise(specs), scenario: { ...ch.scenario, visits, reinforce, promoteAt: Infinity }, rules: { ...ch.rules } };
   if (id === 'smoke') { // the village has already seen the smoke; the mill's people are still over the water
@@ -868,6 +873,8 @@ function fightChapter(id, fieldId, specs, way = null) {
   // the deserters the company paid on the vale road (bands.js b7): down a sheep-track behind the castle on the third turn
   if (id === 'crownfall' && fate('b7') === 'hired') chapter.scenario = { ...chapter.scenario, reinforce: [...chapter.scenario.reinforce, HIRED] };
   if (arm.length) chapter.intro = [...arm, ...(chapter.intro || [])];
+  chapter = relocate(chapter, f); // onto the expanded field, if it is one (rules/wide.js)
+  chapter.scenario = { ...chapter.scenario, visits: [...(chapter.scenario.visits || []), ...lampCaches(f)] };
   screen = battle({ field: f, map, chapter, seed: 11, onEvents: listen(log), onEnd: (who, B) => {
     commit(save.chron, log, who === 'blue', B);
     if (who === 'blue' && id === 'greywater') { // the march remembers how the company got in
@@ -875,7 +882,7 @@ function fightChapter(id, fieldId, specs, way = null) {
       const gone = remember(B, specs); save.flags[id] = true; const warned = !lost(save, 'Corlis') && !lost(save, 'Sir Garran Vale');
       // Dunmore joins if Tamsin won her over at all, whatever opened the castle first; in classic, not if she fell after
       const dun = B.units.find((u) => u.name === 'Captain Edda Dunmore'), dunmoreJoins = log.talked.includes('Captain Edda Dunmore') && !(isClassic(save) && dun && dun.dead); if (warned) save.flags.riders = 1; // Corlis warns, and Garran won't listen
-      const ch0 = SIEGE.counting, burned = (B.razedAt || []).includes(ch0.at[1] * B.M.w + ch0.at[0]); save.found = save.found || {}; save.found.ledgers = burned ? 'burned' : 'saved';
+      const ch0 = chapter.scenario.visits.find((v) => v.title === SIEGE.counting.title) || SIEGE.counting, burned = (B.razedAt || []).includes(ch0.at[1] * B.M.w + ch0.at[0]); save.found = save.found || {}; save.found.ledgers = burned ? 'burned' : 'saved';
       const ledgers = [...SIEGE.countingAfter[save.found.ledgers], ...(burned ? [] : earn(600, 'the counting-house, in the old coin'))];
       startWorld(afterBattle([...SIEGE.after[how], ...ledgers, ...(warned ? RIDERS.warn : []), ...(dunmoreJoins ? [...(how === 'turncoat' ? MEETINGS.dunmore() : MEETINGS.dunmoreLate()), ...join(save, 'Captain Edda Dunmore')] : []), ...gone, ...BATTLES[id].after, ...chapterShare(id, B, specs)])); return;
     }
@@ -1195,5 +1202,5 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.hollowmarch = { get screen() { return screen; }, set screen(v) { screen = v; }, enterRoom, wickRoom, goDown, startChapter, siege, vale, HEAD_SEATS, HEAD_VIEW, startWorld, startBand, joryAmbush, company, save, writeSave, SAVE_KEY, camp, Campfire, CompanyView, music };
+window.hollowmarch = { get screen() { return screen; }, set screen(v) { screen = v; }, startPrologue, enterRoom, wickRoom, goDown, startChapter, siege, vale, HEAD_SEATS, HEAD_VIEW, startWorld, startBand, joryAmbush, company, save, writeSave, SAVE_KEY, camp, Campfire, CompanyView, music };
 window.ready = true;

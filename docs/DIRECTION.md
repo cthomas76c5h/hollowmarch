@@ -3085,7 +3085,55 @@ The reference figure is the **Warden** (art/warden.js, 22×28). Every human, bas
 
 The Bastion was resampled to 22×28 from its original sheet (director's pick of experiments/art/provided/bastion-scale-comparison.png; the 20×26 is retired). Marcher (29×28), Marksman (30×32, bow above), Ravager (30×30, axe above) and Blademaster (26×28) were resampled the same way on Dec 15; the old grids are kept as experiments/art/provided/*-retired.txt. A lineup of every foot class against the 28-row line is experiments/art/provided/infantry-lineup.png. Still short of the line: Housecarl (about 25) and Mender (about 26).
 
-## Battlefield scale and camera (Dec 15) — highest priority
+## Battlefield scale and camera (Dec 15)
+
+### Current state (read this first; the record below is history)
+
+*Director, sixth review (Dec 15): the battlefield scale and camera phase is closed. Freeze the rendering architecture and the visual scale. Next: expand the existing chapters, preserving them, through Act I in chapter order ("expand, preserve and refine; do not reinvent").*
+
+**Approved standards (frozen; not reopened per chapter):**
+
+| Property | Standard |
+|---|---|
+| Terrain tiles | 20 × 20 px (`field.T`) |
+| Default camera | 400 × 225 (`Tactics` `viewWidth`; 20 × 11.25 tiles visible) |
+| Sprite scale | 80% (`S.spriteScale`), a nearest resample of the user's art |
+| Faction outlines | kept |
+| Camera | scrolls; follows cursor, moves and enemy actions; clamped to the field |
+| Minimap | on any field larger than the view |
+| Environmental effects | on (ambience scaled to the field's area) |
+
+No further changes to tile dimensions, default camera resolution or global sprite scale.
+
+**Completed:** larger battlefield architecture; 20 px terrain; 400 × 225 camera; scrolling and cursor following; minimap and overview; interface refinements (violet threat, gold selection, HP bars, forecast placement, minimap hidden in combat and scenes); environmental animation on big fields; the Twin Fords at 36 × 26 with its landscape pass and its four-objective chapter (prototype.js, index.html?proto=ford). **Act I expanded** (docs/EXPANSION.md):
+- prologue 20×11 → 28×18;
+- Chapter 1 14×10 → 36×26;
+- the camps 20×11 → 24×20;
+- Greywater 20×11 → 40×32;
+- Crownfall 20×11 → 44×30.
+
+The originals are kept as `<id>16`. Forts and castles are redrawn natively at 20 px.
+
+Reinforcements are telegraphed two turns ahead on every field (tactics.js `coming()`).
+
+The Fords prototype's company now carries its class kits. The commander's turn-7 death traced to the engine's bare default (nothing to heal with); the enemy is unchanged.
+
+Strategy sims are in tools/fordroutes.py and docs/evidence/fords-routes.json.
+
+**Unresolved (acceptance criteria not yet met):**
+- Cavalry crowding: a separate art task (the user's standing poses). Do not compress the existing mounts.
+- Final native sprite artwork: deferred.
+- Chapter balance: bot sims only; human playtest required. The kit is docs/PLAYTEST_FORDS.md. Sims show the centre rush is the AI's strongest Fords opening (9/12, the mill sacrificed); north 4/12.
+- The Twin Fords acceptance checklist (tactical depth, pacing and fairness, presentation, narrative) is written into the kit and awaits a human playtest.
+- Expansion side effects to judge in play:
+  - the prologue and most camp bands are easier for the bots;
+  - Greywater is slightly easier (36/60 against 28/60);
+  - at Crownfall, a charge now fails while a careful plan wins.
+- The lamphouse descent (Act I's optional adventure) is not expanded: it is rooms, not a battlefield.
+
+**Act I battlefield expansion (built; see Completed):** Targets (starting points, not mandates): prologue 16×12 to modest; woodland encounters 24×20; Saltmere 32×24; Greywater 40×32; major battles 40–48 × 28–36. Preserve each chapter's art and palette, landmarks, story events, recruitment, objectives and important encounters; extend the playable geography around them; reposition armies; retune pacing, reinforcements and turn limits where needed; keep the original maps for regression. Record per chapter (dimensions, screenshots, gameplay changes, tests) in docs/EXPANSION.md.
+
+### The record
 
 *Director, after the large-battle screenshots and a visual review (7.5/10; the Ford the best environment, Saltmere's melee the least legible): making the maps bigger is the highest priority, ahead of sprite size and further character art. The screen is a window onto a larger battlefield, as in GBA Fire Emblem (15×10 visible), not the whole board.*
 
@@ -3108,7 +3156,7 @@ The Bastion was resampled to 22×28 from its original sheet (director's pick of 
   - The scale test is in Downloads/hollowmarch-sprite-scale-test/. HM.mapLook.scale now resamples the grid nearest-neighbour, which keeps a true one-pixel outline; it is a preview only.
   - Findings: no scale passes the 3×3 test cleanly. 80% (22 rows, the review's own "standard infantry 18×22") is the first size where the columns separate, and horses 33 px wide do most of the merging. A neutral outline loses the red side in contact, because the Pennant cloth doesn't carry the faction yet.
   - The Ford's blue deployment is now spread so that no two slots touch.
-  - **Awaiting the director's pick of a size.** A chosen size is resampled from the original sheets for every class, never shipped as the preview.
+  - (Then awaiting the director's pick of a size; settled in the next review: 80%.) A chosen size is resampled from the original sheets for every class, never shipped as the preview.
 - **Third and fourth reviews (Dec 15):**
   - Approved: 80% as the provisional map-sprite scale (tactics.js sets `S.spriteScale = 0.8`; a nearest resample, not final art), the team outlines, the big field, the camera, the minimap and the spread deployment.
   - Hold: resampling the whole class library.
@@ -3118,7 +3166,7 @@ The Bastion was resampled to 22×28 from its original sheet (director's pick of 
     - Nothing passes the cavalry charge: the horses are wider than a tile at any size.
     - C shows only 13 × 7.5 tiles.
   - My recommendation: B plus narrower mounts.
-  - The tile size is hard-coded as 16 in about 200 places, plus every painted field. **Awaiting the director's decision.**
+  - The tile size was hard-coded as 16 in about 200 places, plus every painted field. (Then awaiting the director; settled next: option B.)
 - **Option B approved (Dec 15): 20 px terrain tiles, sprites at 80%.**
   - Rejected: the compacted sprites ("change the environment to accommodate the artwork").
   - The horses wait for hand-drawn standing poses (three-quarter, front, compact side; Cavalier and Paladin first, about 18–22 px visible). Don't compress the existing horses.
@@ -3170,4 +3218,4 @@ The Bastion was resampled to 22×28 from its original sheet (director's pick of 
   - the cavalry standing poses (the user's art);
   - forecast portraits and weapon icons (future);
   - an integer-scale overview.
-- **Review set:** Downloads/hollowmarch-ford-prototype/. Chapter 1 still fights on the old Ford until the prototype is judged.
+- **Review sets:** Downloads/hollowmarch-ford-prototype/, then hollowmarch-ford-chapter/.

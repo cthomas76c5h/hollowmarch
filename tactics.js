@@ -28,6 +28,7 @@ export class Tactics {
     // the field's tile pitch in its own pixels (16 for the original chapters; the director's 20 for the big maps). The rules
     // never see it: they work in tiles. Everything here turns tiles into pixels through T, wx/wy, or o16 for small marks
     this.T = field.T || 16;
+    if (viewWidth == null && this.T >= 20) viewWidth = 400; // the standard (DIRECTION.md, current state): a 20px field is seen at 400×225
     this.S = new Stage({ B: this.B, field, spriteOf, seed, hooks: {
       note: (text, t) => { this.note = { text, t }; },
       cursor: (u) => { this.cursor = [u.x, u.y]; },
@@ -424,6 +425,12 @@ export class Tactics {
     const [cx, cy] = this.tileScreen(...this.cursor), left = cx < 160, low = cy + 8 > 90;
     return { x: left ? 8 : 312 - w, y: low ? 8 : 172 - h, w, h, s }; // the cursor's side (the panels hold the far side), the other end of the screen
   }
+  /** the enemy's columns due within two turns, and where they come in (left: 0 = this enemy phase) */
+  coming() {
+    const B = this.B; if (B.over) return [];
+    return (B.reinforce || []).filter((r) => r.side === 'red' && !r.quiet && r.at).map((r) => ({ at: r.at, left: r.turn - B.turn }))
+      .filter((r) => r.left <= 2 && (B.side === 'red' ? r.left > 0 : r.left >= 0));
+  }
   /** the whole field small: its ground by colour, everyone the company can see as a dot of their side, and the frame of
    *  what the camera shows now */
   drawMinimap(p, now) {
@@ -437,6 +444,7 @@ export class Tactics {
       if (u.dead || (m && u.side !== 'blue' && !E.seenBy(B, 'blue', u, m))) continue;
       p.rect(x + at(u.x), y + at(u.y), Math.max(2, Math.ceil(s)), Math.max(2, Math.ceil(s)), u.side === 'blue' ? (u.moved ? 'i' : 'b') : u.side === 'red' ? 'D' : 'Y'); // a dot at least 2 px, to be seen
     }
+    for (const { at: [cx, cy], left } of this.coming()) if (Math.floor(now / (left ? 500 : 250)) % 2) p.rect(x + at(cx) - 1, y + at(cy) - 1, Math.max(2, Math.ceil(s)) + 2, Math.max(2, Math.ceil(s)) + 2, 'E'); // a column coming in
     if (Math.floor(now / 400) % 2) { const [cx, cy] = this.cursor; p.rect(x + at(cx), y + at(cy), Math.max(2, Math.ceil(s)), Math.max(2, Math.ceil(s)), 'w'); } // the cursor, blinking
     const [vx, vy, vw, vh] = this.view.visible(), fx = (v) => Math.round(((v - this.x0) / this.T) * s), fy = (v) => Math.round(((v - this.y0) / this.T) * s);
     const X0 = Math.max(0, fx(vx)), Y0 = Math.max(0, fy(vy)), X1 = Math.min(w - 1, fx(vx + vw) - 1), Y1 = Math.min(h - 1, fy(vy + vh) - 1);
@@ -571,6 +579,16 @@ export class Tactics {
       ctx.fillStyle = HM.P.k; ctx.fillRect(X + 3, Y + 7, 2, 8); ctx.fillRect(X + 11, Y + 8, 2, 7); ctx.fillRect(X + 3, Y + 13, 10, 2);
       for (let e = 0; e < 3; e++) { const a = ((now / 1400 + e / 3 + x * 0.17) % 1); ctx.fillStyle = a < 0.4 ? HM.P.F : a < 0.75 ? HM.P.E : HM.P.D; ctx.fillRect(X + 5 + e * 3 + Math.round(Math.sin(a * 6 + e) * 1.5), Y + 10 - Math.round(a * 14), 1, 1); }
     }
+    // a column on its way (the sixth review: threats discoverable before they are irreversible): dust on the road where it
+    // will come in, from two turns out, thicker the nearer it is
+    for (const { at: [x, y], left } of this.coming()) {
+      const [X, Y] = this.o16(x, y), n = 3 - left;
+      const puffs = 4 + n * 3; // a road-coloured cloud rolling up, bigger and busier as it nears
+      for (let e = 0; e < puffs; e++) { const a = ((now / 1500 + e / puffs + x * 0.13) % 1), r = 3 + Math.round(a * (4 + n * 2)), px = X + 8 + Math.round(Math.sin(e * 2.3 + now / 2000) * (5 + n * 2)) - r, py = Y + 14 - Math.round(a * (14 + n * 4)) - r;
+        ctx.globalAlpha = 0.85 * (1 - a * a); ctx.fillStyle = '#8f7c5a'; ctx.fillRect(px, py + 1, r * 2, r * 2); ctx.fillStyle = '#d9c79c'; ctx.fillRect(px, py, r * 2, r * 2 - 1); ctx.fillStyle = '#f1e6c4'; ctx.fillRect(px + 1, py, r, Math.max(1, r - 1)); }
+      ctx.globalAlpha = 1; ctx.fillStyle = HM.P.K; ctx.fillRect(X + 1, Y + 1, 5, 7); ctx.fillStyle = left === 0 ? HM.P.E : HM.P.D; ctx.fillRect(X + 2, Y + 2, 3, 5); // a red mark: soon, or now
+      ctx.fillStyle = HM.P.w; ctx.fillRect(X + 3, Y + 3, 1, 2); ctx.fillRect(X + 3, Y + 6, 1, 1);
+    }
     // units, back to front, with the ground's say over their feet
     S.drawUnits(ctx, now, {
       skip: mask ? (u) => !u.dead && !E.seenBy(B, 'blue', u, mask) : null,
@@ -643,7 +661,8 @@ export class Tactics {
       HM.text(p, `${this.S.hpOf(u)}`, x + 64, 26, 'k');
     }
     const key = `${cx},${cy}`, T = E.TERRAIN[E.tileAt(B, cx, cy)];
-    const label = (this.field.places && this.field.places[key]) || T.name.toLowerCase();
+    const due = this.coming().find((r) => r.at[0] === cx && r.at[1] === cy);
+    const label = due ? (due.left === 0 ? 'enemies coming this turn' : `enemies coming in ${due.left} turn${due.left > 1 ? 's' : ''}`) : (this.field.places && this.field.places[key]) || T.name.toLowerCase();
     const w = Math.max(60, HM.textWidth(label) + 12, HM.textWidth(`def ${T.def}  avo ${T.avo}`) + 12), x = right ? 314 - w : 6;
     HM.panel(p, x, 152, w, 24, { rule: false });
     HM.text(p, label, x + 6, 156, 'k');

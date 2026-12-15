@@ -10,35 +10,8 @@ import * as K from './paintkit.js';
 const HM = window.HM;
 const { Pix, SHADE, LIGHT } = HM;
 
-export const rows = [
-  'ffff.............~~.................',
-  'fff..............~~..............ff.',
-  'fff..............ss.........v.....ff',
-  'ffff........ff....~~................',
-  'fff......F........~~..v.............',
-  'fff....h..........~~...........ff...',
-  'ffff..hh..........~~................',
-  'fff......---------==------..........',
-  'fff....--.........~~......----------',
-  '......-....ff.....~~.......F........',
-  '.....-......f.....~~...hM...........',
-  '...F.-...........~~....hhh..........',
-  '-----------------==------...........',
-  '....-............~~......---....F...',
-  '....-...........~~~.........--......',
-  '....-.....f.....~~~~~~~~s~~~~s~~~~~~',
-  '.....-v....f...~~............-......',
-  '.....-.........ss............-...ff.',
-  '....v-.........~~........v....-...f.',
-  'fff..-.v.....f~~.....ff.......-.....',
-  'ff..-........f~~......f.....v.--....',
-  'fff.-.....hh..~~~...............--..',
-  'ff..-h........sss.................--',
-  'fff.-..........sss...............v..',
-  'ff.-...........~~~............ff....',
-  'fff-...........~~~.............f....',
-];
-export const TW = 36, TH = 26;
+import { ROWS as rows, TW, TH } from './rules/wide-ford.js';
+export { rows };
 /** the mill (a village tile: the burning landmark) */
 export const MILL = [22, 4];
 const at = (x, y) => (x < 0 || y < 0 || x >= TW || y >= TH ? null : rows[y][x]);
@@ -57,7 +30,8 @@ function turf(X, Y, v) {
  * pixel fine; what stands on a tile (a fort, a cottage, a hill, a ford, the mill) is drawn a T/16 larger, Q() rounding
  * each of its measurements. Returns the picture's size, where the mill's smoke rises, and the draw call.
  */
-export function makeFordWide(T = 20) {
+export const FORTS = [[3, 11, 'keep'], [9, 4, 'watch'], [27, 9, 'camp'], [32, 13, 'camp']];
+export function makeFordWide(T = 20, { forts = FORTS } = {}) {
 const W = TW * T, H = TH * T, k16 = T / 16, Q = (n) => Math.round(n * k16);
 const px = (x) => x * T, py = (y) => y * T, tl = (v) => Math.floor(v / T);
 const MILL_SMOKE = [MILL[0] * T + Q(12), MILL[1] * T - Q(8)];
@@ -248,19 +222,53 @@ function paint() {
   stands.sort((a, b) => a[1] - b[1]).forEach(([X, Y, r, kind]) => tree(X, Y, r, kind));
   // single trees out in the open: field-edge oaks, never on a road, the water or anything built
   for (let k = 0; k < 60; k++) { const tx = K.h2(k, 19) % TW, ty = K.h2(19, k) % TH; if (at(tx, ty) !== '.' || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => ['-', '=', '~', 's', 'v', 'F'].includes(at(tx + dx, ty + dy)))) continue; if (k % 3) continue; tree(px(tx) + Q(4 + (k % 8)), py(ty) + Q(6), Q(4 + (k % 2)), k % 5 ? 'oak' : 'pine', k); }
-  // ---- forts: the march's keep and watch post on the west bank (its blue-grey pennon), the Pennants' camps on the east
-  const fort = (x, y, { flag, stone, burn } = {}) => {
-    const X = px(x), Y = py(y);
-    shadow([[X + Q(16), Y + Q(2)], [X + Q(22), Y + Q(8)], [X + Q(22), Y + Q(18)], [X + Q(4), Y + Q(18)]]);
-    if (stone) { p.rect(X + Q(1), Y + Q(9), Q(14), Q(6), 'V'); p.hline(X + Q(1), X + Q(14), Y + Q(9), 'w'); p.hline(X + Q(1), X + Q(14), Y + Q(12), 'Y'); p.vline(X + Q(7), Y + Q(10), Y + Q(14), 'v'); }
-    for (let i = 0; i < Q(14); i += 2) { p.vline(X + Q(1) + i, Y + Q(stone ? 2 : 4), Y + Q(stone ? 9 : 15), i % 4 ? 'R' : 'r'); p.set(X + Q(1) + i, Y + Q(stone ? 2 : 4) - 1, 'S'); }
-    p.rect(X + Q(5), Y - Q(4), Q(6), Q(8), 'r'); p.poly([[X + Q(4), Y - Q(4)], [X + Q(8), Y - Q(9)], [X + Q(12), Y - Q(4)]], 's'); p.set(X + Q(7), Y - Q(1), 'k'); p.set(X + Q(8), Y - Q(1), 'k');
-    p.rect(X + Q(6), Y + Q(10), Q(4), Q(5), 'k');
-    if (flag) { p.vline(X + Q(8), Y - Q(16), Y - Q(9), 'x'); p.rect(X + Q(9), Y - Q(16), Q(6), Q(4), flag); p.set(X + Q(15), Y - Q(14), flag); }
-    if (burn) for (const [dx, dy] of [[Q(2), 0], [Q(11), Q(2)]]) { p.ellipse(X + dx, Y + dy, Q(2), Q(3), 'D'); p.ellipse(X + dx, Y + dy - 1, 1, Q(2), 'E'); p.set(X + dx, Y + dy - Q(3), 'F'); }
+  // ---- forts, each drawn for its tile at this size (the user, Dec 15: the forts and castles cleaned up now they are
+  // bigger): the march's keep in squared stone, its watch post a timber tower on legs, the Pennants' camps a palisade
+  // round a tent under a grey rag, and a chapel the Pennants burned. A fort stands on its tile's floor and rises above it.
+  const pennon = (x, y, c, len = 6) => { p.vline(x, y, y + Q(10), 'x'); p.rect(x + 1, y, Q(len), Q(4), c); p.set(x + Q(len) + 1, y + Q(2), c); p.hline(x + 1, x + Q(len), y + Q(4), SHADE[c]); };
+  const keep = (X, Y) => { // squat, crenellated, a plinth older than the tower
+    const w = T + Q(2), x0 = X + Math.round((T - w) / 2), base = Y + T - 1, top = base - Q(24), cx = x0 + (w >> 1);
+    shadow([[x0 + w, top + Q(4)], [x0 + w + Q(9), top + Q(11)], [x0 + w + Q(9), base + Q(3)], [x0 + Q(5), base + Q(3)], [x0 + w, base]]);
+    p.rect(x0 - 1, base - Q(4), w + 2, Q(5), 'v'); p.hline(x0 - 1, x0 + w, base - Q(4), 'w'); for (let x = x0 + 2; x < x0 + w; x += Q(6)) p.vline(x, base - Q(3), base, 'x');
+    p.rect(x0, top + Q(5), w, base - Q(4) - top - Q(5), 'V'); p.rect(x0 + w - Q(5), top + Q(5), Q(5), base - Q(4) - top - Q(5), 'v');
+    for (let y = top + Q(9), k = 0; y < base - Q(4); y += Q(5), k++) { p.hline(x0, x0 + w - 1, y, 'v'); for (let x = x0 + (k % 2 ? Q(4) : Q(8)); x < x0 + w; x += Q(9)) p.vline(x, y - Q(5) + 1, y - 1, 'v'); }
+    p.rect(x0 - 1, top + Q(3), w + 2, Q(3), 'V'); p.hline(x0 - 1, x0 + w, top + Q(3), 'w'); p.hline(x0 - 1, x0 + w, top + Q(6), 'x');
+    for (let x = x0 - 1; x < x0 + w; x += Q(5)) { p.rect(x, top, Q(3), Q(3), 'V'); p.hline(x, x + Q(3) - 1, top, 'w'); }
+    p.rect(cx - Q(3), base - Q(13), Q(6), Q(9), 'k'); p.ellipse(cx, base - Q(13), Q(3), Q(2), 'k'); p.hline(cx - Q(4), cx + Q(3), base - Q(14) - Q(2), 'w');
+    p.rect(cx - 1, top + Q(8), 2, Q(4), 'k'); p.rect(x0 + Q(3), top + Q(9), 2, Q(3), 'k');
+    pennon(cx + Q(2), top - Q(13), 'T');
   };
-  fort(3, 11, { flag: 'T', stone: true }); fort(9, 4, { flag: 'T' });
-  fort(27, 9, { flag: 'l' }); fort(32, 13, { flag: 'l' });
+  const watch = (X, Y) => { // a platform on four legs, braced, a ladder, a little roof against the rain
+    const base = Y + T - 1, x0 = X + Q(3), w = T - Q(6), top = base - Q(28), cx = x0 + (w >> 1);
+    shadow([[x0 + w + Q(2), top + Q(10)], [x0 + w + Q(12), top + Q(18)], [x0 + w + Q(10), base + Q(3)], [x0 + Q(4), base + Q(3)]]);
+    for (const x of [x0, x0 + w - 2]) { p.rect(x, top + Q(12), 2, base - top - Q(12), 's'); p.set(x, top + Q(12), 'r'); }
+    p.line(x0 + 1, base - Q(2), x0 + w - 2, top + Q(14), 'r'); p.line(x0 + w - 2, base - Q(2), x0 + 1, top + Q(14), 'r');
+    p.rect(x0 - Q(2), top + Q(6), w + Q(4), Q(7), 'R'); for (let x = x0 - Q(2); x < x0 + w + Q(2); x += 3) p.vline(x, top + Q(6), top + Q(12), 'r'); p.hline(x0 - Q(2), x0 + w + Q(1), top + Q(6), 'S'); p.hline(x0 - Q(2), x0 + w + Q(1), top + Q(13), 'k');
+    p.poly([[x0 - Q(4), top + Q(6)], [cx, top - Q(2)], [x0 + w + Q(4), top + Q(6)]], 'y'); p.poly([[cx, top - Q(2)], [x0 + w + Q(4), top + Q(6)], [cx + Q(3), top + Q(6)]], 'Y'); p.hline(x0 - Q(4), x0 + w + Q(3), top + Q(6), 's');
+    for (const x of [x0 + w + Q(1), x0 + w + Q(4)]) p.line(x, base, x - Q(2), top + Q(13), 's'); for (let y = top + Q(15); y < base; y += Q(4)) p.hline(x0 + w - Q(1), x0 + w + Q(3), y, 'r');
+    pennon(cx, top - Q(14), 'T');
+  };
+  const camp = (X, Y) => { // the Pennants' fort: a ring of sharpened stakes, a tent inside, the grey rag on a lance
+    const base = Y + T - 1, cx = X + T / 2;
+    shadow([[cx + Q(8), base - Q(14)], [cx + Q(18), base - Q(6)], [cx + Q(16), base + Q(3)], [cx - Q(6), base + Q(3)]]);
+    p.poly([[cx - Q(8), base - Q(5)], [cx, base - Q(19)], [cx + Q(8), base - Q(5)]], 'L'); p.poly([[cx, base - Q(19)], [cx + Q(8), base - Q(5)], [cx + Q(2), base - Q(5)]], 'l'); p.line(cx - Q(7), base - Q(6), cx - 1, base - Q(18), 'm'); p.rect(cx - 1, base - Q(10), Q(3), Q(5), 'k');
+    for (let i = -Q(11); i <= Q(11); i += Q(3)) { const back = Math.abs(i) > Q(8), y1 = base - (back ? Q(6) : 0), h = Q(back ? 7 : 9) + (K.h2(i, X) % 2); p.vline(cx + i, y1 - h, y1, 'R'); p.vline(cx + i + 1, y1 - h + 1, y1, 's'); p.set(cx + i, y1 - h - 1, 'S'); }
+    p.hline(cx - Q(11), cx + Q(11), base - Q(4), 's'); p.rect(cx - Q(2), base - Q(6), Q(4), Q(6), 'k'); // the gap in the stakes
+    p.line(cx + Q(6), base - Q(6), cx + Q(9), base - Q(26), 's'); p.rect(cx + Q(9) + 1, base - Q(26), Q(6), Q(4), 'l'); p.set(cx + Q(15) + 1, base - Q(24), 'l'); p.hline(cx + Q(10), cx + Q(15), base - Q(22), 'I');
+  };
+  const chapel = (X, Y) => { // the march's chapel, its roof burned off, the gable standing, the fire not out
+    const base = Y + T - 1, w = T + Q(4), x0 = X + Math.round((T - w) / 2), top = base - Q(22), cx = x0 + (w >> 1);
+    shadow([[x0 + w, top + Q(6)], [x0 + w + Q(9), top + Q(12)], [x0 + w + Q(9), base + Q(3)], [x0 + Q(5), base + Q(3)]]);
+    p.rect(x0, top + Q(8), w, base - top - Q(8), 'V'); p.rect(x0 + w - Q(5), top + Q(8), Q(5), base - top - Q(8), 'v');
+    p.poly([[x0, top + Q(8)], [cx, top], [x0 + w, top + Q(8)]], 'V'); p.line(x0, top + Q(8), cx, top, 'w');
+    p.rect(cx - Q(3), base - Q(10), Q(6), Q(10), 'k'); p.ellipse(cx, base - Q(10), Q(3), Q(2), 'k');
+    p.rect(cx - 1, top + Q(5), 2, Q(4), 'K'); p.set(cx, top - 1, 'x'); p.hline(cx - 1, cx + 1, top + 1, 'x'); // the star window, and the finial
+    for (let x = x0 - 1; x < x0 + w; x += Q(4)) p.line(x, top + Q(9), x + Q(2), top + Q(13), 'k'); // the charred rafters
+    p.tint(SHADE, (x, y) => K.vnoise(x, y, 4, 7) > 0.55, x0, top, x0 + w, base); // soot
+    for (const [dx, dy] of [[Q(4), top + Q(9)], [w - Q(6), top + Q(10)]]) { p.ellipse(x0 + dx, dy, Q(2), Q(3), 'D'); p.ellipse(x0 + dx, dy - 1, 1, Q(2), 'E'); p.set(x0 + dx, dy - Q(3), 'F'); }
+  };
+  const DRAW = { keep, watch, camp, chapel };
+  for (const [x, y, kind] of forts) DRAW[kind](px(x), py(y));
   // ---- the houses: daub and thatch, bigger than a tile's worth (a house is bigger than a man), each with its trodden
   // yard and a path to the road; the farmsteads with their barns, the miller with his shed, the hamlet round its well
   const cottage = (X, Y, kx = 1.3) => { // X, Y: the tile; the house stands on the tile's floor, centred, kx bigger than the tile

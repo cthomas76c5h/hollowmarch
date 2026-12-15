@@ -6,6 +6,7 @@
 // judged on its own. Open index.html?proto=ford.
 import { FIELDS, registerField } from './fields.js';
 import { Tactics } from './tactics.js';
+import { KITS, baseClass } from './rules/engine.js';
 
 /** the march's company of the middle war, base and promoted: ten, against the Pennants' sixteen spread over the east bank */
 const BLUE = ['paladin', 'warden', 'blademaster', 'reaver', 'archer', 'rider', 'mender', 'fenwing', 'arcanist', 'duelist'];
@@ -33,7 +34,9 @@ export function fordPrototype(onEnd, { tile = 20, res = null } = {}) {
   return new Tactics({
     field: FIELDS[name], map, seed: 3, onEnd, viewWidth: res,
     chapter: {
-      blue: BLUE.map((cls) => ({ cls, level: 6 })), red: RED.map((c) => ({ ...c })),
+      // each carries its class's full kit (a second weapon and a vulnerary), as the campaign's company always has: with the
+      // engine's bare default the company had nothing to heal with and its commander bled out by turn 7 (the sixth review)
+      blue: BLUE.map((cls) => ({ cls, level: 6, extra: KITS.full[cls] || KITS.full[baseClass(cls)] || ['vulnerary'] })), red: RED.map((c) => ({ ...c })),
       // win by felling Odo Brask (commanders: if the paladin falls, the company has lost); four things to win besides
       rules: { seize: 0, commander: true, economy: false, turnLimit: 18 },
       foeLevel: 5,
