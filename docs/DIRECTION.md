@@ -3689,3 +3689,45 @@ The record is docs/EXPANSION.md; the review set is Downloads/hollowmarch-act2-3-
   - forecast portraits and weapon icons (future);
   - an integer-scale overview.
 - **Review sets:** Downloads/hollowmarch-ford-prototype/, then hollowmarch-ford-chapter/.
+
+## Architectural consolidation (director, Dec 15, after the code audit)
+
+A **contained** consolidation, not a new engineering phase.
+
+**Keep:**
+- the engine, replay and suspend, the screen interface and the presentation layer.
+
+**Fix:**
+- chapter orchestration;
+- campaign state ownership;
+- map representation;
+- file organisation;
+- asset loading.
+
+**The target boundaries:** what the game permits (rules), what happens (chapters/campaign), where (world), how it looks (screens/stage/art).
+
+**Priorities:**
+- **P0:** a chapter registry; a canonical Avel definition, alongside C2, with no new relocation layer; playtest recording.
+- **P1:** a campaign state inventory and schema, then explicit state transitions, done incrementally; root folder organisation, in separate mechanical commits.
+- **P2:** retire the old map dependencies one location at a time; take encounter-specific rules out of the engine when justified.
+- **P3:** artwork as ES modules before production; dialogue into content files, opportunistically.
+
+**The acceptance criterion is behavioural equivalence, not just passing tests.**
+
+**Avoid:**
+- another language, a framework, an ECS, class hierarchies or dependency injection;
+- replacing the screen interface;
+- mixing refactors with balance changes.
+
+**Done (Dec 15):**
+- **The chapter registry.** game.js `CHAPTER_STEPS`: each chapter's own `prepare(chapter, ch)`, which dresses it from the march, and `conclude(B, log, specs, chapter, id)`, which handles what the march keeps and what comes next. `fightChapter()` no longer names any chapter. A chapter with neither is fought as written and ends on `BATTLES[id].after`. Fifteen chapters have their own steps.
+  - **Moved code is verbatim.** The one reordering, Crownfall's hired deserters joining before the retelling and the art cues rather than after, touches only reinforcements, which those steps don't read.
+  - **Equivalence:** `npm test` 346/346, and a seeded campaign (`tools/campaign.py mixed 1`) before and after gives identical result JSON (0 differences: 17 battles, every outcome, recruitment, coin, promotions) and an identical talk log.
+  - **Not yet done:** the callbacks still close over the mutable `save`. Making them return changes, as the director sketched, waits for the explicit state operations.
+- **The campaign state inventory:** docs/CAMPAIGN_STATE.md, covering 25 top-level fields and 21 writing modules, grouped into the director's domains. Findings:
+  - `found` mixes discoveries, persistent consequences and transient hand-offs, and is written by 11 or more modules;
+  - `coin`, `packs` and `leverage` have six writers each;
+  - the save has no version.
+
+  It proposes an order: version and validation, then economy operations, then splitting `found`, Avel first.
+- **Next:** the canonical Avel on C2, as designed. Named places are Avel's; the encounters name places; the continuity test enforces the split.

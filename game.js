@@ -833,6 +833,198 @@ function startChapter(id, fieldId, way = null) {
   const blue = (id === 'harbour' ? chainCast(ch.blue, save) : ch.blue).filter(home); // Ysolde stands on the mole only if Garran reached her
   muster(blue, f.deploy.blue.length, ch.title.split(' · ').pop(), (specs) => fightChapter(id, fieldId, specs, way), () => startWorld());
 }
+// ---------------------------------------------------------------- each chapter's own steps (the chapter registry)
+// fightChapter() fights every chapter the same way: the chapter as written, dressed from the march by its own
+// prepare(chapter, ch); then, won, its own conclude(B, log, specs, chapter, id) says what the march keeps and where
+// the story goes next. A chapter with neither is fought as written and ends on BATTLES[id].after. Adding a chapter
+// adds an entry here; fightChapter() itself does not change.
+const CHAPTER_STEPS = {
+  smoke: {
+    prepare: (chapter, ch) => {
+      const rest = ch.intro.slice(2), odo = rest.findIndex(([who]) => who === 'odo'); // Odo's 'burn the rest of it' lands on the cottages
+      chapter.intro = [...FORDS_INTRO, ...rest.slice(0, odo), ...MILL.intro, ...rest.slice(odo)];
+      chapter.goal = ch.goal + MILL.goal;
+      chapter.scenario = { ...chapter.scenario, raze: MILL.raze, visits: [...chapter.scenario.visits, ...MILL.visits] };
+      return chapter;
+    },
+    conclude: (B, log, specs, chapter, id) => {
+      const gone = remember(B, specs); save.flags[id] = true; save.at = [9, 5]; joryAmbush([...BATTLES.smoke.after, ...MILL.after(log), ...gone, ...chapterShare(id, B, specs)]); return;
+    },
+  },
+  greywater: {
+    prepare: (chapter) => {
+      chapter = siege(chapter);
+      if (save.found.lockCrew) chapter.scenario = { ...chapter.scenario, reinforce: [...chapter.scenario.reinforce, CREW] }; // Bryony's smugglers, up the sluice
+      return chapter;
+    },
+    conclude: (B, log, specs, chapter, id) => {
+      // the march remembers how the company got in
+      const how = SIEGE.how(log.shifts); save.flags.greywaterHow = how;
+      const gone = remember(B, specs); save.flags[id] = true; const warned = !lost(save, 'Corlis') && !lost(save, 'Sir Garran Vale');
+      // Dunmore joins if Tamsin won her over at all, whatever opened the castle first; in classic, not if she fell after
+      const dun = B.units.find((u) => u.name === 'Captain Edda Dunmore'), dunmoreJoins = log.talked.includes('Captain Edda Dunmore') && !(isClassic(save) && dun && dun.dead); if (warned) save.flags.riders = 1; // Corlis warns, and Garran won't listen
+      const ch0 = chapter.scenario.visits.find((v) => v.title === SIEGE.counting.title) || SIEGE.counting, burned = (B.razedAt || []).includes(ch0.at[1] * B.M.w + ch0.at[0]); save.found = save.found || {}; save.found.ledgers = burned ? 'burned' : 'saved';
+      const ledgers = [...SIEGE.countingAfter[save.found.ledgers], ...(burned ? [] : earn(600, 'the counting-house, in the old coin'))];
+      startWorld(afterBattle([...SIEGE.after[how], ...ledgers, ...(warned ? RIDERS.warn : []), ...(dunmoreJoins ? [...(how === 'turncoat' ? MEETINGS.dunmore() : MEETINGS.dunmoreLate()), ...join(save, 'Captain Edda Dunmore')] : []), ...gone, ...BATTLES[id].after, ...chapterShare(id, B, specs)])); return;
+    },
+  },
+  crownfall: {
+    prepare: (chapter) => {
+      chapter = vale(chapter);
+      if (fate('b7') === 'hired') chapter.scenario = { ...chapter.scenario, reinforce: [...chapter.scenario.reinforce, HIRED] }; // the deserters the company paid on the vale road (bands.js b7): down a sheep-track behind the castle on the third turn
+      return chapter;
+    },
+    conclude: (B, log, specs, chapter, id) => {
+      // the sisters, after: at the fallen head of Crownfall
+      const how = VALE.how(B.reason); save.flags.crownfallHow = how;
+      const standing = Object.keys(B.homes || {}).length; save.found = save.found || {}; save.found.valeFarms = standing; // the vale's farms the raiders didn't reach
+      const gone = remember(B, specs); const shared = [...VALE.homesAfter(standing, VALE.homes.length), ...gone, ...chapterShare(id, B, specs)]; save.flags[id] = true; writeSave();
+      screen = new Campfire({ lines: VALE.after[how], field: 'crownfall', seats: HEAD_SEATS, view: HEAD_VIEW, done: () => startWorld(afterBattle([...BATTLES[id].after, ...shared])) });
+      return;
+    },
+  },
+  hollowwood: {
+    prepare: (chapter) => {
+      chapter = hwDress(chapter, save); // the sluice, the counters' word, the outriders (hollowfolk.js)
+      return chapter;
+    },
+    conclude: (B, log, specs, chapter, id) => {
+      // the forty-seventh village: what stood, the count, Rook, the ring; then Rook's way west
+      const hw = hwOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [4, 21];
+      const lines = [...hwAfter(hw), ...grant(save, chapterOf(id)), ...join(save, 'Rook'), ...gone, ...chapterShare(id, B, specs)];
+      writeSave(); screen = interlude(lines, () => startChapter('hollowway', 'hollowway')); return;
+    },
+  },
+  hollowway: {
+    prepare: (chapter) => {
+      chapter = wayDress(chapter, save); // whoever came out of the village walks west with the company
+      return chapter;
+    },
+    conclude: (B, log, specs, chapter, id) => {
+      // the way under the leaves: who got out, and a letter home
+      const way = wayOutcome(B, save), gone = remember(B, specs); save.flags[id] = true; save.at = [4, 21];
+      startWorld(afterBattle([...wayAfter(way), ...gone, ...chapterShare(id, B, specs), ...hwLetter(save.found.hw || {}, way), ...clue(save, 'hw', hasJoined(save, 'Rook') && !lost(save, 'Rook'))])); return;
+    },
+  },
+  cassiel: {
+    prepare: (chapter) => {
+      chapter = csDress(chapter, save); // coin changed, the watch paid, Kester's word, the Hollowwood's leverage (morna.js)
+      return chapter;
+    },
+    conclude: (B, log, specs, chapter, id) => {
+      // the vault: the strongroom, Ysolde, the purse; then the harbour, the same night
+      const cs = csOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [20, 35];
+      const lines = [...csAfter(cs, save), ...grant(save, chapterOf(id)), ...gone, ...chapterShare(id, B, specs)];
+      writeSave(); screen = interlude(lines, () => startChapter('harbour', 'harbour')); return;
+    },
+  },
+  harbour: {
+    prepare: (chapter) => {
+      chapter = chainDress(chapter, save); // the purse, the strongroom and Ysolde, from the vault
+      return chapter;
+    },
+    conclude: (B, log, specs, chapter, id) => {
+      // the chain: Ysolde joins if she held it with them; a letter home
+      const chain = chainOutcome(B, save), gone = remember(B, specs); save.flags[id] = true; save.at = [20, 35];
+      startWorld(afterBattle([...chainAfter(chain), ...(chain.ysolde ? join(save, YSOLDE) : []), ...(chain.hesper ? join(save, HESPER) : []), ...gone, ...chapterShare(id, B, specs), ...csLetter(save.found.cs || {}, chain), ...clue(save, 'cs')])); return;
+    },
+  },
+  avel: {
+    prepare: (chapter) => {
+      chapter = avDress(chapter, save); // the cistern, the charter table, Wenna's bar, the guides, Bain's ledgers (charter.js)
+      return chapter;
+    },
+    conclude: (B, log, specs, chapter, id) => {
+      // the College: which accounts came out; then the lamps, the next night
+      const a = avOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [55, 23];
+      const lines = [...avAfter(a, save), ...gone, ...chapterShare(id, B, specs)];
+      writeSave(); screen = interlude(lines, () => startChapter('lamps', 'lamps')); return;
+    },
+  },
+  shaft: {
+    prepare: (chapter) => {
+      chapter = shDress(chapter, save); // the way unbroken, Morvane's page, Penn's word, the regalia Wren bears (shaft.js)
+      return chapter;
+    },
+    conclude: (B, log, specs, chapter, id) => {
+      // the floor of the shaft, the Star overhead, and Morvane
+      const res = shOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [28, 1];
+      // the experience is earned now, but its pages wait: straight from the floor to the council, and the level-ups are
+      // read when the company leaves the square (or never, if Wren answers first: the spring is no place for them)
+      save.found.councilShare = chapterShare(id, B, specs);
+      enterRoom('starnight', afterBattle([...shAfter(res, save), ...gone])); return; // up into the square, under the Star
+    },
+  },
+  processional: {
+    prepare: (chapter) => {
+      chapter = pwDress(chapter, save); // the Hollow Folk's custom, the city's people (processional.js)
+      return chapter;
+    },
+    conclude: (B, log, specs, chapter, id) => {
+      // down the way between the kings, and what the company did to them
+      const res = pwOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [28, 1];
+      enterRoom('beforethecrown', afterBattle([...pwAfter(res, save), ...gone, ...chapterShare(id, B, specs)])); return; // straight on down
+    },
+  },
+  genealogist: {
+    prepare: (chapter) => {
+      chapter = ceDress(chapter, save); // the lamps, the water-road, Edric's knots, Avel's shelves (genealogist.js)
+      return chapter;
+    },
+    conclude: (B, log, specs, chapter, id) => {
+      // out of the cellars, with whatever the fire didn't take
+      const res = ceOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [28, 1];
+      const sword = res.sword && !log.visits.some(([t]) => t === 'A sword with no grip-wrap') ? [stow(save, 'refusal')] : [];
+      startWorld(afterBattle([...ceAfter(res, save), ...sword, ...gone, ...chapterShare(id, B, specs)])); return;
+    },
+  },
+  square: {
+    prepare: (chapter) => {
+      chapter = sqDress(chapter, save); // what Act II taught: the water-road, Saltmere, the oath, the founding, Avel (square.js)
+      return chapter;
+    },
+    conclude: (B, log, specs, chapter, id) => {
+      // Seraphine out of the square: Act III's first chapter
+      const res = sqOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [28, 1];
+      startWorld(afterBattle([...sqAfter(res), ...gone, ...chapterShare(id, B, specs)])); return;
+    },
+  },
+  throne: {
+    prepare: (chapter) => {
+      chapter = capDress(chapter, save); // every region's leverage, and the square's finds (capital.js)
+      return chapter;
+    },
+    conclude: (B, log, specs, chapter, id) => {
+      // the crown, the regalia, the horns above: the end of Act II
+      const res = capOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [28, 1];
+      save.campAt = save.steps || 0; // the act ends on its last line: no camp talk after it
+      startWorld([...grant(save, chapterOf(id)), ...capAfter(res, save), ...gone, ...chapterShare(id, B, specs), ...capLetter(save), [null, 'End of Act II.']]); return;
+    },
+  },
+  exile: {
+    prepare: (chapter) => {
+      chapter = exDress(chapter, save); // Nell's rope, Amos's beacon, the mule, the bounty men (exile.js)
+      return chapter;
+    },
+    conclude: (B, log, specs, chapter, id) => {
+      // the upper ferry: Thale down the river, then Garran and Thale; a letter home
+      exOutcome(B, save); const gone = remember(B, specs); save.flags[id] = true; save.at = [46, 17];
+      startWorld(afterBattle([...gone, ...chapterShare(id, B, specs), ...exMeeting({ ...marchCtx(), save }), ...exEvening({ ...marchCtx(), save }), ...exLetter(marchCtx())])); return;
+    },
+  },
+  lamps: {
+    prepare: (chapter) => {
+      chapter = lampsDress(chapter, save); // the accounts carried out, the Inquisitor, from the first night
+      return chapter;
+    },
+    conclude: (B, log, specs, chapter, id) => {
+      // the lamps: Merrin joins if he came through the night; a letter home
+      const res = lampsOutcome(B, save), gone = remember(B, specs); save.flags[id] = true; save.at = [55, 23];
+      startWorld(afterBattle([...lampsAfter(res), ...(res.merrin ? join(save, MERRIN) : []), ...gone, ...chapterShare(id, B, specs), ...avLetter(save.found.av || {}, res), ...clue(save, 'av', res.merrin)])); return;
+    },
+  },
+};
+
 function fightChapter(id, fieldId, specs, way = null) {
   const pre = snapSave();
   const ch = CHAPTERS.find((c) => c.id === id), f = FIELDS[fieldId], was = f.old || f; let map = registerField(fieldId);
@@ -843,113 +1035,20 @@ function fightChapter(id, fieldId, specs, way = null) {
   const reinforce = (ch.scenario.reinforce || []).map((r, k) => ({ ...r, at: (was.reinforceAt || [])[k] || r.at }));
   fought = id; const log = battleLog('chapter', id), arm = rearm(save, specs);
   let chapter = { ...ch, fall: lastWords, restart: () => startChapter(id, fieldId), blue: raise(specs), scenario: { ...ch.scenario, visits, reinforce, promoteAt: Infinity }, rules: { ...ch.rules } };
-  if (id === 'smoke') { // the village has already seen the smoke; the mill's people are still over the water
-    const rest = ch.intro.slice(2), odo = rest.findIndex(([who]) => who === 'odo'); // Odo's 'burn the rest of it' lands on the cottages
-    chapter.intro = [...FORDS_INTRO, ...rest.slice(0, odo), ...MILL.intro, ...rest.slice(odo)];
-    chapter.goal = ch.goal + MILL.goal;
-    chapter.scenario = { ...chapter.scenario, raze: MILL.raze, visits: [...chapter.scenario.visits, ...MILL.visits] };
-  }
-  if (id === 'greywater') chapter = siege(chapter);
-  if (id === 'crownfall') chapter = vale(chapter);
-  if (id === 'hollowwood') chapter = hwDress(chapter, save); // the sluice, the counters' word, the outriders (hollowfolk.js)
-  if (id === 'hollowway') chapter = wayDress(chapter, save); // whoever came out of the village walks west with the company
-  if (id === 'greywater' && save.found.lockCrew) chapter.scenario = { ...chapter.scenario, reinforce: [...chapter.scenario.reinforce, CREW] }; // Bryony's smugglers, up the sluice
-  if (id === 'cassiel') chapter = csDress(chapter, save); // coin changed, the watch paid, Kester's word, the Hollowwood's leverage (morna.js)
-  if (id === 'harbour') chapter = chainDress(chapter, save); // the purse, the strongroom and Ysolde, from the vault
-  if (id === 'avel') chapter = avDress(chapter, save); // the cistern, the charter table, Wenna's bar, the guides, Bain's ledgers (charter.js)
-  if (id === 'shaft') chapter = shDress(chapter, save); // the way unbroken, Morvane's page, Penn's word, the regalia Wren bears (shaft.js)
-  if (id === 'processional') chapter = pwDress(chapter, save); // the Hollow Folk's custom, the city's people (processional.js)
-  if (id === 'genealogist') chapter = ceDress(chapter, save); // the lamps, the water-road, Edric's knots, Avel's shelves (genealogist.js)
-  if (id === 'square') chapter = sqDress(chapter, save); // what Act II taught: the water-road, Saltmere, the oath, the founding, Avel (square.js)
-  if (id === 'throne') chapter = capDress(chapter, save); // every region's leverage, and the square's finds (capital.js)
-  if (id === 'exile') chapter = exDress(chapter, save); // Nell's rope, Amos's beacon, the mule, the bounty men (exile.js)
-  if (id === 'lamps') chapter = lampsDress(chapter, save); // the accounts carried out, the Inquisitor, from the first night
+  const steps = CHAPTER_STEPS[id] || {};
+  if (steps.prepare) chapter = steps.prepare(chapter, ch); // the march's mark on this chapter: its own dressing
   chapter.intro = retold(id, chapter.intro); // a battle begun again doesn't tell its whole opening twice
   chapter.intro = [...chapter.intro, ...artCues(save, chapter.blue)]; // the newly promoted say what's changed
   // the Imperial Survey: some of the company come in by a road nobody guards
   if (way === 'survey' && SURVEY[fieldId]) { const sv = surveyMap(fieldId, chapter.blue); map = sv.id; chapter.intro = [...chapter.intro, ...SURVEY[fieldId].lines(sv.who)]; }
   // the Old Marching Horn: whoever the company was kind to, if anyone is owed (the horn itself must be carried: engine canHorn)
   { const units = HORN_AT[id] ? friends(id) : []; if (units.length) chapter.scenario = { ...chapter.scenario, horn: { at: HORN_AT[id], units, note: hornNote(units) } }; }
-  // the deserters the company paid on the vale road (bands.js b7): down a sheep-track behind the castle on the third turn
-  if (id === 'crownfall' && fate('b7') === 'hired') chapter.scenario = { ...chapter.scenario, reinforce: [...chapter.scenario.reinforce, HIRED] };
   if (arm.length) chapter.intro = [...arm, ...(chapter.intro || [])];
   chapter = relocate(chapter, f); // onto the expanded field, if it is one (rules/wide.js)
   chapter.scenario = { ...chapter.scenario, visits: [...(chapter.scenario.visits || []), ...lampCaches(f)] };
   screen = battle({ field: f, map, chapter, seed: 11, onEvents: listen(log), onEnd: (who, B) => {
     commit(save.chron, log, who === 'blue', B);
-    if (who === 'blue' && id === 'greywater') { // the march remembers how the company got in
-      const how = SIEGE.how(log.shifts); save.flags.greywaterHow = how;
-      const gone = remember(B, specs); save.flags[id] = true; const warned = !lost(save, 'Corlis') && !lost(save, 'Sir Garran Vale');
-      // Dunmore joins if Tamsin won her over at all, whatever opened the castle first; in classic, not if she fell after
-      const dun = B.units.find((u) => u.name === 'Captain Edda Dunmore'), dunmoreJoins = log.talked.includes('Captain Edda Dunmore') && !(isClassic(save) && dun && dun.dead); if (warned) save.flags.riders = 1; // Corlis warns, and Garran won't listen
-      const ch0 = chapter.scenario.visits.find((v) => v.title === SIEGE.counting.title) || SIEGE.counting, burned = (B.razedAt || []).includes(ch0.at[1] * B.M.w + ch0.at[0]); save.found = save.found || {}; save.found.ledgers = burned ? 'burned' : 'saved';
-      const ledgers = [...SIEGE.countingAfter[save.found.ledgers], ...(burned ? [] : earn(600, 'the counting-house, in the old coin'))];
-      startWorld(afterBattle([...SIEGE.after[how], ...ledgers, ...(warned ? RIDERS.warn : []), ...(dunmoreJoins ? [...(how === 'turncoat' ? MEETINGS.dunmore() : MEETINGS.dunmoreLate()), ...join(save, 'Captain Edda Dunmore')] : []), ...gone, ...BATTLES[id].after, ...chapterShare(id, B, specs)])); return;
-    }
-    if (who === 'blue' && id === 'crownfall') { // the sisters, after: at the fallen head of Crownfall
-      const how = VALE.how(B.reason); save.flags.crownfallHow = how;
-      const standing = Object.keys(B.homes || {}).length; save.found = save.found || {}; save.found.valeFarms = standing; // the vale's farms the raiders didn't reach
-      const gone = remember(B, specs); const shared = [...VALE.homesAfter(standing, VALE.homes.length), ...gone, ...chapterShare(id, B, specs)]; save.flags[id] = true; writeSave();
-      screen = new Campfire({ lines: VALE.after[how], field: 'crownfall', seats: HEAD_SEATS, view: HEAD_VIEW, done: () => startWorld(afterBattle([...BATTLES[id].after, ...shared])) });
-      return;
-    }
-    if (who === 'blue' && id === 'hollowwood') { // the forty-seventh village: what stood, the count, Rook, the ring; then Rook's way west
-      const hw = hwOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [4, 21];
-      const lines = [...hwAfter(hw), ...grant(save, chapterOf(id)), ...join(save, 'Rook'), ...gone, ...chapterShare(id, B, specs)];
-      writeSave(); screen = interlude(lines, () => startChapter('hollowway', 'hollowway')); return;
-    }
-    if (who === 'blue' && id === 'hollowway') { // the way under the leaves: who got out, and a letter home
-      const way = wayOutcome(B, save), gone = remember(B, specs); save.flags[id] = true; save.at = [4, 21];
-      startWorld(afterBattle([...wayAfter(way), ...gone, ...chapterShare(id, B, specs), ...hwLetter(save.found.hw || {}, way), ...clue(save, 'hw', hasJoined(save, 'Rook') && !lost(save, 'Rook'))])); return;
-    }
-    if (who === 'blue' && id === 'cassiel') { // the vault: the strongroom, Ysolde, the purse; then the harbour, the same night
-      const cs = csOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [20, 35];
-      const lines = [...csAfter(cs, save), ...grant(save, chapterOf(id)), ...gone, ...chapterShare(id, B, specs)];
-      writeSave(); screen = interlude(lines, () => startChapter('harbour', 'harbour')); return;
-    }
-    if (who === 'blue' && id === 'harbour') { // the chain: Ysolde joins if she held it with them; a letter home
-      const chain = chainOutcome(B, save), gone = remember(B, specs); save.flags[id] = true; save.at = [20, 35];
-      startWorld(afterBattle([...chainAfter(chain), ...(chain.ysolde ? join(save, YSOLDE) : []), ...(chain.hesper ? join(save, HESPER) : []), ...gone, ...chapterShare(id, B, specs), ...csLetter(save.found.cs || {}, chain), ...clue(save, 'cs')])); return;
-    }
-    if (who === 'blue' && id === 'avel') { // the College: which accounts came out; then the lamps, the next night
-      const a = avOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [55, 23];
-      const lines = [...avAfter(a, save), ...gone, ...chapterShare(id, B, specs)];
-      writeSave(); screen = interlude(lines, () => startChapter('lamps', 'lamps')); return;
-    }
-    if (who === 'blue' && id === 'lamps') { // the lamps: Merrin joins if he came through the night; a letter home
-      const res = lampsOutcome(B, save), gone = remember(B, specs); save.flags[id] = true; save.at = [55, 23];
-      startWorld(afterBattle([...lampsAfter(res), ...(res.merrin ? join(save, MERRIN) : []), ...gone, ...chapterShare(id, B, specs), ...avLetter(save.found.av || {}, res), ...clue(save, 'av', res.merrin)])); return;
-    }
-    if (who === 'blue' && id === 'throne') { // the crown, the regalia, the horns above: the end of Act II
-      const res = capOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [28, 1];
-      save.campAt = save.steps || 0; // the act ends on its last line: no camp talk after it
-      startWorld([...grant(save, chapterOf(id)), ...capAfter(res, save), ...gone, ...chapterShare(id, B, specs), ...capLetter(save), [null, 'End of Act II.']]); return;
-    }
-    if (who === 'blue' && id === 'square') { // Seraphine out of the square: Act III's first chapter
-      const res = sqOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [28, 1];
-      startWorld(afterBattle([...sqAfter(res), ...gone, ...chapterShare(id, B, specs)])); return;
-    }
-    if (who === 'blue' && id === 'shaft') { // the floor of the shaft, the Star overhead, and Morvane
-      const res = shOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [28, 1];
-      // the experience is earned now, but its pages wait: straight from the floor to the council, and the level-ups are
-      // read when the company leaves the square (or never, if Wren answers first: the spring is no place for them)
-      save.found.councilShare = chapterShare(id, B, specs);
-      enterRoom('starnight', afterBattle([...shAfter(res, save), ...gone])); return; // up into the square, under the Star
-    }
-    if (who === 'blue' && id === 'processional') { // down the way between the kings, and what the company did to them
-      const res = pwOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [28, 1];
-      enterRoom('beforethecrown', afterBattle([...pwAfter(res, save), ...gone, ...chapterShare(id, B, specs)])); return; // straight on down
-    }
-    if (who === 'blue' && id === 'genealogist') { // out of the cellars, with whatever the fire didn't take
-      const res = ceOutcome(B, log, save), gone = remember(B, specs); save.flags[id] = true; save.at = [28, 1];
-      const sword = res.sword && !log.visits.some(([t]) => t === 'A sword with no grip-wrap') ? [stow(save, 'refusal')] : [];
-      startWorld(afterBattle([...ceAfter(res, save), ...sword, ...gone, ...chapterShare(id, B, specs)])); return;
-    }
-    if (who === 'blue' && id === 'exile') { // the upper ferry: Thale down the river, then Garran and Thale; a letter home
-      exOutcome(B, save); const gone = remember(B, specs); save.flags[id] = true; save.at = [46, 17];
-      startWorld(afterBattle([...gone, ...chapterShare(id, B, specs), ...exMeeting({ ...marchCtx(), save }), ...exEvening({ ...marchCtx(), save }), ...exLetter(marchCtx())])); return;
-    }
-    if (who === 'blue' && id === 'smoke') { const gone = remember(B, specs); save.flags[id] = true; save.at = [9, 5]; joryAmbush([...BATTLES.smoke.after, ...MILL.after(log), ...gone, ...chapterShare(id, B, specs)]); return; }
+    if (who === 'blue' && steps.conclude) return steps.conclude(B, log, specs, chapter, id);
     if (who === 'blue') { const gone = remember(B, specs); save.flags[id] = true; startWorld(afterBattle([...gone, ...BATTLES[id].after])); }
     else startChapter(id, fieldId);
   } }, { fn: 'chapter', id, field: fieldId, specs, way }, pre);
