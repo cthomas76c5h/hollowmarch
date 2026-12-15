@@ -2,22 +2,42 @@
 // alone (the rest of the company is with her; they speak in the conversations). Z looks at whatever she is facing,
 // or talks to whoever is there. Walking onto the way out leaves. A room is data (rooms.js): a grid, a painter, the
 // things in it, the people in it. Nothing here touches the rules of battle.
+// A room may instead stand on a place a battle is fought on (room.place: docs/EXPLORATION_PLAN.md): the field's own
+// painting and ground, seen as the battle sees it (400×225 of the field), with the people drawn as the battle draws
+// them (stage/stage.js, at 80%). Then what is solid, where the way out is and where everyone stands are on the field's
+// tiles. Rooms without a place are as they always were.
 import { Dialogue } from './dialogue.js';
+import { Stage } from './stage/stage.js';
+import { spriteOf } from './sprites.js';
 
 const HM = window.HM;
-const T = 16, VW = 320, VH = 180, STEP = 170;
+const VW = 320, VH = 180, STEP = 170;
+/** a place is walked at the battle's standard view (DIRECTION.md: a 20px field is seen 400×225), a little quicker */
+const PLACE_VIEW = 400, PLACE_STEP = 130;
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
 export class Interior {
   /** room: a rooms.js definition; ctx: what the lines may read (stage, who walks, found, fates); onExit(lines) */
   constructor({ room, ctx, onExit }) {
     this.room = room; this.ctx = ctx; this.onExit = onExit;
-    this.grid = room.grid.map((r) => r.split(''));
+    const pl = (this.place = room.place ? room.place(ctx) : null); // { field, grid }: the place, in this state
+    this.T = pl ? pl.field.T || 20 : 16; this.z = pl ? VW / PLACE_VIEW : 1; this.step = pl ? PLACE_STEP : STEP;
+    this.grid = (pl ? pl.grid : room.grid).map((r) => r.split(''));
     if (room.setup) room.setup(this, ctx);
     this.W = this.grid[0].length; this.H = this.grid.length;
     const [x, y] = room.startAt ? room.startAt(ctx) : room.start;
+    const T = this.T;
     this.wren = { x, y, px: x * T, py: y * T, face: [0, -1], flip: false };
-    this.npcs = room.npcs.filter((n) => !n.when || n.when(ctx)).map((n) => ({ ...n, x: n.at[0], y: n.at[1], px: n.at[0] * T, py: n.at[1] * T, k: 0, t: 0, from: null, flip: !!n.flip }));
+    // someone may stand with someone else (two captains at one table): each figure answers for both
+    const here = room.npcs.filter((n) => !n.when || n.when(ctx)).flatMap((n) => [n, ...(n.with || []).map((w) => ({ ...n, ...w, with: null }))]);
+    this.npcs = here.map((n) => ({ ...n, x: n.at[0], y: n.at[1], px: n.at[0] * T, py: n.at[1] * T, k: 0, t: 0, from: null, flip: !!n.flip }));
+    if (pl) { // the people, as the battle draws them: Wren first, then everyone else
+      const units = [{ id: 0, side: 'blue', name: 'Wren', cls: 'lord', x, y, hp: 1, maxhp: 1 },
+        ...this.npcs.map((n, i) => ({ id: i + 1, side: 'blue', name: n.sprite.name, cls: n.sprite.cls, look: n.sprite.look, map: n.sprite.map || null, x: n.x, y: n.y, hp: 1, maxhp: 1 }))];
+      this.S = new Stage({ B: { units }, field: pl.field, spriteOf, seed: 5 });
+      this.S.spriteScale = 0.8; this.S.rings = false; // nobody is on a side here
+      this.npcs.forEach((n, i) => { n.uid = i + 1; this.S.actor(i + 1).face = n.flip ? -1 : 1; });
+    }
     this.walk = null; this.held = null; this.route = null; this.menu = null;
     this.titleT = 2600;
     const intro = room.intro ? room.intro(ctx).filter(Boolean) : [];
@@ -28,14 +48,15 @@ export class Interior {
   }
   /** paint the room once (again when something in it changes) */
   repaint() {
-    const p = new HM.Pix(this.W * T, this.H * T);
+    if (this.place) return; // a place's painting is the field's own, painted once for every state (fields.js)
+    const T = this.T, p = new HM.Pix(this.W * T, this.H * T);
     this.room.paint(p, this);
     const cv = document.createElement('canvas'); cv.width = this.W * T; cv.height = this.H * T;
     p.draw(cv.getContext('2d')); this.bg = cv;
   }
   camFor(px, py) {
-    const mw = this.W * T, mh = this.H * T;
-    return [mw <= VW ? (mw - VW) / 2 : Math.max(0, Math.min(mw - VW, px + 8 - VW / 2)), mh <= VH ? (mh - VH) / 2 : Math.max(0, Math.min(mh - VH, py + 8 - VH / 2))];
+    const T = this.T, mw = this.W * T, mh = this.H * T, vw = VW / this.z, vh = VH / this.z, h = T / 2;
+    return [mw <= vw ? (mw - vw) / 2 : Math.max(0, Math.min(mw - vw, px + h - vw / 2)), mh <= vh ? (mh - vh) / 2 : Math.max(0, Math.min(mh - vh, py + h - vh / 2))];
   }
   cell(x, y) { return x < 0 || y < 0 || x >= this.W || y >= this.H ? '#' : this.grid[y][x]; }
   thingAt(x, y) { return this.room.things.find((t) => t.at.some(([a, b]) => a === x && b === y) && (!t.when || t.when(this.ctx))) || null; }
@@ -92,6 +113,7 @@ export class Interior {
   }
   leave() {
     const no = this.room.stay ? this.room.stay(this.ctx) : null; // somewhere Wren is wanted first
+    const T = this.T;
     if (no) { if (this.back) { const [x, y] = this.back; this.wren.x = x; this.wren.y = y; this.wren.px = x * T; this.wren.py = y * T; } this.route = null; this.held = null; this.say(no); return; }
     // a leaving that has to be chosen (Hollowmarch's last night): asked at the gate, and "not yet" is always an answer
     const ask = !this.asked && this.room.farewell ? this.room.farewell(this.ctx) : null;
@@ -104,7 +126,7 @@ export class Interior {
     }
     const lines = this.room.exitLines ? this.room.exitLines(this.ctx) : null; this.onExit && this.onExit(lines);
   }
-  point(x, y) { this.hover = [Math.floor((x + this.cam[0]) / T), Math.floor((y + this.cam[1]) / T)]; }
+  point(x, y) { this.hover = [Math.floor((x / this.z + this.cam[0]) / this.T), Math.floor((y / this.z + this.cam[1]) / this.T)]; }
   pointMenu() { return false; }
   /** a click: walk there, or up to whatever is there and look at it */
   click() {
@@ -134,7 +156,7 @@ export class Interior {
     const w = this.wren; w.face = [dx, dy]; if (dx) w.flip = dx < 0;
     const nx = w.x + dx, ny = w.y + dy;
     if (this.blocked(nx, ny)) return false;
-    this.walk = { from: [w.px, w.py], to: [nx * T, ny * T], t: 0 }; this.back = [w.x, w.y]; w.x = nx; w.y = ny;
+    this.walk = { from: [w.px, w.py], to: [nx * this.T, ny * this.T], t: 0 }; this.back = [w.x, w.y]; w.x = nx; w.y = ny;
     return true;
   }
   nextFromRoute() {
@@ -157,9 +179,11 @@ export class Interior {
   // ------------------------------------------------------------------ clock
   update(dt) {
     if (this.talk) this.talk.update(dt);
+    if (this.S) this.S.update(dt);
+    const T = this.T;
     this.titleT = Math.max(0, this.titleT - dt);
     if (this.walk) {
-      const wk = this.walk; wk.t += dt; const u = Math.min(1, wk.t / STEP);
+      const wk = this.walk; wk.t += dt; const u = Math.min(1, wk.t / this.step);
       this.wren.px = Math.round(wk.from[0] + (wk.to[0] - wk.from[0]) * u); this.wren.py = Math.round(wk.from[1] + (wk.to[1] - wk.from[1]) * u);
       if (u >= 1) { this.walk = null; this.landed(); }
     }
@@ -180,10 +204,27 @@ export class Interior {
   }
 
   // ------------------------------------------------------------------ drawing
+  /** a place: the field as the battle draws it, and the people on it as the battle draws them */
+  drawPlace(c, now) {
+    const cx = Math.round(this.cam[0]), cy = Math.round(this.cam[1]), f = this.place.field, S = this.S;
+    const w = this.wren, a = S.actor(0), moving = !!this.walk;
+    a.x = w.px; a.y = w.py; a.face = w.flip ? -1 : 1; a.oy = moving && ((now / 85) | 0) % 2 ? -1 : 0;
+    for (const n of this.npcs) { const b = S.actor(n.uid); b.x = n.px; b.y = n.py; if (n.from) b.face = n.flip ? -1 : 1; }
+    c.fillStyle = HM.P.K; c.fillRect(0, 0, VW, VH);
+    c.save(); c.scale(this.z, this.z); c.translate(-cx, -cy);
+    f.draw(c, now);
+    S.drawUnits(c, now, { mapFor: (u) => u.map });
+    f.front(c); S.drawOver(c, now);
+    c.restore();
+  }
   draw(c, now) {
     const cx = Math.round(this.cam[0]), cy = Math.round(this.cam[1]);
-    c.fillStyle = HM.P.K; c.fillRect(0, 0, VW, VH);
-    c.drawImage(this.bg, -cx, -cy);
+    if (this.place) this.drawPlace(c, now);
+    else { c.fillStyle = HM.P.K; c.fillRect(0, 0, VW, VH); c.drawImage(this.bg, -cx, -cy); this.drawRoom(c, now, cx, cy); }
+    this.drawInterface(c, now);
+  }
+  /** a room of its own: its animation and its people, drawn by the room */
+  drawRoom(c, now, cx, cy) {
     const q = new HM.Pix(VW, VH);
     if (this.room.anim) this.room.anim(q, now, cx, cy, this);
     q.draw(c, 0, 0);
@@ -199,6 +240,11 @@ export class Interior {
     list.sort((a, b) => a.py - b.py).forEach((e) => e.draw());
     const p = new HM.Pix(VW, VH);
     if (this.room.over) this.room.over(p, now, cx, cy, this); // what stands in front: lamp heads, arches, hanging lights
+    p.draw(c, 0, 0);
+  }
+  /** what is laid over every room: its name, what Z would do, the menu, the talk */
+  drawInterface(c, now) {
+    const p = new HM.Pix(VW, VH);
     // the interface: the room's name on the way in, and what Z would do
     if (this.titleT > 0 && !this.talk) {
       const s = this.room.name, w = HM.textWidth(s) + 14, k = Math.min(1, this.titleT / 400, (2600 - this.titleT) / 300);

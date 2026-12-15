@@ -11,14 +11,13 @@
 //   - a letter home (letter()), and leverage for the capital: the accounts the company carries
 // The region's belief to test: that an official history can be trusted. Its Answerer strand (evidence only): two copies
 // of one charter law, forty years apart, the right of refusal ruled out of the second.
-import { ROWS, CISTERN, READING } from './rules/avmap.js';
-import { picture } from './avel.js';
+import { CISTERN } from './rules/avmap.js';
+import { HUB, POINTS, HALL_KEYS, hallDoor, hallTiles, propTiles, TW, TH } from './rules/wide-avel.js';
+import { avelState } from './avelwide.js';
 import { note } from './progress.js';
 /** a line for the company's record, once (docs/HISTORY.md: the fragments) */
 const rec = (c, id) => [note(c.save, id)].filter(Boolean);
 
-const HM = window.HM;
-const T = 16;
 export const MERRIN = 'Master Merrin Lisle';
 /** the lantern's roads (explore.js PASSES, lamp: true), read by Merrin when he walks them: the lamplighters' own marks */
 export const MARKS = {
@@ -37,19 +36,21 @@ export const MARKS = {
 export const ACCOUNTS = { 'The census roll': 'census', 'The Royal Chronicle': 'chronicle', 'The Starward Scripture': 'scripture', 'A Veyrian history': 'veyrian', "A survivor's letter": 'letter', 'The scorch lines': 'floor' };
 
 // ---------------------------------------------------------------- the hub: the College at dusk, the evening before
-// the field's own ground, walked: halls, walls, birch and plinths are solid; the Avel road west is the way out
-const GRID = ROWS.map((r, y) => [...r].map((c, x) => (x === 0 && y === 4 ? 'g' : c === 'f' ? '#' : c === 'v' ? 'C' : c === 'T' ? 'P' : c === 'F' ? 'L' : c === 'h' ? '#' : c)).join(''));
-
-/** a person of Avel (the militia's cut, recoloured: scholars' ink-blue and ivory) */
-function person(cls, map) {
-  return (c, X, Y, now, n) => {
-    const t = (HM.troops && HM.troops.militia && HM.troops.militia[cls]) || null; if (!t) return;
-    const f = Math.floor(now / 520 + (n.x % 2)) % t.length;
-    c.fillStyle = 'rgba(31,28,42,0.4)'; c.fillRect(X + 2, Y + 13, 12, 2);
-    HM.blit(c, t[f], X - 4, Y - 8, { flip: n.flip, map });
-  };
+// The College is walked on the ground both its battles are fought on (rules/wide-avel.js), painted as they paint it
+// (avelwide.js avelState): the evening before; after, the same evening light on the halls the fire actually took
+// (found.av.burned, written by outcome() from the battle's own ground). Where everyone stands is HUB's.
+/** the ground as walked: the props stand in the way (p), and the Avel road out west is the way out (g) */
+function walkGrid(rows) {
+  const block = new Set(propTiles('day').map(([x, y]) => `${x},${y}`));
+  return rows.map((r, y) => [...r].map((c, x) => (x === HUB.exit[0] && y === HUB.exit[1] ? 'g' : block.has(`${x},${y}`) ? 'p' : c)).join(''));
 }
-const INK = { r: 'u', R: 't', s: 'k' }, IVORY = { r: 'L', R: 'm', s: 'k' }, VIOLET = { r: 'A', R: 'a', s: 'Z' }, ROYAL = { r: 'R', R: 'S', s: 'k' };
+export function placeOf(c) { const field = avelState(done(c) ? { burned: av(c).burned || [] } : {}); return { field, grid: walkGrid(field.rows) }; }
+
+/** the people of Avel, as the battle would draw them: the militia's cut, recoloured (scholars' ink-blue and ivory, a
+ *  scholar's red), Merrin as himself, and the two captains in their own companies' colours */
+const INK = { r: 'u', R: 't', s: 'k' }, ROYAL = { r: 'R', R: 'S', s: 'k' };
+const WENNA = { cls: 'mender', look: 'militia', map: INK }, STUDENT = { cls: 'duelist', look: 'militia', map: ROYAL };
+const DAUNE = { cls: 'duelist', look: 'veyr' }, TULL = { cls: 'warden', look: 'pennant' }; // Veyr's violet, Avarra's red
 
 const done = (c) => !!c.flags.avel;
 const av = (c) => c.found.av || {};
@@ -58,16 +59,8 @@ const ysolde = (c) => !!(c.save.joined || {})['Dame Ysolde Marr'] && !((c.save.r
 const rook = (c) => !!(c.save.joined || {}).Rook && !((c.save.roster || {}).Rook || {}).fallen;
 
 export const ROOM = {
-  id: 'avel', name: 'the College of Avel', grid: GRID, start: [1, 4], leave: 'go back to the Avel road',
-  solid: '#~CPL', exits: 'g',
-  paint: (p, I) => {
-    const src = picture(); for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) p.set(x, y, src.get(x, y + 2));
-    if (I && done(I.ctx)) aftermath(p, I.ctx);
-  },
-  anim: (q, now, cx, cy, I) => { // smoke over the east halls before; after, one lamp in the reading-room window
-    if (I && done(I.ctx)) { if (((now / 500) | 0) % 5) q.set(READING[0] * T + 8 - cx, READING[1] * T + 4 - cy, 'F'); return; }
-    for (let k = 0; k < 8; k++) { const t = now / 900 + k * 1.3, x = 17 * T + Math.sin(t + k) * 18 - cx, y = ((k * 37 + now / 60) % 80) - cy; if (((now / 300 + k) | 0) % 4) q.set(Math.round(x), Math.round(y), k % 2 ? 'I' : 'l'); }
-  },
+  id: 'avel', name: 'the College of Avel', place: placeOf, start: HUB.start, leave: 'go back to the Avel road',
+  solid: HUB.solid + 'p', exits: 'g',
   onEnter: (c) => { c.found.avIn = (c.found.avIn || 0) + 1; },
   intro: (c) => {
     if (done(c)) return c.found.avBack ? [] : (c.found.avBack = 1, [[null, `The College is sweeping out its ash. ${(av(c).carried || []).length >= 3 ? 'Its scholars are copying the accounts the company carried out, all night, by lamplight.' : 'The scholars sift the ash of the halls for anything with writing on it.'}`]]);
@@ -85,7 +78,7 @@ export const ROOM = {
     lines: [[null, 'The company waits in the reading room, under its one lamp. After midnight the birch beyond the east halls begins to crackle.']],
   }),
   npcs: [
-    { id: 'merrin', name: 'the lamp-keeper', npc: true, at: [11, 3], draw: person('arcanist', IVORY), when: (c) => !done(c), lines: (c) => (c.found.avCistern ? [
+    { id: 'merrin', name: 'the lamp-keeper', npc: true, at: HUB.people.merrin, sprite: { name: MERRIN, cls: 'arcanist', look: 'merrin' }, when: (c) => !done(c), lines: (c) => (c.found.avCistern ? [
       [null, '"The cistern wheel is by the reading-room door," says Merrin. "Turn it before the fire comes, and the east walk floods."'],
     ] : [
       [null, 'An old man on the reading-room step, trimming a wick with his thumbnail. Every other lamp in the College is cold.'],
@@ -93,7 +86,7 @@ export const ROOM = {
       ['wren', 'They\'re going to burn the halls.'],
       [null, '"Again. Yes. The College had a fire-cistern, under the east walk. Nobody has turned the wheel in twenty years. I can show you where it is."'],
     ]), after: (c) => { c.found.avCistern = 1; } },
-    { id: 'officers', name: 'two officers at a table', npc: true, at: [10, 9], draw: person('duelist', VIOLET), when: (c) => !done(c), lines: (c) => (c.found.avTruce ? [
+    { id: 'officers', name: 'two officers at a table', npc: true, at: HUB.people.officers[0], sprite: DAUNE, with: [{ at: HUB.people.officers[1], sprite: TULL, flip: true }], when: (c) => !done(c), lines: (c) => (c.found.avTruce ? [
       [null, 'Captain Daune and Captain Tull are playing cards for nothing. A Veyrian and an Avarran at one table. "Under the charter," says Tull.'],
     ] : [
       [null, 'A table on the old stone. At it, a Veyrian captain in violet and an Avarran captain in red, with a bottle between them and no blades.'],
@@ -110,15 +103,15 @@ export const ROOM = {
         [null, 'Tull puts his cards down. "Marr." A long pause. "My lads will stand with the College tonight. Charter be damned."'],
       ] : []),
     ]), after: (c) => { if (has(c, 'garran') || has(c, 'tamsin')) c.found.avTruce = 1; if (ysolde(c)) c.found.avTull = 1; } },
-    { id: 'wenna', name: 'an old woman', npc: true, at: [1, 2], draw: person('mender', INK), when: (c) => !done(c), lines: () => [
+    { id: 'wenna', name: 'an old woman', npc: true, at: HUB.people.wenna, sprite: WENNA, when: (c) => !done(c), lines: () => [
       [null, 'An old woman selling ink by the west gate, from a tray round her neck. Her hands are scarred to the wrist.'],
       [null, '"Wenna Tarle. I was here, the first time. I wrote it down, after. My letter is in the east hall, if they haven\'t burned it already."'],
       [null, '"They barred the gates from outside, that night. The bar is still on the north-west gate. Shall I drop it?"'],
     ], after: (c) => { c.found.avBar = 1; } },
-    { id: 'wenna2', name: 'Wenna Tarle', npc: true, at: [1, 2], draw: person('mender', INK), when: done, lines: (c) => (av(c).carried || []).includes('letter') ? [
+    { id: 'wenna2', name: 'Wenna Tarle', npc: true, at: HUB.people.wenna, sprite: WENNA, when: done, lines: (c) => (av(c).carried || []).includes('letter') ? [
       [null, 'Wenna holds her letter in both scarred hands. She doesn\'t read it. "Somebody carried it out of a fire. That\'s enough. That\'s the whole of it."'],
     ] : [[null, '"It burned," says Wenna. "Well. I remember it. I\'ll write it again. I\'m good at that, now."']] },
-    { id: 'clerk', name: 'a student', npc: true, at: [8, 4], draw: person('duelist', ROYAL), lines: (c) => (done(c) ? [
+    { id: 'clerk', name: 'a student', npc: true, at: HUB.people.clerk, sprite: STUDENT, lines: (c) => (done(c) ? [
       [null, `A student with soot to the elbows. "${(av(c).carried || []).length} of the five. ${(av(c).carried || []).length >= 4 ? 'That\'s more than the College had before.' : 'We\'ll argue about the rest from memory. We\'re good at that.'}"`],
       [null, 'She is copying an imperial edict for her examination, and has stopped where everyone stops.'],
       [null, '"At the Star the province shall be asked, and those who are to answer shall be..." Cut out, in every copy.'],
@@ -133,7 +126,7 @@ export const ROOM = {
     ]) },
   ],
   things: [
-    { id: 'press', name: 'the reading-room press', at: [[11, 4]], after: (c) => { if (rook(c)) c.found.avKnot = 1; }, lines: (c) => [
+    { id: 'press', name: 'the reading-room press', at: [POINTS.reading], after: (c) => { if (rook(c)) c.found.avKnot = 1; }, lines: (c) => [
       [null, 'In the reading room, behind glass: two copies of one charter law, forty years apart, open side by side.'],
       [null, 'The older: "A question the Throne\'s counsel advised against may still be put, and the realm may still refuse." In the newer, that line is ruled through, so neatly it looks like a margin.'],
       ...(c.save.record && c.save.record.charterlaw ? [] : [note(c.save, 'charterlaw')].filter(Boolean)),
@@ -142,17 +135,11 @@ export const ROOM = {
         ['rook', 'There\'s a counter\'s knot-mark in the margin. One of ours worked here once. It says: forty-seven, and struck out.'],
       ] : []),
     ] },
-    { id: 'stairhouse', name: 'the stair-house', at: [[19, 4]], lines: (c) => [[null, done(c) ? 'The stair-house: old stone, unscorched. Its door opens downward, onto a seal with three hollows in it.' : 'The stair-house: old stone, unscorched by any fire. Calder\'s white coats are on its steps.']] },
-    { id: 'halls', name: 'a hall door', at: [[5, 2], [14, 2], [5, 6], [14, 6]], lines: (c) => [[null, done(c) ? 'Ash, and the old stone floor under it, clean.' : 'A timber hall, twenty years old, built on stone a thousand. Shelves to the roof.']] },
+    { id: 'stairhouse', name: 'the stair-house', at: [POINTS.stair], lines: (c) => [[null, done(c) ? 'The stair-house: old stone, unscorched. Its door opens downward, onto a seal with three hollows in it.' : 'The stair-house: old stone, unscorched by any fire. Calder\'s white coats are on its steps.']] },
+    // each hall's own door: after, ash only where the fire actually took it (found.av.burned)
+    ...HALL_KEYS.map((k) => ({ id: k === 'chronicle' ? 'halls' : `halls-${k}`, name: 'a hall door', at: [hallDoor(k)], lines: (c) => [[null, done(c) && (av(c).burned || []).includes(k) ? 'Ash, and the old stone floor under it, clean.' : 'A timber hall, twenty years old, built on stone a thousand. Shelves to the roof.']] })),
   ],
 };
-
-/** the same ground, after: the halls the fire reached are ash on old stone; the reading-room lamp is lit */
-function aftermath(p, c) {
-  const burned = av(c).burned || [];
-  const at = { chronicle: [4, 0], scripture: [13, 0], veyrian: [4, 7], letter: [13, 7] };
-  for (const k of burned) { const [hx, hy] = at[k] || []; if (hx == null) continue; for (let y = hy * T; y < (hy + 2) * T; y++) for (let x = hx * T; x < (hx + 3) * T; x++) if ((x + y) % 3) p.set(x, y, (x * 7 + y * 3) % 5 ? 'k' : 'I'); }
-}
 
 // ---------------------------------------------------------------- the optional encounter: the guides (bands.js b11)
 export const GUIDES = {
@@ -214,7 +201,11 @@ export function dress(ch, save) {
 /** what the battle left (found.av): the accounts carried out and burned, the Inquisitor, the cistern */
 export function outcome(B, log, save) {
   const carried = log.visits.map(([v]) => ACCOUNTS[v]).filter(Boolean);
-  const burned = Object.entries(ACCOUNTS).filter(([t, k]) => k !== 'floor' && k !== 'census' && !carried.includes(k) && !Object.values(B.visits).some((v) => v.title === t)).map(([, k]) => k);
+  // which halls burned: read off the battle's own ground at the end (a hall whose timber is alight or ash), whatever
+  // was carried out of it first. On the original small field, which accounts were lost (the old reckoning)
+  const wide = B.M.w === TW && B.M.h === TH;
+  const burned = wide ? HALL_KEYS.filter((k) => hallTiles(k).some(([x, y]) => 'ab'.includes(B.M.t[y * B.M.w + x])))
+    : Object.entries(ACCOUNTS).filter(([t, k]) => k !== 'floor' && k !== 'census' && !carried.includes(k) && !Object.values(B.visits).some((v) => v.title === t)).map(([, k]) => k);
   const calder = B.units.find((u) => u.name === 'Inquisitor Calder');
   const res = { carried, burned, calder: calder && calder.dead ? 'fell' : 'fled', how: B.reason, turn: B.turn, arden: log.talked.includes('Paymaster Joss Arden') };
   save.found = save.found || {}; save.found.av = res;

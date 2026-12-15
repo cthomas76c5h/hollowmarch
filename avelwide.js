@@ -11,32 +11,18 @@
 // people on it, the lamps and the halls come first.
 import * as K from './paintkit.js';
 import * as A from './art/kit20.js';
-import { ROWS, LAMP_ROWS, TW, TH } from './rules/wide-avel.js';
+import { ROWS, LAMP_ROWS, TW, TH, HALLS, HOUSES, LAMP_POSTS as LAMPS, PROPS, propPx, burnRows } from './rules/wide-avel.js';
 const HM = window.HM;
 const { Pix, SHADE } = HM;
 const h2 = K.h2;
 
-/** the lamps still standing (rules/avmap.js LAMPS, carried): the two plinths and the great lamp over the stair-house */
-const LAMPS = [[16, 6], [16, 16], [27, 11]];
-/** the halls (their 'v' tiles), each drawn as its own building; the night leaves only two rooms of them */
-const HALLS = [
-  { x: 8, y: 4, w: 4, h: 3, roof: 'slate', ridge: 'x', door: 0.55, seed: 3 }, // the crown's hall
-  { x: 9, y: 3, w: 2, h: 1, roof: 'tile', ridge: 'y', door: null, seed: 9, tower: true }, // its porch tower
-  { x: 19, y: 4, w: 5, h: 3, roof: 'lead', ridge: 'x', door: 0.4, seed: 5, bell: true }, // the chapel-library
-  { x: 21, y: 3, w: 2, h: 1, roof: 'lead', ridge: 'y', door: null, seed: 11, apse: true }, // its apse
-  { x: 8, y: 16, w: 3, h: 3, roof: 'shingle', ridge: 'y', door: 0.5, seed: 7 }, // the Veyrian hall
-  { x: 20, y: 16, w: 4, h: 2, roof: 'thatch', ridge: 'x', door: 0.3, seed: 13 }, // the east hall
-];
-/** the community's own buildings, on their '#' tiles (rules/wide-avel.js) */
-const HOUSES = [
-  { x: 13, y: 3, w: 3, h: 1, roof: 'tile', ridge: 'x', wall: 'plaster', cells: 3, seed: 21 }, // the cells
-  { x: 2, y: 17, w: 4, h: 2, roof: 'shingle', ridge: 'x', wall: 'stone', door: 0.62, windows: 3, chimney: true, seed: 23, lit: true }, // the refectory
-  { x: 9, y: 20, w: 3, h: 1, roof: 'thatch', ridge: 'x', wall: 'timber', door: 0.3, windows: 1, seed: 25 }, // the workshop
-  { x: 21, y: 20, w: 2, h: 1, roof: 'tile', ridge: 'x', wall: 'stone', door: 0.5, windows: 0, seed: 27 }, // the storehouse
-];
+// the halls, the community's buildings, the lamps and the props are the place's own data (rules/wide-avel.js), read by
+// the battles and the College hub too
 
-export function makeAvelWide(T = 20, { night = false } = {}) {
-  const rows = night ? LAMP_ROWS : ROWS;
+/** night: the Nine Lamps (its own fixed ground); burned: the halls the first night actually burned (save.found.av.burned),
+ *  in the evening light, for the College after it (charter.js) */
+export function makeAvelWide(T = 20, { night = false, burned = null } = {}) {
+  const rows = night ? LAMP_ROWS : burned && burned.length ? burnRows(burned) : ROWS;
   const W = TW * T, H = TH * T, Q = (n) => Math.round((n * T) / 16);
   const px = (x) => x * T, py = (y) => y * T, cx = (x) => x * T + T / 2;
   const at = (x, y) => (x < 0 || y < 0 || x >= TW || y >= TH ? null : rows[y][x]);
@@ -104,28 +90,22 @@ export function makeAvelWide(T = 20, { night = false } = {}) {
     }
 
     // ---------------------------------------------------------------- the gardens, the yard, the human things
-    // the herb garden by the north-west gate, fenced in wattle against the goats
-    for (const [x, y, w, h, crop] of [[3.3, 3.3, 1.5, 1.2, 'herbs'], [5.1, 3.3, 1.6, 1.2, 'flowers'], [3.3, 4.8, 1.5, 1.3, 'greens'], [5.1, 4.8, 1.6, 1.3, 'herbs']]) A.gardenBed(p, Math.round(x * T), Math.round(y * T), Math.round(w * T), Math.round(h * T), { crop, seed: x * 7 });
-    A.fence(p, px(3) + 2, py(3) + 2, px(7) - 2, py(3) + 2, { kind: 'wattle', seed: 1 }); A.fence(p, px(7) - 2, py(3) + 4, px(7) - 2, py(6) + 4, { kind: 'wattle' });
-    A.fence(p, px(3) + 2, py(6) + 6, px(3) + Q(10), py(6) + 6, { kind: 'wattle', seed: 2 }); A.fence(p, px(5), py(6) + 6, px(7) - 2, py(6) + 6, { kind: 'wattle', seed: 3 });
-    for (const [x, y] of [[3.6, 2.9], [6.4, 6.1]]) A.beehive(p, Math.round(x * T), Math.round(y * T));
-    A.well(p, px(5) + Q(6), py(8) + Q(6)); // the yard's well, where the paths meet
-    A.bench(p, px(6) + 2, py(8) + Q(12), Q(10));
-    // the kitchen garden south of the halls, rows of greens, and the washing out on a line by the refectory
-    for (const [x, y, w, crop] of [[4.2, 20.2, 1.6, 'greens'], [6, 20.2, 1.6, 'bare'], [4.2, 21.3, 1.6, 'herbs'], [6, 21.3, 1.6, 'greens'], [7.8, 21.3, 1.4, 'greens']]) A.gardenBed(p, Math.round(x * T), Math.round(y * T), Math.round(w * T), Q(14), { crop, seed: x * 3 + y });
-    A.fence(p, px(4), py(22) + Q(10), px(9) + Q(4), py(22) + Q(10), { kind: 'paling' });
-    if (!night) A.washingLine(p, px(3) + 4, py(19) + Q(12), px(7) - 2, { seed: 5 });
-    // the workshop's yard: a woodpile and a sawing-bench; sacks and barrels at the storehouse
-    A.woodpile(p, px(8) + 2, py(20) + Q(6), Q(11)); A.bench(p, px(12) + 4, py(20) + Q(10), Q(9));
-    for (const [x, y] of [[23.3, 20.4], [23.7, 21]]) A.barrel(p, Math.round(x * T), Math.round(y * T));
-    A.sack(p, px(20) + Q(10), py(21) + Q(2)); A.sack(p, px(20) + Q(5), py(21) + Q(5));
-    // stalls inside the west gate, where the road comes in (the College sells its copies and its honey)
-    if (!night) { A.stall(p, px(4) + 2, py(9) + Q(4), { w: Q(14), awning: 'b', seed: 1 }); A.stall(p, px(5) + Q(4), py(13) + Q(5), { w: Q(13), awning: 'R', seed: 2 }); }
-    else { A.barrel(p, px(4) + Q(6), py(9) + Q(10)); A.sack(p, px(6), py(13) + Q(10)); }
-    A.cart(p, px(0) + 3, py(12) + Q(6), { seed: 4 });
-    // benches round the plaza, a pot of something at the reading room's step
-    A.bench(p, px(14) + 3, py(9) + Q(4), Q(10)); A.bench(p, px(19) + 3, py(13) + Q(9), Q(10));
-    A.pot(p, px(18) + Q(4), py(12) + Q(4)); A.pot(p, px(15) + Q(12), py(10) + Q(4));
+    // the things standing about (rules/wide-avel.js PROPS), in their order
+    const P0 = (v) => propPx(v, T), S0 = (v) => (Array.isArray(v) ? Q(v[0]) : Math.round(v * T));
+    for (const pr of PROPS) {
+      if (pr.when && pr.when !== (night ? 'night' : 'day')) continue;
+      const X = P0(pr.at[0]), Y = P0(pr.at[1]);
+      switch (pr.k) {
+        case 'gardenBed': A.gardenBed(p, X, Y, S0(pr.w), S0(pr.h), { crop: pr.crop, seed: pr.seed }); break;
+        case 'fence': A.fence(p, X, Y, P0(pr.to[0]), P0(pr.to[1]), { kind: pr.kind, ...(pr.seed != null ? { seed: pr.seed } : {}) }); break;
+        case 'washingLine': A.washingLine(p, X, Y, P0(pr.to[0]), { seed: pr.seed }); break;
+        case 'bench': A.bench(p, X, Y, S0(pr.len)); break;
+        case 'woodpile': A.woodpile(p, X, Y, S0(pr.len)); break;
+        case 'stall': A.stall(p, X, Y, { w: S0(pr.w), awning: pr.awning, seed: pr.seed }); break;
+        case 'cart': A.cart(p, X, Y, { seed: pr.seed }); break;
+        default: A[pr.k](p, X, Y); // beehive, well, barrel, sack, pot
+      }
+    }
 
     // ---------------------------------------------------------------- walls: courses of the old stone, broken off
     for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) if (at(x, y) === '#' && !housed(x, y)) {
@@ -166,7 +146,7 @@ export function makeAvelWide(T = 20, { night = false } = {}) {
     // ---------------------------------------------------------------- the halls: each its own building
     for (const b of HALLS) {
       const tiles = []; for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) tiles.push(at(x, y));
-      if (night && tiles.every((c) => c === 'r')) continue; // burned: the ash is drawn below
+      if (tiles.every((c) => c === 'r')) continue; // burned: the ash is drawn below
       if (night) continue; // only single rooms stand the next night, drawn below
       const X = px(b.x), Y = py(b.y) - Q(4), w = b.w * T, h = b.h * T + Q(4);
       if (b.tower) { A.building(p, X + 2, Y - Q(6), w - 4, h + Q(6), { roof: b.roof, ridge: b.ridge, wall: 'stone', front: Q(9), door: null, windows: 1, seed: b.seed }); continue; }
@@ -245,4 +225,14 @@ export function makeAvelWide(T = 20, { night = false } = {}) {
       : { wind: 0.4, smoke: [[px(3) + Q(10), py(17) - Q(6)], [cx(26), py(4)], [cx(26), py(17)]], lights: [{ x: cx(17), y: cx(11) + Q(2), r: Q(18), c: 'E', flicker: 0.3 }] },
     focus: night ? [cx(17) - 200, cx(11) - 112] : [0, cx(11) - 112],
   };
+}
+
+/** each state of the place painted once, and shared by whoever shows it: the Sanctuary battle and the College hub
+ *  both show the evening (fields.js, charter.js); the hub after shows the halls that actually burned. rows: the ground
+ *  that state stands on (the hub walks it; the stage reads what is underfoot) */
+const STATES = new Map();
+export function avelState({ night = false, burned = null } = {}) {
+  const b = burned && burned.length ? [...burned].sort() : null, key = night ? 'night' : b ? 'after:' + b.join(',') : 'day';
+  if (!STATES.has(key)) STATES.set(key, { ...makeAvelWide(20, { night, burned: b }), rows: night ? LAMP_ROWS : b ? burnRows(b) : ROWS });
+  return STATES.get(key);
 }

@@ -41,7 +41,7 @@ import { makeCassielWide } from './cassielwide.js';
 import * as HARBOUR from './rules/wide-harbour.js';
 import { makeHarbourWide } from './harbourwide.js';
 import { AVEL as AVELW, LAMPS as LAMPSW } from './rules/wide-avel.js';
-import { makeAvelWide } from './avelwide.js';
+import { avelState } from './avelwide.js';
 import * as EXILE from './rules/wide-exile.js';
 import { makeFerryWide } from './ferrywide.js';
 import * as SQW from './rules/wide-square.js';
@@ -392,8 +392,8 @@ FIELDS.harbour16 = FIELDS.harbour;
 FIELDS.harbour = widen(FIELDS.harbour16, HARBOUR, makeHarbourWide(20));
 // Avel at 32×26 (rules/wide-avel.js): both its battles on one recomposed town, Sanctuary at dusk and the Nine Lamps the
 // next night; the originals stay as avel16 and lamps16
-FIELDS.avel16 = FIELDS.avel; FIELDS.avel = widen(FIELDS.avel16, AVELW, makeAvelWide(20));
-FIELDS.lamps16 = FIELDS.lamps; FIELDS.lamps = widen(FIELDS.lamps16, LAMPSW, makeAvelWide(20, { night: true }));
+FIELDS.avel16 = FIELDS.avel; FIELDS.avel = widen(FIELDS.avel16, AVELW, avelState());
+FIELDS.lamps16 = FIELDS.lamps; FIELDS.lamps = widen(FIELDS.lamps16, LAMPSW, avelState({ night: true }));
 // the Upper Ferry (Thale's exile) at 32×22: the gorge, the glen behind the house, the hills to the south (rules/wide-exile.js)
 FIELDS.exile16 = FIELDS.exile;
 FIELDS.exile = widen(FIELDS.exile16, EXILE, makeFerryWide(20));

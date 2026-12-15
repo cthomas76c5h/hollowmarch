@@ -38,11 +38,118 @@ export const ROWS = [
   '..##f.###########..##########fff',
   'ffff..f...fffff...f..f....ff.f..',
 ];
-/** the next night (the Nine Lamps): every hall the first night burned is ash; two rooms still stand, with people in them
- *  (derived, as rules/avmap.js derives the old night from the old day) */
-const LAMP_HIDE = [[11, 6], [20, 16]];
-export const LAMP_ROWS = ROWS.map((r, y) => [...r].map((c, x) => (c === 'v' && !LAMP_HIDE.some(([a, b]) => a === x && b === y) ? 'r' : c)).join(''));
 export const TW = 32, TH = 26;
+
+// ---------------------------------------------------------------- the place itself, for every mode (docs/EXPLORATION_PLAN.md)
+// Avel is written down once, here: its ground (ROWS), its buildings, the things standing about in it (PROPS) and the
+// points that have names. The battles read it (fields.js, the chapters relocated onto it), the painter draws it
+// (avelwide.js), and the College hub walks it (charter.js ROOM.place). Nothing here is rules: PROPS never reach a battle.
+
+/** points with names, in this field's tiles */
+export const POINTS = { road: [0, 11], gate: [3, 11], reading: [17, 11], stair: [27, 11], wheel: [19, 11] };
+/** the halls (their 'v' tiles), each drawn as its own building. key: the account kept in it (charter.js ACCOUNTS); a
+ *  hall burns as one, porch or apse with it (of: the hall it belongs to). door: where along its front the door is */
+export const HALLS = [
+  { key: 'chronicle', x: 8, y: 4, w: 4, h: 3, roof: 'slate', ridge: 'x', door: 0.55, seed: 3 }, // the crown's hall
+  { of: 'chronicle', x: 9, y: 3, w: 2, h: 1, roof: 'tile', ridge: 'y', door: null, seed: 9, tower: true }, // its porch tower
+  { key: 'scripture', x: 19, y: 4, w: 5, h: 3, roof: 'lead', ridge: 'x', door: 0.4, seed: 5, bell: true }, // the chapel-library
+  { of: 'scripture', x: 21, y: 3, w: 2, h: 1, roof: 'lead', ridge: 'y', door: null, seed: 11, apse: true }, // its apse
+  { key: 'veyrian', x: 8, y: 16, w: 3, h: 3, roof: 'shingle', ridge: 'y', door: 0.5, seed: 7 }, // the Veyrian hall
+  { key: 'letter', x: 20, y: 16, w: 4, h: 2, roof: 'thatch', ridge: 'x', door: 0.3, seed: 13 }, // the east hall
+];
+export const HALL_KEYS = HALLS.filter((b) => b.key).map((b) => b.key);
+/** the community's own buildings, on their '#' tiles */
+export const HOUSES = [
+  { x: 13, y: 3, w: 3, h: 1, roof: 'tile', ridge: 'x', wall: 'plaster', cells: 3, seed: 21 }, // the cells
+  { x: 2, y: 17, w: 4, h: 2, roof: 'shingle', ridge: 'x', wall: 'stone', door: 0.62, windows: 3, chimney: true, seed: 23, lit: true }, // the refectory
+  { x: 9, y: 20, w: 3, h: 1, roof: 'thatch', ridge: 'x', wall: 'timber', door: 0.3, windows: 1, seed: 25 }, // the workshop
+  { x: 21, y: 20, w: 2, h: 1, roof: 'tile', ridge: 'x', wall: 'stone', door: 0.5, windows: 0, seed: 27 }, // the storehouse
+];
+/** the lamps still standing: the two plinths and the great lamp over the stair-house */
+export const LAMP_POSTS = [[16, 6], [16, 16], POINTS.stair];
+/** the tiles of a hall (its own and its porch's or apse's 'v' tiles), and the door in its front */
+export function hallTiles(key, rows = ROWS) {
+  const out = [];
+  for (const b of HALLS) if (b.key === key || b.of === key) for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) if (rows[y][x] === 'v') out.push([x, y]);
+  return out;
+}
+export function hallDoor(key) { const b = HALLS.find((h) => h.key === key); return [b.x + Math.floor(b.w * b.door), b.y + b.h - 1]; }
+/** the ground with these halls burned to ash on their footings */
+export function burnRows(burned, rows = ROWS) {
+  const ash = new Set(burned.flatMap((k) => hallTiles(k, rows)).map(([x, y]) => `${x},${y}`));
+  return rows.map((r, y) => [...r].map((c, x) => (ash.has(`${x},${y}`) ? 'r' : c)).join(''));
+}
+/** the next night (the Nine Lamps): every hall is ash; two rooms still stand, with people in them. The battle's own
+ *  ground, fixed (its terrain is the chapter's, and balance is frozen): it does not read which halls the first night
+ *  actually burned, the College hub after it does (charter.js) */
+const LAMP_HIDE = [[11, 6], [20, 16]];
+export const LAMP_ROWS = burnRows(HALL_KEYS).map((r, y) => [...r].map((c, x) => (LAMP_HIDE.some(([a, b]) => a === x && b === y) ? 'v' : c)).join(''));
+
+/**
+ * The things standing about in the College, in the order they are drawn: what a place is used for. Positions are tiles:
+ * a number (a fraction of a tile), or [tile, sixteenths, pixels] for something set just so; sizes are tiles, or
+ * [sixteenths]. block: the tiles it fills, for walking (default: the tile it stands on; false: nothing, a fence or a line);
+ * when: 'day' or 'night' (default both). Drawn by avelwide.js; walked round in the hub; never seen by a battle.
+ */
+export const PROPS = [
+  // the herb garden by the north-west gate, fenced in wattle against the goats
+  { k: 'gardenBed', at: [3.3, 3.3], w: 1.5, h: 1.2, crop: 'herbs', seed: 3.3 * 7, block: [[3, 3], [4, 3], [3, 4], [4, 4]] },
+  { k: 'gardenBed', at: [5.1, 3.3], w: 1.6, h: 1.2, crop: 'flowers', seed: 5.1 * 7, block: [[5, 3], [6, 3], [5, 4], [6, 4]] },
+  { k: 'gardenBed', at: [3.3, 4.8], w: 1.5, h: 1.3, crop: 'greens', seed: 3.3 * 7, block: [[3, 5], [4, 5]] },
+  { k: 'gardenBed', at: [5.1, 4.8], w: 1.6, h: 1.3, crop: 'herbs', seed: 5.1 * 7, block: [[5, 5], [6, 5]] },
+  { k: 'fence', at: [[3, 0, 2], [3, 0, 2]], to: [[7, 0, -2], [3, 0, 2]], kind: 'wattle', seed: 1, block: false },
+  { k: 'fence', at: [[7, 0, -2], [3, 0, 4]], to: [[7, 0, -2], [6, 0, 4]], kind: 'wattle', block: false },
+  { k: 'fence', at: [[3, 0, 2], [6, 0, 6]], to: [[3, 10, 0], [6, 0, 6]], kind: 'wattle', seed: 2, block: false },
+  { k: 'fence', at: [[5, 0, 0], [6, 0, 6]], to: [[7, 0, -2], [6, 0, 6]], kind: 'wattle', seed: 3, block: false },
+  { k: 'beehive', at: [3.6, 2.9] }, { k: 'beehive', at: [6.4, 6.1] },
+  { k: 'well', at: [[5, 6, 0], [8, 6, 0]] }, // the yard's well, where the paths meet
+  { k: 'bench', at: [[6, 0, 2], [8, 12, 0]], len: [10] },
+  // the kitchen garden south of the halls, rows of greens, and the washing out on a line by the refectory
+  { k: 'gardenBed', at: [4.2, 20.2], w: 1.6, h: [14], crop: 'greens', seed: 4.2 * 3 + 20.2, block: [[4, 20], [5, 20]] },
+  { k: 'gardenBed', at: [6, 20.2], w: 1.6, h: [14], crop: 'bare', seed: 6 * 3 + 20.2, block: [[6, 20], [7, 20]] },
+  { k: 'gardenBed', at: [4.2, 21.3], w: 1.6, h: [14], crop: 'herbs', seed: 4.2 * 3 + 21.3, block: [[4, 21], [5, 21]] },
+  { k: 'gardenBed', at: [6, 21.3], w: 1.6, h: [14], crop: 'greens', seed: 6 * 3 + 21.3, block: [[6, 21], [7, 21]] },
+  { k: 'gardenBed', at: [7.8, 21.3], w: 1.4, h: [14], crop: 'greens', seed: 7.8 * 3 + 21.3, block: [[8, 21]] },
+  { k: 'fence', at: [[4, 0, 0], [22, 10, 0]], to: [[9, 4, 0], [22, 10, 0]], kind: 'paling', block: false },
+  { k: 'washingLine', at: [[3, 0, 4], [19, 12, 0]], to: [[7, 0, -2], [19, 12, 0]], seed: 5, when: 'day', block: false },
+  // the workshop's yard: a woodpile and a sawing-bench; sacks and barrels at the storehouse
+  { k: 'woodpile', at: [[8, 0, 2], [20, 6, 0]], len: [11] }, { k: 'bench', at: [[12, 0, 4], [20, 10, 0]], len: [9] },
+  { k: 'barrel', at: [23.3, 20.4] }, { k: 'barrel', at: [23.7, 21] },
+  { k: 'sack', at: [[20, 10, 0], [21, 2, 0]] }, { k: 'sack', at: [[20, 5, 0], [21, 5, 0]] },
+  // stalls inside the west gate, where the road comes in (the College sells its copies and its honey); the next night,
+  // what was left of them
+  { k: 'stall', at: [[4, 0, 2], [9, 4, 0]], w: [14], awning: 'b', seed: 1, when: 'day' },
+  { k: 'stall', at: [[5, 4, 0], [13, 5, 0]], w: [13], awning: 'R', seed: 2, when: 'day' },
+  { k: 'barrel', at: [[4, 6, 0], [9, 10, 0]], when: 'night' }, { k: 'sack', at: [[6, 0, 0], [13, 10, 0]], when: 'night' },
+  { k: 'cart', at: [[0, 0, 3], [12, 6, 0]], seed: 4 },
+  // benches round the plaza, a pot of something at the reading room's step
+  { k: 'bench', at: [[14, 0, 3], [9, 4, 0]], len: [10] }, { k: 'bench', at: [[19, 0, 3], [13, 9, 0]], len: [10] },
+  { k: 'pot', at: [[18, 4, 0], [12, 4, 0]] }, { k: 'pot', at: [[15, 12, 0], [10, 4, 0]] },
+];
+/** a prop's position in pixels at tile size T */
+export const propPx = (v, T) => (Array.isArray(v) ? v[0] * T + Math.round(((v[1] || 0) * T) / 16) + (v[2] || 0) : Math.round(v * T));
+/** the tiles the props fill (at the field's own size), in this light ('day' or 'night') */
+export function propTiles(light = 'day', T = 20) {
+  const out = [];
+  for (const pr of PROPS) {
+    if (pr.block === false || (pr.when && pr.when !== light)) continue;
+    if (pr.block) { out.push(...pr.block); continue; }
+    out.push([Math.floor(propPx(pr.at[0], T) / T), Math.floor(propPx(pr.at[1], T) / T)]);
+  }
+  return out;
+}
+
+/**
+ * The College hub on this ground (charter.js ROOM): where Wren comes in, the way out, and where its people stand. Each
+ * stands where their lines say they are: Wenna by the west gate with her tray (at the stalls), Merrin on the reading
+ * room's step, the two captains at their table on the old stone by the plaza bench, the student copying on the plaza.
+ * The hall doors are the halls' own (hallDoor). Walls, halls, plinths, the reading room, the stair-house, the fire-pools
+ * and the props are solid; the birch, the terraces and the ash can be walked, as they can in battle.
+ */
+export const HUB = {
+  start: [4, 11], exit: POINTS.road, solid: '#vTFCs',
+  people: { wenna: [4, 10], merrin: [16, 11], clerk: [13, 10], officers: [[20, 13], [21, 13]] },
+};
 // grow(20, { 2: 1, 6: 1, 8: 1, 11: 1, 15: 1 }, 3) and grow(11, { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 8: 1, 9: 1 }, 4)
 // (rules/wide.js): the road outside the west gate, a yard inside it, a fourth bay in each hall, a wider walk either side
 // of the plinths; a third row to each hall, a second row to each birch belt, the yards round the reading room
@@ -67,8 +174,8 @@ const MOVED = {
 };
 const PLACES = {
   '9,6': "The crown's hall", '22,6': 'The chapel-library', '9,16': 'The Veyrian hall', '22,16': 'The east hall',
-  '16,6': 'The north lamp-plinth', '16,16': 'The south lamp-plinth', '17,11': 'The reading room', '27,11': 'The stair-house',
-  '2,11': 'The west gate', '3,11': 'The west gate', '0,11': 'The Avel road', '19,11': 'The cistern wheel',
+  '16,6': 'The north lamp-plinth', '16,16': 'The south lamp-plinth', [`${POINTS.reading}`]: 'The reading room', [`${POINTS.stair}`]: 'The stair-house',
+  '2,11': 'The west gate', [`${POINTS.gate}`]: 'The west gate', [`${POINTS.road}`]: 'The Avel road', [`${POINTS.wheel}`]: 'The cistern wheel',
   '2,6': 'The north-west gate', '2,16': 'The south-west gate',
   '4,2': 'A breach in the old wall', '5,2': 'A breach in the old wall', '4,24': 'A breach in the old wall', '5,24': 'A breach in the old wall',
   '17,2': 'A breach in the old wall', '18,2': 'A breach in the old wall', '17,24': 'A breach in the old wall', '18,24': 'A breach in the old wall',

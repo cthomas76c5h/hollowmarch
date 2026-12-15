@@ -173,7 +173,8 @@ export class Stage {
     // ground where the shadow was, and a one-pixel line of it round the figure. Spent units go grey, rings and all.
     const spent = !!(mapFor(u, a)) && a.flash <= 0, team = u.stone ? TEAM.stone : spent ? TEAM.spent : TEAM[u.side] || TEAM.red; // a king in stone, asleep, is nobody's side yet
     const sw = Math.max(6, this.T - 2 - Math.round(a.lift)), sy = this.y0 + a.y + this.T - 3 + a.oy, cx = Math.round(this.x0 + a.x + this.T / 2 + a.ox);
-    if (!wade && a.fade < 1) {
+    if (!wade && a.fade < 1 && this.rings === false) { ctx.globalAlpha = (1 - a.fade) * 0.9; ctx.fillStyle = 'rgba(31,28,42,0.5)'; ctx.fillRect(cx - sw / 2 + 1, Math.round(sy), sw - 2, 3); ctx.globalAlpha = 1; } // off a battle (a walked place, interior.js): a shadow, and nobody's side
+    else if (!wade && a.fade < 1) {
       ctx.globalAlpha = (1 - a.fade) * 0.9;
       ctx.fillStyle = 'rgba(31,28,42,0.5)'; ctx.fillRect(cx - sw / 2 + 1, Math.round(sy), sw - 2, 3); // the shadow, under the ring
       ctx.fillStyle = HM.P[team.ring];
@@ -187,7 +188,7 @@ export class Stage {
     // HM.mapLook (for comparing looks; the defaults are the game's): line 'team' rings the figure in its side's colour,
     // 'neutral' in dark ink (the side then shows in the ring and the cloth); scale draws the figure smaller on the map
     // (a preview scale resamples the grid itself, nearest-neighbour, so the outline stays one true pixel: see shrunk)
-    const look = HM.mapLook || {}, ink = look.line === 'neutral' ? (spent ? 'i' : 'K') : team.line, k = 1;
+    const look = HM.mapLook || {}, ink = look.line === 'neutral' || this.rings === false ? (spent ? 'i' : 'K') : team.line, k = 1;
     const cv = canvasOf(frame, flip, map), line = outlineOf(frame, flip, ink);
     const dw = Math.max(1, Math.round(w * a.sx * k)), dh = Math.max(1, Math.round(h * a.sy * k));
     const X = Math.round(fx - dw / 2), Y = Math.round(fy - dh) + (moving ? 0 : 0);

@@ -3091,6 +3091,65 @@ The Bastion was resampled to 22×28 from its original sheet (director's pick of 
 
 *Director, sixth review (Dec 15): the battlefield scale and camera phase is closed. Freeze the rendering architecture and the visual scale. Next: expand the existing chapters, preserving them, through Act I in chapter order ("expand, preserve and refine; do not reinvent").*
 
+*Director, eleventh review (Dec 15, on the Avel pilot's scope):* the scope is right. The most important part is that the aftermath is drawn from what actually burned: the world remembers.
+- **The loop Avel establishes:**
+  1. arrival (the community and its people);
+  2. familiarity (the halls, gardens and Sanctuary);
+  3. conflict (fighting through a known place);
+  4. consequences (the place's physical state reflects the battle);
+  5. return, as a person, not a commander. In battle a burning hall is a tactical problem; walking, it is somebody's home.
+- **One location, many modes of interaction, persistent consequences.** Avel is neither a battle map nor an exploration map. It is a location both systems use. No second world model; geography and persistent facts are stored once.
+- **Acceptance (7):**
+  - spatial continuity;
+  - human scale (no tedious walks across empty courtyards);
+  - environmental continuity;
+  - consequences;
+  - narrative continuity of the existing lines;
+  - technical simplicity;
+  - enjoyment.
+
+  Reachability is necessary but not sufficient.
+- **Extra evidence:** two aftermaths from two real battles. A protects the halls; B lets more burn. Each shows a different Avel afterwards.
+- **Frozen scope for the pilot:** no new quests, dialogue, inventory, crafting, NPC schedules, procedural events or locations. Technical acceptance waits on the pilot's evidence.
+
+  *Pilot built (Dec 15). Review set: Downloads/hollowmarch-avel-pilot/.*
+  - **What changed:**
+    - Avel's geography is stored once (rules/wide-avel.js: POINTS, HALLS, PROPS, HUB, burnRows).
+    - interior.js can stand a room on a battle field.
+    - charter.js walks FIELDS.avel.
+    - outcome() now counts a hall as burned by its ground, not by its lost account.
+  - **A and B from real battles differ correctly:** A burned scripture and letter, and the crown's hall stands; B burned chronicle, scripture and letter.
+  - **Criteria:**
+
+    | Criterion | Result |
+    |---|---|
+    | Spatial continuity | Good |
+    | Human scale | Fine (everyone within 3.6 s) |
+    | Environmental continuity | Good |
+    | Consequences | Correct |
+    | Narrative continuity | Two small mismatches: the white coats aren't drawn; the "table" is a bench |
+    | Technical simplicity | Good |
+    | Enjoyment | Partly there |
+
+  - **Open, mostly needing content (frozen):**
+    - the east halls burn in every sampled win, so returns differ only in the west;
+    - about 620 walkable tiles have nothing to examine;
+    - the Nine Lamps' ground is fixed, not read from av.burned (balance is frozen);
+    - the battles are still authored in old coordinates.
+
+*Director, tenth review (Dec 15, after the outdoor consolidation):* approved. The worlds now agree with one another, and the maps still read as distinct places.
+- **Shared kit, local identity:** ground, vegetation and roads are shared, but each place keeps one or two signatures (table in docs/MILESTONE_VISUAL_BASELINE.md). Watch for over-standardisation.
+- **Still to watch:** Greywater's openness near the fort, and its approach routes. Crownfall needs an identity beyond being cleaner.
+- **Visual priorities:** route readability, then sense of place, then atmosphere, then decoration.
+- **Checkpoint:** taken by the user (a9210ee). The milestone note is docs/MILESTONE_VISUAL_BASELINE.md.
+- **Next: the Avel exploration pilot only.** Don't broaden to other places until Avel's pipeline pain points are reviewed.
+- **The pilot's success criteria:**
+  - it is the same physical place in both modes;
+  - its landmarks are recognisable in both;
+  - having lived there first makes the battle more legible;
+  - the tactical layout isn't made awkward;
+  - the workflow isn't painful.
+
 *Director, ninth review (Dec 15, after the environment pass):* art, play and story are starting to reinforce one another, but quality is uneven between environments.
 
 Scores:
