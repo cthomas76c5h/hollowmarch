@@ -64,9 +64,46 @@ export class Tactics {
     this.talk = new Dialogue(chapter.intro || []);
     this.after = () => { // the lantern, if someone carries it, has already seen something from where the company stands
       const lit = this.B.lampAtStart || [];
-      if (lit.length) this.note = { text: `The lantern shows ${lit.length > 1 ? 'something hidden, more than once' : `something: ${lit[0].title.toLowerCase()}`}.`, t: 2400 };
-      this.phaseBanner('blue');
+      const go = () => { if (lit.length) this.note = { text: `The lantern shows ${lit.length > 1 ? 'something hidden, more than once' : `something: ${lit[0].title.toLowerCase()}`}.`, t: 2400 }; this.phaseBanner('blue'); };
+      if (!this.startTour(go)) go();
     };
+  }
+
+  // ------------------------------------------------------------------ the opening sweep (the eighth review)
+  /** On a field bigger than the screen, before the first phase: the camera visits what the battle is about (their
+   *  commander, the keep to take, people on a clock, the way out, where more will come) with a word for each, then comes
+   *  back to the company. Any key ends it. Returns false when there is nothing to show. */
+  startTour(then) {
+    if (!this.mini) return false;
+    const B = this.B, W = B.M.w, stops = [], seen = new Set(), add = (x, y, text) => { const k = `${x},${y}`; if (stops.length < 5 && !seen.has(k)) { seen.add(k); stops.push({ x, y, text }); } };
+    const boss = B.units.find((u) => u.side === 'red' && u.lead && !u.dead);
+    if (boss) add(boss.x, boss.y, boss.name ? `${boss.name}: their commander` : 'their commander');
+    if (B.R.seize && B.M.keeps && B.M.keeps.red && (!B.seizers || B.seizers.includes('blue'))) add(...B.M.keeps.red, 'the keep to take');
+    for (const [k, v] of Object.entries(B.visits || {})) if (v && !v.hidden && (v.until > 0 || v.cry)) add(+k % W, (+k / W) | 0, `${(v.title || 'people').replace(/^A /, 'a ')}${v.until > 0 ? `: before turn ${v.until}` : ''}`);
+    for (const u of B.units) if (u.bound && !u.dead) add(u.x, u.y, 'a prisoner, in chains');
+    if (B.escort && (B.escort.exit || []).length) add(...B.escort.exit[0], 'the way out');
+    for (const r of B.reinforce || []) if (r.side === 'red' && r.at && !r.quiet) add(...r.at, `more of them, turn ${r.turn}`);
+    if (!stops.length) return false;
+    this.tour = { stops, i: -1, t: 0, then }; this.nextStop();
+    return true;
+  }
+  nextStop() {
+    const T = this.tour; T.i++; T.t = 0;
+    if (T.i >= T.stops.length) return this.endTour();
+    const st = T.stops[T.i]; this.view.centerOn(this.wx(st.x) + this.T / 2, this.wy(st.y) + this.T / 2); this.note = { text: st.text, t: 1500, low: true }; // low: under the subject, which may be pinned to the field's top edge
+  }
+  endTour() {
+    const T = this.tour; if (!T) return; this.tour = null; this.note = null;
+    this.view.centerOn(this.wx(this.cursor[0]) + this.T / 2, this.wy(this.cursor[1]) + this.T / 2);
+    T.then();
+  }
+  /** look round the field with the arrows without moving the cursor (v; Shift+arrows do the same once): any confirm or
+   *  cancel, or v again, brings the camera back to the cursor */
+  toggleSurvey() {
+    if (!this.mini || !['idle', 'move'].includes(this.mode) || this.tour) return;
+    this.survey = !this.survey; sfx.play('ui-ok');
+    if (this.survey) this.note = { text: 'looking round: arrows move the view, v returns', t: 2200 };
+    else { this.note = null; this.centerView(); }
   }
 
   // ------------------------------------------------------------------ helpers
@@ -92,6 +129,8 @@ export class Tactics {
 
   // ------------------------------------------------------------------ input
   move(dx, dy) {
+    if (this.tour) { this.endTour(); return; }
+    if (this.survey) { this.view.panBy(-dx * 40, -dy * 40); this.note = null; return; }
     const was = this.mode + this.cursor + (this.menu ? this.menu.i : '') + (this.targets ? this.targets.i : '');
     this.moveRaw(dx, dy);
     if (was !== this.mode + this.cursor + (this.menu ? this.menu.i : '') + (this.targets ? this.targets.i : '')) sfx.play('ui-move');
@@ -124,6 +163,8 @@ export class Tactics {
     return false;
   }
   confirm() {
+    if (this.tour) { this.endTour(); return; }
+    if (this.survey) { this.toggleSurvey(); return; }
     if (!this.talk && ['idle', 'move', 'act', 'sys', 'items', 'target'].includes(this.mode)) sfx.play('ui-ok');
     this.confirmRaw();
   }
@@ -167,6 +208,8 @@ export class Tactics {
     }
   }
   cancel() {
+    if (this.tour) { this.endTour(); return; }
+    if (this.survey) { this.toggleSurvey(); return; }
     if (this.talk && !this.talk.done) { this.talk.confirm(); return; }
     if (['move', 'act', 'target', 'items', 'sys'].includes(this.mode)) sfx.play('ui-back');
     if (this.mode === 'form') { if (this.formSel) this.formSel = null; else this.mode = 'idle'; return; }
@@ -436,12 +479,21 @@ export class Tactics {
   drawMinimap(p, now) {
     const mb = this.miniBox(); if (!mb) return;
     const B = this.B, { x, y, w, h, s } = mb, m = this.sight();
-    const G = { '.': 'g', '-': 'v', f: 'h', h: 'G', M: 'x', '^': 'k', '~': 't', s: 'T', '=': 'V', v: 'Y', F: 'R', C: 'V', '#': 'k', R: 'r', o: 'L', d: 'V', r: 'x', T: 'w', m: 'x', b: 'D', a: 'l' };
+    const G = { '.': 'g', '-': 'v', f: 'h', h: 'G', M: 'x', '^': 'k', '~': 't', s: 'T', '=': 'R', v: 'Y', F: 'R', C: 'V', '#': 'k', R: 'r', o: 'L', d: 'V', r: 'x', T: 'w', m: 'x', b: 'D', a: 'l' };
     HM.panel(p, x - 4, y - 4, w + 8, h + 8, { rule: false }); p.rect(x - 1, y - 1, w + 2, h + 2, 'K'); // the panels' parchment, a dark line round the map
     const at = (v) => Math.floor(v * s), cell = (tx, ty, c) => p.rect(x + at(tx), y + at(ty), at(tx + 1) - at(tx), at(ty + 1) - at(ty), c);
     for (let ty = 0; ty < B.M.h; ty++) for (let tx = 0; tx < B.M.w; tx++) cell(tx, ty, G[E.tileAt(B, tx, ty)] || 'g');
+    // what the battle is about, in symbols (the eighth review): bridges are timber-brown above; the way out an escort
+    // takes, in white; doors still waiting and anyone in chains, a gold square; the keep to take, a red pennant
+    const W = B.M.w, mark = (tx, ty, c) => { const X = x + at(tx + 0.5), Y = y + at(ty + 0.5); p.rect(X - 2, Y - 2, 4, 4, 'K'); p.rect(X - 1, Y - 1, 2, 2, c); };
+    for (const [tx, ty] of (B.escort && B.escort.exit) || []) cell(tx, ty, 'w');
+    for (const [k, v] of Object.entries(B.visits || {})) if (v && !v.hidden) { const i = +k; mark(i % W, (i / W) | 0, v.until > 0 && Math.floor(now / 300) % 2 ? 'E' : 'Y'); } // one on a clock flickers
+    for (const u of B.units) if (u.bound && !u.dead && (!m || u.side === 'blue')) mark(u.x, u.y, 'Y');
+    if (B.R.seize && B.M.keeps && B.M.keeps.red && (!B.seizers || B.seizers.includes('blue'))) { const [kx, ky] = B.M.keeps.red, X = x + at(kx + 0.5), Y = y + at(ky + 0.5); p.rect(X - 1, Y - 4, 1, 6, 'K'); p.rect(X, Y - 4, 3, 3, 'K'); p.rect(X, Y - 3, 2, 1, 'D'); }
     for (const u of B.units) {
       if (u.dead || (m && u.side !== 'blue' && !E.seenBy(B, 'blue', u, m))) continue;
+      if (u.bound) continue; // drawn above, as what it is
+      if (u.lead && u.side === 'red') { p.rect(x + at(u.x) - 1, y + at(u.y) - 1, Math.max(2, Math.ceil(s)) + 2, Math.max(2, Math.ceil(s)) + 2, 'K'); p.rect(x + at(u.x), y + at(u.y), Math.max(2, Math.ceil(s)), Math.max(2, Math.ceil(s)), 'E'); continue; } // their commander, ringed
       p.rect(x + at(u.x), y + at(u.y), Math.max(2, Math.ceil(s)), Math.max(2, Math.ceil(s)), u.side === 'blue' ? (u.moved ? 'i' : 'b') : u.side === 'red' ? 'D' : 'Y'); // a dot at least 2 px, to be seen
     }
     for (const { at: [cx, cy], left } of this.coming()) if (Math.floor(now / (left ? 500 : 250)) % 2) p.rect(x + at(cx) - 1, y + at(cy) - 1, Math.max(2, Math.ceil(s)) + 2, Math.max(2, Math.ceil(s)) + 2, 'E'); // a column coming in
@@ -475,7 +527,8 @@ export class Tactics {
   update(dt) {
     if (this.talk) this.talk.update(dt);
     if (this.banner) { this.banner.t += dt; if (this.banner.t >= this.banner.dur) this.banner.then(); }
-    if (this.note) { this.note.t -= dt; if (this.note.t <= 0) this.note = null; }
+    if (this.tour) { this.tour.t += dt; if (this.tour.t >= 1500) this.nextStop(); }
+    if (this.note && !this.tour) { this.note.t -= dt; if (this.note.t <= 0) this.note = null; }
     this.S.update(dt);
     // a quiet moment in the player's phase: the battle so far is written down, so a closed tab can come back to it
     if (this.mode === 'idle' && !this.talk && this.B.side === 'blue' && !this.B.over && this.log.length !== this.savedAt) { this.savedAt = this.log.length; this.onSuspend && this.onSuspend(this.log); }
@@ -609,7 +662,7 @@ export class Tactics {
     if (['idle', 'move'].includes(this.mode)) this.drawInfo(p);
     if (this.mode === 'target') this.drawForecast(p);
     if (['act', 'sys', 'items'].includes(this.mode)) this.drawMenu(p, now);
-    if (this.note) { const w = HM.textWidth(this.note.text) + 16; HM.panel(p, 160 - w / 2, 4, w, 20); HM.text(p, this.note.text, 160 - w / 2 + 8, 10, 'k'); }
+    if (this.note) { const w = HM.textWidth(this.note.text) + 16, ny = this.note.low ? 152 : 4; HM.panel(p, 160 - w / 2, ny, w, 20); HM.text(p, this.note.text, 160 - w / 2 + 8, ny + 6, 'k'); }
     this.drawMinimap(p, now);
     this.drawTurn(p);
     p.draw(ctx, 0, 0);
@@ -653,20 +706,21 @@ export class Tactics {
       const carried = u.carrying != null ? B.units[u.carrying] : null, nm1 = (v) => (v.name || E.CLASSES[v.cls].name).split(' ').slice(-1)[0];
       const tag = carried ? `carrying ${nm1(carried)}` : E.artInfo(u) ? E.artInfo(u).name.toLowerCase() : u.pays ? 'pays his men' : E.isPaid(B, u) ? 'paid' : E.CLASSES[u.cls].move === 'fly' ? 'flies' : ''; // who it carries, the art, Vantry's ring, or wings
       const cl = `${E.CLASSES[u.cls].name.toLowerCase()}  lv ${u.level}`, name = u.name || (u.side === 'red' ? FOE[u.look] || 'Grey Pennant' : E.CLASSES[u.cls].name);
-      const nm = name.length > 18 ? name.slice(0, 18) : name, W = Math.max(88, HM.textWidth(nm) + 16, tag ? HM.textWidth(cl) + HM.textWidth(tag) + 20 : 0), x = right ? 314 - W : 6;
-      HM.panel(p, x, 4, W, 34, { rule: false });
-      HM.text(p, nm, x + 6, 8, 'k');
-      HM.text(p, cl, x + 6, 17, 'x'); if (tag) HM.text(p, tag, x + W - 6 - HM.textWidth(tag), 17, carried || E.artInfo(u) ? 'T' : 'a');
-      HM.text(p, 'hp', x + 6, 26, 'k'); HM.hpBar(p, x + 18, 28, this.S.hpOf(u), u.maxhp, 40, u.side === 'blue' ? 'T' : 'R');
-      HM.text(p, `${this.S.hpOf(u)}`, x + 64, 26, 'k');
+      // the eighth review: the panels about a fifth smaller (8px lines, tighter margins), so the field shows more
+      const nm = name.length > 18 ? name.slice(0, 18) : name, W = Math.max(72, HM.textWidth(nm) + 12, tag ? HM.textWidth(cl) + HM.textWidth(tag) + 16 : 0), x = right ? 315 - W : 5;
+      HM.panel(p, x, 4, W, 28, { rule: false });
+      HM.text(p, nm, x + 5, 7, 'k');
+      HM.text(p, cl, x + 5, 15, 'x'); if (tag) HM.text(p, tag, x + W - 5 - HM.textWidth(tag), 15, carried || E.artInfo(u) ? 'T' : 'a');
+      HM.text(p, 'hp', x + 5, 23, 'k'); HM.hpBar(p, x + 17, 25, this.S.hpOf(u), u.maxhp, 34, u.side === 'blue' ? 'T' : 'R');
+      HM.text(p, `${this.S.hpOf(u)}`, x + 56, 23, 'k');
     }
     const key = `${cx},${cy}`, T = E.TERRAIN[E.tileAt(B, cx, cy)];
     const due = this.coming().find((r) => r.at[0] === cx && r.at[1] === cy);
     const label = due ? (due.left === 0 ? 'enemies coming this turn' : `enemies coming in ${due.left} turn${due.left > 1 ? 's' : ''}`) : (this.field.places && this.field.places[key]) || T.name.toLowerCase();
-    const w = Math.max(60, HM.textWidth(label) + 12, HM.textWidth(`def ${T.def}  avo ${T.avo}`) + 12), x = right ? 314 - w : 6;
-    HM.panel(p, x, 152, w, 24, { rule: false });
-    HM.text(p, label, x + 6, 156, 'k');
-    HM.text(p, `def ${T.def}  avo ${T.avo}`, x + 6, 165, 'x');
+    const w = Math.max(50, HM.textWidth(label) + 10, HM.textWidth(`def ${T.def}  avo ${T.avo}`) + 10), x = right ? 315 - w : 5;
+    HM.panel(p, x, 154, w, 22, { rule: false });
+    HM.text(p, label, x + 5, 157, 'k');
+    HM.text(p, `def ${T.def}  avo ${T.avo}`, x + 5, 165, 'x');
   }
   drawForecast(p) {
     const B = this.B, T = this.targets, t = T.list[T.i], u = this.sel, [x, y] = this.tileOf(this.pending);
@@ -728,8 +782,8 @@ export class Tactics {
     const B = this.B, s = `turn ${B.turn}${B.timeWin === 'blue' ? ` of ${B.R.turnLimit}` : ''}${B.R.economy ? `   gold ${B.gold.blue}` : ''}`, w = HM.textWidth(s) + 12;
     // in the corner the terrain panel already holds (just above it), not over the middle of the field where the fighting is
     if (!['idle', 'move'].includes(this.mode) || this.note) return;
-    const right = this.tileScreen(...this.cursor)[0] < 160, x = right ? 314 - w : 6;
-    HM.panel(p, x, 134, w, 15, { rule: false }); HM.text(p, s, x + 6, 138, 'x');
+    const right = this.tileScreen(...this.cursor)[0] < 160, x = right ? 315 - (w - 2) : 5;
+    HM.panel(p, x, 139, w - 2, 13, { rule: false }); HM.text(p, s, x + 5, 142, 'x');
   }
   drawBanner(ctx, now) {
     const b = this.banner, k = b.t / b.dur, p = new HM.Pix(320, 180);

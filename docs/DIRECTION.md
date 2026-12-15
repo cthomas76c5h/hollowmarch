@@ -3091,6 +3091,92 @@ The Bastion was resampled to 22×28 from its original sheet (director's pick of 
 
 *Director, sixth review (Dec 15): the battlefield scale and camera phase is closed. Freeze the rendering architecture and the visual scale. Next: expand the existing chapters, preserving them, through Act I in chapter order ("expand, preserve and refine; do not reinvent").*
 
+*Director, eighth review (Dec 15, after the Acts II–III screenshots):* the scale migration is complete, and accepted as an engineering milestone. Still to come: a review of the coordinate migrations, and a human test of the late Act III battles. The next phase is **environmental design**: places that happen to become battlefields, not enlarged boards.
+
+Scores, provisional, art direction only:
+
+| Field | Score |
+|---|---|
+| The Forty-Seventh Village | 8 |
+| The Way Under the Leaves | 6.5 |
+| The Kings Who Were Asked | 6 |
+| Avel | 5.5 |
+| The King's Star | 4.5 |
+
+- **Visual hierarchy, for every field** (Fire Emblem's subdued ground), most prominent first:
+  1. characters and enemies;
+  2. interactive objectives;
+  3. tactical terrain and obstacles;
+  4. architectural details;
+  5. background surface textures.
+
+  Ground textures stay quiet. Use little dithering, especially underground, and deliberate pools of light and shadow instead.
+- **Three scales of detail:** geographic, architectural and human (wells, workshops, stalls, gardens, sheds, fences, steps, small houses). The environment should show why a place was built, who used it, and what happened to it.
+- **Each chapter's identity**, so it can be recognised with units and interface removed:
+  - Saltmere: a small settlement at the start of war;
+  - the Fords: farmland turned battlefield;
+  - Greywater: a fortified community with a history;
+  - Crownfall: a seat of power;
+  - the Forty-Seventh Village: an intimate woodland settlement;
+  - the Way: ancient, oppressive wilderness;
+  - Avel: a living religious community;
+  - Cassiel: a wealthy, crowded commercial town;
+  - the Harbour Chain: a working maritime settlement;
+  - the Square: a civic space changed by conflict;
+  - the Kings: monumental architecture burdened by history;
+  - the King's Star: an otherworldly destination.
+
+  These are art directions, not canon changes.
+- **Interface:**
+  - character and terrain panels 15–20% smaller;
+  - minimap symbols for objectives, bridges and exits;
+  - free camera survey apart from the selected unit;
+  - walkable and impassable woodland told apart at a glance;
+  - an opening camera sweep over the geography and objectives.
+
+  Sprite scale is unchanged.
+- **Roadmap:**
+  1. checkpoint commit (done by the user);
+  2. terrain readability and noise;
+  3. a reusable architectural kit (roofs, walls, entrances, stairs, pillars, props);
+  4. Avel as the first architectural redesign;
+  5. the underground places: lighting, depth, identity;
+  6. the King's Star: bespoke art and level design;
+  7. walk-around scenes brought in line with the battlefields;
+  8. a human campaign through all three acts.
+
+**Eighth-review progress (Dec 15). Steps 2–6 built; review set in Downloads/hollowmarch-environment-pass/:**
+- **Interface:**
+  - The unit panel is 72×28, the terrain panel 22 high and the turn panel 13 high.
+  - New minimap marks: bridges, exits, visits (flickering when they have a deadline), prisoners, the keep to seize, and the enemy commander.
+  - `v` toggles a free survey camera.
+  - A sweep of up to five stops opens every battle: commander, keep, visits with deadlines, prisoner, way out, reinforcements. Any key ends it.
+  - Reinforcements are warned two turns ahead: dust at the entry, a minimap mark, and the terrain panel line.
+- **Woodland:** woodkit.js holds the shared trees, clearings, trails, ash and fire, used by the Village and the Way.
+  - The rules have no impassable wood; every wood tile is `f`.
+  - Telling walkable wood from impassable wood needs a thicket terrain, which is a gameplay change. Not built: balance is frozen until a human plays.
+- **Architectural kit:** art/kit20.js.
+  - Buildings: roofs, walls, doors, windows, whole buildings.
+  - Structure: steps, pillars, fences, paths.
+  - Yard: well, bench, stall, garden, shed, woodpile, washing line, barrel, hive, sack, pot, cart.
+- **Avel:**
+  - Asymmetric halls, each roofed differently.
+  - Cells, a refectory, a workshop and a storehouse.
+  - Herb and kitchen gardens, an orchard and vines.
+  - The night map is derived from the day map, with burned halls on their footings.
+  - Scenario points are unchanged.
+  - Sanctuary sims fell: previous wide 13/36, now 7/36 (original small map 4/18). Red's routes changed though path costs didn't. Left alone because balance is frozen.
+- **Underground (deeplight.js):**
+  - Floors are flat flags lit stone by stone, with jittered edges.
+  - Torchlight is warm grey, not salmon.
+  - Covers the Processional, the cellars and the Throne Below.
+- **The King's Star:**
+  - A ringed pavement lit by whole stones from the well, gold channels and a star inlay.
+  - A carved lapis bench ring whose four gaps are the chokepoints, six broken columns as cover, and the Well-City's house fronts.
+  - The Star's light is a white column on this turn's band.
+  - Scenario points are unchanged.
+  - Sims at level 16: old 3/18, previous wide 0/18, new 1/18. 16 of 18 are lost on the turn limit, because the walk from the stair to contact takes about two turns. The turn limit is a balance call left for after a human plays.
+
 *Director, seventh review (Dec 15, after the Act I expansion):*
 - The expansion changed the nature of the battles, not just their size. The campaign now has a geographic progression: Saltmere introduces warfare, the Fords strategy, Greywater a fortress, and Crownfall a climax-sized battle.
 - **Don't equalise the Fords routes.** The centre is military expediency; the north accepts risk to protect people; the south and split reward better command. The player decides as Wren, not as an optimiser, and victory need not mean success in every respect.

@@ -7,6 +7,7 @@
 // woodpile, a cairn on the heath. What the battle does to the ground (the fire, the ash, the flooded ditch) is drawn
 // each frame from the battle's own tiles, as before; only the burning tiles are redrawn every frame.
 import * as K from './paintkit.js';
+import * as WK from './woodkit.js';
 import { ROWS as rows, TW, TH, COUNTING } from './rules/wide-hollowwood.js';
 const HM = window.HM;
 const { Pix, SHADE } = HM;
@@ -139,16 +140,14 @@ export function makeHollowwoodWide(T = 20) {
       K.columnDrum(p, px(SHRINE[0] - 1) + 1, py(SHRINE[1] - 1) + Q(10), Q(10)); }
 
     // ---------------------------------------------------------------- the old wood: oaks, a few yews; wisteria where it comes down to the village
-    const trees = [];
-    for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) if (at(x, y) === 'f') {
-      const kind = (x * 7 + y * 13) % 5;
-      trees.push([px(x) + T / 2 + ((h2(x, y) % 5) - 2), py(y) + Q(7) + ((h2(y, x) % 5) - 2), kind === 0 ? 'yew' : 'oak', x, y]);
-    }
-    trees.sort((a, b) => a[1] - b[1]);
-    for (const [X, Y, kind, x, y] of trees) {
-      if (kind === 'yew') { K.yew(p, X, Y, Q(6), x + y); continue; }
-      const edge = at(x - 1, y) !== 'f' || at(x, y + 1) !== 'f' || at(x, y - 1) !== 'f'; // where the wood meets the clearing
-      K.oak(p, X, Y, 1.25 * k, { wist: edge && h2(x, y) % 3 === 0, seed: x * 31 + y, cool: x > 25 || x < 6 });
+    // walkable wood (woodkit.js): single trees, the floor showing between; oaks mostly, a yew in five; wisteria at the edge
+    const woodTiles = []; for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) if (at(x, y) === 'f') woodTiles.push([x, y]);
+    WK.woodFloor(p, T, woodTiles, 3);
+    const trees = WK.woodTrees(T, woodTiles, (x, y, n) => (n % 5 === 0 ? 'yew' : x > 25 || x < 6 ? 'oakcool' : 'oak'), { size: 1.08 });
+    for (const [X, Y, r, kind, seed] of trees) {
+      WK.crown(p, X, Y, r, kind, seed);
+      const x = Math.floor(X / T), y = Math.floor((Y + Q(3)) / T), edge = at(x - 1, y) !== 'f' || at(x, y + 1) !== 'f' || at(x, y - 1) !== 'f'; // where the wood meets the clearing
+      if (kind !== 'yew' && edge && seed % 3 === 0) K.wisteria(p, X - 2, Y + r - 2, 2, Q(7), seed);
     }
     // mushrooms and star-flowers where the wood comes down to the turf
     for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) {
@@ -198,11 +197,8 @@ export function makeHollowwoodWide(T = 20) {
         }
         continue;
       }
-      // ash: black ground, grey drift, a stump
-      for (let j = 0; j < T; j++) for (let kx = 0; kx < T; kx++) q.set(X + kx, Y + j, K.ramp(X + kx, Y + j, 0.35 + (K.vnoise(X + kx, Y + j, 4) - 0.5) * 0.5, ['K', 'k', 'I', 'i']));
-      if (h2(X, Y) % 9 === 0) q.set(X + (h2(Y, X) % (T - 2)) + 1, Y + (h2(X, 5) % (T - 2)) + 1, 'D'); // an ember still alive in it
-      if (rows[y][x] === 'f' && h2(x, y) % 3 === 0) { const sx = X + Q(3) + (h2(y, x) % Q(9)), sy = Y + Q(4) + (h2(x, 9) % Q(6)); q.rect(sx, sy, Q(2), Q(4), 'K'); q.set(sx, sy - 1, 'I'); q.set(sx + Q(2), sy + Q(3), 'k'); } // a stump
-      else if (rows[y][x] === 'v') { // what was a round house: a ring of charred stakes round the hearth-stone
+      WK.ashTile(q, T, x, y, (xx, yy) => xx >= 0 && yy >= 0 && xx < w && yy < TH && t[yy * w + xx] === 'a', rows[y][x] === 'f', 3); // grey drift over char, embers, a snag (woodkit.js)
+      if (rows[y][x] === 'v') { // what was a round house: a ring of charred stakes round the hearth-stone
         for (let n = 0; n < 10; n++) { const a = (n / 10) * Math.PI * 2, sx = Math.round(X + T / 2 + Math.cos(a) * Q(6)), sy = Math.round(Y + T / 2 + Math.sin(a) * Q(4)); q.rect(sx, sy - Q(2), 1, Q(3), 'K'); q.set(sx, sy - Q(2) - 1, 'I'); }
         q.ellipse(X + T / 2, Y + T / 2, Q(2), Q(1), 'i');
       }
@@ -218,22 +214,7 @@ export function makeHollowwoodWide(T = 20) {
     let x0 = TW, y0 = TH, x1 = 0, y1 = 0;
     for (const i of lit) { const x = i % w, y = (i / w) | 0; x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
     const ox = px(x0) - 3, oy = py(y0) - Q(24), q = new Pix(px(x1 + 1) + 3 - ox, py(y1 + 1) + 3 - oy);
-    for (const i of lit) {
-      const x = i % w, y = (i / w) | 0, X = px(x) - ox, Y = py(y) - oy, AX = px(x), AY = py(y);
-      for (let j = -2; j < T + 2; j++) for (let kx = -2; kx < T + 2; kx++) {
-        const e = K.vnoise(AX + kx, AY + j, 3, f >> 2) - (Math.max(0, -j, j - T + 1, -kx, kx - T + 1) * 0.18);
-        if (e > 0.62) q.set(X + kx, Y + j, 'E'); else if (e > 0.48) q.set(X + kx, Y + j, 'D'); else if (e > 0.4 && K.dither(AX + kx, AY + j, 0.5)) q.set(X + kx, Y + j, 's');
-      }
-      for (let n = 0; n < 3; n++) {
-        const fx = X + Q(3) + ((n * 6 + h2(x, n)) % Q(12)), hgt = Q(8) + ((f + n * 3 + x) % Q(7)), sway = Math.sin((f + n * 5 + x) / 2) * 1.5;
-        for (let j = 0; j < hgt; j++) {
-          const tt = j / hgt, wd = Math.max(0, Math.round((1 - tt) * 2.6)), cx = Math.round(fx + sway * tt);
-          for (let i2 = -wd; i2 <= wd; i2++) q.set(cx + i2, Y + T - Q(3) - j, tt > 0.75 ? 'F' : Math.abs(i2) < wd ? (tt > 0.4 ? 'F' : 'E') : 'D');
-        }
-        q.set(Math.round(fx + sway), Y + T - Q(4) - hgt, 'w');
-      }
-      for (let n = 0; n < 3; n++) { const sy = Y - ((f * 2 + n * 9 + x * 5) % Q(26)), sx = X + Q(7) + n * 2 + Math.round(Math.sin((f + n * 7) / 4) * 2); q.set(sx, sy, n % 2 ? 'E' : 'L'); }
-    }
+    for (const i of lit) { const x = i % w, y = (i / w) | 0; WK.fireTile(q, T, px(x) - ox, py(y) - oy, x, y, f, { tree: rows[y][x] === 'f' }); } // flame clusters, never a band (woodkit.js)
     q.draw(c, ox, oy);
   }
 

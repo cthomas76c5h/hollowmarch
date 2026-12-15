@@ -5,6 +5,7 @@
 #   <battle>: prologue | smoke | greywater | crownfall | band:<id> (b1, b3..b12) | <chapter>@<field> (any chapter, e.g. cassiel@cassiel)
 #   --level=N: the company's named members at level N with expected growth (tools/routes.py's 'measured'), for late chapters
 #   --flags=a,b,c: save flags to set first (what the chapter expects to have happened), for <chapter>@<field>
+#   --turns=N: the sims only, N more turns on the limit (a diagnostic: the chapter's data is untouched)
 #   --old: also play it on the original field (<id>16), for the regression comparison
 # Writes <out_dir>/<battle>-opening.png (the opening view, the standard 400×225), -field.png (the whole field, units on,
 # 1:1), -overview.png (key 0), and <battle>.json: per field and bot style, wins, turns, first contact, casualties,
@@ -51,11 +52,11 @@ async ({ battle, field, swap, flags, level }) => {
 }
 """
 SIM = r"""
-async ({ seeds }) => {
+async ({ seeds, extra }) => {
   const E = await import('/rules/engine.js'), T = window.hollowmarch.screen, out = [];
   for (const pol of ['cautious', 'tactician', 'aggressive']) for (let k = 1; k <= seeds; k++) {
     const t = new T.constructor({ field: T.field, map: T.B.M.id, chapter: T.ch, seed: k, onEnd: () => {} });
-    const B = t.B; B.rng = E.makeRng((k * 7919 + 17) >>> 0);
+    const B = t.B; if (extra) B.R = { ...B.R, turnLimit: B.R.turnLimit + extra }; B.rng = E.makeRng((k * 7919 + 17) >>> 0);
     let n = 0, contact = null, visits = [], razes = 0, carries = 0;
     const note = (ev) => { for (const e of ev || []) {
       if (e.type === 'strike' && contact == null) contact = B.turn;
@@ -114,7 +115,7 @@ with sync_playwright() as p:
                 pg.evaluate(f'(() => {{ const t = {S}; t.mode = "idle"; t.view.fit(); }})()'); pg.wait_for_timeout(900)
                 pg.query_selector('#screen').screenshot(path=str(out / f'{battle}-{label}-overview.png'))
         if SIMS:
-            runs = pg.evaluate(SIM, {'seeds': SEEDS})
+            runs = pg.evaluate(SIM, {'seeds': SEEDS, 'extra': int(opt('turns', '0'))})
             result[label]['summary'] = summary(runs); result[label]['runs'] = runs
         pg.close()
     b.close()

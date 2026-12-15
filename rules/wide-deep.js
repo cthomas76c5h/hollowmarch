@@ -55,41 +55,45 @@ export const PROCESSIONAL = (() => {
 // The Well-City's square under the shaft, round now as the shaft is: the rock closes in at the corners. The same stair at
 // the west, the same ring of blue benches round the well-head with its four gaps, the seat on the well-head facing out,
 // the well-stair from below at the east, the page at the stair's foot, the satchel behind the ring, the rim's letters to
-// the south. The ring is a ring of benches (radius four), the floor between stair and ring is the old square's, with its
-// fallen stones. The Star's band crosses from the stair to the seat as before, reaching each place on the same turn.
+// the south. The ring is a ring of benches (radius four). The floor between stair and ring is the old square's, laid out
+// for the fight (the finale's level pass, after the director's eighth review): the square's arcade still stands in six
+// broken columns (impassable), and what came down the shaft lies where it fell (rubble: cover), flanking the Star's lane
+// from the stair to the west gap and screening the ways round to the north and south gaps. The Star's band crosses from
+// the stair to the seat as before, reaching each place on the same turn.
 export const SHAFT = (() => {
   const ROWS = [
     '################################',
     '######oooooooooooooooooooo######',
-    '####oooooooooooooooooooooooo####',
-    '###oooooooooooooooooooooooooo###',
-    '##oooooooooorooooooooooooooooo##',
+    '####oooooooooorooooooooooooo####',
+    '###ooooooooo#oooooooooooooooo###',
+    '##oooooooooooooooorooooorooooo##',
+    '#oooooo#oooooooooooooooooroo#oo#',
     '#oooooooooooooooooooooooooooooo#',
-    '#oooooooooooooooooooooooooooooo#',
-    '#oooooooooooooooooo##o##ooooooo#',
-    '#ooToooooooroooooo##ooo##oooToo#',
-    '#oooooooooooooooo##ooooo##ooooo#',
-    '-oooooooooooooooo#ooooooo#ooooo#',
+    '#oooooooooooroooooo##o##ooooooo#',
+    '#ooToorooooooooooo##ooo##oooToo#',
+    '#oooooooorooooooo##ooooo##oooor#',
+    '-oooooooooorooooo#ooooooo#ooooo#',
     '-ooooooooooooooooooooCoooooooooo',
-    '-oooooooorooooooo#ooooooo#ooooo#',
-    '#oooooooooooooooo##ooooo##ooooo#',
-    '#ooooroooooooooooo##ooo##oooooo#',
-    '#oooooooooooooorooo##o##ooooooo#',
+    '-oooooooooooooooo#ooooooo#ooooo#',
+    '#oooooooorooooooo##ooooo##oooor#',
+    '#ooooorooooooooooo##ooo##oooooo#',
+    '#oooooooooooroooooo##o##ooooooo#',
     '#oooooooooooooooooooooooooooooo#',
-    '#oooooorooooooooooooooooooorooo#',
-    '##oooooooooooooooooooooooooooo##',
-    '###ooooooooooooooooooTooooooo###',
-    '####oooooooooooooooooooooooo####',
+    '#oooooo#oooooooooooooooooroo#oo#',
+    '##oooooooooooooooorooooorooooo##',
+    '###ooooooooo#ooooooooTooooooo###',
+    '####oooooooooorooooooooooooo####',
     '######oooooooooooooooooooo######',
     '################################',
   ];
   const XS = [0, 1, 3, 5, 6, 8, 9, 11, 12, 14, 15, 16, 17, 19, 21, 23, 25, 26, 28, 31];
   const YS = [0, 3, 7, 8, 10, 11, 12, 14, 15, 19, 22];
+  const PILLARS = [[7, 5], [12, 3], [7, 17], [12, 19], [28, 5], [28, 17]]; // the old square's arcade, broken off
   const SEAT = [21, 11], GAPS = { w: [17, 11], e: [25, 11], n: [21, 7], s: [21, 15] };
   const BENCHES = []; ROWS.forEach((r, y) => [...r].forEach((c, x) => { if (c === '#' && Math.hypot(x - SEAT[0], y - SEAT[1]) <= 4.7) BENCHES.push([x, y]); }));
   const red = [[23, 11], [19, 10], [23, 10], [23, 12], [19, 12], [15, 8], [15, 14], [28, 7], [28, 15], [9, 3], [9, 19]];
   return {
-    ROWS, TW: 32, TH: 23, XS, YS, MOVES: {}, SEAT, GAPS, BENCHES,
+    ROWS, TW: 32, TH: 23, XS, YS, MOVES: {}, SEAT, GAPS, BENCHES, PILLARS,
     PAGE: [3, 8], SATCHEL: [28, 8], RIM: [21, 19],
     DEPLOY: {
       blue: [[0, 11], [0, 10], [0, 12], [1, 11], [1, 10], [1, 12], [3, 11], [3, 10], [3, 12], [1, 8], [1, 14], [5, 11]],

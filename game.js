@@ -1106,11 +1106,11 @@ addEventListener('keydown', (e) => {
     e.preventDefault(); return;
   }
   // the battlefield's camera (tactics.js, stage/view.js): shift+arrows look around, +/- zoom, 0 the whole field,
-  // c centres, Tab goes to the next of the company still to act, t shows every foe's reach, e edge scrolling, m the minimap, h hp bars under the units
+  // c centres, v looks round without moving the cursor, Tab goes to the next of the company still to act, t shows every foe's reach, e edge scrolling, m the minimap, h hp bars under the units
   if (screen.view) {
     const cam = { '+': () => screen.zoomStep(1), '=': () => screen.zoomStep(1), '-': () => screen.zoomStep(-1), '_': () => screen.zoomStep(-1),
       '0': () => screen.fitView(), c: () => screen.centerView(), C: () => screen.centerView(), t: () => screen.toggleThreat(), T: () => screen.toggleThreat(),
-      e: () => screen.toggleEdge(), E: () => screen.toggleEdge(), m: () => screen.toggleMinimap && screen.toggleMinimap(), M: () => screen.toggleMinimap && screen.toggleMinimap(), h: () => screen.toggleHpBars && screen.toggleHpBars(), H: () => screen.toggleHpBars && screen.toggleHpBars(), Tab: () => screen.nextUnit(e.shiftKey ? -1 : 1) }[e.key];
+      v: () => screen.toggleSurvey && screen.toggleSurvey(), V: () => screen.toggleSurvey && screen.toggleSurvey(), e: () => screen.toggleEdge(), E: () => screen.toggleEdge(), m: () => screen.toggleMinimap && screen.toggleMinimap(), M: () => screen.toggleMinimap && screen.toggleMinimap(), h: () => screen.toggleHpBars && screen.toggleHpBars(), H: () => screen.toggleHpBars && screen.toggleHpBars(), Tab: () => screen.nextUnit(e.shiftKey ? -1 : 1) }[e.key];
     if (e.shiftKey && KEYS[e.key] && e.key.startsWith('Arrow')) { screen.panView(...KEYS[e.key]); e.preventDefault(); return; }
     if (cam) { cam(); e.preventDefault(); return; }
   }

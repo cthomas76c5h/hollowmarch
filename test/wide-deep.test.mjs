@@ -95,6 +95,12 @@ test('the floor of the shaft, expanded: its shape, the ring, the gaps, the seat'
   assert.ok(BENCHES.length >= 20);
   for (const [x, y] of FOLK_ASIDE) { assert.equal(ROWS[y][x], 'o'); assert.ok(!inside.has(`${x},${y}`), 'stood aside, outside the ring'); }
   assert.ok(W > 0);
+  // the level pass: the arcade's broken columns stand clear of the ring, and from the stair every gap can still be reached
+  for (const [x, y] of SHAFT.PILLARS) { assert.equal(ROWS[y][x], '#'); assert.ok(Math.hypot(x - SEAT[0], y - SEAT[1]) > 4.7, 'a column, not a bench'); }
+  const seen = new Set(['0,11']), go = [[0, 11]];
+  while (go.length) { const [x, y] = go.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, k = `${nx},${ny}`;
+    if (seen.has(k) || !ROWS[ny] || !passable(ROWS[ny][nx]) || inside.has(k)) continue; seen.add(k); go.push([nx, ny]); } }
+  for (const [k, g] of Object.entries(GAPS)) assert.ok(seen.has(g.join()), `the ${k} gap is reached from the stair`);
 });
 
 test('the floor of the shaft, expanded: the chapter as dressed, in every state, lands on the same ground', () => {
