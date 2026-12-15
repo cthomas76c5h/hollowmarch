@@ -32,6 +32,25 @@ import * as GREY from './rules/wide-greywater.js';
 import { makeGreyWide } from './greywide.js';
 import * as CROWN from './rules/wide-crownfall.js';
 import { makeCrownWide } from './crownwide.js';
+import * as HWWIDE from './rules/wide-hollowwood.js'; // the forty-seventh village at 36×26 (docs/EXPANSION.md)
+import { makeHollowwoodWide } from './hwwide.js';
+import * as WAY from './rules/wide-hollowway.js';
+import { makeHollowwayWide } from './waywide.js';
+import * as CS_WIDE from './rules/wide-cassiel.js'; // Chapter 6's quarter at 32×24 (docs/EXPANSION.md)
+import { makeCassielWide } from './cassielwide.js';
+import * as HARBOUR from './rules/wide-harbour.js';
+import { makeHarbourWide } from './harbourwide.js';
+import { AVEL as AVELW, LAMPS as LAMPSW } from './rules/wide-avel.js';
+import { makeAvelWide } from './avelwide.js';
+import * as EXILE from './rules/wide-exile.js';
+import { makeFerryWide } from './ferrywide.js';
+import * as SQW from './rules/wide-square.js';
+import { makeSquareWide } from './squarewide.js';
+import { THRONE as THRONE_WIDE, CELLARS as CELLARS_WIDE } from './rules/wide-throne.js';
+import { makeThroneWide, makeCellarsWide } from './thronewide.js';
+import { PROCESSIONAL, SHAFT } from './rules/wide-deep.js';
+import { makeProcessionalWide } from './processionalwide.js';
+import { makeShaftWide } from './shaftwide.js';
 const HM = window.HM;
 
 /**
@@ -357,6 +376,46 @@ FIELDS.crownfall = widen(FIELDS.crownfall16, CROWN, makeCrownWide(20));
     FIELDS[id] = widen(old, CAMP, { T: 20, W: C.W, H: C.H, draw: (c, t) => C.draw(c, t, mood), focus: [fx - 200, fy - 112],
       ambience: { smoke: [[fx, fy - 6]], lights: [{ x: fx, y: fy + 2, r: mood === 'day' ? 20 : 38, c: 'E', flicker: 0.2 }], fireflies: mood === 'day' ? 0 : mood === 'dusk' ? 14 : 28, wind: 0.3 } });
   } }
+
+// ---------------------------------------------------------------- Acts II and III, expanded (docs/EXPANSION.md)
+// Chapter 4, the forty-seventh village at 36×26: the fire's distances kept, the fire-ditch down the wood's whole edge
+FIELDS.hollowwood16 = FIELDS.hollowwood;
+FIELDS.hollowwood = widen(FIELDS.hollowwood16, HWWIDE, makeHollowwoodWide(20));
+// Chapter 5, the way under the leaves, at 40×24 (rules/wide-hollowway.js): the way west twice as long
+FIELDS.hollowway16 = FIELDS.hollowway;
+FIELDS.hollowway = widen(FIELDS.hollowway16, WAY, makeHollowwayWide(20));
+// Chapter 6, the moneychangers' quarter at 32×24: the vault on its hill, one gate, one stair (rules/wide-cassiel.js)
+FIELDS.cassiel16 = FIELDS.cassiel;
+FIELDS.cassiel = widen(FIELDS.cassiel16, CS_WIDE, makeCassielWide(20));
+// Cassiel harbour, the night of the chain, at 36×26 (rules/wide-harbour.js; harbourwide.js)
+FIELDS.harbour16 = FIELDS.harbour;
+FIELDS.harbour = widen(FIELDS.harbour16, HARBOUR, makeHarbourWide(20));
+// Avel at 32×26 (rules/wide-avel.js): both its battles on one recomposed town, Sanctuary at dusk and the Nine Lamps the
+// next night; the originals stay as avel16 and lamps16
+FIELDS.avel16 = FIELDS.avel; FIELDS.avel = widen(FIELDS.avel16, AVELW, makeAvelWide(20));
+FIELDS.lamps16 = FIELDS.lamps; FIELDS.lamps = widen(FIELDS.lamps16, LAMPSW, makeAvelWide(20, { night: true }));
+// the Upper Ferry (Thale's exile) at 32×22: the gorge, the glen behind the house, the hills to the south (rules/wide-exile.js)
+FIELDS.exile16 = FIELDS.exile;
+FIELDS.exile = widen(FIELDS.exile16, EXILE, makeFerryWide(20));
+// the Square at 32×26 (Act III's first chapter: square.js): the palace, a bigger square, the street, and the quarter
+// south of it the company comes up through; and the same square with the water-road under the well-head
+FIELDS.square16 = FIELDS.square; FIELDS.squarewell16 = FIELDS.squarewell;
+FIELDS.square = widen(FIELDS.square16, SQW, makeSquareWide(20));
+FIELDS.squarewell = { ...FIELDS.square, keep: SQW.KEEP_WELL, old: FIELDS.squarewell16 };
+// the halls under the capital, grown modestly (underground stays intimate): the Throne Below at 28×17, the royal cellars
+// at 28×15 with the stacks (the fire's clock) as they were (rules/wide-throne.js, thronewide.js)
+FIELDS.throne16 = FIELDS.throne;
+FIELDS.throne = widen(FIELDS.throne16, THRONE_WIDE, makeThroneWide(20));
+FIELDS.genealogist16 = FIELDS.genealogist;
+FIELDS.genealogist = widen(FIELDS.genealogist16, CELLARS_WIDE, makeCellarsWide(20));
+// Act III's deep battles (rules/wide-deep.js): the processional way at 36×19, the floor of the shaft at 32×23, in both
+// its states (the people in stone in the gaps, or stood aside: shaft.js fieldFor). Underground and closed in, still.
+FIELDS.processional16 = FIELDS.processional;
+FIELDS.processional = widen(FIELDS.processional16, PROCESSIONAL, makeProcessionalWide(20));
+{ const S = makeShaftWide(20);
+  FIELDS.shaft16 = FIELDS.shaft; FIELDS.shaftaside16 = FIELDS.shaftaside;
+  FIELDS.shaft = widen(FIELDS.shaft16, SHAFT, S, { deploy: { blue: SHAFT.DEPLOY.blue, red: [...SHAFT.DEPLOY.red, ...SHAFT.FOLK_IN] } });
+  FIELDS.shaftaside = widen(FIELDS.shaftaside16, SHAFT, S, { deploy: { blue: SHAFT.DEPLOY.blue, red: [...SHAFT.DEPLOY_ASIDE, ...SHAFT.FOLK_ASIDE] } }); }
 
 export function registerField(id) {
   const f = FIELDS[id];

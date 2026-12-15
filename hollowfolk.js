@@ -11,6 +11,8 @@
 // reveal): the Hollow Folk count everything they have, and refuse to count the answers.
 import { rows as FIELD, DITCH, SLUICE, picture } from './hollowwood.js';
 import { note } from './progress.js';
+import { remapper } from './rules/wide.js';
+import { XS as WIDE_XS, YS as WIDE_YS, MOVES as WIDE_MOVES, TW as WIDE_W } from './rules/wide-hollowwood.js';
 /** a line for the company's record, once (docs/HISTORY.md: the fragments) */
 const rec = (c, id) => [note(c.save, id)].filter(Boolean);
 
@@ -241,9 +243,11 @@ const HOUSE_AT = [[6, 1], [10, 3], [7, 6], [10, 8]], COUNTING = [12, 1];
 
 /** what the battle left, kept in the save (found.hw) and said after: the houses, the count, Rook, the ring */
 export function outcome(B, log, save) {
-  const w = B.M.w, tileAt = ([x, y]) => B.M.t[y * w + x];
+  // the houses where this battle's field has them: the expanded village (rules/wide-hollowwood.js) or the original
+  const w = B.M.w, onField = w === WIDE_W ? remapper({ xs: WIDE_XS, ys: WIDE_YS, moves: WIDE_MOVES }) : (x, y) => [x, y];
+  const tileAt = ([x, y]) => { const [a, b] = onField(x, y); return B.M.t[b * w + a]; };
   const came = HOUSES.filter((t) => log.visits.some(([v]) => v === t)).length;
-  const standing = HOUSE_AT.filter((p) => tileAt(p) === 'v' && !(B.razedAt || []).includes(p[1] * w + p[0])).length;
+  const standing = HOUSE_AT.filter((p) => { const [a, b] = onField(p[0], p[1]); return tileAt(p) === 'v' && !(B.razedAt || []).includes(b * w + a); }).length;
   const counted = log.visits.some(([v]) => v === 'The counting-house') ? 'saved' : 'burned';
   const ditch = log.visits.some(([v]) => v === 'The fire-ditch sluice');
   const cameFrom = HOUSES.filter((t) => log.visits.some(([v]) => v === t));

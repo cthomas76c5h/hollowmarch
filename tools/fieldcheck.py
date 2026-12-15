@@ -2,7 +2,8 @@
 # play it bot against bot on the expanded field and on the original, to compare.
 #
 # Run: python -I tools/fieldcheck.py <out_dir> <battle> [--seeds N] [--old] [--shots-only] [--sims-only]
-#   <battle>: prologue | smoke | greywater | crownfall | band:<id> (b1..b8)
+#   <battle>: prologue | smoke | greywater | crownfall | band:<id> (b1, b3..b12) | <chapter>@<field> (any chapter, e.g. cassiel@cassiel)
+#   --flags=a,b,c: save flags to set first (what the chapter expects to have happened), for <chapter>@<field>
 #   --old: also play it on the original field (<id>16), for the regression comparison
 # Writes <out_dir>/<battle>-opening.png (the opening view, the standard 400×225), -field.png (the whole field, units on,
 # 1:1), -overview.png (key 0), and <battle>.json: per field and bot style, wins, turns, first contact, casualties,
@@ -37,7 +38,7 @@ async ({ battle, field, swap, flags }) => {
   try {
     if (battle === 'prologue') G.startPrologue();
     else if (battle.startsWith('band:')) G.startBand({ id: battle.slice(5) });
-    else G.startChapter(battle, field);
+    else G.startChapter(battle.split('@')[0], field);
     let s = G.screen; if (s.picks) { s.march(); s = G.screen; }
     return s.B ? { ok: true, field: s.field.name, W: s.field.W || 320, H: s.field.H || 180, T: s.field.T || 16, tiles: [s.B.M.w, s.B.M.h], blue: s.B.units.filter((u) => u.side === 'blue').length, red: s.B.units.filter((u) => u.side === 'red').length } : { ok: false, err: s.constructor.name };
   } finally { ids.forEach((id, i) => { FIELDS[id] = keep[i]; }); }
@@ -80,11 +81,11 @@ def summary(runs):
 
 with sync_playwright() as p:
     b = p.chromium.launch(); errs = []; result = {}
-    base = FIELD.get(battle, 'camp')
+    base = battle.split('@')[1] if '@' in battle else FIELD.get(battle, 'camp')
     for label, swap in [('wide', None)] + ([('old', True)] if OLD else []):
         pg = b.new_page(viewport={'width': 1280, 'height': 720}); pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
         pg.route('http://game.local/**', serve); pg.goto('http://game.local/index.html'); pg.wait_for_function('window.ready === true', timeout=30000)
-        flags = STAGE.get(battle, {'smoke': True})
+        flags = {k: True for k in opt('flags', '').split(',') if k} if '@' in battle else STAGE.get(battle, {'smoke': True})
         info = pg.evaluate(OPEN, {'battle': battle, 'field': base, 'swap': swap, 'flags': flags})
         result[label] = {'info': info}
         if not info.get('ok'): pg.close(); continue

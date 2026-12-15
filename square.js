@@ -84,7 +84,9 @@ export function dress(ch, save) {
 /** what the battle left (found.square) */
 export function outcome(B, log, save) {
   const k = knowledge(save), sera = B.units.find((u) => u.name === 'Princess Seraphine');
-  const res = { how: B.reason, turn: B.turn, by: Object.keys(k).filter((x) => k[x]), talked: log.talked.slice(), well: k.hollow && sera && sera.x === 9 && sera.y === 6 };
+  // the well-head is the water-road's field's keep (fields.js squarewell), wherever the field puts it
+  const [wx, wy] = (B.M.keeps && B.M.keeps.red) || [9, 6];
+  const res = { how: B.reason, turn: B.turn, by: Object.keys(k).filter((x) => k[x]), talked: log.talked.slice(), well: k.hollow && sera && sera.x === wx && sera.y === wy };
   save.found = save.found || {}; save.found.square = res;
   return res;
 }
