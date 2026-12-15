@@ -77,6 +77,8 @@ export function makeAvelWide(T = 20, { night = false, burned = null } = {}) {
     P([[14, 3.5], [20.5, 3.2]]); // over the north ford, under the great hall's windows
     P([[14.5, 17.5], [17.5, 17.5]]); P([[18.4, 20.4], [21.5, 20.4], [23.5, 20.4]]); // the south walk, the refectory, the east hall's door
     P([[23.5, 13.6], [23.5, 14.6]]); // the captains' table
+    P([[15.5, 13.6], [17, 13.6]]); // along the cells' doors
+    P([[15.5, 19.6], [15.4, 20.9]]); P([[23.5, 20.4], [24.5, 21.4]]); // the workshop, the storehouse
     // the terraces east of the stair-house step down toward the east road, and the vines are on them
     for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) if (at(x, y) === 'h') {
       const X = px(x), Y = py(y);

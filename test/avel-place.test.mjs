@@ -152,6 +152,29 @@ test('the fire keeps its clock: lit on turn 2, both east accounts six steps in, 
   assert.ok(![...burn(wet, fire.line).keys()].some((k) => at(wet, k.split(',').map(Number)) === 'v'), 'flooded, no hall burns by the fire');
 });
 
+test('a torch never burns more than the fire line would: every reachable fire state is the old field\'s', () => {
+  // A torch-bearer lights a hall only where its account is (engine raze: a visit's tile), from turn 2; the fire is lit
+  // on turn 2; anything more than 10 steps out cannot burn by the end of turn 12. On the field Avel was written for, no
+  // torch fire reached another hall in that time; here, cistern open, the same holds, and cistern shut, a torch fire
+  // reaches the other east hall no sooner than the fire line already does
+  const accounts = Object.fromEntries(Object.values(places).filter((p) => p.key).map((p) => [p.key, p.account]));
+  const wet = ROWS.map((r, y) => [...r].map((c, x) => (fire.cistern.some(([a, b]) => a === x && b === y) ? 's' : c)).join(''));
+  const line = burn(ROWS, fire.line), first = (d, k) => Math.min(...avel.hallTiles(k).map((p) => d.get(key(p)) ?? Infinity));
+  for (const src of avel.HALL_KEYS) for (const k of avel.HALL_KEYS) {
+    if (k === src) continue;
+    assert.ok(first(burn(wet, [accounts[src]]), k) > 10, `cistern open: a torch in the ${src} hall never reaches the ${k} hall`);
+    const d = first(burn(ROWS, [accounts[src]]), k);
+    assert.ok(d > 10 || d >= first(line, k), `cistern shut: a torch in the ${src} hall reaches the ${k} hall no sooner than the fire line`);
+  }
+});
+
+test('the College keeps its everyday buildings: the cells, the refectory, the workshop, the storehouse', () => {
+  for (const b of avel.HOUSES) for (let y = b.y; y < b.y + b.h; y++) for (let x = b.x; x < b.x + b.w; x++) assert.ok(ROWS[y][x] === '#' || (b.passage && ROWS[y][x] === 'o'), `a house stands on wall at ${x},${y} (or its passage)`);
+  assert.ok(avel.HOUSES.some((b) => b.cells), 'the cells');
+  assert.ok(avel.HOUSES.filter((b) => b.chimney).length === 1, 'the refectory');
+  assert.ok(avel.HOUSES.length >= 6, 'the bell tower, the south range, the refectory, the cells, the workshop, the storehouse');
+});
+
 test('what the fire took stays taken: the battle\'s ground is read once, and the hub after shows it', () => {
   // a Sanctuary that ended with the east hall alight and the library's north end in ash
   const t = [...ROWS.join('')], w = TW;

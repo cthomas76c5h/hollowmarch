@@ -3786,3 +3786,46 @@ The director's acceptance checklist for the canonical Avel, and where each item 
 - The run is identical to the baseline up to the Avel battle, the first entry that differs.
 - The campaign completes with 19 battles won and none lost (the baseline won 17; later differences follow from the changed Avel).
 - On C2, Avel was won by holding: the Veyrian history and the scorch lines carried, and the crown's hall torched. The Nine Lamps were lit in 4 turns, as before.
+
+### The director's review of the canonical Avel, and the verification (Dec 15)
+
+**Accepted:**
+- the baseline;
+- the canonical Avel, provisionally: human playability is unverified.
+
+**Rulings for the future:**
+- **Save handling.** Persistence should eventually tell four cases apart: a valid save, a migratable one, an unsupported version and corrupt data. Deferred.
+- **No universal location framework yet.** Build a second location, compare the two, and extract only what they share.
+- **Diagnostic reports.** Separate a military victory from a successful mission: winning Avel while the accounts burn is not saving them.
+- **Two questions to investigate, without changing balance:**
+  - Avel may reward waiting over intervening.
+  - The Nine Lamps may overwhelmingly favour aggressive play.
+
+  Ten seeds per style and the bots' reading of objectives may explain both.
+- **Five responsibilities, kept distinct:**
+  - geography (what exists here);
+  - world state (what has happened here);
+  - encounter (what is happening now);
+  - campaign (what it means for the march);
+  - presentation (how the player experiences it).
+- **Order of work:** the playtest infrastructure comes next and does not wait for the art pass. The environmental art is independent creative work; the study is still unapproved by the director.
+- **Constraints:** balance stays frozen, and no further broad cleanup this milestone.
+
+**Verified before the merge:**
+- **Every reachable fire state is equivalent.** A torch lights a hall only at its account (the engine razes only a visit's tile), from turn 2. Anything more than 10 fire steps out can't burn by the end of turn 12.
+  - On the field Avel was written for, no torch fire reached another hall in time.
+  - On C2 with the cistern open, the same holds: every hall is isolated.
+  - With the cistern shut, a torch fire in one east hall reaches the other no sooner than the fire line already does: the hall at step 6 or later, against the line's 4; the account at step 10, against the line's 6.
+  - The crown's and Veyrian halls are out of the fire line's reach, as they were in time on the old field (step 19–21).
+  - test/avel-place.test.mjs now enforces all of this.
+- **The removed buildings: audited and restored.** The cells, the workshop and the storehouse were only ever drawn. No person, thing to look at, discovery, line or record note referred to them; only worn paths and the workshop's sawing bench did. They are back on C2:
+  - the cells as the west range, with a door to each;
+  - the workshop by the kitchen garden, with its bench;
+  - the storehouse behind the east hall.
+
+  This took four new wall tiles in open corners, away from the fire's reach and every route the battles use.
+- **The 17 versus 19 battles won.** The two runs are identical up to the Avel battle.
+  - The company reached the processional way in both runs at near-identical strength (levels within a point or two).
+  - In the baseline, the processional ended in five time-out draws at the turn limit, the campaign runner's cap. The run stopped there with 17 wins.
+  - On C2 the same battle was won by seizing on turn 11 of 12, and the run went on through the shaft to an ending: 19 wins.
+  - So the processional is a knife-edge for the bot in both. The difference is that battle's margin, not an easier Avel.

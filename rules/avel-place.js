@@ -30,7 +30,7 @@ export const ROWS = [
   '.....vvv....ss....oooT....ffffff', // 17 the south ford; the south lamp
   'fff..vvv....~..o####oovvvvffffff', // 18 the refectory; the east hall
   'fffffooo...~~..o####oovvvvffffff', // 19
-  'ffffffffff.~....ooooo.....ffffff', // 20
+  'ffffffffff.~.##.ooooo...##ffffff', // 20 the workshop; the storehouse
   'ffffffffff~~..............ffffff', // 21 the kitchen garden
   'ffffffffff~~.ffffffffff...ffffff', // 22 the orchard
   'ffffffffff~..ffffffffff...ffffff', // 23
@@ -123,8 +123,11 @@ export const HALL_KEYS = HALLS.filter((b) => b.key).map((b) => b.key);
 export const HALL_NAMES = Object.fromEntries(HALLS.filter((b) => b.key).map((b) => [b.key, places[b.place].name]));
 /** the College's own buildings, on their '#' tiles; the rest of the '#' is old wall, broken */
 export const HOUSES = [
+  { x: 14, y: 12, w: 5, h: 1, roof: 'tile', ridge: 'x', wall: 'plaster', cells: 4, seed: 31 }, // the cells: the west range, a door to each
+  { x: 13, y: 20, w: 2, h: 1, roof: 'thatch', ridge: 'x', wall: 'timber', door: 0.3, windows: 1, seed: 27 }, // the workshop, by the kitchen garden
+  { x: 24, y: 20, w: 2, h: 1, roof: 'tile', ridge: 'x', wall: 'stone', door: 0.5, windows: 0, seed: 29 }, // the storehouse, behind the east hall
   { x: 13, y: 4, w: 2, h: 4, roof: 'slate', ridge: 'y', wall: 'stone', door: null, windows: 1, seed: 21 }, // the bell tower
-  { x: 17, y: 15, w: 7, h: 2, roof: 'slate', ridge: 'x', wall: 'stone', door: 0.6, windows: 3, seed: 25 }, // the south range, its door through to the south walk
+  { x: 17, y: 15, w: 7, h: 2, roof: 'slate', ridge: 'x', wall: 'stone', door: 0.6, windows: 3, seed: 25, passage: true }, // the south range, its door through to the south walk
   { x: 16, y: 18, w: 4, h: 2, roof: 'shingle', ridge: 'x', wall: 'stone', door: 0.5, windows: 3, chimney: true, seed: 23, lit: true }, // the refectory
 ];
 /** the lamps still standing: the two plinths and the great lamp over the stair-house door */
@@ -184,9 +187,11 @@ export const PROPS = [
   // the captains' table on the quad, a pot by the reading room
   { k: 'stoneTable', at: [[22, 2, 0], [13, 6, 0]], w: [13] },
   { k: 'pot', at: [[23, 4, 0], [12, 4, 0]], block: false },
-  // the refectory's yard: the woodpile, barrels; the kitchen garden south of it, washing out on a line
+  // the refectory's yard: the woodpile, barrels; the workshop's sawing-bench; a sack at the storehouse door; the kitchen
+  // garden south of the refectory, washing out on a line
   { k: 'woodpile', at: [[20, 2, 0], [18, 6, 0]], len: [11] },
   { k: 'barrel', at: [21.3, 19.4] }, { k: 'sack', at: [[21, 8, 0], [18, 12, 0]] },
+  { k: 'bench', at: [[12, 2, 0], [20, 10, 0]], len: [9], block: false }, { k: 'sack', at: [[24, 8, 0], [21, 2, 0]] },
   { k: 'gardenBed', at: [14.2, 21.2], w: 1.6, h: [14], crop: 'greens', seed: 80, block: [[14, 21], [15, 21]] },
   { k: 'gardenBed', at: [16.2, 21.2], w: 1.6, h: [14], crop: 'bare', seed: 83, block: [[16, 21], [17, 21]] },
   { k: 'gardenBed', at: [18.2, 21.2], w: 1.6, h: [14], crop: 'herbs', seed: 86, block: [[18, 21], [19, 21]] },
@@ -231,6 +236,6 @@ export const HUB = {
     cook: [[16, 20], [20, 20]], // the refectory's front, to the kitchen garden
     reader: [13, 21], // under an apple tree at the orchard's edge, where nobody from the library will look
     // the students, after: beside (never on) the step of the first hall still standing (this order), or the refectory's
-    displaced: { veyrian: [[5, 19], [7, 19]], chronicle: [[19, 6], [21, 6]], scripture: [[23, 17], [25, 17]], letter: [[22, 20], [24, 20]], none: [[15, 18], [15, 19]] },
+    displaced: { veyrian: [[5, 19], [7, 19]], chronicle: [[19, 6], [21, 6]], scripture: [[23, 17], [25, 17]], letter: [[21, 20], [22, 20]], none: [[15, 18], [15, 19]] },
   },
 };
