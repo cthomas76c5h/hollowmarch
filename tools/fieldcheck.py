@@ -7,6 +7,7 @@
 #   --flags=a,b,c: save flags to set first (what the chapter expects to have happened), for <chapter>@<field>
 #   --turns=N: the sims only, N more turns on the limit (a diagnostic: the chapter's data is untouched)
 #   --old: also play it on the original field (<id>16), for the regression comparison
+#   --empty: photograph the whole field with every unit taken off it (the environment as a place: DIRECTION.md, Dec 14)
 # Writes <out_dir>/<battle>-opening.png (the opening view, the standard 400×225), -field.png (the whole field, units on,
 # 1:1), -overview.png (key 0), and <battle>.json: per field and bot style, wins, turns, first contact, casualties,
 # visits made, razes, and the turns the company spent before its first blow (walking).
@@ -106,12 +107,14 @@ with sync_playwright() as p:
             W, H = info['W'], info['H']
             if W > 320 or H > 180:  # the whole field 1:1, units on, interface off
                 pg.evaluate(f'(() => {{ const t = {S}; t.mode = "anim"; t.miniOn = false; t.view.anchor = null; t.view.z = t.view.tz = 1; }})()')
+                if '--empty' in sys.argv: pg.evaluate(f'(() => {{ const t = {S}; t.__units = t.B.units; t.B.units = []; }})()'); pg.wait_for_timeout(300)
                 im = Image.new('RGB', (W, H))
                 for ty in sorted(set(list(range(0, max(1, H - 180), 180)) + [max(0, H - 180)])):
                     for tx in sorted(set(list(range(0, max(1, W - 320), 320)) + [max(0, W - 320)])):
                         pg.evaluate(f'(() => {{ const v = {S}.view; v.x = v.tx = {tx}; v.y = v.ty = {ty}; }})()'); pg.wait_for_timeout(200)
                         im.paste(Image.open(io.BytesIO(pg.query_selector('#screen').screenshot())).convert('RGB').resize((320, 180), Image.NEAREST), (tx, ty))
-                im.save(out / f'{battle}-{label}-field.png')
+                im.save(out / f'{battle}-{label}-field{"-empty" if "--empty" in sys.argv else ""}.png')
+                if '--empty' in sys.argv: pg.evaluate(f'(() => {{ const t = {S}; t.B.units = t.__units; }})()')
                 pg.evaluate(f'(() => {{ const t = {S}; t.mode = "idle"; t.view.fit(); }})()'); pg.wait_for_timeout(900)
                 pg.query_selector('#screen').screenshot(path=str(out / f'{battle}-{label}-overview.png'))
         if SIMS:
