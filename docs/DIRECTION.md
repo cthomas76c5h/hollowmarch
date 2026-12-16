@@ -4163,3 +4163,16 @@ The backlog for the **integrated visual polish pass** is one shared refinement o
 - **King's Star:** detailing on the stone rings, architectural borders, and the grandeur of the central structure.
 
 The art must not delay playtest-7. Continue with on-map combat, interface, audio and story refinement, and return to the environments in the integrated visual polish pass. The distinction to close is between functional pixel graphics and deliberately crafted pixel art.
+
+## Map scale (director, Dec 16)
+
+Map size is a tool for pacing and variety, not a measure of quality: small 20×14, medium 28×22, large 36×28, grand 48×36. Bigger battles should be events, not the default. "We are refining the composition of the game, not expanding its scope."
+
+Approved proposals 1–3 (docs/MAP_SCALE_REVIEW.md) as targets, not requirements, each built and checked separately. The Hollow Way is held. Greywater is an observation only. Don't over-optimise around bots: the line is between tactical movement and commuting.
+
+**Done:**
+- **The Nine Lamps:** 22×20, on the College only.
+- **The King's Star:** 26×19.
+- **The Processional:** kept at 36×19. Both tighter versions cost the tactician bot most of its wins; its length is room to manoeuvre.
+
+The review is closed. No campaign-wide resizing pass. Next: on-map combat presentation for playtest-7.

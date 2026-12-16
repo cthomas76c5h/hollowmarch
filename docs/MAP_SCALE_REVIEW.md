@@ -1,6 +1,6 @@
 # Battlefield scale review, Acts II and III (Dec 16)
 
-The director's directive (Dec 16): map size is a tool for pacing and variety, not a measure of quality. Use a deliberate mix of small, medium and large fields, as GBA Fire Emblem did. Review the existing maps for unnecessary movement, empty space, encounter density, composition and engagement, with the Genealogist, the Nine Lamps, the Processional and the King's Star first. Present any change of dimensions before implementing it. Nothing has changed yet.
+The director's directive (Dec 16): map size is a tool for pacing and variety, not a measure of quality. Use a deliberate mix of small, medium and large fields, as GBA Fire Emblem did. Review the existing maps for unnecessary movement, empty space, encounter density, composition and engagement, with the Genealogist, the Nine Lamps, the Processional and the King's Star first. Present any change of dimensions before implementing it. The director approved proposals 1–3 and held the Hollow Way; the outcome is at the end. The review is closed.
 
 Reference sizes: **small** 20×14, **medium** 28×22, **large** 36×28, **grand** 48×36. The screen is 20×11.
 
@@ -82,3 +82,15 @@ Each change would be made one chapter at a time, in its own commit:
 - Report before and after numbers.
 
 No new mechanics, chapters or objectives.
+
+## Outcome (Dec 16): the review is closed
+
+The director approved proposals 1–3 as targets, not requirements, each to be made separately and checked at game scale. The Hollow Way is held for further review. Greywater is an observation only; no workstream. No campaign-wide resizing pass follows. All numbers below are bot evidence (10 seeds per bot), not human play.
+
+| Field | Decision | Before | After |
+|---|---|---|---|
+| **The Nine Lamps** (3cba1eb) | Built: the College only, 22×20 (a window on Avel). The dark comes in at the two fords, the west pair a turn later (without it, Merrin fell in 3 of 10 courier games). Turn limit stays 14. | Unforced wins: cautious 1/10, tactician 1/10 | Cautious 6/10, tactician 7/10. The complete rescue was re-recorded and replays legal (docs/evidence/lamps-complete.json: won turn 6, both halls, none down). |
+| **The Processional** (2e146b5) | **Kept at 36×19.** Tried 31×17 (two-row aisles) and 31×19 (figures every 5). Both cramped the groups onto the road together. The length is room to manoeuvre round the waking figures, not commuting. Only the painter changed: its geometry now follows the data. | Tactician 9/10, down 1.2 | 31×17: 3/10, down 3.3. 31×19: 5/10, down 2.1. Both withdrawn. |
+| **The King's Star** (08940ca) | Built: 26×19. The stair-to-ring walk drops from 17 tiles to 12. The ring, seat and gaps fill the opening screen. The band starts at −2.5: it reaches the seat on the last turn, the drain and the west gap on the same turns as before, and the page a turn later. | Folk aside: cautious 3/10, tactician 8/10, aggressive 7/10 | Cautious 5/10, tactician 9/10 (down 4.0 → 2.5), aggressive 10/10. Folk in the gaps: 0/30 both before and after (the bots don't solve the gaps). |
+
+The King's Star is now a little kinder to bots, from less time walking under reinforcements. Its difficulty lever stays the Act III curve (foeCurve 0.6), if human play finds the finale light.
