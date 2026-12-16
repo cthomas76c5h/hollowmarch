@@ -3941,3 +3941,75 @@ Passing tests and finishing the campaign are no longer the measure. **The next m
 2. The solver for Avel and the Nine Lamps (gate 6, with evidence).
 3. The rescue redesign through the map, judged by the solver and the bots against the playtest-5 baseline.
 4. Burning Avel as the same place (gate 5).
+
+## Hollowmarch 1.0 (director, Dec 16, later)
+
+**The goal:** a stranger who finds Hollowmarch should take it for an ambitious, lost GBA tactical RPG. It should be a complete, authored, replayable spiritual successor to the GBA Fire Emblem games, not a blend of four franchises or a tech demo. Its benchmarks:
+- *The Blazing Blade* for campaign structure and characterization;
+- *The Sacred Stones* for progression and world structure;
+- *The Binding Blade* for battlefield design.
+
+**"Not bigger; the best version of what is built."** The release checklist and the audit against it are in docs/RELEASE_1_0.md.
+
+**Rulings:**
+1. **Excluded from 1.0:** NPC schedules, open-world simulation, procedural quests, crafting, town management, new acts, new regions and multiplayer. New mythology is deferred. AI simulation infrastructure is built only to diagnose a problem.
+2. **The phases:**
+   1. Functional campaign: achieved.
+   2. Refinement of every chapter: maps, dialogue, pacing, balance.
+   3. Presentation: sprites, portraits, combat animation, environments, music, sound.
+   4. Full human playthroughs.
+   5. Release candidate: onboarding, saves, settings, packaging, credits, regression.
+3. **Every battle has a tactical personality:** rout, seize, defense, rescue, siege, escape or boss. Chapters differ in difficulty on purpose: some make the player feel powerful, some desperate, some clever.
+4. **Complete art for the existing classes before any new class.** Promotion should bring a new look and new attacks.
+5. **Wren's story is preserved:** the Garran reveal, the journey through the March, the companions and the five endings. Personalized epilogues are wanted (afterwards.js already has them).
+6. **Music** covers ten purposes: title, map, player phase, enemy phase, castle, recruitment, promotion, death, final battle, credits. The sounds for cursor, confirm, level-up, attack, crit and chapter clear should be satisfying.
+
+**What this supersedes in "From technically complete to crafted" (Dec 16):**
+- **Avel is no longer perfected first.** It gets a reasonable standard, then the whole campaign is brought toward that standard in passes.
+- **The living College with routines (gate 4)** is cut down to what a GBA game would do: people in place, with something to say. Routines are NPC schedules, which are excluded.
+- **The solver** is built only if a chapter's best outcome can't be judged any other way. Avel's and the Nine Lamps' rescues remain Phase 2 work, fixed through the map.
+- **The wider-campaign freeze** is lifted for refinement. It still holds for new content.
+
+## 1.0 rulings on the audit (director, Dec 16, later)
+
+**Approved:** the 1.0 direction above and docs/RELEASE_1_0.md.
+
+**Rulings:**
+1. **Combat stays on the map for 1.0.** A separate GBA-style battle screen is deferred until after 1.0. The on-map presentation is refined for:
+   - attacks with distinct movement and impact per weapon;
+   - dramatic crits;
+   - distinctive magic;
+   - readable dodges;
+   - a deliberate death with weight;
+   - a celebrated promotion;
+   - intentional framing that doesn't slow battles;
+   - clear damage feedback.
+2. **The enlarged pixel sprites stay for dialogue.** Portraits are optional, not a release blocker.
+3. **Recognise finished work.** All 25 classes have sprites, and every companion has an epilogue: those are done. Don't move the finish line. Something absent isn't necessarily a defect: separate missing features from unfinished ones.
+4. **Priorities:**
+
+   | Priority | Work |
+   |---|---|
+   | Critical | the canonical campaign: Act III reachability, superseded chapters |
+   | High | numbering and duplicated titles; rescue balance through the map; tactical variety among existing chapters; map artwork; on-map combat |
+   | Medium | music and cues; standalone distribution; credits |
+   | Optional | portraits |
+   | Deferred | a battle screen |
+
+5. **Before changing any chapter, inventory the campaign.** For each chapter, record:
+   - its narrative purpose, layout and objective;
+   - its enemies and recruits;
+   - its difficulty, its distinctive mechanic and its weaknesses.
+
+   Then judge the campaign whole:
+   - Does the difficulty rise naturally?
+   - Does the promoted army get to feel strong?
+   - Do mechanics repeat?
+   - Do places and encounters grow more impressive?
+   - Does Act III deliver on Acts I and II?
+   - Is the final battle a culmination?
+6. **No chapter is added to fill a gap.** First ask whether an existing chapter would be better with that objective.
+7. **Avel and the Nine Lamps** are investigated through their existing geography and mechanics before any new system or simulation tool.
+8. **playtest-5 stays the baseline.**
+
+**The measure:** 90% quality across the whole campaign, not 100% in Avel and 60% elsewhere. The next phase is a director reviewing an assembled game, not a designer inventing one.
