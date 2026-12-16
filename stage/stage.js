@@ -53,7 +53,7 @@ export class Stage {
     this.popups = []; this.log = []; this.n = 0;
     // emphasis for a blow (choreo.js): the field dims round the two in the exchange, the camera may punch in, and the
     // defender's HP shows over their head as it drains. Off at instant speed.
-    this.spot = { ids: null, k: 0, to: 0 }; this.zoom = { x: 160, y: 90, z: 1, k: 0, to: 0 }; this.bars = new Map();
+    this.spot = { ids: null, k: 0, to: 0, linger: 0 }; this.zoom = { x: 160, y: 90, z: 1, k: 0, to: 0 }; this.bars = new Map();
     const s = loadSettings(); this.dir.speed = s.speed; this.cam.calm = s.calm;
     sfx.ambience(this.amb.sounds());
   }
@@ -103,7 +103,12 @@ export class Stage {
     this.popups.push({ x, y: y - this.heightOf(a) - 2, text, col, t: 0, dur, big, size });
   }
   /** dim everything but these actors (ids), or nothing (null) */
-  spotlight(ids) { if (this.dir.instant) return; if (ids) this.spot.ids = ids; this.spot.to = ids ? 1 : 0; }
+  spotlight(ids) {
+    if (this.dir.instant) return;
+    // the light comes back slowly between actions: through a phase of blows the field stays stepped back, under the
+    // figures, instead of pulsing with every exchange (the director's integrated review, Dec 16)
+    if (ids) { this.spot.ids = ids; this.spot.to = 1; this.spot.linger = 0; } else { this.spot.to = 0; this.spot.linger = 900; this.spot.ids = null; }
+  }
   /** punch the camera in on a point, z times, or back out (z = 1) */
   punch(x, y, z = 2) { if (this.dir.instant || this.cam.calm) return; if (z > 1) Object.assign(this.zoom, { x, y, z }); this.zoom.to = z > 1 ? 1 : 0; }
   /** the zoom as it stands: a point on the field -> where it is on the screen */
@@ -122,9 +127,9 @@ export class Stage {
     for (const a of this.actors.values()) if (a.flash > 0) a.flash = Math.max(0, a.flash - scaled);
     this.popups = this.popups.filter((p) => (p.t += scaled) < p.dur);
     const step = (o, ms) => { o.k = o.to > o.k ? Math.min(o.to, o.k + dt / ms) : Math.max(o.to, o.k - dt / (ms * 2.2)); };
-    step(this.spot, 120); step(this.zoom, 110);
+    if (this.spot.linger > 0 && this.spot.to === 0) this.spot.linger -= dt; else step(this.spot, 120);
+    step(this.zoom, 110);
     if (this.dir.instant) { this.spot.k = this.zoom.k = 0; }
-    if (!this.spot.k) this.spot.ids = null;
     for (const [id, b] of this.bars) if ((b.t += scaled) >= b.dur) this.bars.delete(id);
   }
 
@@ -143,12 +148,22 @@ export class Stage {
     list.sort((p, q) => p.y - q.y || p.x - q.x);
     this.amb.drawGround(ctx);
     const spot = this.spot.k > 0 && this.spot.ids ? this.spot.ids : null;
+    if (this.spot.k > 0 && !spot) { ctx.fillStyle = HM.P.K; ctx.globalAlpha = 0.3 * ease.outCubic(this.spot.k); ctx.fillRect(-40, -40, 9000, 9000); ctx.globalAlpha = 1; } // between blows: the ground stays back, the figures don't
     for (const a of list) if (!spot || !spot.includes(a.id)) this.drawActor(ctx, a, now, mapFor, decorate);
     if (spot) { // the rest of the field steps back into the dark; the two in the exchange stay in the light
       ctx.fillStyle = HM.P.K; ctx.globalAlpha = 0.3 * ease.outCubic(this.spot.k); /* 0.42 pulsed the whole screen on every action of an enemy phase */ ctx.fillRect(-40, -40, 9000, 9000); /* the whole field, however big */ ctx.globalAlpha = 1;
       for (const a of list) if (spot.includes(a.id)) this.drawActor(ctx, a, now, mapFor, decorate);
     }
     for (const b of this.bars.values()) this.drawBar(ctx, b);
+    if (this.xpbar) this.drawXp(ctx, this.xpbar);
+  }
+  /** the experience bar after an exchange (choreo 'xp'): gold, over the figure's head, filling from where it was */
+  drawXp(ctx, b) {
+    const [fx, fy] = this.feet(b.a), W = 22, X = Math.round(fx - W / 2), Y = Math.round(fy - this.heightOf(b.a) - 9), now = b.from + (b.to - b.from) * b.k;
+    ctx.fillStyle = HM.P.K; ctx.fillRect(X - 1, Y - 1, W + 2, 5);
+    ctx.fillStyle = HM.P.k; ctx.fillRect(X, Y, W, 3);
+    ctx.fillStyle = HM.P.Y; ctx.fillRect(X, Y, Math.round((W * now) / 100), 3);
+    ctx.fillStyle = HM.P.F; ctx.fillRect(X, Y, Math.round((W * now) / 100), 1);
   }
   /** a small HP bar over a unit's head while a blow drains it: the old HP in pale ember, the new in its colour */
   drawBar(ctx, b) {

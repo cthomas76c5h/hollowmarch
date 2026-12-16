@@ -63,6 +63,32 @@ class Sound {
       case 'step-wood': this.noise({ type: 'lowpass', f0: 1300 * p, q: 0.7, d: 0.05, v: 0.05, pan }); this.noise({ f0: 3200, q: 2, d: 0.08, v: 0.02, t: 0.01, pan }); break;
       case 'step-hoof': this.tone({ type: 'triangle', f0: 160 * p, f1: 90, d: 0.05, v: 0.08, pan }); this.noise({ type: 'lowpass', f0: 700, d: 0.04, v: 0.05, pan }); break;
       case 'swing': this.noise({ f0: 600 * p, f1: 2600 * p, q: 2.2, a: 0.04, d: 0.1, v: 0.09 * big, pan }); break;
+      // the weapon families (the director's audio table, Dec 16): each has its own air before the contact
+      case 'swing-sword': // short and bright: a cut
+        this.noise({ f0: 1800 * p, f1: 5200 * p, q: 3, a: 0.015, d: 0.05, v: 0.08 * big, pan });
+        this.tone({ type: 'triangle', f0: 2640 * p, f1: 2480 * p, t: 0.02, d: 0.06, v: 0.012, pan }); break;
+      case 'swing-lance': // air pushed ahead of the point: low, then rising as it reaches
+        this.noise({ type: 'lowpass', f0: 280 * p, f1: 1500 * p, q: 1.4, a: 0.04, d: 0.1, v: 0.12 * big, pan });
+        this.noise({ f0: 2200, f1: 3600, q: 6, t: 0.05, d: 0.04, v: 0.03, pan }); break;
+      case 'swing-axe': // the weight coming round: slow air and a low groan under it
+        this.noise({ f0: 220 * p, f1: 1100 * p, q: 1.6, a: 0.09, d: 0.16, v: 0.13 * big, pan });
+        this.tone({ type: 'sine', f0: 95 * p, f1: 62, a: 0.06, d: 0.18, v: 0.07 * big, pan }); break;
+      case 'crit-tell': // the breath before a critical: a shimmer climbing to a ping
+        this.tone({ type: 'sine', f0: 660, f1: 1760, a: 0.2, d: 0.06, v: 0.035, pan });
+        this.noise({ f0: 2000, f1: 6500, q: 5, a: 0.2, d: 0.05, v: 0.03, pan });
+        this.tone({ type: 'square', f0: 2093, t: 0.22, d: 0.09, v: 0.022, pan }); break;
+      case 'crit': // laid over a critical's impact: a crack, and a low boom after it
+        this.noise({ type: 'highpass', f0: 3200, d: 0.025, v: 0.22, pan });
+        this.tone({ type: 'square', f0: 1568, f1: 1480, t: 0.005, d: 0.18, v: 0.03, pan });
+        this.tone({ type: 'sine', f0: 90, f1: 38, t: 0.01, d: 0.35, v: 0.22, pan }); break;
+      case 'ignite': // fire gathered: a rising roar with a few sparks in it
+        this.noise({ type: 'lowpass', f0: 180, f1: 2600, q: 1.2, a: 0.3, d: 0.08, v: 0.09, pan });
+        for (let i = 0; i < 4; i++) this.noise({ type: 'highpass', f0: 3500 + this.r() * 2500, d: 0.012, v: 0.035, t: 0.1 + i * 0.06, pan }); break;
+      case 'fly-arrow': this.noise({ f0: 3800 * p, f1: 2600 * p, q: 9, a: 0.02, d: 0.12, v: 0.025, pan }); break;
+      case 'hit-arrow': // a thunk: the point goes in and stops
+        this.noise({ f0: 2600, f1: 1200, q: 2, d: 0.025, v: 0.1 * big, pan });
+        this.tone({ type: 'triangle', f0: 330 * p, f1: 150, d: 0.07, v: 0.13 * big, pan }); break;
+      case 'xp': this.tone({ type: 'square', f0: 1046 * p, d: 0.025, v: 0.012, pan }); break;
       case 'draw': this.noise({ f0: 2600, f1: 4200, q: 6, a: 0.12, d: 0.1, v: 0.025, pan }); this.tone({ type: 'triangle', f0: 120, f1: 150, a: 0.15, d: 0.05, v: 0.02, pan }); break;
       case 'twang': this.tone({ type: 'sawtooth', f0: 210 * p, f1: 170, d: 0.18, v: 0.07, pan }); this.noise({ f0: 2400, f1: 900, q: 3, d: 0.09, v: 0.05, pan }); break;
       case 'throw': this.noise({ f0: 500, f1: 1500, q: 1.5, a: 0.02, d: 0.16, v: 0.06, pan }); break;
@@ -73,10 +99,12 @@ class Sound {
         this.tone({ type: 'sine', f0: 140, f1: 60, d: 0.12, v: 0.12 * big, pan }); break;
       case 'hit-blunt':
         this.tone({ type: 'sine', f0: 120 * p, f1: 45, d: 0.22 * big, v: 0.26 * big, pan });
-        this.noise({ type: 'lowpass', f0: 1200, f1: 200, d: 0.16, v: 0.18 * big, pan }); break;
-      case 'hit-pierce':
-        this.noise({ f0: 3000, f1: 800, q: 1.5, d: 0.05, v: 0.12 * big, pan });
-        this.tone({ type: 'triangle', f0: 260 * p, f1: 120, d: 0.1, v: 0.12 * big, pan }); break;
+        this.noise({ type: 'lowpass', f0: 1200, f1: 200, d: 0.16, v: 0.18 * big, pan });
+        this.noise({ f0: 900, q: 3, t: 0.015, d: 0.05, v: 0.08 * big, pan }); break; // the crunch
+      case 'hit-pierce': // the point goes through: a sharp crack, then a punch
+        this.noise({ type: 'highpass', f0: 3600, d: 0.02, v: 0.12 * big, pan });
+        this.noise({ f0: 3000, f1: 700, q: 1.5, d: 0.07, v: 0.12 * big, pan });
+        this.tone({ type: 'triangle', f0: 220 * p, f1: 85, d: 0.13, v: 0.16 * big, pan }); break;
       case 'hit-ember':
         this.noise({ type: 'lowpass', f0: 2400, f1: 300, a: 0.01, d: 0.4 * big, v: 0.2 * big, pan });
         for (let i = 0; i < 6; i++) this.noise({ type: 'highpass', f0: 3000 + this.r() * 3000, d: 0.015, v: 0.05, t: 0.05 + this.r() * 0.35, pan }); break;
@@ -84,7 +112,7 @@ class Sound {
       case 'hit-thunder':
         this.noise({ type: 'highpass', f0: 1500, d: 0.06, v: 0.25 * big, pan });
         this.noise({ type: 'lowpass', f0: 500, f1: 60, a: 0.03, d: 0.9, v: 0.3 * big, pan, t: 0.03 }); break;
-      case 'miss': this.noise({ f0: 1400 * p, f1: 500, q: 2, a: 0.01, d: 0.14, v: 0.05, pan }); break;
+      case 'miss': this.noise({ f0: 2400 * p, f1: 420, q: 2.5, a: 0.03, d: 0.2, v: 0.06, pan: pan * 1.3 }); this.noise({ f0: 900, f1: 300, q: 1.5, t: 0.06, d: 0.12, v: 0.025, pan: pan * 1.6 }); break; // air going past and away: no contact in it
       case 'cast': this.tone({ type: 'sine', f0: 330 * p, f1: 660 * p, a: 0.2, d: 0.15, v: 0.04, pan }); this.noise({ f0: 1200, f1: 3800, q: 4, a: 0.25, d: 0.1, v: 0.03, pan }); break;
       case 'fly-ember': this.noise({ type: 'lowpass', f0: 600, f1: 1600, a: 0.05, d: 0.25, v: 0.08, pan }); break;
       case 'die': this.tone({ type: 'triangle', f0: 220, f1: 70, a: 0.01, d: 0.5, v: 0.08, pan }); this.noise({ type: 'lowpass', f0: 600, f1: 120, t: 0.32, d: 0.2, v: 0.14, pan }); break;

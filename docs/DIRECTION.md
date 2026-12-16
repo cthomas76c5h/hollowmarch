@@ -4209,3 +4209,41 @@ Method:
 - Demonstrate representative exchanges before making widespread changes.
 - Judge by gameplay recordings, not test reports.
 - Recordings are 10 seconds at most (user, Dec 16).
+
+**Ruling (director, Dec 16, later): the combat refinements in 2a3d836 are approved provisionally.** Do not push the visual effects further or add animation systems until they have been heard with sound.
+- **Approved:** the weapon-family movements, the half-tile lunges, the crit's anticipation, the smaller zoom, the grey misses, and the promotion transformation.
+- **Approved provisionally:** the 30% darkening. Judge it over a continuous enemy phase.
+- **Kept, pending the audio review:** magic, staff and death.
+
+### Combat audio (next)
+
+GBA tactical-RPG crispness, not cinematic realism.
+- **Sword:** short, sharp, metallic.
+- **Lance:** air displaced, then a piercing impact.
+- **Axe:** a heavy swing and a low, substantial impact.
+- **Bow:** string release, flight, impact.
+- **Fire:** rising ignition and combustion.
+- **Staff:** a soft, melodic restorative cue.
+- **Miss:** air without contact.
+- **Crit:** distinct anticipation and a decisive impact.
+- **Defeat:** a restrained resolution.
+- **Promotion:** a short, triumphant flourish.
+
+Also review the timing between attacks, counters, defeats and experience gains: responsive, with no needless delays.
+
+Then make three uninterrupted recordings:
+1. a full player turn with several weapon types;
+2. a full enemy phase with attacks, counters, misses and a defeat;
+3. a chapter's end with experience, a level-up and the move into the aftermath.
+
+Judge them for camera fatigue, darkening, repetition, mix and pacing. Make the remaining choreography corrections from that review, close combat presentation, then move to the interface. "Make the thousandth attack as satisfying and readable as the first."
+
+Status of the presentation workstreams:
+
+| Workstream | Status |
+|---|---|
+| Battlefield scale | Closed |
+| Act III environments | Implemented; final polish pending |
+| Combat choreography | First pass complete |
+| Combat audio | Next |
+| Interface, music, narrative polish, integrated visual polish, human play | Pending |

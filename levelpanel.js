@@ -36,10 +36,11 @@ export function progress(pg, t) {
 
 /** called each frame with the page's clock: plays a note for each rise as it lands, and the closing flourish */
 export function sound(pg, t0, t1) {
-  const { ups } = progress(pg, t1), before = progress(pg, t0).n, now = progress(pg, t1).n;
+  const before = progress(pg, t0).n, now = progress(pg, t1).n;
   for (let k = before; k < now; k++) sfx.play('stat-up', { pitch: 1 + k * 0.12 });
-  const end = LEAD + ups * TICK;
-  if (t0 < end && t1 >= end) sfx.play(pg.promotion ? 'promote' : (pg.levels ? pg.levels.some((L) => greatLevel(L.gains)) : greatLevel(pg.levelup.gains)) ? 'great-level' : 'level');
+  // the fanfare as the panel opens (GBA style), not after the count: a player who reads fast and presses on still hears
+  // it (the director's integrated review, Dec 16); the rises tick in under it
+  if (t0 <= 0 && t1 > 0) sfx.play(pg.promotion ? 'promote' : (pg.levels ? pg.levels.some((L) => greatLevel(L.gains)) : greatLevel(pg.levelup.gains)) ? 'great-level' : 'level');
 }
 
 /** words broken into lines no wider than w pixels */

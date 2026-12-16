@@ -55,7 +55,7 @@ async ({ cast }) => {
   let anchor = null;
   for (let r = 0; r < 12 && !anchor; r++) for (let dy = -r; dy <= r && !anchor; dy++) for (let dx = -r; dx <= r && !anchor; dx++) {
     const ox = ax + dx, oy = ay + dy;
-    if (Object.values(cast).every(([cx, cy]) => { const x = ox + cx, y = oy + cy; const c = (B.M.rows || [])[y]?.[x]; return x >= 0 && y >= 0 && x < B.M.w && y < B.M.h && Number.isFinite(E.COST.foot[E.tileAt ? E.tileAt(B, x, y) : c]); })) anchor = [ox, oy];
+    if (Object.values(cast).every(([cx, cy]) => { const x = ox + cx, y = oy + cy; const c = (B.M.rows || [])[y]?.[x]; return x >= 0 && y >= 0 && x < B.M.w && y < B.M.h && Number.isFinite(E.COST.foot[B.M.t[y * B.M.w + x]]); })) anchor = [ox, oy];
   }
   anchor = anchor || [ax, ay];
   const pool = { blue: [...blue], red: [...red] };

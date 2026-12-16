@@ -19,9 +19,20 @@ export function choreograph(S, e, opts = {}) {
     case 'die': return [...(B.units[e.uid] && B.units[e.uid].boss ? bossFalls(S, S.actor(e.uid), B.units[e.uid]) : die(S, S.actor(e.uid))), ...(opts.replay ? [] : [{ dur: 0, start: () => S.hooks.die && S.hooks.die(B.units.find((u) => u.id === e.uid)) }])];
     case 'heal': return heal(S, e);
     case 'item': return item(S, e);
+    // experience after an exchange: a short gold bar fills over the figure (GBA style), ticking as it goes. A level-up
+    // follows at once if the bar runs over. Kept brief: it comes after nearly every blow the company strikes
+    case 'xp': {
+      const a = S.actor(e.uid), u = B.units[e.uid], end = u.xp, over = end - e.amt < 0; // it ran over: it fills to the top
+      if (opts.replay) return [];
+      const from = over ? Math.max(0, E.LEVEL.per + end - e.amt) : end - e.amt, to = over ? E.LEVEL.per : end;
+      let ticks = 0;
+      return [{ dur: 520, start: () => { S.xpbar = { a, from, to, k: 0 }; },
+        tick: (k) => { const q = ease.outCubic(Math.min(1, k / 0.75)); S.xpbar.k = q; const n = Math.floor(q * 8); while (ticks < n) { ticks++; S.sfx.play('xp', { pan: S.pan(a), pitch: 1 + ticks * 0.06 }); } },
+        end: () => { S.xpbar = null; } }];
+    }
     case 'level': {
       const a = S.actor(e.uid), u = B.units[e.uid], g = Object.entries(e.gains).map(([k, v]) => `${k} +${v}`).join('  ');
-      return [{ dur: 1300, start: () => {
+      return [{ dur: S.hooks.level ? 360 : 1300, start: () => { // with the panel, the panel is the moment: the map doesn't hold after it
         const [x, y] = S.chest(a), r = S.rand(1);
         S.fx.burst(x, y + 4, 'gold', r, { n: 18, dir: [0, -1], spread: 1.4, power: 1.2 });
         S.fx.ring(x, y + 8, { r0: 3, r1: 14, dur: 420, c: ['F', 'Y', 'y'] });
@@ -172,7 +183,7 @@ function melee(S, e, a, d, v, r, turn) {
       tick: (k) => { const q = ease.outCubic(Math.min(1, k * (heavy ? 1.5 : 1))); a.ox = -v[0] * F.back * q; a.oy = -v[1] * F.back * q; a.sy = 1 - 0.08 * q; a.sx = 1 + 0.07 * q; a.lift = F.lift * q; } },
     // the blow: fast, stretched along the line of it
     { dur: blow, start: () => {
-      S.sfx.play('swing', { pan: S.pan(a), pitch: F.pitch, big: e.crit });
+      S.sfx.play('swing-' + (MELEE[e.kind] ? e.kind : 'sword'), { pan: S.pan(a), pitch: e.crit ? 1.08 : 1, big: e.crit });
       const [cx, cy] = S.chest(d), ang = Math.atan2(v[1], v[0]);
       if (lance) { // the point, and the reach behind it
         S.fx.streak(cx - v[0] * 22, cy - v[1] * 22, cx + v[0] * 5, cy + v[1] * 5, { dur: 170, c: e.hit ? ['W', 'w', 'U'] : trail });
@@ -190,7 +201,7 @@ function melee(S, e, a, d, v, r, turn) {
 /** a critical's tell: before the blow, the attacker gathers. A glint, a breath held, then the strike comes faster */
 function critTell(S, a, v) {
   return { dur: 300, start: () => {
-    const [x, y] = S.chest(a); S.sfx.play('draw', { pan: S.pan(a), pitch: 1.6 });
+    const [x, y] = S.chest(a); S.sfx.play('crit-tell', { pan: S.pan(a) });
     S.fx.ring(x, y, { r0: 13, r1: 2, dur: 280, c: ['F', 'W'] }); S.lights.flash(x, y - 4, 16, 'F', 320);
   }, tick: (k) => { const q = ease.outCubic(k); a.ox = -v[0] * 1.5 * q; a.oy = -v[1] * 1.5 * q; a.sy = 1 - 0.1 * q; a.sx = 1 + 0.08 * q; a.flash = k > 0.55 && k < 0.75 ? 40 : 0; } };
 }
@@ -203,11 +214,11 @@ function volley(S, e, a, d, v, r, turn, dist) {
     { dur: bow ? 320 : 240, start: () => { turn(); S.cam.focus(...S.chest(d)); S.sfx.play(bow ? 'draw' : 'swing', { pan: S.pan(a), pitch: 0.8 }); },
       tick: (k) => { const q = ease.outCubic(k); a.ox = -v[0] * 1.5 * q; a.oy = -v[1] * 1.5 * q; a.sx = 1 - 0.04 * q; } },
     { dur: flight, start: () => {
-      S.sfx.play(bow ? 'twang' : 'throw', { pan: S.pan(a) });
+      S.sfx.play(bow ? 'twang' : 'throw', { pan: S.pan(a) }); if (bow) S.sfx.play('fly-arrow', { pan: (S.pan(a) + S.pan(d)) / 2 });
       const [ax, ay] = S.chest(a), [bx, by] = S.chest(d);
       S.fx.shoot({ kind: shot, ax: ax + v[0] * 5, ay, bx, by, dur: flight * (e.hit ? 1 : 1.5), arc: bow ? 4 + dist * 2 : 8 + dist * 3, r, past: e.hit ? 0 : 0.5 });
     }, tick: (k) => { const q = ease.outCubic(Math.min(1, k * 3)); a.ox = lerp(-v[0] * 1.5, v[0] * 1, q); a.oy = lerp(-v[1] * 1.5, 0, q); a.sx = 1; } },
-    impact(S, e, a, d, v, r, 'pierce'),
+    impact(S, e, a, d, v, r, bow ? 'arrow' : 'pierce'),
     { dur: 200, tick: (k) => { a.ox = v[0] * (1 - k); }, end: () => a.rest() },
   ];
 }
@@ -221,7 +232,7 @@ function spell(S, e, a, d, v, r, turn) {
   const el = ELEM[e.elem] || { shot: 'violet', emit: 'violet', light: 'a', burst: 'violet', sound: 'hit-gale' };
   const [ax, ay] = S.chest(a), [bx, by] = S.chest(d), flight = 200 + Math.hypot(bx - ax, by - ay) * 2.2;
   const cast = { dur: 420, start: () => {
-    turn(); S.cam.focus(bx, by); S.sfx.play('cast', { pan: S.pan(a), pitch: e.elem === 'thunder' ? 0.8 : 1 });
+    turn(); S.cam.focus(bx, by); S.sfx.play(e.elem === 'ember' ? 'ignite' : 'cast', { pan: S.pan(a), pitch: e.elem === 'thunder' ? 0.8 : 1 });
     S.lights.flash(ax, ay - 2, 14, el.light, 520, () => S.chest(a));
     S.fx.ring(ax, ay + 8, { r0: 10, r1: 3, dur: 400, c: [el.light === 'b' ? 'b' : el.light, 'w'] }); // power drawn in
   }, tick: (k) => { a.lift = 2.5 * ease.outCubic(k); if (Math.floor(k * 8) % 2 && k > 0.4) S.fx.burst(ax + r.range(-6, 6), ay + 6, el.burst, r, { n: 1, dir: [0, -1], spread: 0.4, power: 0.4 }); } };
@@ -248,11 +259,12 @@ function impact(S, e, a, d, v, r, family, el = null) {
       if (el || e.crit) S.lights.flash(x, y, e.crit ? 20 : 14, el ? el.light : 'F', e.crit ? 220 : 150); // light only where something gives it off
       const spray = [v[0] * 0.8, v[1] * 0.8 - 0.4];
       if (family === 'blade') { S.fx.burst(x, y, 'spark', r, { dir: spray, spread: 1.6, n: e.crit ? 14 : 7 }); }
-      else if (family === 'pierce') { S.fx.burst(x, y, 'spark', r, { dir: spray, spread: 0.9, n: e.crit ? 9 : 4 }); S.fx.burst(x, y + 2, 'chip', r, { dir: spray, spread: 1.2, n: 3 }); }
+      else if (family === 'pierce' || family === 'arrow') { S.fx.burst(x, y, 'spark', r, { dir: spray, spread: 0.9, n: e.crit ? 9 : 4 }); S.fx.burst(x, y + 2, 'chip', r, { dir: spray, spread: 1.2, n: 3 }); }
       else if (family === 'blunt') { S.fx.burst(x, y, 'chip', r, { dir: spray, spread: 1.8, n: e.crit ? 10 : 6 }); S.fx.burst(x, y + 9, 'dust', r, { n: 5, w: 4 }); S.fx.ring(x, y + 9, { r0: 2, r1: 10 }); }
       else if (el) { S.fx.burst(x, y, el.burst, r, { n: e.crit ? 24 : 14, power: 1.2 }); S.fx.ring(x, y, { r0: 2, r1: e.crit ? 16 : 11, c: [el.light, 'w'] }); }
       if (e.crit) S.fx.ring(x, y, { r0: 3, r1: 18, dur: 300, c: ['W', 'F', 'Y'] });
-      S.sfx.play(el ? el.sound : 'hit-' + family, { pan, big: e.crit, pitch: 0.9 + r() * 0.2 });
+      S.sfx.play(el ? el.sound : 'hit-' + family, { pan, big: e.crit, pitch: 0.9 + r() * 0.2 }); // a little different every time: the thousandth blow is not the first one's copy
+      if (e.crit) S.sfx.play('crit', { pan });
       S.popup(d, e.crit ? `${e.dmg}!` : `${e.dmg}`, e.crit ? 'F' : 'w', e.crit ? 1100 : 900, e.crit, 2); // the number, big
       // recoil, beside the sequence: pushed back along the blow, then home
       const kick = e.crit ? 5 : 3;
@@ -302,7 +314,7 @@ function promote(S, e, u) {
       tick: (k) => { const [x, y] = S.feet(a); a.lift = 5 * ease.inOutSine(k);
         if (Math.floor(k * 18) !== Math.floor((k - 0.02) * 18)) { S.fx.ring(x, y - 10, { r0: 16 - k * 6, r1: 3, dur: 260, c: ['F', 'Y'] }); S.fx.burst(x + r.range(-9, 9), y + 2, 'gold', r, { n: 1, dir: [0, -1], spread: 0.3, power: 1.2 }); }
         a.flash = k > 0.7 && Math.floor(k * 20) % 2 ? 60 : 0; } },
-    { dur: 260, start: () => { a.flash = 260; a.as = null; const [x, y] = S.feet(a); S.lights.flash(x, y - 12, 60, 'W', 500); S.fx.ring(x, y - 10, { r0: 3, r1: 24, dur: 420, c: ['W', 'F', 'Y'] }); S.sfx.play('seize', { pan: S.pan(a) }); S.dir.hitstop(120); } },
+    { dur: 260, start: () => { a.flash = 260; a.as = null; const [x, y] = S.feet(a); S.lights.flash(x, y - 12, 60, 'W', 500); S.fx.ring(x, y - 10, { r0: 3, r1: 24, dur: 420, c: ['W', 'F', 'Y'] }); S.sfx.play('promote', { pan: S.pan(a) }); S.dir.hitstop(120); } },
     { dur: 900, start: () => { const [x, y] = S.feet(a); for (let i = 0; i < 4; i++) S.fx.burst(x, y - 4 - i * 7, 'gold', r, { n: 8, power: 1.5 }); S.popup(a, name.toLowerCase(), 'Y', 1600, true); S.hooks.note && S.hooks.note(`${u.name || ''} becomes a ${name}`, 1800); },
       tick: (k) => { a.lift = 5 * (1 - ease.outBounce(Math.min(1, k * 1.6))); a.sy = k > 0.3 && k < 0.42 ? 0.9 : 1; a.sx = k > 0.3 && k < 0.42 ? 1.08 : 1; },
       end: () => { a.lift = 0; a.sx = a.sy = 1; const [x, y] = S.feet(a); S.fx.burst(x, y - 1, 'dust', S.rand(3), { n: 8, w: 6 }); } },
