@@ -4498,3 +4498,11 @@ Finish several chapters before fixing anything, and never change on an isolated 
 - Notes are kept in the browser and exported with the recordings ("export playtest record" on the title).
 - `node tools/playtest_report.mjs <export.json>` lists them by chapter, then by kind, after each file's battle table. They are never totalled into a verdict.
 - Still to do: freeze a playtest-8 build (`python -I tools/build_playtest.py playtest-8`) from this commit, for the first natural playthrough.
+
+## Character art, then the freeze (Dec 16)
+
+- **The named cast to the class-sheet standard** (docs/CHARACTER_ART_DIRECTION.md, briefs in docs/character-briefs/): the director's generated class-design sheets, converted faithfully from their large hero figure (experiments/art/tools/wrenconv.py). Done: Wren (Lord, promoted Lord: art/wren.js), Garran (Paladin and his Keeper branch: art/garran.js, worn by class), Maud (Archer: art/maud.js), Corlis (Reaver: art/corlis.js). Each promotion tells a different story (Wren accepts her inheritance; Garran redefines his oath; Maud goes from providing to standing guard; Corlis from hiding his face to belonging).
+- **"The new or better or generic option":** every named character still on the old hand-made 24×24 figures wears the generic class art in their faction's colours (art/fallback.js; in battle, by their actual class). Remove a character's keys from its OLD list when their own sheet lands.
+- **The art is frozen.** Briefs and prompts are ready for Ansel, Tamsin, Maud's Marksman and Corlis's Ravager (experiments/art/handoff/); the secondary cast stays generic.
+- **The three priorities, until proven:** (1) **combat**: is fighting, positioning and managing the company genuinely fun? (2) **campaign**: are the maps varied, challenging and memorable? (3) **character progression**: do you get attached to your units and look forward to their promotions? Bespoke sprites, exploration systems and further world-building wait. Hollowmarch must be a great Fire Emblem-style game before it becomes anything more ambitious.
+

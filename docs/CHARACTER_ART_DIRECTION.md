@@ -2,6 +2,10 @@
 
 Milestone (Dec 16): character-art consistency before playtesting. Every named character gets their own sprite at the standard of the director's class sheets, made the way Wren's was: the director generates a class-design sheet from a brief, I convert it faithfully. Combat mechanics, class definitions, balance, campaign content and the generic class art do not change.
 
+**FROZEN (the director, Dec 16).** Character artwork is frozen as it stands: Wren and Garran complete, Maud and Corlis base forms, everyone else on the generic class art (art/fallback.js). The briefs and handoff prompts for Ansel, Tamsin, Maud's Marksman and Corlis's Ravager are ready for when the art resumes. Playtesting comes first.
+
+**Scope (the director, Dec 16): finish the core company, then freeze the art and playtest Act I.** The core company is Wren, Garran, Maud, Corlis, Ansel and Tamsin, both forms. The secondary named cast keeps the generic class art (art/fallback.js) through the first playtests; they are not eight more art projects. Priorities: Ansel (ivory robes, understated religious imagery, a travelling healer, not institutional clergy), Tamsin (lavender robes, an oversized spellbook, a scholar rather than a battle mage), Maud promoted (an experienced longbow huntress), Corlis promoted (a distinctive, aggressive axe fighter).
+
 Order: **Garran first, as the pilot.** His two designs are approved before any other sheet is generated; what the pilot teaches goes into this document. Then Maud, Corlis, Ansel and Tamsin (the most-seen company), then the rest of the named cast.
 
 ## The standard
@@ -28,7 +32,7 @@ A named character must still read as their class at a glance: the mount, the wea
 
 ## Promotion is a change in the person
 
-**Each character's progression tells a different story** (the director, Dec 16): Wren's is accepting her inheritance; Garran's is redefining his oath. No two characters may share the same kind of change. That difference is part of what gives Hollowmarch its own identity beyond its Fire Emblem inspirations.
+**Each character's progression tells a different story** (the director, Dec 16): Wren's is accepting her inheritance; Garran's is redefining his oath; Maud's is from providing to standing guard; Corlis's is from hiding his face to showing it, turncoat to belonging; Ansel's (proposed) is from carrying a question in the dark to carrying a light; Tamsin's (proposed) is from reading the page to reading the field. No two characters may share the same kind of change. That difference is part of what gives Hollowmarch its own identity beyond its Fire Emblem inspirations.
 
 Rank is never just more armour and more gold. Each promotion answers: **what has this person decided, and how does it show standing still?** The silhouette mark, the face and the personal palette stay, so the promoted figure is unmistakably the same person. One thing changes big enough to read at map scale (posture, a new object, a garment given up or taken on), and it comes from their story. The game's existing promotion language may support it (gold for rank, the company's Mist for belonging), but it is never the whole change.
 
@@ -56,7 +60,10 @@ Learned from Wren and Garran:
 
 | Character | Forms | Brief | Sheets |
 |---|---|---|---|
-| Wren | Lord, promoted Lord | WREN_DESIGN_BRIEF.md | **done** (art/wren.js) |
-| Garran | Paladin, Keeper (his branch) | character-briefs/GARRAN.md | **done** (art/garran.js: Paladin 24×31, Keeper 23×31, worn by class) |
-| Maud, Corlis, Ansel, Tamsin | | after the pilot | |
-| Rook, Kit, Odile, Dunmore, Bryony, Seraphine, Ysolde, Merrin, Thale, Hesper, Rhosk | | later | |
+| Wren | Lord, promoted Lord | WREN_DESIGN_BRIEF.md | **approved, done** (art/wren.js) |
+| Garran | Paladin, Keeper (his branch) | character-briefs/GARRAN.md | **approved, done** (art/garran.js: Paladin 24×31, Keeper 23×31, worn by class) |
+| Maud | Archer, Marksman | character-briefs/MAUD.md | Archer **approved, done** (art/maud.js, 21×28); Marksman sheet awaited (prompt-2 in experiments/art/handoff/maud/) |
+| Corlis | Reaver, Ravager | character-briefs/CORLIS.md | Reaver **done** (art/corlis.js, 17×28, wide-hat sheet); Ravager sheet awaited (prompt-2 in experiments/art/handoff/corlis/) |
+| Ansel | Mender, Hierarch | character-briefs/ANSEL.md | brief written; awaiting approval (handoff: experiments/art/handoff/ansel/) |
+| Tamsin | Arcanist, Magister | character-briefs/TAMSIN.md | brief written (handoff: experiments/art/handoff/tamsin/); generic art until then |
+| the secondary cast | | | **generic class art through Act I playtesting** (art/fallback.js) |

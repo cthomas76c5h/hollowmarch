@@ -26,7 +26,9 @@ function makeSprite(u) {
   // the promoted form, where one has been drawn ('<name>+'); otherwise the same figure as before rank
   // Wren wears her own lord sheets (art/wren.js, Dec 16), base and promoted, through the named path below
   // a form drawn for one class ('<name>:<class>', e.g. Garran's Keeper, art/garran.js) wins over the general promoted one
-  if (named) return { frames: units[named + ':' + u.cls] || (BASE[u.cls] && units[named + '+']) || units[named] || null, map: null };
+  // a key the old figures were swapped out of (art/fallback.js) is skipped: the unit is dressed by its actual class below
+  const own = named && [named + ':' + u.cls, BASE[u.cls] && named + '+', named].find((k) => k && units[k]);
+  if (own && !(HM.FALLBACK && HM.FALLBACK.has(own))) return { frames: units[own], map: null };
   // the Hollow Folk being taken west (engine.js scenario.escort): villagers in undyed grey, not soldiers
   if (u.cls === 'folk') return { frames: (troops.militia && (troops.militia.folk || troops.militia.mender)) || null, map: { r: 'L', R: 'l', s: 'k' } };
   // a look drawn for itself (art/guardians.js: the bronze keepers of the city with no name)
