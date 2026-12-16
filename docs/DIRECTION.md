@@ -3990,7 +3990,7 @@ Passing tests and finishing the campaign are no longer the measure. **The next m
 
    | Priority | Work |
    |---|---|
-   | Critical | the canonical campaign: Act III reachability, superseded chapters |
+   | Critical | the canonical campaign: Act III reachability, superseded chapters (done Dec 16, 9c0cc15) |
    | High | numbering and duplicated titles; rescue balance through the map; tactical variety among existing chapters; map artwork; on-map combat |
    | Medium | music and cues; standalone distribution; credits |
    | Optional | portraits |
