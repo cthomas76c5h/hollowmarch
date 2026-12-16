@@ -145,7 +145,7 @@ export class Stage {
     const spot = this.spot.k > 0 && this.spot.ids ? this.spot.ids : null;
     for (const a of list) if (!spot || !spot.includes(a.id)) this.drawActor(ctx, a, now, mapFor, decorate);
     if (spot) { // the rest of the field steps back into the dark; the two in the exchange stay in the light
-      ctx.fillStyle = HM.P.K; ctx.globalAlpha = 0.42 * ease.outCubic(this.spot.k); ctx.fillRect(-40, -40, 9000, 9000); /* the whole field, however big */ ctx.globalAlpha = 1;
+      ctx.fillStyle = HM.P.K; ctx.globalAlpha = 0.3 * ease.outCubic(this.spot.k); /* 0.42 pulsed the whole screen on every action of an enemy phase */ ctx.fillRect(-40, -40, 9000, 9000); /* the whole field, however big */ ctx.globalAlpha = 1;
       for (const a of list) if (spot.includes(a.id)) this.drawActor(ctx, a, now, mapFor, decorate);
     }
     for (const b of this.bars.values()) this.drawBar(ctx, b);
@@ -162,7 +162,7 @@ export class Stage {
     ctx.fillStyle = c; ctx.fillRect(X, Y, Math.round((W * Math.max(0, now)) / max), 2);
   }
   drawActor(ctx, a, now, mapFor, decorate) {
-    const u = a.u, { frames } = this.spriteOf(u); if (!frames) return;
+    const u = a.as ? { ...a.u, cls: a.as } : a.u, { frames } = this.spriteOf(u); if (!frames) return; // a.as: drawn as another class for a moment (a promotion's old form)
     if (this.spot.ids && this.spot.ids.includes(a.id)) mapFor = () => null; // in the exchange, in full colour: nobody greys out mid-blow
     const moving = a.walk > 0;
     const k0 = (HM.mapLook && HM.mapLook.scale) || this.spriteScale || 1, frame = shrunk(frames[(Math.floor(now / 420) + u.id) % frames.length], k0);

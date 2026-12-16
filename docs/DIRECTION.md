@@ -4176,3 +4176,36 @@ Approved proposals 1–3 (docs/MAP_SCALE_REVIEW.md) as targets, not requirements
 - **The Processional:** kept at 36×19. Both tighter versions cost the tactician bot most of its wins; its length is room to manoeuvre.
 
 The review is closed. No campaign-wide resizing pass. Next: on-map combat presentation for playtest-7.
+
+**Ruling (director, Dec 16, later):** the scale review is approved and closed. The Processional keeps its original size; the Nine Lamps and the King's Star keep their new sizes. The King's Star's difficulty stays as it is until human play: the bots failing the gaps is an observation, not necessarily a defect. No further balance or scale changes until human playtesting warrants them.
+
+## On-map combat presentation (director, Dec 16)
+
+Combat is the most repeated interaction, so it is one of playtest-7's most important refinements. The aim is GBA Fire Emblem's rhythm and personality on the map, with no separate battle screen: anticipation, action, impact, recovery.
+
+Targets:
+- **Sword:** quick and precise.
+- **Lance:** a thrust with reach.
+- **Axe:** a heavy windup and impact.
+- **Bow:** draw, projectile, impact.
+- **Magic:** distinct casting and spell effects.
+- **Staff:** a gentle, recognisable restoration.
+- **Critical:** brief anticipation, then a decisive strike.
+- **Miss:** an evasion and a clear absence of impact.
+- **Counter:** a natural continuation of the exchange.
+- **Defeat:** readable and restrained.
+- **Level up:** satisfying.
+- **Promotion:** memorable.
+
+Constraints:
+- Use the existing sprites and effects; no per-class attack sheets.
+- Differentiate by weapon family.
+- Keep exchanges brief, with little camera movement or shake and no clutter.
+- Rules, outcomes and replay determinism are unchanged.
+- No new animation architecture unless the existing one prevents the polish.
+
+Method:
+- Audit first and refine what exists.
+- Demonstrate representative exchanges before making widespread changes.
+- Judge by gameplay recordings, not test reports.
+- Recordings are 10 seconds at most (user, Dec 16).
