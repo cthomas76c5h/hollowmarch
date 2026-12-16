@@ -4013,3 +4013,52 @@ Passing tests and finishing the campaign are no longer the measure. **The next m
 8. **playtest-5 stays the baseline.**
 
 **The measure:** 90% quality across the whole campaign, not 100% in Avel and 60% elsewhere. The next phase is a director reviewing an assembled game, not a designer inventing one.
+
+## The first refinement pass (director, Dec 16, on the inventory)
+
+**Approved:** the canonical campaign cleanup (9c0cc15) and docs/CAMPAIGN_INVENTORY.md.
+
+**Rulings:**
+1. **No hours target.** The 15–25 h target is dropped, and the campaign keeps its 15 chapters and its natural length, about 6–10 h. No chapters and no padding: better that a player finishes it twice than abandons it halfway.
+2. **The difficulty curve:**
+
+   | Act | The player |
+   |---|---|
+   | I, belonging | learns, gets attached, builds an army |
+   | II | experiments with composition, promotions and more complex tactics |
+   | III | mastery, payoff, the test of their decisions |
+
+   Investigate promotion timing first; don't inflate enemy stats campaign-wide. Crownfall's 6 of 9 down per win is too costly where losses are permanent. The King's Star should be the culmination.
+3. **The Genealogist:** Crewe's clerks destroy the records instead of another fire. The enemy gets an agenda.
+4. **Deadlines:** not every chapter needs one. Pressure should vary:
+
+   | Pressure | Rewards |
+   |---|---|
+   | Time | initiative |
+   | Reinforcements | preparation |
+   | Formations | positioning |
+   | Optional objectives | risk |
+   | Strong enemies | composition |
+   | Free advance | experimentation |
+
+   Some chapters should let the player dismantle a formation carefully.
+5. **The economy:** review inventories, prices, availability, rewards and consumables before adding anything. Create competing uses for gold, not just higher prices.
+6. **Late recruits:** they need competitive starts, distinct roles, the right timing, and chances to show their strengths. Make rotation attractive, never forced.
+7. **The Square:** the promoted army's earned show of strength. The writing must stop insisting the company is helpless there.
+8. **Act III environments:** brought toward the Twin Fords standard. Geography and mechanics are kept unless there's a gameplay problem. The art should progress from familiar and grounded to mysterious and monumental.
+9. **Evidence:**
+   - targeted, evidence-driven changes, with before and after recorded;
+   - playtest-5 kept for comparison;
+   - bot findings always kept apart from verified human findings;
+   - no new gameplay systems.
+
+**Priorities:**
+
+| Priority | Work |
+|---|---|
+| P0 | Avel and Nine Lamps rescue solvability; the difficulty and promotion curve |
+| P1 | variety and deadlines; economy and late recruits; Act III environments |
+| P2 | combat presentation; music and sound; interface and narrative polish |
+| P3 | distribution and release |
+
+Results are recorded in docs/REFINEMENT_1.md.
