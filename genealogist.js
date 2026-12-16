@@ -15,6 +15,7 @@
 import { lost } from './classic.js';
 import { note, levelTo } from './progress.js';
 import * as CE from './rules/cemap.js';
+import { RECRUITS } from './recruits.js';
 
 const MERRIN = 'Master Merrin Lisle', TAMSIN = 'Tamsin Hale', CREWE = 'Hollin Crewe, Royal Genealogist';
 const joined = (save, name) => !!(save.joined || {})[name] && !lost(save, name);
@@ -60,7 +61,10 @@ export function dress(ch, save) {
     ] } } : u));
     goal += ' Tamsin can talk to Crewe: he knows Edric was crowned, and that somebody else knows it now.';
   }
+  let blue = ch.blue;
   if (k.merrin) {
+    // the chapter is written for him when he is with the company: the muster sends him by default (REFINEMENT_1, late recruits)
+    if (!blue.some((sp) => sp.name === MERRIN)) blue = [...blue, RECRUITS.find((r) => r.name === MERRIN).spec];
     visits.push({ at: CE.AT.avel, title: AVEL, only: [MERRIN], until: 6, barred: true, lost: 'The white coats carry Avel\'s shelves down the old stair after the expedition.',
       text: 'Avel\'s shelf-marks, on Avel\'s books, in a hall under the capital. Merrin takes the oldest and doesn\'t say anything.' });
     intro.push(['merrin', 'Those are Avel\'s shelf-marks on that press. They were moved here before Avel burned. Before.']);
@@ -69,7 +73,7 @@ export function dress(ch, save) {
   // a company that came early is lighter: a level for each region still to do, as at the Square
   const done = REGIONS.filter((f) => (save.flags || {})[f]).length, foeLevel = ch.foeLevel - (REGIONS.length - Math.max(2, done));
   // Seraphine walks with the company now: a veteran of Veyr's wars, at the level of the men she fights
-  const blue = ch.blue.map((sp) => (sp.name === 'Princess Seraphine' ? levelTo(sp, foeLevel - 1) : sp));
+  blue = blue.map((sp) => (sp.name === 'Princess Seraphine' ? levelTo(sp, foeLevel - 1) : sp));
   return { ...ch, foeLevel, red, blue, intro, goal, scenario: { ...sc, fog, reinforce, visits, shifts } };
 }
 

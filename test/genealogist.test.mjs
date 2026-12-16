@@ -29,6 +29,8 @@ test('each thing the company knows opens its own way through the cellars', () =>
   assert.ok(d.scenario.shifts.some((s) => s.tiles.some(([x, y]) => x === CE.WATERROAD[0] && y === CE.WATERROAD[1])), 'the old wall gives');
   assert.equal(crewe(d).talk.by, 'Tamsin Hale', 'Edric\'s knots');
   assert.deepEqual(d.scenario.visits.find((v) => v.title === 'Avel\'s shelves').only, ['Master Merrin Lisle']);
+  assert.ok(d.blue.some((sp) => sp.name === 'Master Merrin Lisle'), 'and Merrin is written into the cast, so the muster sends him');
+  assert.ok(!G.dress(ch, base()).blue.some((sp) => sp.name === 'Master Merrin Lisle'), 'not without him');
 });
 
 test('the clerks scrape the rolls, and only the clerks: no fire, and the vaults and Avel\'s shelves are out of their reach', () => {

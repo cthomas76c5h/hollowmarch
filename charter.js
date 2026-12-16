@@ -362,9 +362,13 @@ export function lampsDress(ch, save) {
   if (a.calder === 'fell') { red = red.slice(0, -2); intro.push(['wren', 'Fewer of them tonight. Their Inquisitor isn\'t coming back.']); }
   return { ...ch, intro, goal, red, scenario: { ...sc, visits } };
 }
+/** the people hiding in the College (the Nine Lamps' cry visits), by hall */
+const HIDING = ['The north-west hall', 'The south-east hall'];
 export function lampsOutcome(B, save) {
-  const m = B.units.find((u) => u.name === MERRIN);
-  const res = { how: B.reason, turn: B.turn, merrin: !!(m && !m.dead) };
+  const m = B.units.find((u) => u.name === MERRIN), still = new Set(Object.values(B.visits || {}).map((v) => v.title));
+  // reached: their visit was taken (not still standing, not lost to the white coats)
+  const saved = HIDING.filter((t) => !still.has(t) && !(B.gone || []).includes(t));
+  const res = { how: B.reason, turn: B.turn, merrin: !!(m && !m.dead), saved };
   save.found = save.found || {}; save.found.avLamps = res;
   return res;
 }
@@ -375,8 +379,14 @@ const cotterAfter = (save) => (fateOf(save, 'b11') === 'turned' ? [
   ['Hew Cotter', 'Leave it. It\'s the only time they ever wrote him down.'],
 ] : []);
 export function lampsAfter(res) {
-  return res.how === 'kindle' ? [] : [
+  // whoever was reached in hiding is remembered (REFINEMENT_1: a complete victory changes something afterwards)
+  const saved = res.saved || [], people = [
+    ...(saved.includes(HIDING[0]) ? [[null, 'The two copyists sit on the reading-room steps till morning, writing down everything they saw. Nobody asked them to.']] : []),
+    ...(saved.includes(HIDING[1]) ? [[null, 'The old porter lights his lamp in the College gateway, for the first time in twenty years. Nobody tells him not to.']] : []),
+  ];
+  return res.how === 'kindle' ? people : [
     [null, 'Dawn comes up over the old stone, and the white coats go with the dark.'],
+    ...people,
     ...(res.merrin ? [['merrin', 'The lamps can wait for tonight. They\'ve waited twenty years. I\'d like to see what you\'re doing with the light.']] : [['wren', 'He kept a reading room lit for twenty years. We couldn\'t keep him for one night.']]),
   ];
 }

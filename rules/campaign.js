@@ -918,6 +918,8 @@ export const CHAPTERS = [
       ['chancellor', 'When the Star stands over the palace, the princess goes in. Bring me the regalia before then, and she need not.'],
       ['wren', 'He\'s selling her to us. In chains. ...No.'],
       ['garran', 'Then we take her. Not trade for her.'],
+      // the promoted army's earned show of strength (DIRECTION.md, the first refinement pass, 7): the danger is the Star's clock, not the guard
+      ['garran', 'Twelve years I waited for a company that could do this. Go through them. Mind the Star.'],
     ],
     win: [[null, 'The west street closes behind the company, and the crowd closes behind it, and nobody follows.']],
     rewards: [],
@@ -936,9 +938,10 @@ export const CHAPTERS = [
     place: 'The royal cellars, under the palace',
     map: 'genealogist',
     mood: 'night',
-    rules: { seize: 1, commander: true, economy: false, turnLimit: 14 },
+    // REFINEMENT_1, deadlines: was 14. The clerks are the clock now; once they're stopped the cellars can be taken apart carefully
+    rules: { seize: 1, commander: true, economy: false, turnLimit: 20 },
     scenario: {
-      foeGrowth: 3, seizers: ['blue'], fog: true, waves: true,
+      foeGrowth: 3, foeCurve: 0.6, seizers: ['blue'], fog: true, waves: true,
       raze: 2, razeLook: ['clerk'], // only Crewe's clerks scrape the rolls; a clerk who reaches one ends it
       shifts: [{ id: 'clerks', turn: 2, side: 'red', tiles: [], rouse: ['A clerk of the rolls'], note: 'Crewe\'s clerks open their knife-cases and go into the stacks.' }],
       reinforce: [
@@ -1002,7 +1005,7 @@ export const CHAPTERS = [
     scenario: {
       // M1.5 "timing and formation": the Hand come down the road behind the company, so it can't take the long aisles at
       // leisure; the short road between the files wakes the kings. Who goes first, and where each one stops, is the battle.
-      foeGrowth: 3, seizers: ['blue'],
+      foeGrowth: 3, foeCurve: 0.6, seizers: ['blue'],
       reinforce: [
         { turn: 4, side: 'red', tag: 'hand', at: KG.STAIR, note: 'White coats, back up the stair from the expedition.', units: [{ cls: 'reaver', look: 'ashen' }, { cls: 'duelist', look: 'ashen' }] },
         { turn: 3, side: 'red', tag: 'behind', at: [0, 5], note: 'The Hand, down the road from the city gate behind the company.', units: [{ cls: 'reaver', look: 'ashen' }, { cls: 'archer', look: 'ashen' }] },
@@ -1052,7 +1055,9 @@ export const CHAPTERS = [
     mood: 'deep',
     rules: { seize: 1, commander: true, economy: false, turnLimit: 13 },
     scenario: {
-      foeGrowth: 3, seizers: ['blue'], timeWin: 'red', depth: 4,
+      // REFINEMENT_1, the Act III curve: the foes of the last three chapters grow more past level 5 (engine.js FOE.curve is
+      // 0.4): the Genealogist and the Processional 0.6, the King's Star 0.8, the culmination. The Square keeps the default.
+      foeGrowth: 3, foeCurve: 0.8, seizers: ['blue'], timeWin: 'red', depth: 4,
       star: { axis: 'x', from: 0, to: SH.SEAT[0], width: 3 },
       reinforce: [
         { turn: 4, side: 'red', tag: 'rearguard', at: [0, 5], note: 'Veyr\'s rearguard, down the stair behind the company.', units: [{ cls: 'warden', look: 'veyr' }, { cls: 'archer', look: 'veyr' }] },
