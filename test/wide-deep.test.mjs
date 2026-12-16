@@ -79,7 +79,7 @@ test('the processional way, expanded: the chapter as dressed, in every state, la
 });
 
 test('the floor of the shaft, expanded: its shape, the ring, the gaps, the seat', () => {
-  shape(SHAFT, [28, 36], [20, 26]);
+  shape(SHAFT, [24, 30], [17, 21]);
   const { ROWS, SEAT, GAPS, KEEP, BENCHES, FOLK_ASIDE } = SHAFT, f = field(SHAFT);
   assert.equal(ROWS[SEAT[1]][SEAT[0]], 'C'); assert.deepEqual(KEEP.red, SEAT); assert.deepEqual(SEAT, f.remap(...SHM.SEAT));
   for (const k of Object.keys(GAPS)) {
@@ -130,7 +130,10 @@ test("the floor of the shaft, expanded: the Star's band begins at the stair and 
   // the turn the light first reaches each place that matters is the turn it reached it on the old floor
   const first = (st, x) => { for (let t = 1; t <= L; t++) { const b = band(st, t); if (x >= b[1] && x <= b[2]) return t; } return null; };
   // (the seat is held to the last turn above: with the limit at 13, Dec 15, the old floor would have lit it a turn early)
-  for (const [what, [x]] of [['the page', SHM.PAGE], ["the Hand's drain", SHM.HAND_SEATSIDE], ['the west gap', SHM.GAPS.w]]) {
-    assert.equal(first(star, f.remap(x, 5)[0]), first(ch.scenario.star, x), `the light reaches ${what} on the same turn`);
+  // (the page, at the foot of the stair, within a turn: the scale review shortened the floor and the director asked
+  // for the band judged against the company's movement, not held to identical turns)
+  for (const [what, [x], slack] of [['the page', SHM.PAGE, 1], ["the Hand's drain", SHM.HAND_SEATSIDE, 0], ['the west gap', SHM.GAPS.w, 0]]) {
+    const d = first(star, f.remap(x, 5)[0]) - first(ch.scenario.star, x);
+    assert.ok(d >= 0 && d <= slack, `the light reaches ${what} on the same turn${slack ? ' or one later' : ''} (${d})`);
   }
 });

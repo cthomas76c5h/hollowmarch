@@ -404,7 +404,7 @@ FIELDS.throne16 = FIELDS.throne;
 FIELDS.throne = widen(FIELDS.throne16, THRONE_WIDE, makeThroneWide(20));
 FIELDS.genealogist16 = FIELDS.genealogist;
 FIELDS.genealogist = widen(FIELDS.genealogist16, CELLARS_WIDE, makeCellarsWide(20));
-// Act III's deep battles (rules/wide-deep.js): the processional way at 36×19, the floor of the shaft at 32×23, in both
+// Act III's deep battles (rules/wide-deep.js): the processional way at 36×19, the floor of the shaft at 26×19, in both
 // its states (the people in stone in the gaps, or stood aside: shaft.js fieldFor). Underground and closed in, still.
 FIELDS.processional16 = FIELDS.processional;
 FIELDS.processional = widen(FIELDS.processional16, PROCESSIONAL, makeProcessionalWide(20));
