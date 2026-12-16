@@ -18,22 +18,26 @@ export function makeProcessionalWide(T = 20) {
   const { ROWS: rows, TW, TH, KINGS, VARO, STAIR } = PROCESSIONAL;
   const W = TW * T, H = TH * T, Q = (n) => Math.round((n * T) / 16);
   const at = (x, y) => (x < 0 || y < 0 || x >= TW || y >= TH ? '#' : rows[y][x]);
-  const ROAD = [8, 9, 10], MID = 9, END = 33; // the hall's floor ends at column 33 (the stair's vestibule beyond)
-  const PIERS = [5, 11, 17, 23, 29]; // where the kings stand: the bays of the hall are set out from them
-  const zone = (y) => (ROAD.includes(y) ? 'road' : y <= 3 || y >= 15 ? 'aisle' : 'walk');
+  // the geometry, read from the data (31×17 since the scale review; it was 36×19): the files' rows and the road between,
+  // the colonnades' rows, the aisles beyond them, where the hall's floor ends (the stair's vestibule beyond)
+  const FILES = [...new Set(KINGS.map(([, y]) => y))].sort((a, b) => a - b), ROAD = [FILES[0], FILES[0] + 1, FILES[1]], MID = FILES[0] + 1;
+  const COLS = [...Array(TH).keys()].filter((y) => y > 0 && y < TH - 1 && rows[y][1] === '#' && rows[y].includes('o'));
+  const END = rows[1].lastIndexOf('o') + 1; // the hall's floor ends here
+  const PIERS = [...new Set(KINGS.map(([x]) => x))]; // where the kings stand: the bays of the hall are set out from them
+  const zone = (y) => (ROAD.includes(y) ? 'road' : y < COLS[0] || y > COLS[1] ? 'aisle' : 'walk');
   // the light: grey day through the breaks in the vault at the city end, the city's last light at the gate, the braziers
   // at the stair; the nave (the road) higher and lighter than the walks, the aisles under the low vaults darkest
-  const BRAZIERS = [[33 * T + Q(4), 7 * T + Q(10)], [33 * T + Q(4), 11 * T + Q(2)]];
-  const SHAFTS = [[8 * T + Q(8), 2 * T + Q(4), Q(26), Q(20)], [20 * T + Q(8), 16 * T + Q(2), Q(22), Q(18)], [2 * T, 6 * T, Q(18), Q(14)]];
+  const BRAZIERS = [[END * T + Q(4), (ROAD[0] - 1) * T + Q(10)], [END * T + Q(4), (ROAD[2] + 1) * T + Q(2)]];
+  const SHAFTS = [[7 * T + Q(8), 1 * T + Q(10), Q(26), Q(20)], [17 * T + Q(8), (TH - 3) * T + Q(10), Q(22), Q(18)], [2 * T, (COLS[0] + 2) * T, Q(18), Q(14)]];
   const ambient = (X, Y) => {
     const y = Math.floor(Y / T), z = zone(y), e = X / W;
     // the approved Act III study (director, Dec 16): the floor is read first. The walks are pale flags, the road a paler
     // runner; the aisles under the low vaults a step darker, never dark
     let v = z === 'road' ? 0.7 : z === 'walk' ? 0.68 : 0.5;
-    if (y === 1 || y === 17) v -= 0.06; // under the wall
+    if (y === 1 || y === TH - 2) v -= 0.06; // under the wall
     return v + e * 0.06;
   };
-  const sources = [...BRAZIERS.map(([x, y]) => pool(x, y, Q(90), 0.16)), ...SHAFTS.map(([x, y, rx, ry]) => shaft(x, y, rx, ry, 0.32)), glow(0, 8 * T, 0, 11 * T, Q(60), 0.16)];
+  const sources = [...BRAZIERS.map(([x, y]) => pool(x, y, Q(90), 0.16)), ...SHAFTS.map(([x, y, rx, ry]) => shaft(x, y, rx, ry, 0.32)), glow(0, ROAD[0] * T, 0, (ROAD[2] + 1) * T, Q(60), 0.16)];
   const heat = (X, Y) => BRAZIERS.reduce((s, [x, y]) => s + Math.max(0, 1 - Math.hypot(X - x, (Y - y) * 1.15) / Q(64)), 0);
 
   const GAPFIRES = [];
@@ -55,12 +59,12 @@ export function makeProcessionalWide(T = 20) {
     // the aisles' flags are smaller (side ways, cheaper stone): re-cut them half-size where the light is low
     flags(p, L, W, 0, 0, W, H, grid(T, T, T >> 1), (cx, cy) => lit(cx, cy, STONE), (X, Y) => { const y = Math.floor(Y / T); return zone(y) === 'aisle' && at(Math.floor(X / T), y) !== '#'; }, { joint: 'shade', bias: 0.025 });
     // the aisles' low vaults: a rib springs from each pier across the aisle, and lies across the floor as a band of shadow
-    for (const px of PIERS) for (const [y0, y1] of [[1, 4], [15, 18]]) for (let Y = y0 * T; Y < y1 * T; Y++) for (let X = px * T + Q(2); X < px * T + Q(12); X++) { const c = p.get(X, Y); if (c && at(Math.floor(X / T), Math.floor(Y / T)) !== '#') p.set(X, Y, HM.SHADE[c]); }
+    for (const px of PIERS) for (const [y0, y1] of [[1, COLS[0]], [COLS[1] + 1, TH - 1]]) for (let Y = y0 * T; Y < y1 * T; Y++) for (let X = px * T + Q(2); X < px * T + Q(12); X++) { const c = p.get(X, Y); if (c && at(Math.floor(X / T), Math.floor(Y / T)) !== '#') p.set(X, Y, HM.SHADE[c]); }
     // ---------------------------------------------------------------- the walls
     for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) {
       if (at(x, y) !== '#') continue;
       const X = x * T, Y = y * T;
-      if (y === 4 || y === 14) if (x < END && x > 0) continue; // the colonnades are drawn as colonnades, below
+      if (COLS.includes(y)) if (x < END && x > 0) continue; // the colonnades are drawn as colonnades, below
       const faceS = at(x, y + 1) !== '#', faceW = at(x - 1, y) !== '#', faceN = at(x, y - 1) !== '#';
       for (let j = 0; j < T; j++) for (let i = 0; i < T; i++) {
         const XX = X + i, YY = Y + j, course = Q(7), jt = YY % course === 0 || (XX + (Math.floor(YY / course) % 2) * Q(10)) % Q(20) === 0;
@@ -79,7 +83,7 @@ export function makeProcessionalWide(T = 20) {
       p.hline(T, END * T - 1, 0, 'K'); p.hline(T, END * T - 1, Q(2), 'l'); p.hline(T, END * T - 1, Q(3), 'K'); // the cornice
       for (const px of PIERS) { const X = px * T + Q(3); // a pilaster: a flat column on the wall, a band of shadow beside it
         p.rect(X, Q(3), Q(10), T - Q(3), 'i'); p.vline(X, Q(3), T - 1, 'l'); p.vline(X + Q(10), Q(3), T - 1, 'K'); p.vline(X + Q(11), Q(3), T - 1, 'k');
-        p.rect(X - Q(1), Q(3), Q(12), Q(2), 'L'); if (px >= 17) { p.hline(X, X + Q(9), Q(5), 'y'); } }
+        p.rect(X - Q(1), Q(3), Q(12), Q(2), 'L'); if (px >= PIERS[2]) { p.hline(X, X + Q(9), Q(5), 'y'); } }
       // the tablets between the pilasters: the kings' names, more of them, and gilded, toward the stair
       for (let b = 0; b < PIERS.length; b++) { const x0 = (b ? PIERS[b - 1] : 1) * T + Q(18), x1 = PIERS[b] * T - Q(2), cx = (x0 + x1) >> 1, w = Math.min(Q(36), x1 - x0 - Q(6));
         if (w < Q(10)) continue;
@@ -92,12 +96,12 @@ export function makeProcessionalWide(T = 20) {
         for (let Y = Q(4); Y < Q(4) + len && Y < T; Y++) { p.set(X, Y, 'u'); if (h2(X, Y) % 3) p.set(X + 1, Y, 'k'); } }
       for (const [X, len] of [[6 * T + Q(6), Q(16)], [9 * T + Q(2), Q(22)], [9 * T + Q(9), Q(12)], [3 * T + Q(4), Q(10)]]) { let x = X; for (let Y = 0; Y < len; Y++) { p.set(x, Y, 'Q'); if (Y % 4 === 3) x += h2(x, Y) % 3 - 1; if (Y > len - 3) p.set(x + 1, Y, 'q'); } }
       // the stair end: banners of the last reigns, hung from the cornice, gold-fringed; one has come down
-      for (const X of [26 * T + Q(6), 31 * T + Q(6)]) { p.rect(X, Q(3), Q(8), T - Q(4), 'B'); p.vline(X, Q(3), T - 2, 'b'); p.rect(X + Q(2), Q(8), Q(4), Q(4), 'y'); p.set(X + Q(3), Q(9), 'Y'); for (let k = 0; k < Q(8); k += 2) p.set(X + k, T - 1, 'Y'); }
+      for (const X of [(END - 7) * T + Q(6), (END - 2) * T + Q(6)]) { p.rect(X, Q(3), Q(8), T - Q(4), 'B'); p.vline(X, Q(3), T - 2, 'b'); p.rect(X + Q(2), Q(8), Q(4), Q(4), 'y'); p.set(X + Q(3), Q(9), 'Y'); for (let k = 0; k < Q(8); k += 2) p.set(X + k, T - 1, 'Y'); }
     }
     // the south wall: its top, seen from the hall, a coping and the dark behind
-    p.hline(T, END * T - 1, 18 * T, 'I');
+    p.hline(T, END * T - 1, (TH - 1) * T, 'I');
     // ---------------------------------------------------------------- the colonnades: a stylobate, columns, the architrave
-    for (const y of [4, 14]) {
+    for (const y of COLS) {
       const Y = y * T;
       for (let x = 1; x < END; x++) {
         if (at(x, y) !== '#') continue;
@@ -118,7 +122,7 @@ export function makeProcessionalWide(T = 20) {
     }
     // between the columns, dark hangings from the architrave; the kingdom's banner, blue with the gold Star, on every third
     // column; a brazier on the column's foot each side of every opening (the approved study)
-    for (const y of [4, 14]) { const Y = y * T, top = Y - Q(22);
+    for (const y of COLS) { const Y = y * T, top = Y - Q(22);
       const cols = []; for (let x = 1; x < END; x++) if (at(x, y) === '#') cols.push(x);
       for (const x of cols) if (at(x + 1, y) === '#' && x + 1 < END) { const X0 = x * T + Q(13), X1 = (x + 1) * T + Q(3);
         for (let X = X0; X < X1; X++) p.vline(X, top + 1, Y + Q(6) - 1, (X - X0) % 3 === 0 ? 'K' : 'k');
@@ -131,12 +135,12 @@ export function makeProcessionalWide(T = 20) {
     }
     for (const [X, Y] of GAPFIRES) brazier(p, X, Y, 0.8);
     // the openings in the colonnades: a worn threshold, paler, where everyone has gone through
-    for (const y of [4, 14]) for (let x = 1; x < END; x++) if (at(x, y) === 'o') { const X = x * T, Y = y * T; p.hline(X + 1, X + T - 2, Y + Q(7), 'i'); p.hline(X + 1, X + T - 2, Y + Q(13), 'k'); }
+    for (const y of COLS) for (let x = 1; x < END; x++) if (at(x, y) === 'o') { const X = x * T, Y = y * T; p.hline(X + 1, X + T - 2, Y + Q(7), 'i'); p.hline(X + 1, X + T - 2, Y + Q(13), 'k'); }
     // ---------------------------------------------------------------- the road: kerbs and the gold line
     // the runner's borders, gold; and the Star inlaid down the middle between each pair of figures, walked thin at the city
     // end (dull, broken), bright toward the stair
     for (const [Y, d] of [[ROAD[0] * T + 1, 1], [(ROAD[2] + 1) * T - 2, -1]]) for (let X = T; X < END * T; X++) { p.set(X, Y, 'y'); p.set(X, Y + d, 'Y'); p.set(X, Y - d, 'x'); }
-    for (const x of [2, 8, 14, 20, 26]) { const age = x / END, cx = x * T + T / 2, cy = MID * T + T / 2;
+    for (const x of [PIERS[0] / 2, ...PIERS.slice(1).map((p, i) => (p + PIERS[i]) / 2)]) { const age = x / END, cx = Math.round(x * T + T / 2), cy = MID * T + T / 2;
       star(p, cx, cy, Q(12), Q(10), age < 0.3 ? ['x', 'x'] : age < 0.6 ? ['y', 'x'] : ['Y', 'y']);
       if (age < 0.3) for (let k = 0; k < 14; k++) p.set(cx - Q(10) + h2(k, x) % Q(20), cy - Q(6) + h2(x, k) % Q(12), 'v'); }
     // ---------------------------------------------------------------- the plinths: the oldest plain and chipped, the newest gilded
@@ -149,7 +153,7 @@ export function makeProcessionalWide(T = 20) {
       if (varo) { p.rect(X + Q(2), Y + Q(2), T - Q(4), Q(7), 'v'); p.hline(X + Q(2), X + T - Q(2) - 1, Y + Q(2), 'V'); for (let k = 0; k < 7; k++) p.set(X + Q(4) + k * 2, Y + Q(5), 'Y'); } // bare: his name cut, and nothing on it
     }
     // the first plinth's inscription, cut into the walk under Ilse: a band of letters, gold in the cuts
-    { const X = 5 * T, Y = 7 * T + Q(6); p.rect(X + Q(1), Y, T - Q(2), Q(5), 'k'); for (let k = 0; k < 7; k++) if (h2(k, 9) % 4) p.set(X + Q(3) + k * 2, Y + Q(2), 'y'); }
+    { const X = KINGS[0][0] * T, Y = (KINGS[0][1] - 1) * T + Q(6); p.rect(X + Q(1), Y, T - Q(2), Q(5), 'k'); for (let k = 0; k < 7; k++) if (h2(k, 9) % 4) p.set(X + Q(3) + k * 2, Y + Q(2), 'y'); }
     // ---------------------------------------------------------------- what time left on the floor (flat, small: no obstacle)
     // under the breaks in the vault: rubble and a split block, roots trailing down to it
     for (const [sx, sy] of SHAFTS.slice(0, 2)) for (let k = 0; k < 7; k++) { const X = sx + (h2(k, sx) % Q(30)) - Q(15), Y = sy + (h2(sy, k) % Q(18)) - Q(9), s = 1 + (k % 3); p.rect(X, Y, s + 1, s, 'i'); p.set(X, Y + s, 'K'); p.set(X + s + 1, Y + s - 1, 'k'); }
@@ -158,10 +162,10 @@ export function makeProcessionalWide(T = 20) {
     // dust and motes hanging in the shafts of daylight
     for (const [sx, sy, rx, ry] of SHAFTS) for (let k = 0; k < 10; k++) p.set(sx + (h2(k, sx) % (2 * rx)) - rx, sy - ry - Q(6) + (h2(sy, k) % (2 * ry)), k % 3 ? 'T' : 'U');
     // a king fallen long ago from the oldest file: his head in the north aisle, a drum of a column in the south
-    { const X = 3 * T + Q(4), Y = 2 * T + Q(4); K.shadowBlob(p, X + Q(4), Y + Q(8), Q(6), Q(2)); p.ellipse(X + Q(4), Y + Q(4), Q(4), Q(4), 'i'); p.ellipse(X + Q(3), Y + Q(3), Q(3), Q(3), 'l'); p.hline(X + Q(2), X + Q(4), Y + Q(4), 'I'); p.set(X + Q(5), Y + Q(3), 'K'); p.rect(X + Q(1), Y - Q(1), Q(6), Q(1), 'x'); } // the crown's band
-    K.columnDrum(p, 13 * T + Q(2), 16 * T + Q(6), Q(12));
+    { const X = 3 * T + Q(4), Y = 1 * T + Q(4); K.shadowBlob(p, X + Q(4), Y + Q(8), Q(6), Q(2)); p.ellipse(X + Q(4), Y + Q(4), Q(4), Q(4), 'i'); p.ellipse(X + Q(3), Y + Q(3), Q(3), Q(3), 'l'); p.hline(X + Q(2), X + Q(4), Y + Q(4), 'I'); p.set(X + Q(5), Y + Q(3), 'K'); p.rect(X + Q(1), Y - Q(1), Q(6), Q(1), 'x'); } // the crown's band
+    K.columnDrum(p, 11 * T + Q(2), (TH - 3) * T + Q(6), Q(12));
     // the banner that came down at the stair end: crumpled on the walk, its gold device still showing
-    { const X = 30 * T, Y = 2 * T + Q(6); p.poly([[X, Y], [X + Q(14), Y - Q(2)], [X + Q(18), Y + Q(5)], [X + Q(4), Y + Q(8)]], 'B'); p.line(X + Q(2), Y + Q(3), X + Q(14), Y + Q(2), 'b'); p.rect(X + Q(8), Y + Q(2), Q(3), Q(3), 'y'); }
+    { const X = (END - 3) * T, Y = 1 * T + Q(6); p.poly([[X, Y], [X + Q(14), Y - Q(2)], [X + Q(18), Y + Q(5)], [X + Q(4), Y + Q(8)]], 'B'); p.line(X + Q(2), Y + Q(3), X + Q(14), Y + Q(2), 'b'); p.rect(X + Q(8), Y + Q(2), Q(3), Q(3), 'y'); }
     // ---------------------------------------------------------------- the stair down, at the end of everything
     { const [sx, sy] = STAIR, X = sx * T, Y = sy * T;
       // the vestibule's walls, dressed, and a portal round the stair: jambs, a lintel with the Star cut in it
@@ -173,7 +177,7 @@ export function makeProcessionalWide(T = 20) {
     // the gate from the city: steps up, west, into its last grey light
     for (const y of ROAD) { const Y = y * T; for (let k = 0; k < 5; k++) p.hline(0, Q(12) - k * Q(3), Y + k * Q(4), k % 2 ? 'T' : 't'); }
     // ---------------------------------------------------------------- the light's colour: warm by the braziers, grey in the shafts
-    p.tint(HM.WARM, (X, Y) => { const c = p.get(X, Y); return heat(X, Y) > 0.5 && c !== 'K' && c !== 'k' && !'srRSFE'.includes(c) && at(Math.floor(X / T), Math.floor(Y / T)) === '#'; }, 22 * T, 0, W, H); // the walls and columns by the fire
+    p.tint(HM.WARM, (X, Y) => { const c = p.get(X, Y); return heat(X, Y) > 0.5 && c !== 'K' && c !== 'k' && !'srRSFE'.includes(c) && at(Math.floor(X / T), Math.floor(Y / T)) === '#'; }, (END - 11) * T, 0, W, H); // the walls and columns by the fire
     K.vignette(p, Q(12));
     return p;
   }
@@ -184,6 +188,6 @@ export function makeProcessionalWide(T = 20) {
     c.drawImage(cv, 0, 0);
   }
   const lights = BRAZIERS.map(([x, y]) => ({ x, y: y - Q(6), r: Q(26), c: 'E', flicker: 0.35 }));
-  for (const y of [4, 14]) for (let x = 1; x < END; x++) if (at(x, y) === '#') for (const d of [-1, 1]) if (at(x + d, y) === 'o') lights.push({ x: x * T + T / 2 + d * Q(5), y: y * T + T - Q(6) - 7, r: 9, c: 'E', flicker: 0.4 });
+  for (const y of COLS) for (let x = 1; x < END; x++) if (at(x, y) === '#') for (const d of [-1, 1]) if (at(x + d, y) === 'o') lights.push({ x: x * T + T / 2 + d * Q(5), y: y * T + T - Q(6) - 7, r: 9, c: 'E', flicker: 0.4 });
   return { T, W, H, draw, front: () => {}, ambience: { wind: 0, lights }, focus: [0, MID * T - 112] };
 }
