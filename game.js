@@ -1,7 +1,7 @@
 // Hollowmarch: the open-world game. Screens: the title, the prologue at Saltmere, and the march itself.
 // The rules are rules/engine.js; the chapters and cast are rules/campaign.js; the art is art/ (painted in code).
 import * as E from './rules/engine.js';
-import { CHAPTERS } from './rules/campaign.js';
+import { CHAPTERS, chapterLabel } from './rules/campaign.js';
 import { PLACES, BANDS, regionOf } from './world.js';
 import { FIELDS, registerField } from './fields.js';
 import { relocate } from './rules/wide.js';
@@ -853,7 +853,7 @@ function startChapter(id, fieldId, way = null) {
   // Act II's regions come in any order: each recruit fights in their own region before joining, and anywhere else only once joined
   const home = (sp) => !RECRUIT_HOME[sp.name] || RECRUIT_HOME[sp.name].includes(id) || hasJoined(save, sp.name);
   const blue = (id === 'harbour' ? chainCast(ch.blue, save) : ch.blue).filter(home); // Ysolde stands on the mole only if Garran reached her
-  muster(blue, f.deploy.blue.length, ch.title.split(' · ').pop(), (specs) => fightChapter(id, fieldId, specs, way), () => startWorld());
+  muster(blue, f.deploy.blue.length, `${chapterLabel(id, save.flags)} · ${ch.title}`, (specs) => fightChapter(id, fieldId, specs, way), () => startWorld());
 }
 // ---------------------------------------------------------------- each chapter's own steps (the chapter registry)
 // fightChapter() fights every chapter the same way: the chapter as written, dressed from the march by its own
