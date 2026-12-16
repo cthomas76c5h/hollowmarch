@@ -266,7 +266,8 @@ export class Interior {
     const units = HM.units || {}, f = Math.floor(now / 420) % 2, moving = !!this.walk;
     const list = [{ py: this.wren.py, draw: () => {
       const fr = units.wren; if (!fr) return;
-      const X = this.wren.px - cx - 4, Y = this.wren.py - cy - 8 - (moving && ((now / 85) | 0) % 2 ? 1 : 0);
+      // centred on her tile by her size, feet on its floor (art/wren.js is 17×28, not the old 24×24)
+      const X = this.wren.px - cx + 8 - fr[0][0].length / 2, Y = this.wren.py - cy + 16 - fr[0].length - (moving && ((now / 85) | 0) % 2 ? 1 : 0);
       c.fillStyle = 'rgba(31,28,42,0.4)'; c.fillRect(this.wren.px - cx + 2, this.wren.py - cy + 13, 12, 2);
       HM.blit(c, fr[f % fr.length], X, Y, { flip: this.wren.flip });
     } }];

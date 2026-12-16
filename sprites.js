@@ -24,9 +24,7 @@ function makeSprite(u) {
   const units = HM.units || {}, troops = HM.troops || {};
   const named = NAMED[u.name];
   // the promoted form, where one has been drawn ('<name>+'); otherwise the same figure as before rank
-  // Wren wears the director's own Duelist and Blademaster art (art/duelist.js, art/blademaster.js) until her own sheet
-  // is drawn: the old hand-made 24×24 figure in units.js read as a hunched NPC beside them (Dec 15)
-  if (named === 'wren' && troops.guard && troops.guard.duelist) return { frames: (BASE[u.cls] && troops.guard[u.cls]) || troops.guard.duelist, map: null };
+  // Wren wears her own lord sheets (art/wren.js, Dec 16), base and promoted, through the named path below
   if (named) return { frames: (BASE[u.cls] && units[named + '+']) || units[named] || null, map: null };
   // the Hollow Folk being taken west (engine.js scenario.escort): villagers in undyed grey, not soldiers
   if (u.cls === 'folk') return { frames: (troops.militia && (troops.militia.folk || troops.militia.mender)) || null, map: { r: 'L', R: 'l', s: 'k' } };
