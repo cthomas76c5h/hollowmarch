@@ -130,7 +130,7 @@ const title = {
     const sus = readSuspend();
     return [...(sus ? [['resume the battle', () => resumeBattle(sus)]] : []),
       ['continue', () => { clearSuspend(); return save.flags.ending ? enterRoom('spring') : startWorld(resumeLines()); }], ['new game', () => { screen = modeSelect(); }],
-      ...(readRecords().length ? [['export playtest record', () => { exportRecordings(); }]] : [])];
+      ...(readRecords().length || readNotes().length ? [['export playtest record', () => { exportRecordings(); }]] : [])];
   },
   confirm() { if (hasSave || readSuspend()) this.items()[this.i][1](); else screen = modeSelect(); },
   cancel() {},
@@ -243,21 +243,54 @@ function keepRecord(rec) {
   for (;;) { try { localStorage.setItem(RECORDS_KEY, JSON.stringify(all)); return; } catch { if (all.length <= 1) return; all.shift(); } } // full: the oldest go first
 }
 function exportRecordings() {
-  const blob = new Blob([JSON.stringify({ v: 1, build: BUILD, engine: ENGINE, at: new Date().toISOString(), save, recordings: readRecords() })], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ v: 1, build: BUILD, engine: ENGINE, at: new Date().toISOString(), save, recordings: readRecords(), notes: readNotes() })], { type: 'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
   a.download = `hollowmarch-playtest-${String(BUILD).replace(/[^\w-]+/g, '_')}-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.json`;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+// ---------------------------------------------------------------- playtest notes (the director, Dec 16: playtesting phase)
+// J, anywhere: jot an observation. The player picks its kind and types a line; where it was made (the battle and its
+// turn, or the screen and the last battle fought) is stamped on, and it goes out with the recordings
+// (tools/playtest_report.mjs groups them by chapter and kind). Kinds kept apart so one note is never mistaken for a ruling.
+const NOTES_KEY = SAVE_KEY + '/notes', NOTE_KINDS = [['bug', 'it broke'], ['balance', 'too hard, too easy, unfair'], ['usability', 'hard to read or do'], ['design', 'how it felt']];
+const readNotes = () => { try { const d = JSON.parse(localStorage.getItem(NOTES_KEY) || '[]'); return Array.isArray(d) ? d : []; } catch { return []; } };
+let here = { battle: null, last: null }, noteBox = null; // the battle being fought, the last one fought; the note form while open
+function noteContext() {
+  const name = screen && screen.constructor ? screen.constructor.name : '?', inBattle = !!(screen && screen.B && screen.recorder);
+  return { at: new Date().toISOString(), build: BUILD, screen: name, battle: inBattle ? here.battle : null, turn: inBattle ? screen.B.turn : null,
+    after: here.last, battles: (save.chron || {}).battles || 0, place: save.at ? [...save.at] : null };
+}
+function openNote() {
+  const ctx = noteContext(), box = document.createElement('form');
+  box.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#ede3cc;color:#1f1c2a;border:3px solid #1f1c2a;padding:14px 16px;font:15px/1.4 Georgia,serif;width:min(520px,90vw);z-index:9;box-shadow:0 0 0 4px #b98f4a';
+  const where = ctx.battle ? `${ctx.battle}, turn ${ctx.turn}` : `${ctx.screen}${ctx.after ? `, after ${ctx.after}` : ''}`;
+  box.innerHTML = `<div style="font-weight:bold;margin-bottom:6px">Note <span style="font-weight:normal;color:#5f5a75">— ${where}</span></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${NOTE_KINDS.map(([k, d], i) => `<label style="border:1px solid #5f5a75;padding:2px 8px;cursor:pointer"><input type="radio" name="k" value="${k}" ${i === 3 ? 'checked' : ''}> ${i + 1} ${k} <span style="color:#5f5a75;font-size:12px">${d}</span></label>`).join('')}</div>
+    <textarea name="t" rows="3" style="width:100%;box-sizing:border-box;font:15px Georgia,serif" placeholder="What happened, what you expected"></textarea>
+    <div style="color:#5f5a75;font-size:12px;margin-top:4px">Enter saves · Shift+Enter new line · Esc cancels · 1–4 kind (in the empty box) · ${readNotes().length} notes kept</div>`;
+  const close = () => { box.remove(); noteBox = null; };
+  const ta = box.querySelector('textarea');
+  box.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key === 'Escape') { e.preventDefault(); close(); }
+    else if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); const text = ta.value.trim(); if (text) { const all = readNotes(); all.push({ ...ctx, kind: box.querySelector('input[name=k]:checked').value, text }); try { localStorage.setItem(NOTES_KEY, JSON.stringify(all)); } catch {} } close(); }
+    else if (!ta.value && /^[1-4]$/.test(e.key)) { e.preventDefault(); box.querySelectorAll('input[name=k]')[+e.key - 1].checked = true; }
+  });
+  box.addEventListener('submit', (e) => e.preventDefault());
+  document.body.appendChild(box); noteBox = box; held = null; setTimeout(() => ta.focus(), 0);
+}
+
 /** start a battle screen: the Tactics, with its record kept and cleared */
 function battle(opts, entry, pre) {
   const ok = entry && plain(entry), end = opts.onEnd;
+  here.battle = (entry && entry.id) || (opts.chapter && opts.chapter.title) || opts.map || 'battle';
   clearSuspend(); // a new battle (or one begun again) replaces whatever was suspended
   const id = `${Date.now().toString(36)}-${Math.floor(Math.random() * 1296).toString(36)}`; // not the battle's dice: Math.random never reaches the rules
   const kept = (t, B) => keepRecord({ id, build: BUILD, engine: ENGINE, entry: ok ? entry : { fn: entry && entry.fn, id: entry && entry.id }, mode: save.mode || null,
     battles: (save.chron || {}).battles || 0, ...(B ? t.recorder.finish(B) : t.recorder.rec) });
   const t = new Tactics({ ...opts,
     onSuspend: (log) => { if (ok) try { localStorage.setItem(SUSPEND_KEY, JSON.stringify({ v: 1, build: BUILD, entry, save: pre, log })); } catch {} kept(t); },
-    onEnd: (who, B) => { clearSuspend(); kept(t, B); end && end(who, B); } });
+    onEnd: (who, B) => { clearSuspend(); kept(t, B); here.last = here.battle; end && end(who, B); } });
   if (resuming) { const log = resuming; resuming = null; t.resume(log); }
   return t;
 }
@@ -1223,6 +1256,8 @@ const CONFIRM = ['z', 'Z', 'Enter', ' '];
 const REPEAT = [170, 55]; let held = null; // a direction held on a cursor screen: when it next steps
 addEventListener('blur', () => { held = null; });
 addEventListener('keydown', (e) => {
+  if (noteBox) return; // the note form has the keys
+  if ((e.key === 'j' || e.key === 'J') && !e.repeat) { held = null; openNote(); e.preventDefault(); return; } // a playtest note
   sfx.unlock(); // the browser lets sound start only from a key or a click
   if (e.key === '`') { godPanel = godPanel ? null : new GodPanel(godItems, () => { godPanel = null; }); e.preventDefault(); return; }
   if (godPanel) { // the god panel takes every key while it is open
@@ -1337,5 +1372,5 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.hollowmarch = { get screen() { return screen; }, set screen(v) { screen = v; }, exportRecordings, readRecords, startPrologue, enterRoom, wickRoom, goDown, startChapter, siege, vale, HEAD_SEATS, HEAD_VIEW, startWorld, startBand, joryAmbush, company, save, writeSave, SAVE_KEY, camp, Campfire, CompanyView, music };
+window.hollowmarch = { get screen() { return screen; }, set screen(v) { screen = v; }, exportRecordings, readRecords, readNotes, startPrologue, enterRoom, wickRoom, goDown, startChapter, siege, vale, HEAD_SEATS, HEAD_VIEW, startWorld, startBand, joryAmbush, company, save, writeSave, SAVE_KEY, camp, Campfire, CompanyView, music };
 window.ready = true;

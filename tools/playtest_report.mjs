@@ -24,6 +24,18 @@ for (const file of process.argv.slice(2)) {
   // the time each turn took the player, for where they stopped to think
   const slow = recs.flatMap((r) => r.phases.map(([turn, side, ms], k, a) => [(r.entry && r.entry.id) || r.setup.map, turn, ms - (k ? a[k - 1][2] : 0), side]).filter((p) => p[3] === 'red')).sort((a, b) => b[2] - a[2]).slice(0, 5); // a phase ending with red to move was the player's
   if (slow.length) out.push('', 'Longest player phases: ' + slow.map(([id, turn, ms]) => `${id} turn ${turn} (${mins(ms)} min)`).join('; ') + '.');
-  out.push('');
+  out.push('', ...notesBy(d.notes || []), '');
+}
+/** the player's own notes (game.js, J): by chapter in the order first met, then by kind. Never totalled into a verdict */
+function notesBy(notes) {
+  if (!notes.length) return ['No notes.'];
+  const KINDS = ['bug', 'balance', 'usability', 'design'], chapters = new Map();
+  for (const n of notes) { const ch = n.battle || (n.after ? `after ${n.after}` : 'before the first battle'); if (!chapters.has(ch)) chapters.set(ch, []); chapters.get(ch).push(n); }
+  const out = [`### Notes (${notes.length})`];
+  for (const [ch, list] of chapters) {
+    out.push('', `**${ch}**`);
+    for (const k of KINDS) for (const n of list.filter((x) => x.kind === k)) out.push(`- *${k}*${n.turn != null ? `, turn ${n.turn}` : n.battle ? '' : `, ${n.screen}`}: ${String(n.text).replace(/\s+/g, ' ')}`);
+  }
+  return out;
 }
 console.log(out.join('\n'));

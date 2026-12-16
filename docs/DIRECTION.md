@@ -4457,3 +4457,44 @@ After those, a standalone cartographer's world map mockup for review. Then the i
   - the map drops less important names where labels collide (e.g. "hidden valley" in the mid save);
   - the map mockup is not yet active.
 - Next: exploration, and wiring in the world map.
+
+## Playtesting phase: make a great Fire Emblem game (director, Dec 16)
+
+**Ruling.** Hollowmarch must first succeed as a Fire Emblem-inspired game. Feature development is frozen. Existing exploration, the journal, the world map and the narrative systems are kept but not expanded.
+
+Deferred:
+- exploration (Zelda);
+- archaeological puzzles (Dark Souls);
+- settlement and university simulation;
+- harmonic magic and cosmology;
+- further interface redesigns;
+- new mechanics without a demonstrated need.
+
+This supersedes the exploration plan that followed the interface close. The cartographer's map stays approved but is not being wired in now.
+
+Priorities:
+- tactical combat and chapter design;
+- recruitment and attachment;
+- class progression and promotions;
+- weapons, equipment and economy;
+- the difficulty curve;
+- campaign pacing;
+- story and emotional investment;
+- combat feedback.
+
+The questions to answer: are turns satisfying, do maps pose interesting problems, is the difficulty fair, do favourites emerge, are recruits exciting, do level-ups and promotions reward, do equipment choices matter, do I want the next chapter, do I want one more battle, would a second campaign go differently.
+
+Playthroughs:
+1. Natural: no optimizing, no code.
+2. Experimental: different recruits, weapons, promotions.
+3. Difficulty: stress the curve and the balance.
+4. External: an unfamiliar player.
+
+Finish several chapters before fixing anything, and never change on an isolated observation. Automated tests establish correctness; human play establishes enjoyment.
+
+**Built:** playtest notes.
+- In game, **J** anywhere opens a note. The player picks a kind (bug, balance, usability, design) and types a line.
+- The battle and turn, or else the screen and the last battle fought, are stamped on automatically.
+- Notes are kept in the browser and exported with the recordings ("export playtest record" on the title).
+- `node tools/playtest_report.mjs <export.json>` lists them by chapter, then by kind, after each file's battle table. They are never totalled into a verdict.
+- Still to do: freeze a playtest-8 build (`python -I tools/build_playtest.py playtest-8`) from this commit, for the first natural playthrough.
