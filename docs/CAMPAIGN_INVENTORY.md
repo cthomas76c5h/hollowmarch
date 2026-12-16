@@ -196,10 +196,7 @@ Key:
 - **The finale is not a culmination.** The King's Star costs fewer people than Cassiel or Crownfall and is won at the first try in every run.
 - **This was diagnosed before:** "the difficulty curve is inverted" (DIRECTION.md:2835), with veteran power as the cause (TACTICS_III.md:71-75).
 
-The likely cause is progression, not maps:
-- the first insignia comes as Act II opens, chapter 4 of 15;
-- 6–12 people are promoted by Avel;
-- Act III's foes only begin to rank at level 17.
+~~The likely cause is progression, not maps~~ **Corrected (REFINEMENT_1.md):** progression is genre-normal. Promotions begin after the Hollowwood (chapter 5), about one per chapter: 4–5 people are promoted by Avel and 9–12 by the end. (This section first said "6–12 by Avel"; that was wrong.) The cause is the enemy curve: foes grow little past level 5 (`foeCurve` 0.4) and only rank at 17, so from Cassiel on the company deals up to 0.78 of a foe's HP an exchange and takes 0.15–0.27.
 
 ### 2. Does the promoted army get to feel strong? By accident, not by design.
 
