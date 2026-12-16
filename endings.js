@@ -123,7 +123,7 @@ export const choices = (save) => ENDINGS.filter((e) => e.open(save));
 // ---------------------------------------------------------------- the council: the square under the Star
 const GRID = HUB_ROWS.map((r, y) => [...r].map((c, x) => (x === HUB.exit[0] && y === HUB.exit[1] ? 'g' : c)).join(''));
 const figure = (key) => (c, X, Y, now, n) => { const u = HM.units || {}, fr = u[key + '+'] || u[key] || (HM.looks || {})[key]; if (!fr) return;
-  c.fillStyle = 'rgba(31,28,42,0.4)'; c.fillRect(X + 2, Y + 13, 12, 2); HM.blit(c, fr[Math.floor(now / 560 + n.x) % fr.length], X - 4, Y - 8, { flip: n.flip }); };
+  c.fillStyle = 'rgba(31,28,42,0.4)'; c.fillRect(X + 2, Y + 13, 12, 2); const g = fr[Math.floor(now / 560 + n.x) % fr.length]; HM.blit(c, g, X + 8 - g[0].length / 2, Y + 16 - g.length, { flip: n.flip }); }; // centred by size, feet on the tile (24x24: X - 4, Y - 8)
 const voice = (id, key, at, lines, o = {}) => ({ id, name: o.name, npc: true, at, flip: !!o.flip, draw: figure(o.look || key), when: (c) => here(c.save, key), lines });
 
 export const COUNCIL = {

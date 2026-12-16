@@ -719,8 +719,8 @@ function overHollow(p, now, cx, cy) {
 /** a villager, in the march's own colours; a member of the cast, in their own */
 const villager = (cls, map) => folk(cls, map);
 const CAST_NAME = { garran: 'Sir Garran Vale', maud: 'Maud Fenner', ansel: 'Brother Ansel', tamsin: 'Tamsin Hale', corlis: 'Corlis', wren: 'Wren', kit: 'Kit Sallow', odile: 'Odile Pennywort', dunmore: 'Captain Edda Dunmore' };
-let UP = new Set(); // whose promoted form to show at home (HOLLOW.setup)
-const castAt = (key) => (c, X, Y, now, n) => { const fr = (UP.has(key) && (HM.units || {})[key + '+']) || (HM.units || {})[key]; if (!fr) return; c.fillStyle = 'rgba(31,28,42,0.4)'; c.fillRect(X + 2, Y + 13, 12, 2); HM.blit(c, fr[Math.floor(now / 520 + n.x) % fr.length], X - 4, Y - 8, { flip: n.flip }); };
+let UP = new Set(), UPCLS = {}; // whose promoted form to show at home, and as what (HOLLOW.setup)
+const castAt = (key) => (c, X, Y, now, n) => { const U = HM.units || {}, fr = (UP.has(key) && (U[key + ':' + UPCLS[key]] || U[key + '+'])) || U[key]; if (!fr) return; c.fillStyle = 'rgba(31,28,42,0.4)'; c.fillRect(X + 2, Y + 13, 12, 2); const g = fr[Math.floor(now / 520 + n.x) % fr.length]; HM.blit(c, g, X + 8 - g[0].length / 2, Y + 16 - g.length, { flip: n.flip }); }; // centred by size, feet on the tile (24x24: X - 4, Y - 8)
 const kid = (c, X, Y, now, n) => { c.fillStyle = 'rgba(31,28,42,0.4)'; c.fillRect(X + 4, Y + 13, 8, 2); HM.blit(c, CHILD, X + 2, Y + 2 - (((now / 300 + n.x) | 0) % 2), { flip: n.flip }); };
 const ELDER = { r: 'v', R: 'V', s: 'x' }, HOMESPUN = { r: 's', R: 'S' };
 const before = (c) => c.s === 0 && !c.found.hearing;
@@ -844,7 +844,7 @@ const HOLLOW = {
   startAt: (c) => (c.s === 0 ? [6, 12] : [12, 15]),
   solid: '#CMTWPBE', exits: 'g',
   paint: paintHollow, anim: animHollow, over: overHollow,
-  setup: (I, c) => { UP = new Set(['garran', 'maud', 'ansel', 'tamsin', 'corlis', 'wren', 'kit', 'odile', 'dunmore'].filter((k) => risen(c, CAST_NAME[k]))); },
+  setup: (I, c) => { UP = new Set(['garran', 'maud', 'ansel', 'tamsin', 'corlis', 'wren', 'kit', 'odile', 'dunmore'].filter((k) => risen(c, CAST_NAME[k]))); UPCLS = Object.fromEntries([...UP].map((k) => [k, rec(c, CAST_NAME[k]).cls])); },
   onEnter: (c) => { if (c.s === 0) c.found.hm0 = 1; },
   intro: (c) => {
     if (c.s === 0) return c.found.hm0 ? [] : [
