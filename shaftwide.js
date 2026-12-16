@@ -53,9 +53,10 @@ export function makeShaftWide(T = 20) {
   const wallPx = (X, Y) => { const x = Math.floor(X / T), y = Math.floor(Y / T); if (at(x, y) === '-' || (x === TW - 1 && y === SEAT[1])) return false; return depthAt(X, Y) > 0.5; };
 
   // the floor's tones, dark at the rim to pale in the light; a stone's key from the light at its middle
-  const FLOOR = ['K', 'k', 'I', 'i', 'x', 'v', 'V'];
+  // the approved Act III study (director, Dec 16): blue-grey stone everywhere, read first; the rim a step darker, never black
+  const FLOOR = ['k', 'I', 'i', 'l', 'l', 'L', 'm'];
   const lightAt = (X, Y) => Math.max(0, 1 - Math.hypot((X - lx) / 1.25, Y - ly) / (T * 10.5));
-  const floorKey = (X, Y, hs) => { const v = lightAt(X, Y) ** 0.8 * 6.4 + 0.6 + (hs % 11 === 0 ? -0.6 : hs % 11 === 1 ? 0.4 : 0); return Math.max(1, Math.min(6, Math.floor(v))); };
+  const floorKey = (X, Y, hs) => { const v = lightAt(X, Y) ** 0.8 * 3.6 + 2.6 + (hs % 11 === 0 ? -0.6 : hs % 11 === 1 ? 0.4 : 0); return Math.max(1, Math.min(6, Math.floor(v))); };
 
   function paint() {
     const p = new Pix(W, H), wall = new Uint8Array(W * H);
@@ -103,10 +104,13 @@ export function makeShaftWide(T = 20) {
         if (X < 2 || Y < 2 || X >= W - 2 || Y >= H - 2 || wall[Y * W + X] || at(Math.floor(X / T), Math.floor(Y / T)) !== 'o') continue; stars.push([X, Y, h2(k, 9) % 4 === 0]); }
       for (let k = 0; k + 1 < stars.length; k += 3) { const [ax, ay] = stars[k], [bx, by] = stars[k + 1]; if (Math.hypot(ax - bx, ay - by) < Q(40)) { const m = Math.max(Math.abs(ax - bx), Math.abs(ay - by)); for (let t = 2; t < m - 1; t += 2) p.set(Math.round(ax + ((bx - ax) * t) / m), Math.round(ay + ((by - ay) * t) / m), 'y'); } }
       for (const [X, Y, big] of stars) { p.set(X, Y, 'Y'); if (big) { p.set(X - 1, Y, 'y'); p.set(X + 1, Y, 'y'); p.set(X, Y - 1, 'y'); p.set(X, Y + 1, 'y'); } } }
-    // inside the ring: an eight-pointed star in gold round the well-head, the oldest inlay in the floor
-    for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2, long = k % 2 === 0, r0 = Q(17), r1 = long ? RING - Q(12) : Q(30);
-      for (let r = r0; r < r1; r += 0.5) { const X = Math.round(cx + Math.cos(a) * r), Y = Math.round(cy + Math.sin(a) * r); if (at(Math.floor(X / T), Math.floor(Y / T)) === 'o') p.set(X, Y, long ? 'Y' : 'y'); } }
-
+    // the Star in the floor (the approved study): a great compass star, pale stone edged in gold, its points running out
+    // under the benches; a gold ring outside the benches and one inside
+    { const star = (r, ry, c1, c2) => { for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, Lr = k % 2 ? 0.55 : 1, w = k % 2 ? 0.2 : 0.16, tip = [cx + Math.sin(a) * r * Lr, cy - Math.cos(a) * ry * Lr];
+        const side = (s) => [cx + Math.sin(a + s * Math.PI / 2) * r * w, cy - Math.cos(a + s * Math.PI / 2) * ry * w];
+        p.poly([tip, side(1), [cx, cy]], c1); p.poly([tip, side(-1), [cx, cy]], c2); } };
+      star(RING * 1.22, RING * 1.22, 'Y', 'y'); star(RING * 1.14, RING * 1.14, 'm', 'L');
+      for (const [rr, c] of [[RING * 1.18, 'y'], [RING * 0.66, 'Y']]) for (let a = 0; a < Math.PI * 2; a += 0.6 / rr) { const X = Math.round(cx + Math.cos(a) * rr), Y = Math.round(cy + Math.sin(a) * rr); if (at(Math.floor(X / T), Math.floor(Y / T)) === 'o' || rr < RING) p.set(X, Y, c); } }
     // the shaft's foot: a dark line where the floor meets the wall, and the wall's shadow on the floor (only a little: the
     // light is from straight above)
     for (let Y = 1; Y < H; Y++) for (let X = 0; X < W; X++) if (!wall[Y * W + X] && wall[(Y - 1) * W + X]) { p.set(X, Y, 'K'); if (h2(X, Y) % 2) p.set(X, Y + 1, 'k'); }
@@ -215,6 +219,11 @@ export function makeShaftWide(T = 20) {
       p.rect(X + Q(4), Y + Q(15), Q(13), Q(5), 'Q'); p.rect(X + Q(4), Y + Q(15), Q(13), Q(3), 'A'); p.hline(X + Q(4), X + Q(16), Y + Q(15), 'a'); // the seat, violet
       p.vline(X + Q(16), Y + Q(18), Y + Q(27), 'Q'); p.vline(X + Q(9), Y + Q(19), Y + Q(27), 's'); p.hline(X + Q(4), X + Q(16), Y + Q(20), 'K'); // the legs
       p.rect(X + Q(12), Y + Q(10), Q(5), Q(3), 'Q'); p.set(X + Q(16), Y + Q(10), 'Y'); } // an arm, turned to the east
+
+    // the light from the Star far up the shaft, falling on the seat: one step lighter, solid only in its core, so the
+    // units standing in it read as clearly as anywhere (the director's note: dramatic, never over the units)
+    p.tint(HM.LIGHT, (X, Y) => { const d = Math.abs(X - cx); return Y < cy + Q(6) && (d < Q(3) || (d < Q(7) && (X + Y) % 2 === 0)); }, Math.floor(cx - Q(8)), 0, Math.ceil(cx + Q(8)), Math.ceil(cy + Q(6)));
+    for (let k = 0; k < 16; k++) p.set(cx - Q(6) + h2(k, 77) % Q(12), h2(77, k) % Math.max(1, cy - Q(10)), 'W');
 
     K.vignette(p, Q(26));
     return p;
