@@ -1056,8 +1056,9 @@ export const CHAPTERS = [
     rules: { seize: 1, commander: true, economy: false, turnLimit: 13 },
     scenario: {
       // REFINEMENT_1, the Act III curve: the foes of the last three chapters grow more past level 5 (engine.js FOE.curve is
-      // 0.4): the Genealogist and the Processional 0.6, the King's Star 0.8, the culmination. The Square keeps the default.
-      foeGrowth: 3, foeCurve: 0.8, seizers: ['blue'], timeWin: 'red', depth: 4,
+      // 0.4), all at 0.6. The Square keeps the default. 0.8 here was tried and withdrawn: on one company it cut wins from
+      // 23/30 to 9/30 and closed the talk with Morvane, a stat check rather than a test of mastery.
+      foeGrowth: 3, foeCurve: 0.6, seizers: ['blue'], timeWin: 'red', depth: 4,
       star: { axis: 'x', from: 0, to: SH.SEAT[0], width: 3 },
       reinforce: [
         { turn: 4, side: 'red', tag: 'rearguard', at: [0, 5], note: 'Veyr\'s rearguard, down the stair behind the company.', units: [{ cls: 'warden', look: 'veyr' }, { cls: 'archer', look: 'veyr' }] },

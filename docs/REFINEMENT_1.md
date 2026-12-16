@@ -200,9 +200,7 @@ The time-outs are the cautious doctrine. For the others the stair sealing behind
   - foes gain little past level 5 (engine.js `FOE.curve` 0.4), and rank only at 17;
   - from Cassiel on, the company deals up to 0.78 of a foe's HP an exchange and takes 0.15–0.27, against 0.32–0.38 in Act I.
 
-**Changed:** no global inflation. Three chapters get their own `foeCurve`:
-- the Genealogist and the Processional, 0.6;
-- the King's Star, 0.8, the culmination.
+**Changed:** no global inflation. Three chapters get their own `foeCurve`: the Genealogist, the Processional and the King's Star, all 0.6. The King's Star was first set to 0.8; see "The King's Star, reviewed" for why it came down.
 
 The Square keeps the default: it is the power chapter.
 
@@ -215,8 +213,101 @@ The Square keeps the default: it is the power chapter.
 | The Processional | 4/12 | 5/12 | 1.8 | 1.2 | 0.23 | 0.27 |
 | The King's Star | 4/5 | 5/6 | 1.8 | **3.4** | 0.26 | **0.36** |
 
-**What it plays like now:**
-- The King's Star is the hardest chapter of Act III, and as hard per blow as Act I's (0.32–0.38), against a promoted company. The company loses about three people winning it.
-- The Square stays the release before it.
+(This table is the provisional 0.8 version of the King's Star, as first reported.)
 
-**Caveat:** only 4–5 of the 9 runs reach Act III (stalls at the Way, the Lamps and Cassiel are the bots' known limits), so each Act III figure rests on about five battles.
+**Caveats (director, Dec 16):**
+- Only 4–5 of the 9 runs reach Act III (stalls at the Way, the Lamps and Cassiel are the bots' known limits), so each Act III figure rests on about five battles.
+- Those are the armies that survived everything before: survivorship bias.
+- "Losses doubled" turned out to be largely which saves reached the finale (see the review below).
+
+## P0: Avel and the Nine Lamps, complete rescues demonstrated
+
+**The question (director):** can a player win either chapter while saving everyone? A legal sequence of moves that does it is enough evidence; nobody has to win it often.
+
+**The method:**
+- A plan written by hand from the map (couriers, below); the bots fight around it.
+- One game where it worked is recorded action by action.
+- The recording is replayed from the start and checked. Every company action must be in its own phase, by a unit that hasn't moved, to a tile in reach as the player sees it in fog (tactics.js `dangerOf`), at a target the chosen weapon reaches.
+- The replay reproduces the game exactly; the engine is deterministic for a given seed.
+
+**Reproduce:** `python -I tools/disk_run.py . tools/variants.py <out.json> avel avel builds/playtest-5/starts/avel.json docs/evidence/avel-complete.json`, and the same with `lamps lamps docs/evidence/lamps.start.json docs/evidence/lamps-complete.json`.
+
+### Avel (the playtest-5 Avel start, no finds from the hub)
+
+**Result:** won on turn 6 by felling Calder, with all six objectives taken, nothing lost and **nobody down**. 93 actions, all legal.
+
+**The plan:**
+
+| Turn | Moves |
+|---|---|
+| 1 | Corlis takes the Veyrian history beside the start (6,16). Maud reads the scorch lines (16,10). Everyone else moves east along the middle road. |
+| 2 | Wren and Dunmore break Paymaster Arden on the road. Garran turns north; Maud goes east. |
+| 3 | Garran takes the Royal Chronicle in the north hall (19,5). Maud takes the Starward Scripture (24,13). |
+| 4 | Tamsin and Wren clear the east halls' guards. Maud waits by the south hall. |
+| 5 | Maud takes the survivor's letter (23,18), before the torches start in the enemy phase. Rook reads the south lamp-plinth. Wren and Tamsin go for Calder. |
+| 6 | Wren fells Calder. |
+
+**How robust the plan is:** 20 seeds × 2 styles, with combat rolls going differently.
+- Won 20 of 20.
+- Every objective taken in 13 of 20.
+- All of them with nobody down in 4 of 20.
+
+A player who reads the goal and splits the company this way has a credible chance. A clean sweep with no losses also needs good rolls.
+
+### The Nine Lamps (Avel's own aftermath save)
+
+**Result:** won on turn 5 with all three lamps lit, both hiding rooms reached first and **nobody down**. All actions legal.
+
+**The plan:**
+- Dunmore goes for the north-west hall (reached turn 3); Ansel and Rook go south-east (reached turn 1).
+- The rest hold the middle and clear the reading room.
+- Merrin lights the stair-house lamp last, on turn 5, once both rooms are out.
+
+**How robust:** the same plan won 10 of 10 aggressive games with both rooms saved and nobody down, and 7 of 10 tactician games.
+
+### Verdict
+
+Both complete rescues are possible, with legal play, no losses and no change to either chapter. Avel's needed `raze: 5` (built earlier in this pass); the Nine Lamps' only change was the goal's wording. P0 for both is closed on bot evidence. Whether players find these plans is the playtest's question.
+
+## P0: the King's Star, reviewed for tactical quality
+
+**Played on:** the field the game actually uses for most companies, "shaftaside". With the processional crossed and nothing broken, the people in stone stand aside from the gaps.
+
+**The battlefield:**
+- The floor of the shaft: 32×23 of open flagstones with scattered rubble (+1 defence, +15 avoid, cover).
+- In the middle, a walled ring round the well-head with four gaps. The seat is inside (a castle tile: +3 defence, +30 avoid, heals).
+- Morvane stands beside the seat, rooted: a magister with Thunder and the Lamplight, 81 HP.
+- Inside the ring:
+  - two bastions holding the west and east gaps;
+  - a marksman and a magister behind them.
+- Outside: six of the Ashen Hand roaming (ravagers, blademasters, a marksman, a magister).
+- Reinforcements:
+  - three of the Hand from the drain on turn 2;
+  - Veyr's rearguard down the stair behind the company on turn 4, unless Penn holds the road;
+  - two more from the east on turn 6.
+- **The Star's light:** a band three tiles wide crosses the floor from the stair to the seat over 13 turns. It burns everyone except whoever bears the regalia, and heals them.
+
+**Against the director's five questions:**
+
+| Question | Finding |
+|---|---|
+| Terrain and positioning | The light is the positioning: a moving wall that pushes the company across open ground. The ring and its four gaps are the real terrain decision: which gap, and who holds it. Outside the ring the floor is open, with rubble the only cover. |
+| Classes showing their strengths | Bastions in the gaps want hammers and armour-slayers; the marksman and magister behind them punish fliers and mounted units coming through; Morvane's resistance wants physical hitters. Wren as regalia-bearer is healed by the light, so the lord walks through it. Fliers gain nothing special. |
+| Formations needing thought | The inner guard is a fixed formation: two armoured units in the gaps, ranged support behind. The roaming Hand and the turn-2 drain wave break the company's own formation. |
+| A boss that rewards preparation | Yes, and this is the chapter's strength. Each Act III find changes it: the page lets Seraphine talk without wounding him; the regalia heal Wren in the light; Penn removes the rearguard; an unbroken processional opens the gaps. |
+| Armies with earlier losses | The win needs only Wren on the seat, or Seraphine to talk. With Garran, Maud and Corlis removed from one company, it still won 20 of 30 at 0.6. |
+
+**The curve, measured on one company:** the aggressive-1 save, 10 seeds × 3 styles.
+
+| `foeCurve` | Full company won | By talk | Without Garran, Maud and Corlis |
+|---|---|---|---|
+| 0.4 (before) | 23/30 | 12 | 10/30 |
+| **0.6 (adopted)** | 18/30 | 0 | 20/30 |
+| 0.8 (first version) | 9/30 | 0 | 12/30 |
+
+- Losses per win were about 3–5 at every setting, so the campaign batch's 1.8 → 3.4 was mostly which saves reached the finale.
+- At 0.8 a full company won under a third of the time. That is the stat check the director warned against, so it was withdrawn.
+- 0.6 puts the King's Star in line with the Genealogist and the Processional.
+- (Removing three people sometimes did better than the full company: they're the bots' mounted chargers, and without them the bots go for the seat. Small samples; read it as "still winnable".)
+
+**Open:** the bots stop winning by talk once the curve rises. Without the page, the talk needs Morvane wounded first, and the bots seize the seat instead. A human with the page talks at once. Whether that route is too hard to find without the page is a playtest question, not a number to change now.

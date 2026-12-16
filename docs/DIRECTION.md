@@ -4062,3 +4062,57 @@ Passing tests and finishing the campaign are no longer the measure. **The next m
 | P3 | distribution and release |
 
 Results are recorded in docs/REFINEMENT_1.md.
+
+## Review of the first refinement pass (director, Dec 16)
+
+**Approved provisionally:** the committed refinement changes, including the enemy progression and Crownfall.
+
+**Approved outright:**
+- the Genealogist's clerks;
+- the raider AI, given regression coverage;
+- the Square's line.
+
+**Kept unchanged:** the economy and promotion timing. The economy finding is the lesson: don't balance around bots.
+
+**Late recruits:** only partly resolved. Narrative inclusion helps; deployment incentives remain unverified.
+
+**The King's Star:** difficult because it demands mastery, not because the enemy hits harder.
+- Review the battlefield for terrain and positioning, class strengths, formations, a boss that rewards preparation, and viable strategies for depleted armies.
+- Don't raise the difficulty further without evidence.
+- Acknowledge the small sample and survivorship bias.
+
+**P0 is not closed** until Avel and the Nine Lamps have a credible complete rescue. A manually constructed sequence of legal moves is sufficient evidence. No solver unless one is genuinely needed.
+
+**Then presentation:**
+- environments toward the Twin Fords standard;
+- characters;
+- weapon-specific combat effects and timing;
+- interface hierarchy, transitions and responsiveness;
+- audio;
+- narrative editing and pacing;
+- release packaging: standalone distribution, title screen and credits.
+
+Act III environment studies are to be reviewed together, from the existing maps, before any implementation. No geographic expansion.
+
+**Builds:**
+
+| Build | Purpose |
+|---|---|
+| playtest-5 | Original baseline |
+| playtest-6 | First gameplay refinement, frozen after Avel and the Lamps |
+| playtest-7 | Presentation refinement |
+| Release candidate | Integrated and human-tested |
+
+These are checkpoints, not feature gates.
+
+**Standing rules:**
+- Preserve the scope: no chapters, classes, regions or systems.
+- Keep distinguishing bot evidence from human playtesting.
+- Don't repeatedly adjust mechanics that haven't been shown to trouble human players.
+
+"Hollowmarch is increasingly becoming a game that needs finishing rather than building."
+
+**Done (Dec 16), from this review:**
+- Raider regression tests (test/raiders.test.mjs).
+- Complete rescues in Avel and the Lamps, replayed and checked legal (docs/evidence/, REFINEMENT_1.md).
+- The King's Star reviewed. Its curve came down from 0.8 to 0.6: 0.8 cut one company's wins from 23/30 to 9/30.
