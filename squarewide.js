@@ -43,21 +43,32 @@ export function makeSquareWide(T = 20) {
       if (d < RING + Q(4)) {
         if (d > RING) { p.set(X, Y, (Math.floor(d) % 3 === 0) ? 'I' : K.ramp(X, Y, 0.62 + (n - 0.5) * 0.25, ['i', 'l', 'L'])); continue; }
         const a = Math.atan2(Y - WY, X - WX), ringJ = Math.floor(d) % Q(9) === 0, radJ = Math.abs(((a * Math.floor(d / Q(9) + 2) * 3 / Math.PI) % 1 + 1) % 1 - 0.5) > 0.47;
-        p.set(X, Y, ringJ || radJ ? 'k' : K.ramp(X, Y, 0.42 + (n - 0.5) * 0.35, ['I', 'i', 'l']));
+        p.set(X, Y, ringJ || radJ ? 'i' : K.ramp(X, Y, 0.5 + (n - 0.5) * 0.3, ['l', 'L', 'L']));
         continue;
       }
       // a gutter down each side of the square, and along the street's south kerb
-      if ((Math.abs(X - px(5)) < 1 || Math.abs(X - px(21)) < 1) && Y > py(5) && Y < py(13)) { p.set(X, Y, 'K'); continue; }
+      if ((Math.abs(X - px(5)) < 1 || Math.abs(X - px(21)) < 1) && Y > py(5) && Y < py(13)) { p.set(X, Y, 'I'); continue; }
       if (Y === py(16) - 2 && c === 'o') { p.set(X, Y, 'k'); continue; }
-      p.set(X, Y, joint ? 'k' : K.ramp(X, Y, 0.35 + (n - 0.5) * 0.4 + wear(X, Y) * 0.15, ['k', 'I', 'i', 'l']));
+      // the approved study (Dec 16): grey-lilac setts, read first; the night is a grade (one step down), never a dark floor
+      { const id = K.h2(Math.floor((X + row * 5) / 11), row) % 100; // one value per sett: flat, never speckled
+        p.set(X, Y, joint ? 'i' : id < 22 + wear(X, Y) * 30 ? 'L' : id > 94 ? 'i' : 'l'); }
     }
+    // the square's frame: a band of pale flags two tiles in from its edges; the Star inlaid round the old paving, gold
+    { const x0 = px(6), x1 = px(20) - 1, y0 = py(6) + Q(8), y1 = py(12) + Q(8);
+      for (let X = x0; X <= x1; X++) for (const Y of [y0, y1]) { p.set(X, Y, 'i'); p.set(X, Y + 1, 'V'); }
+      for (let Y = y0; Y <= y1; Y++) for (const X of [x0, x1]) { p.set(X, Y, 'i'); p.set(X + 1, Y, 'V'); }
+      for (let Y = WY - RING; Y <= WY + RING; Y++) for (let X = WX - RING - Q(8); X <= WX + RING + Q(8); X++) { const d = Math.hypot(X - WX, (Y - WY) * SQUASH); if (d > RING + Q(5) && d < RING + Q(6.2)) p.set(X, Y, 'y'); }
+      const r = RING + Q(14), ry = r / SQUASH * 1.25;
+      for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, Lr = k % 2 ? 0.55 : 1, w = k % 2 ? 0.2 : 0.14, tip = [WX + Math.sin(a) * r * Lr, WY - Math.cos(a) * ry * Lr];
+        const side = (s) => [WX + Math.sin(a + s * Math.PI / 2) * r * w, WY - Math.cos(a + s * Math.PI / 2) * ry * w];
+        p.poly([tip, side(1), [WX, WY]], 'Y'); p.poly([tip, side(-1), [WX, WY]], 'y'); } }
     // ---- the roofs: houses of two or three tiles a side, slate and old clay, a ridge across each, fronts to the street
     const houseOf = (x, y) => `${Math.floor((x + (Math.floor(y / 2) % 2) * 2) / 3)},${Math.floor(y / 2)}`;
     for (let y = 4; y < TH; y++) for (let x = 0; x < TW; x++) {
       if (at(x, y) !== 'R') continue;
-      const id = houseOf(x, y), hy = Math.floor(y / 2) * 2, h = K.h2(id.length * 7 + x, y), clay = K.h2(Math.floor((x + (Math.floor(y / 2) % 2) * 2) / 3), Math.floor(y / 2)) % 3 === 0;
+      const id = houseOf(x, y), hy = Math.floor(y / 2) * 2, h = K.h2(id.length * 7 + x, y), clay = K.h2(Math.floor((x + (Math.floor(y / 2) % 2) * 2) / 3), Math.floor(y / 2)) % 4 !== 0; // red tile mostly, an old slate roof here and there
       const front = !(at(x, y + 1) === 'R' || at(x, y + 1) === '#'); // the street is below: this is the house's front
-      const ROOF = clay ? ['K', 's', 'Q', 'q'] : ['K', 'k', 'I', 'i'];
+      const ROOF = clay ? ['s', 'r', 'r', 'R'] : ['k', 'I', 'i', 'l'];
       for (let j = 0; j < T; j++) for (let i = 0; i < T; i++) {
         const X = px(x) + i, Y = py(y) + j;
         if (y === 4) { p.set(X, Y, 'k'); continue; } // the palace's lower front: painted with the palace
@@ -66,7 +77,7 @@ export function makeSquareWide(T = 20) {
         const ridge = Math.abs(v - 0.45) < 0.03, sh = (Y % 3 === 0) || ((X + Math.floor(Y / 3) * 2) % 5 === 0 && Y % 3 === 1);
         let val = v < 0.45 ? 0.62 - v * 0.3 : 0.4 - (v - 0.45) * 0.4; // the far slope catches the Star; the near one is in shadow
         val += (K.vnoise(X, Y, 6, 3) - 0.5) * 0.18;
-        p.set(X, Y, ridge ? (clay ? 'q' : 'l') : sh ? ROOF[0] : K.ramp(X, Y, val, ROOF));
+        p.set(X, Y, ridge ? (clay ? 'S' : 'L') : sh ? ROOF[0] : K.ramp(X, Y, val + 0.15, ROOF));
       }
       // the seam between neighbouring houses
       if (houseOf(x - 1, y) !== id && at(x - 1, y) === 'R') p.vline(px(x), py(y) + (y === 4 ? T : 0), py(y) + T - 1 - (front ? Q(9) : 0), 'K');
@@ -76,7 +87,8 @@ export function makeSquareWide(T = 20) {
       if (front) { // the house front: plaster or stone, a dark window or a lit one, a door now and then
         const Y0 = py(y) + T - Q(9), plaster = h % 2 === 0;
         p.hline(px(x), px(x) + T - 1, Y0 - 1, 'K'); // the eave's shadow line
-        for (let j = 0; j < Q(9); j++) for (let i = 0; i < T; i++) { const X = px(x) + i, Y = Y0 + j; p.set(X, Y, (Y - Y0) % 4 === 3 && !plaster ? 'k' : K.ramp(X, Y, 0.35 + (K.vnoise(X, Y, 5, 9) - 0.5) * 0.3 - j * 0.02, plaster ? ['x', 'v', 'v'] : ['I', 'i', 'l'])); }
+        for (let j = 0; j < Q(9); j++) for (let i = 0; i < T; i++) { const X = px(x) + i, Y = Y0 + j; p.set(X, Y, (Y - Y0) % 4 === 3 && !plaster ? 'i' : plaster ? 'v' : K.ramp(X, Y, 0.55 + (K.vnoise(X, Y, 5, 9) - 0.5) * 0.3, ['i', 'l', 'L'])); }
+        if (plaster) { p.hline(px(x), px(x) + T - 1, Y0, 'Q'); p.hline(px(x), px(x) + T - 1, Y0 + Q(9) - 1, 'Q'); for (const X of [px(x) + 1, px(x) + T / 2, px(x) + T - 2]) p.vline(X, Y0, Y0 + Q(9) - 1, 'Q'); p.line(px(x) + 1, Y0 + Q(9) - 1, px(x) + T / 2, Y0, 'Q'); } // half-timbered
         if (houseOf(x - 1, y) !== id) p.vline(px(x), Y0, Y0 + Q(9) - 1, 'K');
         const kind = h % 5, wx = px(x) + Q(4) + (h % 3) * 2;
         if (kind === 0) { p.rect(wx, Y0 + Q(2), Q(4), Q(7), 'K'); p.rect(wx + 1, Y0 + Q(2) + 1, Q(4) - 2, Q(7) - 1, 'k'); } // a door
@@ -98,6 +110,7 @@ export function makeSquareWide(T = 20) {
     const P0 = SKY, P1 = py(4); // the front, from the roofline to the terrace
     p.rect(0, P0, W, P1 - P0, 'I'); p.hline(0, W - 1, P0, 'l'); p.hline(0, W - 1, P0 + 1, 'L');
     for (let X = 0; X < W; X += Q(4)) p.vline(X, P0 + 2, P1 - 1, 'k');
+    for (let X = Q(23); X < W - Q(4); X += Q(26)) { p.rect(X, P0 + 2, Q(5), P1 - P0 - 2, 'l'); p.vline(X, P0 + 2, P1 - 1, 'L'); p.vline(X + Q(5) - 1, P0 + 2, P1 - 1, 'i'); p.rect(X - 1, P0 + 2, Q(5) + 2, 2, 'm'); } // pale pilasters between the bays
     for (let X = 2; X < W; X += Q(3)) p.set(X, P0 - 1, 'k'); // the parapet's teeth
     for (let X = 0; X < W; X += Q(6)) p.rect(X, P0 - Q(3), Q(3), Q(3), 'I');
     const MIDLINE = P0 + Math.round((P1 - P0) * 0.48);
@@ -109,10 +122,11 @@ export function makeSquareWide(T = 20) {
     }
     // Veyr's violet, hung on the palace front for the night (the capital's road: "Veyr's violet on its walls now")
     for (const X of [px(4), px(8) + Q(4), px(17), px(22), px(27)]) {
+      const veyr = X === px(8) + Q(4) || X === px(17); // Veyr's violet either side of the gate; the kingdom's blue and gold elsewhere
       const Y0 = P0 + Q(3), L = Q(40);
       p.hline(X - Q(1), X + Q(8), Y0 - 1, 'y'); p.set(X - Q(1), Y0 - 2, 'Y'); p.set(X + Q(8), Y0 - 2, 'Y');
-      for (let j = 0; j < L; j++) for (let i = 0; i < Q(8); i++) { const tip = j > L - Q(5) && Math.abs(i - Q(4) + 0.5) < (j - (L - Q(5))) * 0.9; if (tip) continue; p.set(X + i, Y0 + j, i === 0 || i === Q(8) - 1 ? 'Z' : i < Q(3) ? 'a' : 'A'); }
-      for (let r = 0; r < Q(3); r++) { p.set(X + Q(4) - r, Y0 + Q(12), 'm'); p.set(X + Q(4) + r - 1, Y0 + Q(12), 'm'); p.set(X + Q(4) - 1, Y0 + Q(12) - r, 'm'); p.set(X + Q(4) - 1, Y0 + Q(12) + r, 'm'); } // the pale device
+      for (let j = 0; j < L; j++) for (let i = 0; i < Q(8); i++) { const tip = j > L - Q(5) && Math.abs(i - Q(4) + 0.5) < (j - (L - Q(5))) * 0.9; if (tip) continue; p.set(X + i, Y0 + j, veyr ? (i === 0 || i === Q(8) - 1 ? 'Z' : i < Q(3) ? 'a' : 'A') : (i === 0 ? 'b' : i === Q(8) - 1 ? 'k' : 'B')); }
+      const dev = veyr ? 'm' : 'Y'; for (let r = 0; r < Q(3); r++) { p.set(X + Q(4) - r, Y0 + Q(12), dev); p.set(X + Q(4) + r - 1, Y0 + Q(12), dev); p.set(X + Q(4) - 1, Y0 + Q(12) - r, dev); p.set(X + Q(4) - 1, Y0 + Q(12) + r, dev); } // the device: Veyr's pale mark, or the kingdom's gold Star
     }
     // the gate, standing open: an arch, dark inside, a little of the hall's floor showing
     { p.rect(GX0 - Q(3), P0 + Q(9), GX1 - GX0 + Q(6) + 1, P1 - P0 - Q(9), 'i');
@@ -164,13 +178,21 @@ export function makeSquareWide(T = 20) {
     // ---- the market's carts, their cloths thrown back, still out
     for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) {
       if (at(x, y) !== 'r' || (y === WELL[1] && (x === WELL[0] || x === WELL[0] + 1))) continue;
-      const X = px(x) + Q(2), Y = py(y) + Q(4), w = Q(12), h = Q(7);
-      K.shadowBlob(p, X + w / 2, Y + h, w / 2 + 2, Q(3));
-      p.rect(X, Y, w, h, 'q'); p.hline(X, X + w - 1, Y, 'y'); p.rect(X + 1, Y + Q(2), w - 2, 1, 'k'); p.rect(X + 1, Y + Q(4), w - 2, 1, 'Q');
-      for (let i = 0; i < Q(5); i++) p.set(X + w - 2 - i, Y - 1 - (i >> 1), K.h2(x, y) % 2 ? 'v' : 'R'); // the cloth, thrown back
-      for (const wx of [X + Q(2), X + w - Q(3)]) { p.rect(wx - 1, Y + h, Q(3), Q(3), 'K'); p.set(wx, Y + h + 1, 'I'); }
-      p.hline(X + w, X + w + Q(3), Y + h - 2, 'x'); // the shafts
+      // a market stall: a trestle of goods under a striped awning (the approved study)
+      const X = px(x), Y = py(y);
+      K.shadowBlob(p, X + T / 2, Y + T - 1, T / 2, Q(3));
+      p.rect(X + 1, Y + 8, T - 2, 10, 'Q'); p.hline(X + 1, X + T - 2, Y + 8, 'q');
+      for (let k = 0; k < 4; k++) p.rect(X + 3 + k * 4, Y + 10, 3, 3, ['E', 'g', 'Y', 'S'][k]);
+      for (let i = -1; i <= T; i++) p.vline(X + i, Y - 2, Y + 6, Math.floor((i + 1) / 3) % 2 ? 'V' : 'D');
+      p.hline(X - 1, X + T, Y + 7, 'K');
     }
+    // ---- autumn trees in the yards at the square's two north corners, over the house-ends (roofs: only a flier goes there)
+    for (const [cx, cy] of [[px(4) - Q(3), py(5) + Q(4)], [px(22) + Q(3), py(5) + Q(4)]]) {
+      K.shadowBlob(p, cx + 3, cy + 10, 13, 4); p.rect(cx - 1, cy, 3, 10, 'Q');
+      for (let k = 0; k < 9; k++) p.ellipse(cx + K.h2(k, cx) % 19 - 9, cy - 11 + K.h2(cx, k) % 13, 5 + k % 3, 4 + k % 2, 'y');
+      for (let k = 0; k < 7; k++) p.ellipse(cx + K.h2(k + 9, cx) % 15 - 8, cy - 13 + K.h2(cx, k + 9) % 12, 3 + k % 2, 3, 'Y');
+      for (let k = 0; k < 5; k++) p.ellipse(cx + K.h2(k + 19, cx) % 10 - 8, cy - 14 + K.h2(cx, k + 19) % 8, 2, 2, 'F');
+      p.ellipse(cx + 3, cy, 4, 2, 'E'); }
     // ---- the well-head: the only stone in the square older than the city. Gold joints, a blue ring, an iron grille
     { const cx = px(WELL[0] + 1), cy = py(WELL[1]) + T / 2, rx = Q(19), ry = Q(11);
       for (let Y = cy - ry - 3; Y <= cy + ry + 3; Y++) for (let X = cx - rx - 3; X <= cx + rx + 3; X++) { const d = Math.hypot((X - cx) / rx, (Y - cy) / ry); if (d < 1 && d > 0.84) p.set(X, Y, d > 0.92 ? 'B' : 'b'); }
