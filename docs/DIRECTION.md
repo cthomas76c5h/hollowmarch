@@ -4116,3 +4116,4 @@ These are checkpoints, not feature gates.
 - Raider regression tests (test/raiders.test.mjs).
 - Complete rescues in Avel and the Lamps, replayed and checked legal (docs/evidence/, REFINEMENT_1.md).
 - The King's Star reviewed. Its curve came down from 0.8 to 0.6: 0.8 cut one company's wins from 23/30 to 9/30.
+- **playtest-6 frozen (Dec 16):** builds/playtest-6, from commit 4c4e832, with the same Avel start as playtest-5; its BASELINE.md has the battle-odds table. Checked: the Avel complete rescue replays exactly on the frozen bytes.
