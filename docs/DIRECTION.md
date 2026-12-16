@@ -4310,3 +4310,85 @@ Audited at 320×180 on the Twin Fords (`tools/ui_shots.py`) and off the field fr
 | Shop, world map, title | Read well. The world map's region label looked cut off, but that was the slide-in caught mid-animation | — |
 
 Before/after pairs: the forecast, the HUD, the muster, the company, the shop narration. Not yet audited: the promotion ceremony in place (it is the level panel, reviewed with combat), Act III's interiors.
+
+## Interface, second pass: presentation (director, Dec 16)
+
+The functional pass is approved and committed (9e70a2c). The director scored the visuals: forecast 7, HUD 8 (keep it largely as it is), muster 5.5, company 6, shop 6.5; interface aesthetics 6, typography 6, visual personality 6.5. "It still feels more like a development interface than a polished tactical RPG."
+
+Guiding principle: **a medieval manuscript brought to life.** The muster is a company's roll of arms, the inventory a quartermaster's ledger, the record a travelling scholar's journal, the world map a cartographer's work: all from the same civilisation. Keep the parchment palette and the understated medieval look. Study GBA Fire Emblem (Sacred Stones, Binding Blade), Final Fantasy Tactics Advance and Tactics Ogre for why they work at these resolutions; don't copy them.
+
+To explore:
+- portraits, and empty panel space put to use;
+- weapon and item icons;
+- typography and hierarchy;
+- opposing columns aligned in the forecast;
+- stronger secondary text;
+- the record as a journal of discoveries;
+- more opaque narration;
+- distinct treatments for headings, selections, statistics and prose.
+
+Mockups at 320×180 come first; the live screens change only after approval. Gameplay, campaign state, combat mechanics and controls do not change.
+
+### Mockups, first round (Dec 16)
+
+`experiments/ui-mockups/` (gitignored, like the other art experiments): `mock.js` draws with the game's own palette, font, panels and sprites from real data, and `shoot.py` pairs each mockup with the live screen. Paired with the live screen: the forecast, the company, the muster (roll of arms), the record (journal) and the shop (ledger, with narration).
+
+The treatments:
+
+| Element | Treatment |
+|---|---|
+| Heading | Rubric in dark clay ('s'), with a ruled tail. An illuminated initial only where prose begins (the journal) |
+| Selection | A bookmark: an ivory-white band with a clay ribbon at its left edge |
+| Statistic | Label in dusk ('I'), numeral in ink ('K'), a bar where size matters (stats against the class cap, hp, xp in gold) |
+| Prose | Ink ('k'); quotations in clay ('r'); where it was found, in dusk at the foot |
+| Portrait | The unit's own map sprite, doubled, in an arched niche (mist sky, gold rule, ground). No painted busts (earlier ruling) |
+| Icons | 9×9 pixel icons: sword, lance, axe, bow, tome, staff, flask, shield, horn, coin. The journal's kinds: document, inscription, thing found, testimony |
+| Forecast | The two sides as columns: a plate in each side's colour, its weapon under it with its own triangle mark, numerals centred on the column, labels on the spine. Zero damage is "no harm", white on red. The reasons are ink, led by a coloured mark |
+| Narration | A solid dusk band, ink-ruled |
+| Journal | A leather-bound spread. Left page: an index by kind. Right page: the entry, with a drop capital; an inscription's words are reproduced as a charcoal rubbing |
+
+Not mocked yet: the world map as a cartographer's work, and the action menu and HUD (the director said to keep the HUD). The record's kinds are assigned in the mockup, not in the data.
+
+### Director's review of the mockups, and the first implementation (Dec 16)
+
+The direction is strongly approved: the screens "look like objects from the world". The committed functional pass stays as the stable base; the mockup language goes in screen by screen. Order: forecast, company, muster, ledger, record.
+
+The record is a larger design task, not a skin. Its four kinds (documents, inscriptions, things found, testimony) are a data decision, to be confirmed before any UI is wired to them. The icons are placeholders.
+
+Don't: add painted portraits, redesign the HUD, add gameplay or data complexity for the mockups' sake, or let ornament cost clarity at 320×180.
+
+Validate before merging: long names, long item names, long ability prose, full inventories, keyboard navigation, native 320×180, contrast in every state, and the record's empty or crowded categories.
+
+**Built (forecast, company, muster).** Drawing only: rules, state and controls are unchanged, and the tests pass (364).
+
+- **The kit (`art/ui.js`):**
+  - `HM.rubric`, `HM.ribbon`, `HM.divider`, `HM.caret`.
+  - `HM.statBar`: gold at the class limit; not for hp.
+  - `HM.ICON` and `HM.icon`: 14 icons of 9×9.
+  - `HM.niche`: the unit's own sprite from `sprites.js spriteOf`, so promoted forms, the director's art and faction colours are all honoured. It is doubled where it fits. A figure too tall to stand whole in the niche is anchored at the top, so the niche shows a bust: a portrait made from the sprite.
+  - `progress.js iconOf(id)` says which icon a thing takes.
+- **Forecast (`tactics.js drawAttackForecast`):**
+  - Each column is as wide as its own weapon (66 at the least), so one long name doesn't widen both.
+  - The panel takes the side that leaves both fighters in view.
+  - Uses sit under the weapon; a weapon choice shows as `<` `>` around the uses line.
+  - "no counter" appears under the foe's weapon. An unarmed foe gets no icon.
+  - The reasons are led by marks whose shape, not only colour, says whose favour (▲ yours, ▼ theirs), for colour-blind players.
+  - Heal, trade, rescue and the other targets keep their panel.
+- **Company (`companyview.js`):**
+  - A soldier's page: the niche, the name in rubric, class, lv and an xp bar, hp and a bar, weapon ranks with icons, move.
+  - Promotion status, or supports once promoted, on the header's last line.
+  - Eight stats with bars under them.
+  - The kit with icons and "needs D" in clay.
+  - Their art, or what rank brings, as rubric then prose: three lines, or two when supports take the foot.
+  - The packs get icons, and long names end in a full stop.
+- **Muster (`muster.js`, with structured detail from `game.js`):**
+  - The roll of arms: shields blazoned for those who march, blank for those who wait.
+  - The soldier under the cursor in full.
+  - On "march": the company drawn up in ranks of five from their own sprites, and who waits.
+
+Validated on a 13-person mid-campaign save:
+- all 15 company rows, including Tobin given "Seal of the Last Marshal";
+- the muster on a mounted knight, an armoured ravager, a mage and the march;
+- a forecast with a weapon choice, a long weapon name and no counter.
+
+Still to do: the ledger, then the record (after the data decision); better icons; the world map as a cartographer's work.

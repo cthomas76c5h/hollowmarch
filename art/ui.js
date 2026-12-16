@@ -228,5 +228,72 @@
     p.draw(ctx, 0, 0);
   }
 
+  // ------------------------------------------------------------------- the manuscript kit (the interface's second pass,
+  // director, Dec 16: "a medieval manuscript brought to life"). One treatment each, used on every screen:
+  //   heading    rubric: dark clay ('s'), with a ruled tail
+  //   selection  a bookmark: an ivory-white band with a clay ribbon at its left edge
+  //   statistic  label in dusk ('I'), numeral in ink ('K'), a bar where the size of the number matters
+  //   prose      ink ('k'); quotations in clay ('r')
+  /** a heading in rubric; with w, a ruled tail out to x + w */
+  HM.rubric = (p, s, x, y, w = 0) => {
+    HM.text(p, s, x, y, 's');
+    if (w) { const t = x + HM.textWidth(s) + 4; if (t + 2 < x + w) { p.set(t, y + 4, 'r'); p.hline(t + 2, x + w, y + 4, 'v'); } }
+  };
+  /** the selection: a bookmark across a row 11 high at (x, y) */
+  HM.ribbon = (p, x, y, w) => {
+    p.rect(x, y, w, 11, 'w'); p.hline(x, x + w - 1, y + 10, 'v');
+    p.rect(x - 4, y - 1, 3, 13, 's'); p.vline(x - 4, y - 1, y + 11, 'r'); p.set(x - 3, y + 11, 'V');
+  };
+  /** a ruled divider with a small fleuron at its middle */
+  HM.divider = (p, x0, x1, y) => { const m = (x0 + x1) >> 1; p.hline(x0, m - 4, y, 'v'); p.hline(m + 4, x1, y, 'v'); p.stamp(['.r.', 'rsr', '.r.'], m - 1, y - 1); };
+  /** a scroll caret: more of the list above or below */
+  HM.caret = (p, x, y, up) => p.stamp(up ? ['..s..', '.sss.', 'sssss'] : ['sssss', '.sss.', '..s..'], x, y);
+  /** a stat's bar, 3 high: filled to v of max; gold when it stands at its limit (cap: false for a bar, like hp, whose
+   *  full is not a limit reached) */
+  HM.statBar = (p, x, y, w, v, max, c = 'T', cap = true) => {
+    const full = cap && v >= max, k = full ? 'Y' : c, f = Math.max(0, Math.round((w * Math.min(v, max)) / Math.max(1, max)));
+    p.rect(x, y, w, 3, 'v'); p.rect(x, y, f, 3, k); if (f) p.hline(x, x + f - 1, y, HM.LIGHT[k]);
+  };
+  // icons, 9x9: the armoury's (progress.js iconOf says which a thing takes)
+  HM.ICON = {
+    sword: ['.......KK', '......KwK', '.....KwvK', '....KwvK.', '.K.KwvK..', 'KyKKvK...', '.KyKK....', '.KKyK....', 'KrK.KK...'],
+    lance: ['......KKK', '.....KwwK', '......KvK', '.....KrKK', '....KrK..', '...KrK...', '..KrK....', '.KrK.....', 'KKK......'],
+    axe: ['..KKK....', '.KwvvK.KK', 'KwvvvKKrK', 'KwvvvKrK.', 'KvvvKrK..', '.KKKrK...', '...KrK...', '..KrK....', '..KK.....'],
+    bow: ['..KK.....', '..KrKK...', '..K.RrK..', '..K..KrK.', '..w..KrK.', '..K..KrK.', '..K.RrK..', '..KrKK...', '..KK.....'],
+    tome: ['.KKKKKKK.', 'KAaaaaaK.', 'KAaYYaaK.', 'KAaYYaaK.', 'KAaaaaaK.', 'KAaaaaaK.', 'KAKKKKKKK', 'KAwwwwwwK', '.KKKKKKK.'],
+    staff: ['...KKK...', '..KFYFK..', '..KYFYK..', '...KKK...', '....KrK..', '....KrK..', '...KrK...', '...KrK...', '...KK....'],
+    flask: ['...KKK...', '...KwK...', '...KxK...', '..KwVVK..', '.KwSRRSK.', '.KSRRRrK.', '.KSRRRrK.', '..KrrrK..', '...KKK...'],
+    herb: ['....K....', '...KGK.K.', '.K.KGKKGK', 'KGKKGKGK.', '.KGKGGK..', '..KGGK...', '...KgK...', '...KgK...', '...KK....'],
+    lamp: ['...KKK...', '..KFYFK..', '.KYFwFYK.', '.KYFFFYK.', '..KYEYK..', '..KKKKK..', '...KyK...', '..KyyyK..', '..KKKKK..'],
+    shield: ['KKKKKKKK.', 'KVwVTTTK.', 'KVwVTTTK.', 'KVVVTTTK.', 'KTTTVVVK.', 'KTTTVVvK.', '.KTTVvK..', '..KTvK...', '...KK....'],
+    horn: ['.........', 'KK.......', 'KYK......', 'KyYK...KK', '.KyYKKKYK', '..KyYYYyK', '...KKyyK.', '.....KK..', '.........'],
+    relic: ['..KKKK...', '.KNNNNK..', 'KNUnnNNK.', 'KNnNNnNK.', 'KNnNNnNK.', 'KNNnnNNK.', '.KNNNnK..', '..KKKK...', '.........'],
+    coin: ['..KKKK...', '.KYFFYK..', 'KYFyyFYK.', 'KYyFFyYK.', 'KYyFFyYK.', 'KYFyyFYK.', '.KYyyYK..', '..KKKK...', '.........'],
+    thing: ['...KK....', '..KrrK...', '.KRRRrK..', 'KRSRRRrK.', 'KRRRRRrK.', 'KRRRRrrK.', '.KrrrrK..', '..KKKK...', '.........'],
+  };
+  for (const [k, g] of Object.entries(HM.ICON)) HM.check(`icon ${k}`, g);
+  HM.icon = (p, name, x, y) => p.stamp(HM.ICON[name] || HM.ICON.thing, x, y);
+  /** a miniature in an arched niche: mist sky (clay for the other side), a strip of ground, a gold rule inside an ink
+   *  line; the unit's own map sprite doubled (once, if it is already wide), stood on the ground and kept inside the arch */
+  const BIG = new Map(), firstInk = (g) => Math.max(0, g.findIndex((r) => /[^. ]/.test(r)));
+  HM.niche = (p, x, y, w, h, sprite, { side = 'blue', key = '' } = {}) => { // sprite: sprites.js spriteOf's { frames, map }
+    const frames = sprite && sprite.frames, map = sprite && sprite.map;
+    const r = w >> 1, inside = (i, j) => i >= 0 && i < w && j >= 0 && j < h && (j >= r || (i + 0.5 - r) ** 2 + (r - j) ** 2 <= r * r);
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      if (!inside(i, j)) continue;
+      const edge = !inside(i - 1, j) || !inside(i + 1, j) || !inside(i, j - 1) || j === h - 1;
+      const gold = !edge && (!inside(i - 2, j) || !inside(i + 2, j) || !inside(i, j - 2) || j === h - 2);
+      const sky = side === 'blue' ? (j < h * 0.45 ? 'U' : 'T') : (j < h * 0.45 ? 'S' : 'R');
+      p.set(x + i, y + j, edge ? 'K' : gold ? 'y' : j > h - 12 ? (j > h - 8 ? 'h' : 'g') : sky);
+    }
+    if (!frames || !frames.length) return;
+    const f = frames[0], k = f[0].length > 30 || f.length > 30 ? 1 : 2, id = `${key || f.join('').length}:${k}`;
+    if (!BIG.has(id)) BIG.set(id, f.flatMap((row) => Array(k).fill([...row].map((c) => ((map && map[c]) || c).repeat(k)).join(''))));
+    // too tall to stand whole in the niche: a portrait instead, the head in the arch and the rest cut by the frame
+    const g = BIG.get(id), gw = g[0].length, ox = x + ((w - gw) >> 1), oy = g.length > h - 8 ? y + 6 - firstInk(g) : y + h - 6 - g.length;
+    const clear = (ii, jj) => inside(ii, jj) && inside(ii - 2, jj) && inside(ii + 2, jj) && inside(ii, jj - 2) && jj < h - 2; // within the gold rule
+    g.forEach((row, j) => [...row].forEach((c, i) => { if (c !== '.' && c !== ' ' && clear(ox + i - x, oy + j - y)) p.set(ox + i, oy + j, c); }));
+  };
+
   HM.ui = { select, talk, cast };
 })();

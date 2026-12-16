@@ -83,9 +83,13 @@ export function scrollTop(top, i, rows, per) {
 }
 /** small carets above and below a scrolled list, where there is more of it */
 export function scrollMarks(p, x, y0, y1, top, rows, per) {
-  if (top > 0) p.stamp(['..K..', '.KKK.', 'KKKKK'], x, y0 - 1);
-  if (top + per < rows) p.stamp(['KKKKK', '.KKK.', '..K..'], x, y1);
+  if (top > 0) p.stamp(['..s..', '.sss.', 'sssss'], x, y0 - 1);
+  if (top + per < rows) p.stamp(['sssss', '.sss.', '..s..'], x, y1);
 }
+
+/** the roll's shields: blazoned (mist, a white chevron) for those who march, blank for those who wait */
+const SHIELD_ON = ['KKKKKKK', 'KTTwTTK', 'KTwTwTK', 'KwTTTwK', 'KTTTTTK', '.KTTTK.', '..KKK..'];
+const SHIELD_OFF = ['KKKKKKK', 'KVVVVVK', 'KVVVVVK', 'KVVVVVK', 'KVVVVVK', '.KVVVK.', '..KKK..'];
 
 export class Muster {
   /** people: the company, as the battle would field them (fielded specs); cap: how many go; chosen: names, preselected;
@@ -112,40 +116,63 @@ export class Muster {
   update() {}
 
   draw(c) {
-    const HM = window.HM, p = new HM.Pix(320, 180);
+    // the roll of arms (the interface's second pass, Dec 16): a shield beside each name, blazoned in the company's colour
+    // for those who march and left blank for those who wait; the one under the cursor shown in full at the right
+    const HM = window.HM, p = new HM.Pix(320, 180), Wd = HM.textWidth;
     HM.panel(p, 0, 0, 320, 180);
-    HM.text(p, 'who goes', 10, 8, 'K'); HM.text(p, this.title, 10 + HM.textWidth('who goes') + 10, 8, 'x');
-    const full = this.picks.size >= this.cap;
-    const tally = `${this.picks.size} of ${this.cap}`;
-    HM.text(p, tally, 310 - HM.textWidth(tally), 8, full ? 'k' : 'a');
+    HM.text(p, 'who goes', 10, 8, 's'); HM.text(p, this.title, 10 + Wd('who goes') + 8, 8, 'I');
+    const full = this.picks.size >= this.cap, tally = `${this.picks.size} of ${this.cap}`;
+    HM.text(p, tally, 310 - Wd(tally), 8, full ? 'K' : 'A');
     p.hline(10, 310, 18, 'x');
-    // one column of names, a mark beside each one going, and "march" after the last of them. A company longer than the
-    // column scrolls, one row of look-ahead kept either side of the cursor (the interface pass, Dec 16: a second column
-    // ran under the detail beside it)
-    const per = 12, colW = 150, rows = this.rows, top = (this.top = scrollTop(this.top || 0, this.i, rows, per)), at = (k) => [10, 24 + (k - top) * 11];
+    const per = 12, colW = 146, rows = this.rows, top = (this.top = scrollTop(this.top || 0, this.i, rows, per)), at = (k) => [12, 24 + (k - top) * 11];
     this.people.forEach((s, k) => {
       if (k < top || k >= top + per) return;
       const [x, y] = at(k), on = k === this.i, going = this.picks.has(s.name);
-      if (on) p.rect(x - 4, y - 2, colW - 6, 11, 'w');
-      p.rect(x, y + 1, 5, 5, going ? 'a' : 'v');
-      if (going) p.rect(x + 1, y + 2, 3, 3, 'K');
-      const short = s.name.replace(/^(Sir|Brother|Old|Sergeant|Captain|Lamp Warden|Master|Princess) /, '');
-      HM.text(p, short, x + 10, y, on ? 'K' : going ? 'k' : 'x');
+      if (on) HM.ribbon(p, x - 2, y - 2, colW - 4);
+      p.stamp(going ? SHIELD_ON : SHIELD_OFF, x, y);
+      const short = s.name.replace(/^(Sir|Brother|Old|Sergeant|Captain|Lamp Warden|Master|Princess|Dame) /, '');
+      HM.text(p, short, x + 10, y, on || going ? 'K' : 'I');
       const tag = this.tag(s);
-      HM.text(p, tag, x + colW - 14 - HM.textWidth(tag), y, going ? 'x' : 'v');
+      HM.text(p, tag, x + colW - 8 - Wd(tag), y, going ? 'k' : 'I');
     });
-    scrollMarks(p, 10 + colW / 2 - 4, 21, 24 + per * 11 - 1, top, rows, per);
+    scrollMarks(p, 12 + colW / 2 - 4, 20, 24 + per * 11 - 1, top, rows, per);
     const [mx, my] = at(this.people.length), on = this.i === this.people.length;
     if (this.people.length < top + per) {
-      if (on) p.rect(mx - 4, my - 2, 60, 11, 'w');
-      HM.text(p, 'march', mx + 10, my, on ? 'K' : 'a');
+      if (on) HM.ribbon(p, mx - 2, my - 2, 60);
+      HM.text(p, 'march', mx + 10, my, on ? 'K' : 's');
     }
-    HM.text(p, this.note || (this.back ? 'z  take in or out   x  back to the map' : 'z  take in or out'), 10, 166, this.note ? 'a' : 'x');
-    // the one the cursor is on: what they would bring
-    p.vline(164, 22, 158, 'x');
-    const s = this.people[this.i];
-    if (s) this.detail(s).forEach(([t, col], k) => HM.text(p, t, 172, 24 + k * 11, col || 'k'));
-    else HM.text(p, `${this.picks.size} go, ${this.people.length - this.picks.size} wait.`, 172, 24, 'x');
+    HM.text(p, this.note || (this.back ? 'z  take in or out   x  back to the map' : 'z  take in or out'), 10, 167, this.note ? 's' : 'I');
+    p.vline(162, 22, 162, 'v');
+    const s = this.people[this.i], d = s && this.detail(s);
+    if (d && d.stats) {
+      // a miniature, their name in rubric, what they are; their numbers; what they bring
+      HM.niche(p, 168, 24, 46, 62, d.sprite, { key: d.key });
+      HM.rubric(p, d.name.replace(/^(Sir|Brother|Old|Sergeant|Captain|Lamp Warden|Master|Princess|Dame) /, ''), 220, 25);
+      HM.text(p, `${d.cls}, level ${d.level}`, 220, 35, 'I');
+      [['hp', 'mov'], ['str', 'mag'], ['skl', 'spd'], ['lck', 'def'], ['res', 'con']].forEach((row, j) => row.forEach((k, c2) => {
+        const x = 220 + c2 * 47, y = 47 + j * 9, v = k === 'mov' ? d.mov : d.stats[k];
+        HM.text(p, k === 'mov' ? 'move' : k, x, y, 'I'); HM.text(p, `${v}`, x + 40 - Wd(`${v}`), y, 'K');
+      }));
+      HM.divider(p, 168, 310, 96);
+      d.kit.forEach((it, k) => {
+        const y = 101 + k * 10; HM.icon(p, it.icon, 168, y - 1);
+        HM.text(p, it.name, 179, y, 'k'); if (it.uses != null) HM.text(p, `${it.uses}`, 310 - Wd(`${it.uses}`), y, 'I');
+      });
+    } else if (d && d.length) d.forEach(([t, col], k) => HM.text(p, t, 170, 24 + k * 11, col || 'k'));
+    else if (!s) { // on "march": the company drawn up as it will go, in ranks of five, and who stays behind
+      HM.rubric(p, `${this.picks.size} march`, 170, 25, 140);
+      const going = this.people.filter((o) => this.picks.has(o.name)), waiting = this.people.filter((o) => !this.picks.has(o.name));
+      going.forEach((o, k) => {
+        const sp = (this.detail(o) || {}).sprite, g = sp && sp.frames && sp.frames[0]; if (!g) return;
+        const cx = 184 + (k % 5) * 28, base = 70 + Math.floor(k / 5) * 36;
+        p.rect(cx - 8, base, 16, 1, 'v'); p.stamp(g, cx - (g[0].length >> 1), base - g.length + 1, { map: sp.map });
+      });
+      HM.divider(p, 170, 310, 116);
+      HM.text(p, `${waiting.length} wait`, 170, 122, 's');
+      const names = waiting.map((o) => o.name.replace(/^(Sir|Brother|Old|Sergeant|Captain|Lamp Warden|Master|Princess|Dame) /, '').split(' ')[0]).join(', ');
+      let line = '', y = 133; for (const w of names.split(' ')) { const t = line ? `${line} ${w}` : w; if (Wd(t) > 140 && line) { HM.text(p, line, 170, y, 'I'); y += 10; line = w; } else line = t; }
+      if (line) HM.text(p, line, 170, y, 'I');
+    }
     p.draw(c, 0, 0);
   }
 }

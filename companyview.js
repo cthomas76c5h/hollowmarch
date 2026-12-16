@@ -4,17 +4,20 @@
 import * as E from './rules/engine.js';
 import { bondLine } from './supports.js';
 import { Dialogue } from './dialogue.js';
-import { CARRY, KIT, RECORD, PROMOTE_LEVEL, nameOf, noteOf, canPromote, ranksFor, promote, promotionLines, initKit, canWield, boostersIn, useBooster } from './progress.js';
+import { CARRY, KIT, RECORD, PROMOTE_LEVEL, iconOf, nameOf, noteOf, canPromote, ranksFor, promote, promotionLines, initKit, canWield, boostersIn, useBooster } from './progress.js';
 import { keyOf } from './chronicle.js';
 import { wrap } from './levelpanel.js';
 import { sfx } from './stage/audio.js';
 import { scrollTop, scrollMarks } from './muster.js';
+import { spriteOf } from './sprites.js';
 
 const HM = window.HM;
 const STAT = E.STATS; // hp str mag skl / spd lck def res
 /** what someone says when asked to hand back a blade sworn to them */
 const SWORN = { mercy: (who) => [[null, `${who} keeps the Veyrian Mercy. A mercy is sworn to one hand, Garran says: the law that made it says so, and so does the smith who blunted it.`]] };
 const SHORT = (n) => ({ 'Sir Garran Vale': 'Garran', 'Maud Fenner': 'Maud', 'Brother Ansel': 'Ansel', 'Tamsin Hale': 'Tamsin', 'Tobin the Drover': 'Tobin', 'Old Nan Ebbe': 'Nan', 'Sergeant Bram Tolley': 'Tolley', 'Lamp Warden Ree': 'Ree', 'Kit Sallow': 'Kit', 'Odile Pennywort': 'Odile', 'Captain Edda Dunmore': 'Dunmore', 'Master Merrin Lisle': 'Merrin', 'Princess Seraphine': 'Seraphine' })[n] || n;
+
+const row0 = (v) => v.rows[v.i].kind;
 
 export class CompanyView {
   /** save: the march; members(): the company as the next battle fields them (specs); done(): close */
@@ -124,57 +127,84 @@ export class CompanyView {
   draw(c, now) {
     const p = new HM.Pix(320, 180);
     HM.panel(p, 0, 0, 320, 180);
-    HM.text(p, 'the company', 10, 8, 'K'); p.hline(10, 104, 18, 'x');
-    // the list scrolls once the company outgrows the panel (the interface pass, Dec 16: the packs and the record ran off it)
-    const per = 13, top = (this.top = scrollTop(this.top || 0, this.i, this.rows.length, per));
-    scrollMarks(p, 54, 20, 23 + per * 11, top, this.rows.length, per);
+    // the soldier's page (the interface's second pass, Dec 16): the roll on the left, a bookmark on the one open
+    HM.rubric(p, 'the company', 10, 8, 98);
+    const per = 12, top = (this.top = scrollTop(this.top || 0, this.i, this.rows.length, per));
+    scrollMarks(p, 54, 18, 22 + per * 11, top, this.rows.length, per);
     this.rows.forEach((r, k) => {
       if (k < top || k >= top + per) return;
-      const y = 23 + (k - top) * 11, on = k === this.i;
-      if (on) p.rect(6, y - 2, 104, 11, 'w');
+      const y = 22 + (k - top) * 11, on = k === this.i;
+      if (on) HM.ribbon(p, 10, y - 2, 98);
       if (r.kind === 'person') {
         const lv = (this.rec(r.spec.name) || {}).level || r.spec.level || 1, ready = canPromote(this.save, r.spec.name, r.spec.cls).ok;
-        HM.text(p, SHORT(r.spec.name), 10, y, on ? 'K' : 'k'); HM.text(p, `${lv}`, 98 - HM.textWidth(`${lv}`), y, 'x');
-        if (ready) p.rect(88, y + 2, 3, 3, 'a');
-      } else HM.text(p, r.kind === 'packs' ? `the packs  ${this.save.packs.length}` : `the record  ${Object.keys(this.save.record || {}).length}`, 10, y, on ? 'K' : 'x');
+        HM.text(p, SHORT(r.spec.name), 13, y, on ? 'K' : 'k'); HM.text(p, `${lv}`, 103 - HM.textWidth(`${lv}`), y, 'I');
+        if (ready) p.rect(90, y + 2, 3, 3, 'a');
+      } else HM.text(p, r.kind === 'packs' ? `the packs  ${this.save.packs.length}` : `the record  ${Object.keys(this.save.record || {}).length}`, 13, y, on ? 'K' : 'I');
     });
-    p.vline(114, 8, 172, 'x');
-    const row = this.rows[this.i], X = 122;
+    if (!this.menu) HM.text(p, row0(this) === 'person' ? 'z choose   x back' : 'z look   x back', 10, 167, 'I');
+    p.vline(114, 8, 172, 'v');
+    const row = this.rows[this.i], X = 120, Wd = HM.textWidth;
     if (row.kind === 'person') {
-      const s = row.spec, r = this.rec(s.name) || {}, st = this.stats(s), cls = E.CLASSES[s.cls];
-      HM.text(p, s.name, X, 8, 'K');
-      HM.text(p, `${cls.name.toLowerCase()}${cls.tier ? '  (promoted)' : ''}   lv ${r.level || s.level || 1}   xp ${r.xp || 0}`, X, 20, 'x');
-      STAT.forEach((k, j) => { const x = X + (j % 4) * 46, y = 34 + Math.floor(j / 4) * 11; HM.text(p, k, x, y, 'x'); HM.text(p, `${st[k]}`, x + 22, y, 'k'); });
-      const wx = this.wexp(s), ranks = E.WIELD[s.cls].filter((k) => k !== 'bare').map((k) => `${k} ${E.rankOfPoints(wx[k] || 0)}`).join('  ');
-      HM.text(p, `${ranks}   move ${cls.mov}  con ${st.con}`, X, 56, 'x');
-      HM.text(p, 'carries', X, 67, 'x');
-      const kit = this.kit(s);
-      for (let k = 0; k < CARRY; k++) HM.text(p, kit[k] ? this.label(kit[k]) + (kit[k] && E.WEAPONS[kit[k].id] && !this.canWield(s, kit[k].id) ? `  (needs ${E.WEAPONS[kit[k].id].rank})` : '') : '-', X + 6, 77 + k * 9, kit[k] ? 'k' : 'v');
+      const s = row.spec, r = this.rec(s.name) || {}, st = this.stats(s), cls = E.CLASSES[s.cls], lv = r.level || s.level || 1;
+      // the head of the page: their miniature, name, rank, experience, health, arms
+      HM.niche(p, X, 6, 46, 56, spriteOf({ ...s, side: 'blue' }), { key: `${s.name}|${s.cls}` });
+      const T = 172; HM.rubric(p, s.name, T, 7);
+      HM.text(p, `${cls.name.toLowerCase()}${cls.tier ? ', promoted' : ''}`, T, 16, 'I');
+      HM.text(p, 'lv', T, 25, 'I'); HM.text(p, `${lv}`, T + 12, 25, 'K');
+      HM.text(p, 'xp', T + 30, 25, 'I'); HM.statBar(p, T + 44, 27, 50, r.xp || 0, 100, 'Y', false); HM.text(p, `${r.xp || 0}`, T + 98, 25, 'k');
+      HM.text(p, 'hp', T, 34, 'I'); HM.text(p, `${st.hp}`, T + 12, 34, 'K'); HM.statBar(p, T + 30, 36, 64, st.hp, E.capOf(s.cls, 'hp'), 'T');
+      const wx = this.wexp(s); let rx = T;
+      E.WIELD[s.cls].filter((k) => k !== 'bare').forEach((k) => { HM.icon(p, k, rx, 42); HM.text(p, E.rankOfPoints(wx[k] || 0), rx + 11, 43, 'K'); rx += 24; });
+      HM.text(p, 'move', rx + 2, 43, 'I'); HM.text(p, `${cls.mov}`, rx + 27, 43, 'K');
       const pr = canPromote(this.save, s.name, s.cls);
-      const art = E.ARTS[s.look], ay = art ? 121 : 128; // one of the six: room for their art's three lines
-      HM.text(p, pr.ok ? `ready to promote: ${E.CLASSES[pr.to].name.toLowerCase()}` : cls.tier ? 'promoted' : `promotion: ${pr.why}`, X, ay, pr.ok ? 'a' : 'x');
-      // what rank will bring (or has brought): the promoted class's signature, so there is something to want
-      const next = cls.tier ? s.cls : E.PROMOTE[E.baseClass(s.cls)], feat = next && E.CLASSES[next].feat, alt = cls.tier ? null : E.promotionsOf(E.baseClass(s.cls))[1];
-      if (art && next) { // one of the six: the art they'll have, named ahead of time, so there is something to want
-        HM.text(p, cls.tier ? `${art.name}` : `at rank: ${E.CLASSES[next].name.toLowerCase()}, ${art.name}`, X, 130, cls.tier ? 'K' : 'a');
-        wrap(art.note, 192).slice(0, 3).forEach((l, k) => HM.text(p, l, X, 139 + k * 9, cls.tier ? 'x' : 'k'));
-      } else if (feat) { const t = cls.tier ? feat : `${E.CLASSES[next].name}: ${feat}`; HM.text(p, t.length > 44 ? t.slice(0, 43) + '.' : t, X, 139, cls.tier ? 'x' : 'v'); }
-      if (alt && !art) { const t = `${E.CLASSES[alt].name}: ${E.CLASSES[alt].feat}`; HM.text(p, t.length > 44 ? t.slice(0, 43) + '.' : t, X, 148, 'v'); }
-      if (!cls.tier && !pr.ok && !art) HM.text(p, `(level ${PROMOTE_LEVEL}, and an Old Guard insignia)`, X, 158, 'v');
-      if (alt && art) HM.text(p, `or ${E.CLASSES[alt].name.toLowerCase()}: ${E.CLASSES[alt].feat}`.slice(0, 46), X, 158, 'v');
-      const bl = bondLine(this.save, s.name); if (bl) HM.text(p, `supports: ${bl}`, X, 168, 'a'); // supports.js
+      // the header's last line: how promotion stands, or, once promoted, their supports (wisteria, the bonds' colour)
+      const bl = bondLine(this.save, s.name), bondsUp = cls.tier && bl;
+      if (!cls.tier) { const t = pr.ok ? `ready to promote: ${E.CLASSES[pr.to].name.toLowerCase()}` : `promotion: ${pr.why.replace('an Old Guard insignia', 'an insignia')}`; HM.text(p, t, T, 52, pr.ok ? 'Z' : 'I'); }
+      else if (bl) HM.text(p, `supports: ${bl}`, T, 52, 'Z');
+      HM.divider(p, X, 312, 65);
+      // the numbers, each with a bar under it against its class's limit (gold when it is there)
+      ['str', 'mag', 'skl', 'spd', 'lck', 'def', 'res', 'con'].forEach((k, j) => {
+        const x = X + (j % 4) * 49, y = 69 + (j >> 2) * 12, v = st[k], cap = k === 'con' ? 20 : E.capOf(s.cls, k);
+        HM.text(p, k, x, y, 'I'); HM.text(p, `${v}`, x + 40 - Wd(`${v}`), y, 'K'); HM.statBar(p, x, y + 8, 40, v, cap, 'T', k !== 'con');
+      });
+      HM.divider(p, X, 312, 95);
+      // what they carry: an icon each, the uses at the right; a weapon they can't yet wield says what it needs
+      const kit = this.kit(s);
+      for (let k = 0; k < CARRY; k++) {
+        const y = 99 + k * 9, it = kit[k];
+        if (!it) { HM.text(p, '-', X + 11, y, 'v'); continue; }
+        HM.icon(p, iconOf(it.id), X, y - 1);
+        const need = E.WEAPONS[it.id] && !this.canWield(s, it.id) ? `  needs ${E.WEAPONS[it.id].rank}` : '';
+        const w = HM.text(p, nameOf(it.id), X + 11, y, 'k'); if (need) HM.text(p, need, X + 11 + w, y, 's');
+        if (it.uses != null) HM.text(p, `${it.uses}`, 312 - Wd(`${it.uses}`), y, 'I');
+      }
+      // their art or what rank will bring: a rubric title, then the prose after it, three lines at most
+      const art = E.ARTS[s.look], next = cls.tier ? s.cls : E.PROMOTE[E.baseClass(s.cls)], alt = cls.tier ? null : E.promotionsOf(E.baseClass(s.cls))[1];
+      let title = null, prose = '';
+      if (art) { title = art.name; prose = `${cls.tier || !next ? '' : `(at rank: ${E.CLASSES[next].name.toLowerCase()}) `}${art.note}`; }
+      else if (next && E.CLASSES[next].feat) { title = E.CLASSES[next].name; prose = `${cls.tier ? '' : '(at rank) '}${E.CLASSES[next].feat}${alt ? ` Or ${E.CLASSES[alt].name.toLowerCase()}: ${E.CLASSES[alt].feat}` : ''}`; }
+      if (title) {
+        const tw = Wd(title) + 4, words = prose.split(' '), ls = []; let line = '', room = 192 - tw;
+        for (const wd of words) { const t = line ? `${line} ${wd}` : wd; if (Wd(t) > room && line) { ls.push(line); line = wd; room = 192; } else line = t; }
+        if (line) ls.push(line);
+        HM.rubric(p, title, X, 145);
+        const n = bl && !bondsUp ? 2 : 3; // the supports line takes the last row when it isn't in the header
+        ls.slice(0, n).forEach((l, k) => { const last = k === n - 1 && ls.length > n; HM.text(p, last ? l.replace(/\S*$/, '...') : l, k ? X : X + tw, 145 + k * 9, 'k'); });
+      }
+      if (bl && !bondsUp) HM.text(p, `supports: ${bl}`, X, 169, 'Z'); // supports.js
     } else if (row.kind === 'packs') {
-      HM.text(p, 'the packs', X, 8, 'K');
-      HM.text(p, `stores ${this.save.stores || 0}    coin ${this.save.coin || 0}`, X, 20, 'x');
-      this.save.packs.slice(0, 12).forEach((it, k) => HM.text(p, this.label(it), X + (k >= 6 ? 96 : 0), 34 + (k % 6) * 11, 'k'));
-      if (this.save.packs.length > 12) HM.text(p, `and ${this.save.packs.length - 12} more`, X, 34 + 6 * 11, 'x');
-      if (!this.save.packs.length) HM.text(p, 'nothing spare', X, 34, 'v');
+      HM.rubric(p, 'the packs', X, 8, 192);
+      HM.text(p, `stores ${this.save.stores || 0}    coin ${this.save.coin || 0}`, X, 20, 'I');
+      this.save.packs.slice(0, 12).forEach((it, k) => { const x = X + (k >= 6 ? 98 : 0), y = 34 + (k % 6) * 11; HM.icon(p, iconOf(it.id), x, y - 1);
+        let l = this.label(it); while (HM.textWidth(l) > 84 && l.length > 4) l = l.slice(0, -2) + '.'; HM.text(p, l, x + 11, y, 'k'); });
+      if (this.save.packs.length > 12) HM.text(p, `and ${this.save.packs.length - 12} more`, X, 34 + 6 * 11, 'I');
+      if (!this.save.packs.length) HM.text(p, 'nothing spare', X, 34, 'I');
     } else {
-      HM.text(p, 'the record', X, 8, 'K');
-      HM.text(p, 'what the company has found', X, 20, 'x');
+      HM.rubric(p, 'the record', X, 8, 192);
+      HM.text(p, 'what the company has found', X, 20, 'I');
       const ids = Object.keys(this.save.record || {}), more = ids.length > 11; // the latest found, and how many more (z to read them all)
       ids.slice(-(more ? 10 : 11)).forEach((id, k) => HM.text(p, RECORD[id].name, X, 34 + k * 11, 'k'));
-      if (more) HM.text(p, `and ${ids.length - 10} more`, X, 34 + 10 * 11, 'x');
+      if (more) HM.text(p, `and ${ids.length - 10} more`, X, 34 + 10 * 11, 'I');
     }
     // the open menu, and a word about whatever it points at
     if (this.menu) {
@@ -188,7 +218,7 @@ export class CompanyView {
       const id = m.items[m.i][2], pv = m.items[m.i][3]; const t = id && (KIT[id] ? KIT[id].note : (E.itemInfo(id) || {}).note);
       if (pv) { const ls = pv.split(' | ').flatMap((l) => wrap(l, 300)).slice(0, 3); HM.panel(p, 4, 176 - 10 - ls.length * 9, 312, 10 + ls.length * 9); ls.forEach((l, k) => HM.text(p, l, 10, 176 - 5 - ls.length * 9 + k * 9, k ? 'x' : 'k')); } // a promotion's preview
       else if (t) { HM.panel(p, 4, 146, 312, 30); HM.text(p, t.length > 74 ? t.slice(0, 73) + '.' : t, 10, 153, 'k'); }
-    } else HM.text(p, row.kind === 'person' ? 'z  choose   x  back' : 'z  look   x  back', 122, 166, 'x');
+    }
     p.draw(c, 0, 0);
     if (this.talk) this.talk.draw(c, now);
   }

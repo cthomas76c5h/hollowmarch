@@ -26,7 +26,8 @@ import { fnv } from './rules/record.js';
 import { hiddenLines, visit, goatLines, earlyLines, PASSES } from './explore.js';
 import { Interior } from './interior.js';
 import { ROOMS } from './rooms.js';
-import { fielded, keep, spoils, giftsAt, stow, grant, initKit, note, share, SHARE, artCues, rearm } from './progress.js';
+import { fielded, keep, spoils, giftsAt, stow, grant, initKit, note, share, SHARE, artCues, rearm, iconOf } from './progress.js';
+import { spriteOf } from './sprites.js';
 const chapterOf = (id) => CHAPTERS.find((c) => c.id === id);
 import { CompanyView } from './companyview.js';
 import { GOD, GodPanel, drawGodMark } from './god.js'; // playtesting: the backquote key
@@ -416,10 +417,12 @@ function muster(blue, slots, title, go, back) {
   const writtenNames = written.map((sp) => sp.name);
   screen = new Muster({ people: raise(people), cap, chosen: choose(names, cap, save.muster, writtenNames, strength), title, back,
     tag: (sp) => `${E.CLASSES[sp.cls].name.toLowerCase()} ${lv(sp)}`,
-    detail: (sp) => { const c = E.CLASSES[sp.cls], b = sp.boost || {}, own = (E.PERSONAL[sp.name] || {}).base || {}, st = (k) => (c[k] || 0) + (b[k] || 0) + (own[k] || 0);
-      const kit = ((save.roster[sp.name] || {}).items || (sp.items || []).map((id) => ({ id }))).map((it) => (E.itemInfo(it.id) || {}).name || it.id);
-      return [[sp.name, 'K'], [`${c.name.toLowerCase()}  lv ${lv(sp)}  move ${c.mov}`, 'x'], [`hp ${st('hp')}  str ${st('str')}  mag ${st('mag')}`], [`skl ${st('skl')}  spd ${st('spd')}  lck ${st('lck')}`],
-        [`def ${st('def')}  res ${st('res')}  con ${st('con')}`], ['carries', 'x'], ...kit.slice(0, 5).map((n) => [`  ${n}`])]; },
+    // the one under the cursor, as the roll of arms shows them (muster.js): their stats as they'd take the field, their kit
+    detail: (sp) => { const c = E.CLASSES[sp.cls], b = sp.boost || {}, own = (E.PERSONAL[sp.name] || {}).base || {}, st = (k) => Math.min((c[k] || 0) + (b[k] || 0) + (own[k] || 0), k === 'con' ? 99 : E.capOf(sp.cls, k));
+      const kit = ((save.roster[sp.name] || {}).items || (sp.items || []).map((id) => ({ id, uses: E.fullUses(id) })));
+      return { name: sp.name, cls: c.name.toLowerCase(), level: lv(sp), mov: c.mov, sprite: spriteOf({ ...sp, side: 'blue' }), key: `${sp.name}|${sp.cls}`,
+        stats: Object.fromEntries(['hp', 'str', 'mag', 'skl', 'spd', 'lck', 'def', 'res', 'con'].map((k) => [k, st(k)])),
+        kit: kit.slice(0, 5).map((it) => ({ icon: iconOf(it.id), name: (E.itemInfo(it.id) || {}).name || it.id, uses: it.uses != null ? it.uses : null })) }; },
     // custom: the player has chosen a team themselves at least once; from then on their choice is what's remembered
     go: (chosen, changed) => { save.muster = rememberMuster(save.muster, names, chosen, changed); writeSave(); fight(chosen); } });
 }

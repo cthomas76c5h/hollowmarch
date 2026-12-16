@@ -82,6 +82,12 @@ export const RECORD = {
 };
 
 export const nameOf = (id) => (KIT[id] || RECORD[id] || E.itemInfo(id) || {}).name || id;
+/** which of the armoury's icons a thing takes (art/ui.js HM.ICON) */
+export function iconOf(id) {
+  const w = E.WEAPONS[id]; if (w) return ['sword', 'lance', 'axe', 'bow', 'tome', 'staff'].includes(w.kind) ? w.kind : 'thing';
+  const it = E.ITEMS[id] || {};
+  return it.heal ? 'flask' : it.booster ? 'herb' : it.ward ? 'shield' : it.horn ? 'horn' : it.relic ? 'relic' : (it.torch || it.flare || it.healRange || /lamp|lantern|light/i.test(it.name || '')) ? 'lamp' : 'thing';
+}
 export const noteOf = (id) => { const i = KIT[id] || E.itemInfo(id) || RECORD[id] || {}; return i.lore || i.note || ''; };
 const usesOf = E.fullUses; // weapons wear out too (engine.js wear)
 

@@ -9,6 +9,7 @@ import { View } from './stage/view.js';
 import { sfx } from './stage/audio.js';
 import { GOD } from './god.js';
 import { Recorder } from './rules/record.js';
+import { iconOf } from './progress.js';
 
 const HM = window.HM;
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -730,11 +731,68 @@ export class Tactics {
     HM.text(p, label, x + 5, 157, 'k');
     HM.text(p, `def ${T.def}  avo ${T.avo}`, x + 5, 165, 'x');
   }
+  /** The attack forecast (the interface's second pass, Dec 16): the two sides as two columns, each headed by a plate in
+   *  its colour, its weapon under it with its own triangle mark, its numbers centred on the column; the labels on the
+   *  spine between. No damage at all is the words "no harm", white on red. Why, in a second panel on the same edge: ink
+   *  words, each led by a mark whose shape (not only its colour) says whose favour it is. */
+  drawAttackForecast(p, F, u, t, mx, my, [fx0, fx1]) {
+    const f = F.f, Wd = HM.textWidth;
+    const lines = [[`kill ${Math.round(F.o.kill * 100)}%${F.o.die > 0 ? `   die ${Math.round(F.o.die * 100)}%` : ''}`, F.o.die > 0 ? 'R' : null], ...F.why.slice(0, 5)];
+    // each column as wide as its own weapon (66 at the least), so one long name doesn't widen both
+    const half = (w, tri) => Math.max(66, (w.kind !== 'bare' ? 11 : 0) + Wd(w.name) + (tri ? 8 : 0) + 6), hL = half(F.w, F.tri), hR = half(F.tw, F.tri);
+    const PW = hL + hR + 10;
+    const P2 = Math.max(PW, ...lines.map(([l]) => Wd(l) + 22)), H1 = 96, H2 = 8 + lines.length * 10, H = H1 + 2 + H2;
+    // the side that leaves both fighters in view; failing that, the side that covers less of them
+    const over = (a0, a1) => Math.max(0, Math.min(a1, fx1) - Math.max(a0, fx0)), WW = Math.max(PW, P2);
+    const oL = over(4, 4 + WW + 2), oR = over(316 - WW - 2, 316), left = oL === oR ? mx >= 160 : oL < oR;
+    const X = left ? 4 : 316 - PW, X2 = left ? 4 : 316 - P2, Y = my < 90 ? 176 - H : 4;
+    const cL = X + 5 + (hL >> 1), cR = X + PW - 5 - (hR >> 1), cM = (cL + cR) >> 1;
+    HM.panel(p, X, Y, PW, H1, { rule: false });
+    const nm = (v) => (v.name || (v.side === 'red' ? 'Pennant' : E.CLASSES[v.cls].name)).split(' ').slice(-1)[0];
+    const plate = (x0, x1, c, s) => {
+      p.rect(x0, Y + 4, x1 - x0 + 1, 12, 'K'); p.rect(x0 + 1, Y + 5, x1 - x0 - 1, 10, c); p.hline(x0 + 1, x1 - 1, Y + 5, HM.LIGHT[c]);
+      HM.text(p, s, ((x0 + x1) >> 1) - (Wd(s) >> 1), Y + 7, 'w', HM.SHADE[HM.SHADE[c]]);
+    };
+    plate(X + 4, X + 4 + hL, 'T', nm(u)); plate(X + 8 + hL, X + PW - 5, 'R', nm(t));
+    const idOf = (w) => Object.keys(E.WEAPONS).find((k) => E.WEAPONS[k] === w);
+    const weapon = (w, c, tri, choice, sub) => {
+      const tw = (w.kind !== 'bare' ? 11 : 0) + Wd(w.name) + (tri ? 8 : 0), x0 = c - (tw >> 1);
+      const id = idOf(w), ic = id && w.kind !== 'bare' ? 11 : 0; if (ic) HM.icon(p, iconOf(id), x0, Y + 19);
+      HM.text(p, w.name, x0 + ic, Y + 20, 'k'); let xe = x0 + ic + Wd(w.name);
+      if (tri) { HM.text(p, tri > 0 ? '▲' : '▼', xe + 2, Y + 20, tri > 0 ? 'u' : 'D'); xe += 8; }
+      if (sub) HM.text(p, sub, c - (Wd(sub) >> 1), Y + 30, 'I');
+      if (choice) { const sw = Wd(sub || ''); HM.text(p, '<', c - (sw >> 1) - 8, Y + 30, 's'); HM.text(p, '>', c + (sw >> 1) + 4, Y + 30, 's'); } // left/right: another weapon
+    };
+    weapon(F.w, cL, F.tri, F.choice, [F.uses != null ? `${F.uses} uses` : '', F.w.pull ? 'drags' : ''].filter(Boolean).join(', '));
+    weapon(F.tw, cR, -F.tri, false, f.D ? '' : 'no counter');
+    p.hline(X + 6, X + PW - 7, Y + 40, 'v');
+    const num = (s, c, y, col = 'K') => HM.text(p, s, c - (Wd(s) >> 1), y, col);
+    const lab = (s, y) => HM.text(p, s, cM - (Wd(s) >> 1), y, 'I');
+    const R0 = Y + 44, hpA = this.S.hpOf(u), hpT = this.S.hpOf(t);
+    num(`${hpA}`, cL, R0); num(`${hpT}`, cR, R0); lab('hp', R0);
+    HM.statBar(p, cL - 16, R0 + 9, 32, hpA, u.maxhp, 'T', false); HM.statBar(p, cR - 16, R0 + 9, 32, hpT, t.maxhp, 'R', false);
+    const dmg = (side, c, y) => {
+      if (!side) { num('-', c, y, 'I'); return; }
+      if (side.dmg === 0) { const s = 'no harm', w = Wd(s) + 6; p.rect(c - (w >> 1), y - 2, w, 11, 'D'); HM.text(p, s, c - (w >> 1) + 3, y, 'w'); return; }
+      const s = `${side.dmg}`; num(s, c - (side.n > 1 ? 6 : 0), y);
+      if (side.n > 1) HM.text(p, 'x2', c - 6 + (Wd(s) >> 1) + 3, y, 'u');
+    };
+    dmg(f.A, cL, R0 + 16); dmg(f.D, cR, R0 + 16); lab('dmg', R0 + 16);
+    num(`${f.A.hit}`, cL, R0 + 28); num(f.D ? `${f.D.hit}` : '-', cR, R0 + 28, f.D ? 'K' : 'I'); lab('hit', R0 + 28);
+    num(`${f.A.crit}`, cL, R0 + 40); num(f.D ? `${f.D.crit}` : '-', cR, R0 + 40, f.D ? 'K' : 'I'); lab('crit', R0 + 40);
+    HM.panel(p, X2, Y + H1 + 2, P2, H2, { rule: false });
+    lines.forEach(([l, c], k) => {
+      const yy = Y + H1 + 6 + k * 10;
+      if (c === 'T') p.stamp(['..u..', '.uuu.', 'uuuuu'], X2 + 7, yy + 2); else if (c === 'R') p.stamp(['DDDDD', '.DDD.', '..D..'], X2 + 7, yy + 2); else if (k) p.hline(X2 + 8, X2 + 10, yy + 3, 'I');
+      HM.text(p, l, X2 + 15, yy, k === 0 ? 'K' : c === 'T' ? 'u' : c === 'R' ? 's' : 'I');
+    });
+  }
   drawForecast(p) {
     const B = this.B, T = this.targets, t = T.list[T.i], u = this.sel, [x, y] = this.tileOf(this.pending);
     // kept off the engagement: the side of the screen away from both fighters, and the bottom when they're up top
     const [ax, ay, z] = this.tileScreen(x, y), [tx, ty] = this.tileScreen(t.x, t.y), mx = (ax + tx) / 2 + z / 2, my = (ay + ty) / 2 + z / 2;
     const F0 = T.kind === 'attack' ? this.attackForecast(t) : null;
+    if (F0) return this.drawAttackForecast(p, F0, u, t, mx, my, [Math.min(ax, tx), Math.max(ax, tx) + z]);
     // the interface pass (Dec 16): both weapons shown, each with its own triangle mark beside it, so it is plain whose
     // advantage it is. The main panel stays compact (100 px, or the weapon's name); the reasons under it take the width
     // they need, on the same outer edge
