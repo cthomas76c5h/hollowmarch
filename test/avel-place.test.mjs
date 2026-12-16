@@ -60,13 +60,16 @@ function named(obj, out = []) {
 /** every point the place gives a name to */
 const LANDMARKS = new Set([
   ...Object.values(places).flatMap((p) => [p.account, p.at, p.hide, p.census].filter(Boolean)),
-  ...Object.values(gates), ...avel.LAMP_POSTS, ...fire.line,
+  ...Object.values(gates), ...Object.values(avel.NIGHT_GATES), ...avel.LAMP_POSTS, ...fire.line,
 ].map(key));
 
 test('Avel is one place: C2, 32×26, and both battles and the engine fight on it', () => {
   assert.equal(ROWS.length, TH); ROWS.forEach((r, y) => assert.equal(r.length, TW, `row ${y}`));
   assert.equal(LAMP_ROWS.length, TH);
-  assert.deepEqual(E.MAPS.avel.rows, ROWS); assert.deepEqual(E.MAPS.lamps.rows, LAMP_ROWS);
+  assert.deepEqual(E.MAPS.avel.rows, ROWS);
+  // the Nine Lamps fight on the College only: a window on the same ground, cut, never redrawn (docs/MAP_SCALE_REVIEW.md)
+  const Wn = avel.LAMPS_WINDOW; assert.deepEqual(E.MAPS.lamps.rows, avel.LAMPS_FIELD_ROWS);
+  assert.equal(avel.LAMPS_FIELD_ROWS.length, Wn.h); avel.LAMPS_FIELD_ROWS.forEach((r, y) => assert.equal(r, LAMP_ROWS[y + Wn.y].slice(Wn.x, Wn.x + Wn.w)));
   // the next night differs only where halls stood: ash, but for the two rooms with people in them
   ROWS.forEach((r, y) => [...r].forEach((c, x) => { if (c !== LAMP_ROWS[y][x]) { assert.equal(c, 'v'); assert.equal(LAMP_ROWS[y][x], 'r'); } }));
   assert.deepEqual([places.greatHall.hide, places.eastHall.hide].map((p) => at(LAMP_ROWS, p)), ['v', 'v']);
@@ -76,9 +79,9 @@ test('Avel is one place: C2, 32×26, and both battles and the engine fight on it
 });
 
 test('both battles name only Avel\'s places, gates and crossings, and stand them on the right ground', () => {
-  for (const [name, ch, rows] of [['Sanctuary', sanctuary(), ROWS], ['Sanctuary, the guides on the road', sanctuary({ found: {}, bands: {} }), ROWS], ['the Nine Lamps', nine(), LAMP_ROWS]]) {
+  for (const [name, ch, rows, back] of [['Sanctuary', sanctuary(), ROWS, (p) => p], ['Sanctuary, the guides on the road', sanctuary({ found: {}, bands: {} }), ROWS, (p) => p], ['the Nine Lamps', nine(), avel.LAMPS_FIELD_ROWS, ([x, y]) => [x + avel.LAMPS_WINDOW.x, y + avel.LAMPS_WINDOW.y]]]) {
     for (const { at: p, what } of named(ch.scenario)) {
-      assert.ok(LANDMARKS.has(key(p)), `${name}: "${what}" at ${p} is one of Avel's named points`);
+      assert.ok(LANDMARKS.has(key(back(p))), `${name}: "${what}" at ${p} is one of Avel's named points`);
       assert.ok(Number.isFinite(E.COST.foot[at(rows, p)]) || at(rows, p) === 'C', `${name}: "${what}" at ${p} can be stood on ("${at(rows, p)}")`);
     }
   }
@@ -92,9 +95,9 @@ test('both battles name only Avel\'s places, gates and crossings, and stand them
   assert.deepEqual(wheel.at, places.cisternWheel.at); assert.deepEqual(wheel.shift.tiles, fire.cistern);
   // both battles reference the same lamps: the scorch lines and the south plinth on the first night are the lamps of the second
   const n = nine().scenario.visits;
-  assert.deepEqual(n.filter((v) => v.kindle).map((v) => v.at), avel.LAMP_POSTS);
+  assert.deepEqual(n.filter((v) => v.kindle).map((v) => v.at), avel.LAMP_POSTS.map(avel.lampsAt));
   assert.deepEqual(s.visits.find((v) => v.title === 'The south lamp-plinth').at, places.southLamp.at);
-  assert.deepEqual(['The north-west hall', 'The south-east hall'].map((t) => n.find((v) => v.title === t).at), [places.greatHall.hide, places.eastHall.hide]);
+  assert.deepEqual(['The north-west hall', 'The south-east hall'].map((t) => n.find((v) => v.title === t).at), [places.greatHall.hide, places.eastHall.hide].map(avel.lampsAt));
   // Wenna's bar holds the north-west gate: only the south-west guides come
   const g = sanctuary({ found: { avBar: 1 }, bands: {} }).scenario.reinforce.filter((r) => r.tag === 'guides');
   assert.deepEqual(g.map((r) => r.at), [gates.southWest]);
@@ -119,10 +122,10 @@ test('every objective and entrance can be reached from where the company stands,
   const beside = (D, p) => D.has(key(p)) || DIRS.some(([dx, dy]) => D.has(`${p[0] + dx},${p[1] + dy}`));
   for (const v of s.scenario.visits) assert.ok(beside(foot, v.at), `Sanctuary: "${v.title}" at ${v.at}`);
   for (const r of s.scenario.reinforce) assert.ok(Number.isFinite(E.COST.foot[at(ROWS, r.at)]), `a column at ${r.at} comes in on open ground`);
-  const n = nine(), merrin = reach(LAMP_ROWS, avel.NIGHT.deploy.blue[0]);
+  const LF = avel.LAMPS_FIELD_ROWS, n = nine(), merrin = reach(LF, avel.lampsAt(avel.NIGHT.deploy.blue[0]));
   for (const v of n.scenario.visits) assert.ok(beside(merrin, v.at), `the Nine Lamps: "${v.title}" at ${v.at}`);
-  for (const r of n.scenario.reinforce) assert.ok(Number.isFinite(E.COST.horse[at(LAMP_ROWS, r.at)]), `a wave at ${r.at} can bring horses in`);
-  for (const [mapId, rows] of [['avel', ROWS], ['lamps', LAMP_ROWS]]) for (const side of ['blue', 'red']) {
+  for (const r of n.scenario.reinforce) assert.ok(Number.isFinite(E.COST.horse[at(LF, r.at)]), `a wave at ${r.at} can bring horses in`);
+  for (const [mapId, rows] of [['avel', ROWS], ['lamps', LF]]) for (const side of ['blue', 'red']) {
     const d = E.MAPS[mapId].deploy[side];
     assert.equal(new Set(d.map(key)).size, d.length, `${mapId} ${side}: no two on one tile`);
     for (const p of d) assert.ok(Number.isFinite(E.COST.foot[at(rows, p)]), `${mapId} ${side} slot ${p} on "${at(rows, p)}"`);
@@ -140,7 +143,8 @@ test('the fire keeps its clock: lit on turn 2, both east accounts six steps in, 
   const l = chapter('lamps');
   assert.equal(l.rules.turnLimit, 14);
   assert.deepEqual(l.scenario.visits.filter((v) => v.cry).map((v) => v.until), [5, 6]);
-  assert.deepEqual(l.scenario.reinforce.map((r) => r.turn), [2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  // on the College only, the west road's pairs come up at the fords a turn later (their walk across the town); the terraces' on time
+  assert.deepEqual(l.scenario.reinforce.map((r) => r.turn), [3, 4, 5, 5, 7, 7, 9, 9, 11]);
   for (const p of fire.line) assert.equal(at(ROWS, p), 'f', `lit in birch at ${p}`);
   const d = burn(ROWS, fire.line);
   assert.equal(d.get(key(places.library.account)), 6, 'the Scripture: six steps, as on the field it was written for');

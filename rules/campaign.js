@@ -579,15 +579,17 @@ export const CHAPTERS = [
       // the halls on a clock; the dark comes in pairs, off the west road and (from turn 5) over the east terraces. Merrin
       // is the only one left who knows the stair-house door, so he has to live: the company can't all walk with him.
       protect: ['Master Merrin Lisle'],
-      reinforce: [2, 3, 4, 5, 6, 7, 8, 9, 10].map((turn, k) => ({ turn, side: 'red', tag: 'dark', at: turn >= 5 && k % 2 ? avel.gates.terraces : [avel.gates.northWest, avel.gates.southWest][k % 2],
+      // the College only (docs/MAP_SCALE_REVIEW.md): the dark off the west road comes up at the fords a turn after it would
+      // have set out across the town, so it reaches the College when it did when the battle had the whole city
+      reinforce: [2, 3, 4, 5, 6, 7, 8, 9, 10].map((turn, k) => ({ turn: turn + (turn >= 5 && k % 2 ? 0 : 1), side: 'red', tag: 'dark', at: avel.lampsAt(turn >= 5 && k % 2 ? avel.gates.terraces : [avel.NIGHT_GATES.northFord, avel.NIGHT_GATES.southFord][k % 2]),
         ...(k ? {} : { note: 'White coats out of the dark on the west road. They will keep coming until the College is lit.' }),
         ...(turn === 5 ? { note: 'More of them, over the east terraces now.' } : {}),
         units: [{ cls: ['duelist', 'reaver', 'archer', 'rider'][k % 4], look: 'ashen' }, { cls: ['reaver', 'archer', 'duelist', 'duelist'][k % 4], look: 'ashen' }] })),
       visits: [
-        ...avel.LAMP_POSTS.map((at, k) => ({ at, title: ['The north lamp', 'The south lamp', 'The stair-house lamp'][k], kindle: true, ...(k === 2 ? { only: ['Master Merrin Lisle'] } : {}),
+        ...avel.LAMP_POSTS.map((at, k) => ({ at: avel.lampsAt(at), title: ['The north lamp', 'The south lamp', 'The stair-house lamp'][k], kindle: true, ...(k === 2 ? { only: ['Master Merrin Lisle'] } : {}),
           text: ['The wick takes the taper. "Six kingdoms gone," Merrin calls across the dark. "We light it anyway."', 'The south lamp catches. Somewhere out in the ruins, somebody who has been hiding in the dark sees it, and stops hiding.', 'The great lamp over the stair-house door. Merrin lights it last, the way he has every night for twenty years.'][k] })),
-        { at: avel.places.greatHall.hide, title: 'The north-west hall', item: 'vulnerary', cry: true, until: 5, lost: 'The white coats find the north-west hall first.', text: 'Two copyists under a fallen beam, still holding their pens. "We thought you were them."' },
-        { at: avel.places.eastHall.hide, title: 'The south-east hall', item: 'elixir', cry: true, until: 6, lost: 'A torch goes into the south-east hall, and nobody comes out.', text: 'The College\'s old porter, with a lamp he never dared light. He gives you the oil for it.' },
+        { at: avel.lampsAt(avel.places.greatHall.hide), title: 'The north-west hall', item: 'vulnerary', cry: true, until: 5, lost: 'The white coats find the north-west hall first.', text: 'Two copyists under a fallen beam, still holding their pens. "We thought you were them."' },
+        { at: avel.lampsAt(avel.places.eastHall.hide), title: 'The south-east hall', item: 'elixir', cry: true, until: 6, lost: 'A torch goes into the south-east hall, and nobody comes out.', text: 'The College\'s old porter, with a lamp he never dared light. He gives you the oil for it.' },
       ],
     },
     goal: 'Light the College\'s three lamps by stopping on each. Anyone can light the two on the plinths; only Merrin Lisle can light the great lamp over the stair-house door. When every lamp is lit, the charter\'s signal is up and the battle ends at once: reach anyone hiding first. Light them before dawn (the end of turn 14), or nobody will see the signal. The hunters come in pairs, from the west and, later, the east. Two people hide in the halls: reach the north-west hall by turn 5 and the south-east hall by turn 6. It is dark, and Merrin\'s lamp shows him to the enemy. Merrin and Wren must live.',

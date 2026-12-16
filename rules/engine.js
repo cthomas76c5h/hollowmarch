@@ -702,10 +702,10 @@ MAPS.avel = { // the charter city of scholars (rules/avel-place.js; painted by a
   rows: AVEL.ROWS, deploy: AVEL.SANCTUARY.deploy, keep: AVEL.SANCTUARY.keep,
   armies: { blue: ['duelist', 'arcanist', 'rider', 'archer', 'warden', 'reaver', 'mender', 'archer', 'duelist'], red: ['arcanist', 'duelist', 'reaver', 'archer', 'warden', 'duelist', 'archer', 'rider', 'reaver', 'archer'] },
 };
-MAPS.lamps = { // the nine lamps: the same ground the next night (rules/avel-place.js)
+MAPS.lamps = { // the nine lamps: the same ground the next night, the College only (rules/avel-place.js LAMPS_WINDOW)
   name: 'The Nine Lamps',
   note: 'A scenario: night in the ruins of Avel. Light the lamps.',
-  rows: AVEL.LAMP_ROWS, deploy: AVEL.NIGHT.deploy, keep: AVEL.NIGHT.keep,
+  rows: AVEL.LAMPS_FIELD_ROWS, deploy: { blue: AVEL.NIGHT.deploy.blue.map(AVEL.lampsAt), red: AVEL.NIGHT.deploy.red.map(AVEL.lampsAt) }, keep: { blue: AVEL.lampsAt(AVEL.NIGHT.keep.blue), red: AVEL.lampsAt(AVEL.NIGHT.keep.red) },
   armies: { blue: ['duelist', 'arcanist', 'rider', 'archer', 'warden', 'reaver', 'mender', 'archer', 'duelist'], red: ['arcanist', 'duelist', 'reaver', 'archer', 'warden', 'duelist', 'archer', 'rider'] },
 };
 MAPS.exile = { // the upper ferry on the Hollow, where Thale keeps a ferry nobody uses (rules/thmap.js; painted by ferry.js)

@@ -97,14 +97,15 @@ export const SANCTUARY = {
   keep: { blue: [4, 11], red: [28, 11] },
   caches: [{ at: [8, 8], title: 'A fallen shelf', item: 'elixir', text: 'Under a shelf that fell twenty years ago: a physician\'s flask, still stoppered. The lantern finds what the fire missed.' }],
 };
-/** The Nine Lamps: the company round the reading room; the hunters in the dark at the gates and in the birch */
+/** The Nine Lamps: the company round the reading room; the hunters in the dark on the run's west bank and in the birch
+ *  (the College only: LAMPS_WINDOW below; the west-bank three were in the town's ruins when the battle had the city) */
 export const NIGHT = {
   deploy: {
     blue: [[21, 11], [20, 11], [22, 11], [19, 11], [23, 11], [21, 13], [20, 13], [22, 13], [18, 11]],
-    red: [[28, 8], [20, 2], [24, 21], [3, 6], [3, 16], [23, 9], [23, 14], [8, 11]],
+    red: [[28, 8], [20, 2], [24, 21], [10, 6], [10, 16], [23, 9], [23, 14], [11, 11]],
   },
   keep: { blue: [21, 11], red: [28, 11] },
-  caches: [{ at: [4, 10], title: 'The porters\' niche', item: 'torch', text: 'A niche the College porters kept their torches in. Only a lamp held close shows the door of it.' }],
+  caches: [{ at: [11, 10], title: 'The porters\' niche', item: 'torch', text: 'A niche the College porters kept their torches in. Only a lamp held close shows the door of it.' }],
 };
 
 // ---------------------------------------------------------------- the buildings, as the painter draws them
@@ -239,3 +240,14 @@ export const HUB = {
     displaced: { veyrian: [[5, 19], [7, 19]], chronicle: [[19, 6], [21, 6]], scripture: [[23, 17], [25, 17]], letter: [[21, 20], [22, 20]], none: [[15, 18], [15, 19]] },
   },
 };
+
+// ---------------------------------------------------------------- the Nine Lamps' ground: the College only
+/** The director's scale review (Dec 16; docs/MAP_SCALE_REVIEW.md): the second night is fought on the College alone, a
+ *  window on Avel's one geography (the run's west bank to the east terraces, the north birch to the kitchen garden), not
+ *  the whole city again. Everything above stays in Avel's coordinates; the Lamps battle reads it through lampsAt(). */
+export const LAMPS_WINDOW = { x: 10, y: 2, w: 22, h: 20 };
+export const lampsAt = ([x, y]) => [x - LAMPS_WINDOW.x, y - LAMPS_WINDOW.y];
+export const LAMPS_FIELD_ROWS = LAMP_ROWS.slice(LAMPS_WINDOW.y, LAMPS_WINDOW.y + LAMPS_WINDOW.h).map((r) => r.slice(LAMPS_WINDOW.x, LAMPS_WINDOW.x + LAMPS_WINDOW.w));
+/** where the dark comes in the next night (Avel's coordinates): up the west bank to the north ford and the south ford */
+export const NIGHT_GATES = { northFord: [10, 3], southFord: [10, 17] };
+

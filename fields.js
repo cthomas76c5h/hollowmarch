@@ -378,7 +378,18 @@ function avelField(name, painted, rows, { deploy, keep, caches }) {
     deploy, keep, places: AVEL.NAMES, caches, visitAt: {}, reinforceAt: [] };
 }
 FIELDS.avel = avelField('Avel', avelState(), AVEL.ROWS, AVEL.SANCTUARY);
-FIELDS.lamps = avelField('The Nine Lamps', avelState({ night: true }), AVEL.LAMP_ROWS, AVEL.NIGHT);
+// the Nine Lamps on the College only (docs/MAP_SCALE_REVIEW.md, approved Dec 16): a window on the same night painting
+FIELDS.lamps = (() => {
+  const P = avelState({ night: true }), Wn = AVEL.LAMPS_WINDOW, T = P.T, ox = Wn.x * T, oy = Wn.y * T, at = AVEL.lampsAt;
+  const inside = ([x, y]) => x >= 0 && y >= 0 && x < Wn.w && y < Wn.h, N = AVEL.NIGHT;
+  const shift = (l) => ({ ...l, x: l.x - ox, y: l.y - oy });
+  return { name: 'The Nine Lamps', rows: AVEL.LAMPS_FIELD_ROWS, W: Wn.w * T, H: Wn.h * T, T, x0: 0, y0: 0,
+    draw: (c, ...a) => { c.save(); c.translate(-ox, -oy); P.draw(c, ...a); c.restore(); }, front: P.front,
+    ambience: { ...P.ambience, lights: (P.ambience.lights || []).map(shift), smoke: (P.ambience.smoke || []).map(([x, y]) => [x - ox, y - oy]) },
+    deploy: { blue: N.deploy.blue.map(at), red: N.deploy.red.map(at) }, keep: { blue: at(N.keep.blue), red: at(N.keep.red) },
+    places: Object.fromEntries(Object.entries(AVEL.NAMES).map(([k, v]) => [`${at(k.split(',').map(Number))}`, v]).filter(([k]) => inside(k.split(',').map(Number)))),
+    caches: N.caches.map((c) => ({ ...c, at: at(c.at) })), visitAt: {}, reinforceAt: [] };
+})();
 // the Upper Ferry (Thale's exile) at 32×22: the gorge, the glen behind the house, the hills to the south (rules/wide-exile.js)
 FIELDS.exile16 = FIELDS.exile;
 FIELDS.exile = widen(FIELDS.exile16, EXILE, makeFerryWide(20));
