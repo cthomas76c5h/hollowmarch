@@ -3885,7 +3885,7 @@ Passing tests and finishing the campaign are no longer the measure. **The next m
 
 **Rulings:**
 1. **Freeze playtest-5 (done, Dec 16).**
-   - `builds/playtest-5/` holds the game at 7e5314d.
+   - `builds/playtest-5/` holds the game at aeb68a8.
    - `play.cmd` / `play.py` launch it; `playtest.html` offers New game and Start at Avel.
    - Recording and replay are included, and balance is frozen.
    - The commit, seeds, start save and measured balance are in docs/playtest-5/BASELINE.md. The Dec 16 battle-odds run matched Dec 15 exactly.
@@ -3990,7 +3990,7 @@ Passing tests and finishing the campaign are no longer the measure. **The next m
 
    | Priority | Work |
    |---|---|
-   | Critical | the canonical campaign: Act III reachability, superseded chapters (done Dec 16, 9c0cc15) |
+   | Critical | the canonical campaign: Act III reachability, superseded chapters (done Dec 16, 38a5b3d) |
    | High | numbering and duplicated titles; rescue balance through the map; tactical variety among existing chapters; map artwork; on-map combat |
    | Medium | music and cues; standalone distribution; credits |
    | Optional | portraits |
@@ -4016,7 +4016,7 @@ Passing tests and finishing the campaign are no longer the measure. **The next m
 
 ## The first refinement pass (director, Dec 16, on the inventory)
 
-**Approved:** the canonical campaign cleanup (9c0cc15) and docs/CAMPAIGN_INVENTORY.md.
+**Approved:** the canonical campaign cleanup (38a5b3d) and docs/CAMPAIGN_INVENTORY.md.
 
 **Rulings:**
 1. **No hours target.** The 15–25 h target is dropped, and the campaign keeps its 15 chapters and its natural length, about 6–10 h. No chapters and no padding: better that a player finishes it twice than abandons it halfway.
@@ -4116,7 +4116,7 @@ These are checkpoints, not feature gates.
 - Raider regression tests (test/raiders.test.mjs).
 - Complete rescues in Avel and the Lamps, replayed and checked legal (docs/evidence/, REFINEMENT_1.md).
 - The King's Star reviewed. Its curve came down from 0.8 to 0.6: 0.8 cut one company's wins from 23/30 to 9/30.
-- **playtest-6 frozen (Dec 16):** builds/playtest-6, from commit 4c4e832, with the same Avel start as playtest-5; its BASELINE.md has the battle-odds table. Checked: the Avel complete rescue replays exactly on the frozen bytes.
+- **playtest-6 frozen (Dec 16):** builds/playtest-6, from commit 3fa64ee, with the same Avel start as playtest-5; its BASELINE.md has the battle-odds table. Checked: the Avel complete rescue replays exactly on the frozen bytes.
 
 ## Act III environments: the studies approved (director, Dec 16)
 
@@ -4210,7 +4210,7 @@ Method:
 - Judge by gameplay recordings, not test reports.
 - Recordings are 10 seconds at most (user, Dec 16).
 
-**Ruling (director, Dec 16, later): the combat refinements in 2a3d836 are approved provisionally.** Do not push the visual effects further or add animation systems until they have been heard with sound.
+**Ruling (director, Dec 16, later): the combat refinements in 720831c are approved provisionally.** Do not push the visual effects further or add animation systems until they have been heard with sound.
 - **Approved:** the weapon-family movements, the half-tile lunges, the crit's anticipation, the smaller zoom, the grey misses, and the promotion transformation.
 - **Approved provisionally:** the 30% darkening. Judge it over a continuous enemy phase.
 - **Kept, pending the audio review:** magic, staff and death.
@@ -4247,3 +4247,66 @@ Status of the presentation workstreams:
 | Combat choreography | First pass complete |
 | Combat audio | Next |
 | Interface, music, narrative polish, integrated visual polish, human play | Pending |
+
+**Ruling (director, Dec 16, later): 51263d6 approved; the first combat presentation pass is closed.**
+- **Approved:** weapon sounds, crit and miss feedback, the continuous darkening, the experience bar, the fanfare timing, the removed pauses, and the promotion.
+- **Pacing:** accepted, pending human play.
+- **What next for combat:** further changes come only from integrated play and human testing, not isolated animation experiments. Revisit the audiovisual balance when music is in.
+- **Note:** the review was made from the report; the director could not open the private recordings page.
+
+## Interface refinement (director, Dec 16)
+
+A refinement pass, not a redesign. Benchmark: GBA Fire Emblem's efficiency (much information, little obstruction), keeping Hollowmarch's identity and mechanics.
+
+The five principles:
+- **Readability:** what matters is recognised at once.
+- **Responsiveness:** the cursor and menus feel instant.
+- **Consistency:** one language of type, borders, colour and spacing.
+- **Hierarchy:** the player sees what matters when they need it.
+- **Efficiency:** frequent actions take few inputs.
+
+Screens, in order:
+1. the battlefield HUD (unit, health, terrain, ranges);
+2. the combat forecast;
+3. the action menu;
+4. the muster and preparation;
+5. character status;
+6. dialogue;
+7. shops and promotions;
+8. campaign navigation.
+
+Rules for the pass:
+- Audit at native resolution and normal scale.
+- Show before/after screenshots of meaningful improvements.
+- Make no new screens because the GBA games had them.
+- Add no interface architecture and no features.
+
+After the interface: music, then narrative polish.
+
+Workstream status:
+
+| Workstream | Status |
+|---|---|
+| Battlefield scale | Closed |
+| Gameplay refinement | Complete, pending human testing |
+| Combat choreography, combat audio | First pass complete |
+| Interface | First pass done (below) |
+| Music, narrative polish, integrated environmental polish, standalone packaging, human campaign playtest | Pending |
+
+### Interface refinement: first pass (Dec 16)
+
+Audited at 320×180 on the Twin Fords (`tools/ui_shots.py`) and off the field from a mid-campaign sim save, a company of 13 before the Processional (`tools/ui_shots_menus.py`). Every change is to drawing or input timing: no rule, screen or feature changed, and the tests pass (364).
+
+| Screen | Found | Changed |
+|---|---|---|
+| All text | Secondary text ('x') on the ivory panels read at 2.8:1 | Drawn in dusk ('i', 4.2:1), the primary ink's family (`art/font.js`) |
+| Cursor | OS key repeat: a held arrow waits about half a second, then runs at the OS rate | The game's own repeat on cursor screens: 170 ms, then one step every 55 ms (`game.js`). Measured: a tap moves 1 tile, a 600 ms hold moves 9 |
+| HUD | The turn panel and the terrain panel were different widths in one corner | One column, one width (`tactics.js`) |
+| Forecast | One triangle arrow between the names, ambiguous; the enemy's weapon not shown; "0x2" misread | Both weapons, each with its own advantage mark; damage as "0 x2"; the reasons in their own panel on the same edge (`tactics.js`) |
+| Action menu | Nothing to change | — |
+| Muster | With more than 13 people, the second column ran under the detail beside it: "march" and the 14th name overlapped the "9 go" text | One scrolling column (12 rows, carets where there is more); "Master" shortened like the other titles (`muster.js`) |
+| Company (status) | 13 people plus the packs and the record ran off the panel; "Merrin Lisle10"; the record's detail (29 found) overflowed; the packs and record menus would open 30 rows tall | The list scrolls (13 rows); Merrin and Seraphine shortened; the record's detail shows the latest 10 and "and N more"; the packs' detail says how many it doesn't show; the pick menus show 10 and scroll (`companyview.js`) |
+| Dialogue | Narration without a speaker is ivory text straight on the darkened screen: over the shop's or the company's ivory panels it was barely legible | A dark band behind the lines, as scene narration already has; the continue caret moved inside it (`dialogue.js`) |
+| Shop, world map, title | Read well. The world map's region label looked cut off, but that was the slide-in caught mid-animation | — |
+
+Before/after pairs: the forecast, the HUD, the muster, the company, the shop narration. Not yet audited: the promotion ceremony in place (it is the level panel, reviewed with combat), Act III's interiors.

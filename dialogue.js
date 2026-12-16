@@ -114,8 +114,10 @@ export class Dialogue {
     if (!pg.who && this.scene) { // narration under the picture: a dark band, ivory text, the scene left clear
       ctx.fillStyle = HM.P.K; ctx.globalAlpha = 0.72; ctx.fillRect(0, 130, 320, 50); ctx.globalAlpha = 1;
       pg.lines.forEach((l, k) => { const s = l.slice(0, Math.max(0, shown)); shown -= l.length; HM.text(p, s, 160 - HM.textWidth(l) / 2, 141 + k * 13, 'V', 'K'); });
-    } else if (!pg.who) { // narration: centred, no window, ivory on the darkened scene
-      ctx.fillStyle = HM.P.K; ctx.globalAlpha = 0.4; ctx.fillRect(0, 0, 320, 180); ctx.globalAlpha = 1;
+    } else if (!pg.who) { // narration: centred, no window, ivory on the darkened scene, and on a dark band of its own, so
+      // that it reads over anything, the ivory panels of the shop and the company included (the interface pass, Dec 16)
+      ctx.fillStyle = HM.P.K; ctx.globalAlpha = 0.4; ctx.fillRect(0, 0, 320, 180);
+      ctx.globalAlpha = 0.72; ctx.fillRect(0, 70, 320, pg.lines.length * 13 + 14); ctx.globalAlpha = 1;
       pg.lines.forEach((l, k) => { const s = l.slice(0, Math.max(0, shown)); shown -= l.length; HM.text(p, s, 160 - HM.textWidth(l) / 2, 78 + k * 13, 'V', 'K'); });
     } else {
       const c = CAST[pg.who], name = c ? c.name : pg.who, col = COL[c ? c.side : 'blue'];
@@ -127,7 +129,7 @@ export class Dialogue {
       p.hline(nx + 2, nx + nw - 3, ny + 1, HM.LIGHT[col]); HM.text(p, name, nx + 5, ny + 2, 'w', HM.SHADE[HM.SHADE[col]]);
       pg.lines.forEach((l, k) => { const s = l.slice(0, Math.max(0, shown)); shown -= l.length; HM.text(p, s, 16, 141 + k * 13, 'k'); });
     }
-    if (Math.floor(this.t * 0.04) >= this.chars && Math.floor(now / 350) % 2) p.stamp(['KKKKK', '.KwK.', '..K..'], pg.who ? 298 : 157, pg.who ? 166 : this.scene ? 170 : 110);
+    if (Math.floor(this.t * 0.04) >= this.chars && Math.floor(now / 350) % 2) p.stamp(['KKKKK', '.KwK.', '..K..'], pg.who ? 298 : 157, pg.who ? 166 : this.scene ? 170 : 77 + pg.lines.length * 13);
     p.draw(ctx, 0, 0);
   }
 }

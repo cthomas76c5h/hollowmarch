@@ -40,6 +40,9 @@
 
   /** Draw text onto a Pix (or a 2d context with ctx=true) in palette key c, with an optional 1px shadow key. */
   HM.text = (p, s, x, y, c = 'K', shadow = null) => {
+    // secondary text ('x', ivory's own shadow) is always set on the ivory panels, where it read at 2.8:1; it is drawn in
+    // dusk instead ('i', 4.2:1), the primary ink's family (the interface pass, Dec 16). The palette's 'x' is unchanged
+    if (c === 'x') c = 'i';
     let cx = x;
     for (const ch of s) {
       const g = glyphs[ch] || glyphs['?'];

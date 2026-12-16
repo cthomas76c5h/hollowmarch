@@ -73,6 +73,20 @@ export function arrange(written, people, chosen) {
   return [...out, ...subs];
 }
 
+/** The first row a scrolling list of `rows` shows, `per` at a time, so that the cursor `i` keeps a row of look-ahead
+ *  above and below it where there is one; `top` is where it was last drawn, so the list moves only when it must. */
+export function scrollTop(top, i, rows, per) {
+  if (rows <= per) return 0;
+  if (i < top + 1) top = i - 1;
+  if (i > top + per - 2) top = i - per + 2;
+  return Math.max(0, Math.min(top, rows - per));
+}
+/** small carets above and below a scrolled list, where there is more of it */
+export function scrollMarks(p, x, y0, y1, top, rows, per) {
+  if (top > 0) p.stamp(['..K..', '.KKK.', 'KKKKK'], x, y0 - 1);
+  if (top + per < rows) p.stamp(['KKKKK', '.KKK.', '..K..'], x, y1);
+}
+
 export class Muster {
   /** people: the company, as the battle would field them (fielded specs); cap: how many go; chosen: names, preselected;
    *  title: what the battle is; go(names): march with these; back(): to the map, or null if there is no going back */
@@ -105,21 +119,27 @@ export class Muster {
     const tally = `${this.picks.size} of ${this.cap}`;
     HM.text(p, tally, 310 - HM.textWidth(tally), 8, full ? 'k' : 'a');
     p.hline(10, 310, 18, 'x');
-    // two columns of names, a mark beside each one going, and "march" after the last of them
-    const per = 13, colW = 150, at = (k) => [10 + Math.floor(k / per) * colW, 24 + (k % per) * 11];
+    // one column of names, a mark beside each one going, and "march" after the last of them. A company longer than the
+    // column scrolls, one row of look-ahead kept either side of the cursor (the interface pass, Dec 16: a second column
+    // ran under the detail beside it)
+    const per = 12, colW = 150, rows = this.rows, top = (this.top = scrollTop(this.top || 0, this.i, rows, per)), at = (k) => [10, 24 + (k - top) * 11];
     this.people.forEach((s, k) => {
+      if (k < top || k >= top + per) return;
       const [x, y] = at(k), on = k === this.i, going = this.picks.has(s.name);
       if (on) p.rect(x - 4, y - 2, colW - 6, 11, 'w');
       p.rect(x, y + 1, 5, 5, going ? 'a' : 'v');
       if (going) p.rect(x + 1, y + 2, 3, 3, 'K');
-      const short = s.name.replace(/^(Sir|Brother|Old|Sergeant|Captain|Lamp Warden) /, '');
+      const short = s.name.replace(/^(Sir|Brother|Old|Sergeant|Captain|Lamp Warden|Master|Princess) /, '');
       HM.text(p, short, x + 10, y, on ? 'K' : going ? 'k' : 'x');
       const tag = this.tag(s);
       HM.text(p, tag, x + colW - 14 - HM.textWidth(tag), y, going ? 'x' : 'v');
     });
+    scrollMarks(p, 10 + colW / 2 - 4, 21, 24 + per * 11 - 1, top, rows, per);
     const [mx, my] = at(this.people.length), on = this.i === this.people.length;
-    if (on) p.rect(mx - 4, my - 2, 60, 11, 'w');
-    HM.text(p, 'march', mx + 10, my, on ? 'K' : 'a');
+    if (this.people.length < top + per) {
+      if (on) p.rect(mx - 4, my - 2, 60, 11, 'w');
+      HM.text(p, 'march', mx + 10, my, on ? 'K' : 'a');
+    }
     HM.text(p, this.note || (this.back ? 'z  take in or out   x  back to the map' : 'z  take in or out'), 10, 166, this.note ? 'a' : 'x');
     // the one the cursor is on: what they would bring
     p.vline(164, 22, 158, 'x');

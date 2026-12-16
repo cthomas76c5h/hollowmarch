@@ -338,7 +338,7 @@ export class Tactics {
       const TT = E.TERRAIN[E.tileAt(B, t.x, t.y)];
       if (TT.def || TT.avo) why.push([`${TT.name.toLowerCase()}: def +${TT.def} avo +${TT.avo}`, 'x']);
       const slot = u.items[u.eq], uses = slot && E.WEAPONS[slot.id] === w && slot.uses != null ? slot.uses : null;
-      return { f, o, w, why, uses, choice: this.armsAt(t).length > 1 };
+      return { f, o, w, tw, tri, why, uses, choice: this.armsAt(t).length > 1 };
     } finally { u.x = ux; u.y = uy; u.eq = eq; }
   }
   endTurn() { this.mode = 'anim'; this.sel = null; this.inspect = null; this.phaseEnd(); }
@@ -726,7 +726,7 @@ export class Tactics {
     const due = this.coming().find((r) => r.at[0] === cx && r.at[1] === cy);
     const label = due ? (due.left === 0 ? 'enemies coming this turn' : `enemies coming in ${due.left} turn${due.left > 1 ? 's' : ''}`) : (this.field.places && this.field.places[key]) || T.name.toLowerCase();
     const w = Math.max(50, HM.textWidth(label) + 10, HM.textWidth(`def ${T.def}  avo ${T.avo}`) + 10), x = right ? 315 - w : 5;
-    HM.panel(p, x, 154, w, 22, { rule: false });
+    HM.panel(p, x, 154, w, 22, { rule: false }); this.terrainW = w;
     HM.text(p, label, x + 5, 157, 'k');
     HM.text(p, `def ${T.def}  avo ${T.avo}`, x + 5, 165, 'x');
   }
@@ -734,29 +734,32 @@ export class Tactics {
     const B = this.B, T = this.targets, t = T.list[T.i], u = this.sel, [x, y] = this.tileOf(this.pending);
     // kept off the engagement: the side of the screen away from both fighters, and the bottom when they're up top
     const [ax, ay, z] = this.tileScreen(x, y), [tx, ty] = this.tileScreen(t.x, t.y), mx = (ax + tx) / 2 + z / 2, my = (ay + ty) / 2 + z / 2;
-    const left = mx >= 160, X = left ? 6 : 214, W = 100;
     const F0 = T.kind === 'attack' ? this.attackForecast(t) : null;
-    const notes = F0 ? 1 + Math.min(5, F0.why.length) : 0, tall = 84 + (notes ? 2 + 10 + notes * 11 : 0), Y0 = my < 90 ? 174 - tall - 6 : 0;
-    HM.panel(p, X, Y0 + 6, W, 84);
+    // the interface pass (Dec 16): both weapons shown, each with its own triangle mark beside it, so it is plain whose
+    // advantage it is. The main panel stays compact (100 px, or the weapon's name); the reasons under it take the width
+    // they need, on the same outer edge
+    const lines = F0 ? [[`kill ${Math.round(F0.o.kill * 100)}%${F0.o.die > 0 ? `   die ${Math.round(F0.o.die * 100)}%` : ''}`, F0.o.die > 0 ? 'R' : 'k'], ...F0.why.slice(0, 5)] : [];
+    const wl = F0 ? `${F0.w.name}${F0.uses != null ? ` ${F0.uses}` : ''}${F0.w.pull ? ': drags' : ''}` : '', wlc = F0 && F0.choice ? `< ${wl} >` : wl;
+    const W = Math.max(100, F0 ? HM.textWidth(wlc) + 24 : 0, F0 ? HM.textWidth(F0.tw.name) + 26 : 0), W2 = Math.max(W, ...lines.map(([l]) => HM.textWidth(l) + 16));
+    const left = mx >= 160, X = left ? 6 : 314 - W, X2 = left ? 6 : 314 - W2, R = X + W - 30, H1 = F0 ? 94 : 84;
+    const notes = F0 ? lines.length : 0, tall = H1 + (notes ? 12 + notes * 11 : 0), Y0 = my < 90 ? 174 - tall - 6 : 0;
+    HM.panel(p, X, Y0 + 6, W, H1);
     const nm = (v) => (v.name || (v.side === 'red' ? 'Pennant' : E.CLASSES[v.cls].name)).split(' ').slice(-1)[0];
+    const mark = (tri, x, y) => { if (tri) HM.text(p, tri > 0 ? '▲' : '▼', x, y, tri > 0 ? 'T' : 'R'); };
     if (T.kind === 'attack') {
       const F = F0, f = F.f;
-      HM.text(p, nm(u), X + 8, Y0 + 11, 'u'); HM.text(p, nm(t), X + 58, Y0 + 11, 's');
-      const row = (label, a, b, k) => { HM.text(p, a, X + 8, Y0 + 24 + k * 11, 'k'); HM.text(p, label, X + 38, Y0 + 24 + k * 11, 'x'); HM.text(p, b, X + 70, Y0 + 24 + k * 11, 'k'); };
+      HM.text(p, nm(u), X + 8, Y0 + 11, 'u'); HM.text(p, nm(t), R - 12, Y0 + 11, 's');
+      const row = (label, a, b, k) => { HM.text(p, a, X + 8, Y0 + 24 + k * 11, 'k'); HM.text(p, label, X + 38, Y0 + 24 + k * 11, 'x'); HM.text(p, b, R, Y0 + 24 + k * 11, 'k'); };
       row('hp', `${this.S.hpOf(u)}`, `${this.S.hpOf(t)}`, 0);
-      row('dmg', `${f.A.dmg}${f.A.n > 1 ? 'x2' : ''}`, f.D ? `${f.D.dmg}${f.D.n > 1 ? 'x2' : ''}` : '-', 1);
+      row('dmg', `${f.A.dmg}${f.A.n > 1 ? ' x2' : ''}`, f.D ? `${f.D.dmg}${f.D.n > 1 ? ' x2' : ''}` : '-', 1);
       row('hit', `${f.A.hit}`, f.D ? `${f.D.hit}` : '-', 2);
       row('crit', `${f.A.crit}`, f.D ? `${f.D.crit}` : '-', 3);
-      const tri = E.triangle(B, u, t);
-      if (tri) HM.text(p, tri > 0 ? '▲' : '▼', X + 88, Y0 + 35, tri > 0 ? 'T' : 'R');
-      // the weapon, and arrows when there's another that reaches
-      const wl = `${F.w.name}${F.uses != null ? ` ${F.uses}` : ''}${F.w.pull ? ': drags' : ''}`;
-      HM.text(p, F.choice ? `< ${wl} >` : wl, X + 8, Y0 + 70, F.w.pull ? 'T' : F.choice ? 'k' : 'x');
+      // the weapons: yours, then theirs under it, set to the right in their side's colour
+      const ww = HM.text(p, wlc, X + 8, Y0 + 70, F.w.pull ? 'T' : F.choice ? 'k' : 'x'); mark(F.tri, X + 11 + ww, Y0 + 70);
+      const tn = F.tw.name, tx = X + W - 16 - HM.textWidth(tn); HM.text(p, tn, tx, Y0 + 81, f.D ? 's' : 'x'); mark(-F.tri, tx - 9, Y0 + 81);
       // the odds, then why: a second panel under the first
-      const lines = [[`kill ${Math.round(F.o.kill * 100)}%${F.o.die > 0 ? `   die ${Math.round(F.o.die * 100)}%` : ''}`, F.o.die > 0 ? 'R' : 'k'], ...F.why.slice(0, 5)];
-      const W2 = Math.max(W, ...lines.map(([l]) => HM.textWidth(l) + 16)), X2 = left ? X : 314 - W2;
-      HM.panel(p, X2, Y0 + 92, W2, 10 + lines.length * 11);
-      lines.forEach(([l, c], k) => HM.text(p, l, X2 + 8, Y0 + 97 + k * 11, c));
+      HM.panel(p, X2, Y0 + H1 + 8, W2, 10 + lines.length * 11);
+      lines.forEach(([l, c], k) => HM.text(p, l, X2 + 8, Y0 + H1 + 13 + k * 11, c));
     } else if (T.kind === 'heal') {
       HM.text(p, `heal ${nm(t)}`, X + 8, Y0 + 11, 'k'); HM.text(p, `+${E.healAmount(B, u, t)} hp`, X + 8, Y0 + 24, 'T');
     } else if (T.kind === 'rally') {
@@ -787,7 +790,7 @@ export class Tactics {
     p.stamp(['.KKK.....', 'KwwwKKKK.', 'KwVwwwwwK', 'KwVVKKKK.', 'KvVVwK...', '.KvvVK...', '..KKK....'], x + 3 + (Math.floor(now / 300) % 2), y + 6 + m.i * 11);
   }
   drawTurn(p) {
-    const B = this.B, s = `turn ${B.turn}${B.timeWin === 'blue' ? ` of ${B.R.turnLimit}` : ''}${B.R.economy ? `   gold ${B.gold.blue}` : ''}`, w = HM.textWidth(s) + 12;
+    const B = this.B, s = `turn ${B.turn}${B.timeWin === 'blue' ? ` of ${B.R.turnLimit}` : ''}${B.R.economy ? `   gold ${B.gold.blue}` : ''}`, w = Math.max(HM.textWidth(s) + 12, (this.terrainW || 0) + 2); // as wide as the terrain panel under it: one column
     // in the corner the terrain panel already holds (just above it), not over the middle of the field where the fighting is
     if (!['idle', 'move'].includes(this.mode) || this.note) return;
     const right = this.tileScreen(...this.cursor)[0] < 160, x = right ? 315 - (w - 2) : 5;

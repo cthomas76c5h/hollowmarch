@@ -4,13 +4,13 @@ This is the first step of Phase 2 (DIRECTION.md, "1.0 rulings on the audit"). It
 
 ## How it was measured
 
-- **The campaign runs:** nine unforced bot campaigns on the current code (commit 9c0cc15). Three doctrines (aggressive, restrained, mixed), seeds 1–3, casual mode.
+- **The campaign runs:** nine unforced bot campaigns on the current code (commit 38a5b3d). Three doctrines (aggressive, restrained, mixed), seeds 1–3, casual mode.
 - **The prior reviews:** documented weaknesses and figures, cited as file:line.
 - **The method caveat:** bot figures are comparable only within one method. The campaign sims win every Act III battle. The generic fixed-level bots of EXPANSION.md:256-261 win the Square, the processional and the shaft 0 of 18 times. Neither method is a human.
 
 ## The canonical campaign
 
-**What was cleaned up (commit 9c0cc15):**
+**What was cleaned up (commit 38a5b3d):**
 - **Removed:** five registered Act III chapters nothing could start: `capital`, `cellars`, `charter`, `kings` and `star`. None had a battlefield. Their ending text already lived in endings.js.
 - **Proven safe:** the seeded campaign is byte-identical before and after.
 - **Titles:** they are now plain names, and every chapter has its act. The game numbers chapters in the order the march plays them, because Act II's regions come in any order. The muster screen reads "Chapter n · Name".

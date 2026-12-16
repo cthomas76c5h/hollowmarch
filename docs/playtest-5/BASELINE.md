@@ -4,7 +4,7 @@ This is what playtest-5 was measured as when it was cut. Every later change to A
 
 ## Identity
 
-- **Game code.** Commit `7e5314d` ("Playtest infrastructure"). The build copies the game files at that commit, unchanged, apart from the BUILD stamp in game.js.
+- **Game code.** Commit `aeb68a8` ("Playtest infrastructure"). The build copies the game files at that commit, unchanged, apart from the BUILD stamp in game.js.
 - **Tools.** tools/build_playtest.py and tools/make_start.py, as of the commit that adds this file.
 - **Rules fingerprint.** Every recording carries the fnv hash of rules/engine.js (rules/record.js), so `node tools/replay.mjs` can tell whether a record came from these rules.
 - **File hashes.** BUILD.txt in the build lists the hash of every file.

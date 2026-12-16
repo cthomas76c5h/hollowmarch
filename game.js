@@ -1217,6 +1217,8 @@ function godItems() {
 // ---------------------------------------------------------------- input
 const KEYS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] };
 const CONFIRM = ['z', 'Z', 'Enter', ' '];
+const REPEAT = [170, 55]; let held = null; // a direction held on a cursor screen: when it next steps
+addEventListener('blur', () => { held = null; });
 addEventListener('keydown', (e) => {
   sfx.unlock(); // the browser lets sound start only from a key or a click
   if (e.key === '`') { godPanel = godPanel ? null : new GodPanel(godItems, () => { godPanel = null; }); e.preventDefault(); return; }
@@ -1235,7 +1237,14 @@ addEventListener('keydown', (e) => {
     if (e.shiftKey && KEYS[e.key] && e.key.startsWith('Arrow')) { screen.panView(...KEYS[e.key]); e.preventDefault(); return; }
     if (cam) { cam(); e.preventDefault(); return; }
   }
-  if (KEYS[e.key]) { screen.move(...KEYS[e.key]); e.preventDefault(); }
+  if (KEYS[e.key]) {
+    e.preventDefault();
+    // the cursor and the menus repeat on the game's own clock, not the system's (a half-second wait before the first
+    // repeat on most machines): a step at once, then after 170 ms a step every 55 ms (the interface pass, Dec 16).
+    // Screens that walk a figure (screen.release) keep the keys as they were
+    if (!screen.release) { if (e.repeat) return; held = { key: e.key, d: KEYS[e.key], next: performance.now() + REPEAT[0], screen }; }
+    screen.move(...KEYS[e.key]);
+  }
   else if (CONFIRM.includes(e.key)) { if (!e.repeat) screen.confirm(); screen.hold && screen.hold(true); e.preventDefault(); }
   else if (['x', 'X', 'Escape', 'Backspace'].includes(e.key)) { screen.cancel(); e.preventDefault(); }
   else if (e.key === 'f' || e.key === 'F') { screen.cycleSpeed && screen.cycleSpeed(); }      // battle animation: normal, fast, instant
@@ -1244,6 +1253,7 @@ addEventListener('keydown', (e) => {
   else if (e.key === 'n' || e.key === 'N') { sfx.unlock(); music.toggle(); }                  // music on and off
 });
 addEventListener('keyup', (e) => {
+  if (held && held.key === e.key) held = null;
   if (KEYS[e.key] && screen.release) screen.release(...KEYS[e.key]);
   if (CONFIRM.includes(e.key) && screen.hold) screen.hold(false);
 });
@@ -1314,6 +1324,7 @@ function scoreFor(s) {
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(100, now - last); last = now;
+  if (held) { if (held.screen !== screen || godPanel) held = null; else { if (now - held.next > 200) held.next = now; /* a stalled frame doesn't fling the cursor */ while (now >= held.next) { screen.move(...held.d); held.next += REPEAT[1]; } } }
   screen.update(dt);
   const sc = scoreFor(screen); if (sc) music.want(...sc);
   ctx.setTransform(BACK, 0, 0, BACK, 0, 0);

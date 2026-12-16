@@ -8,12 +8,13 @@ import { CARRY, KIT, RECORD, PROMOTE_LEVEL, nameOf, noteOf, canPromote, ranksFor
 import { keyOf } from './chronicle.js';
 import { wrap } from './levelpanel.js';
 import { sfx } from './stage/audio.js';
+import { scrollTop, scrollMarks } from './muster.js';
 
 const HM = window.HM;
 const STAT = E.STATS; // hp str mag skl / spd lck def res
 /** what someone says when asked to hand back a blade sworn to them */
 const SWORN = { mercy: (who) => [[null, `${who} keeps the Veyrian Mercy. A mercy is sworn to one hand, Garran says: the law that made it says so, and so does the smith who blunted it.`]] };
-const SHORT = (n) => ({ 'Sir Garran Vale': 'Garran', 'Maud Fenner': 'Maud', 'Brother Ansel': 'Ansel', 'Tamsin Hale': 'Tamsin', 'Tobin the Drover': 'Tobin', 'Old Nan Ebbe': 'Nan', 'Sergeant Bram Tolley': 'Tolley', 'Lamp Warden Ree': 'Ree', 'Kit Sallow': 'Kit', 'Odile Pennywort': 'Odile', 'Captain Edda Dunmore': 'Dunmore' })[n] || n;
+const SHORT = (n) => ({ 'Sir Garran Vale': 'Garran', 'Maud Fenner': 'Maud', 'Brother Ansel': 'Ansel', 'Tamsin Hale': 'Tamsin', 'Tobin the Drover': 'Tobin', 'Old Nan Ebbe': 'Nan', 'Sergeant Bram Tolley': 'Tolley', 'Lamp Warden Ree': 'Ree', 'Kit Sallow': 'Kit', 'Odile Pennywort': 'Odile', 'Captain Edda Dunmore': 'Dunmore', 'Master Merrin Lisle': 'Merrin', 'Princess Seraphine': 'Seraphine' })[n] || n;
 
 export class CompanyView {
   /** save: the march; members(): the company as the next battle fields them (specs); done(): close */
@@ -124,8 +125,12 @@ export class CompanyView {
     const p = new HM.Pix(320, 180);
     HM.panel(p, 0, 0, 320, 180);
     HM.text(p, 'the company', 10, 8, 'K'); p.hline(10, 104, 18, 'x');
+    // the list scrolls once the company outgrows the panel (the interface pass, Dec 16: the packs and the record ran off it)
+    const per = 13, top = (this.top = scrollTop(this.top || 0, this.i, this.rows.length, per));
+    scrollMarks(p, 54, 20, 23 + per * 11, top, this.rows.length, per);
     this.rows.forEach((r, k) => {
-      const y = 23 + k * 11, on = k === this.i;
+      if (k < top || k >= top + per) return;
+      const y = 23 + (k - top) * 11, on = k === this.i;
       if (on) p.rect(6, y - 2, 104, 11, 'w');
       if (r.kind === 'person') {
         const lv = (this.rec(r.spec.name) || {}).level || r.spec.level || 1, ready = canPromote(this.save, r.spec.name, r.spec.cls).ok;
@@ -162,18 +167,24 @@ export class CompanyView {
       HM.text(p, 'the packs', X, 8, 'K');
       HM.text(p, `stores ${this.save.stores || 0}    coin ${this.save.coin || 0}`, X, 20, 'x');
       this.save.packs.slice(0, 12).forEach((it, k) => HM.text(p, this.label(it), X + (k >= 6 ? 96 : 0), 34 + (k % 6) * 11, 'k'));
+      if (this.save.packs.length > 12) HM.text(p, `and ${this.save.packs.length - 12} more`, X, 34 + 6 * 11, 'x');
       if (!this.save.packs.length) HM.text(p, 'nothing spare', X, 34, 'v');
     } else {
       HM.text(p, 'the record', X, 8, 'K');
       HM.text(p, 'what the company has found', X, 20, 'x');
-      Object.keys(this.save.record || {}).forEach((id, k) => HM.text(p, RECORD[id].name, X, 34 + k * 11, 'k'));
+      const ids = Object.keys(this.save.record || {}), more = ids.length > 11; // the latest found, and how many more (z to read them all)
+      ids.slice(-(more ? 10 : 11)).forEach((id, k) => HM.text(p, RECORD[id].name, X, 34 + k * 11, 'k'));
+      if (more) HM.text(p, `and ${ids.length - 10} more`, X, 34 + 10 * 11, 'x');
     }
     // the open menu, and a word about whatever it points at
     if (this.menu) {
-      const m = this.menu, w = Math.max(110, ...m.items.map(([s]) => HM.textWidth(s) + 26)), h = m.items.length * 11 + 22, x = 318 - w, y = Math.max(4, 132 - h);
+      // the packs and the record run to thirty lines: the menu shows ten at a time and scrolls (the interface pass, Dec 16)
+      const m = this.menu, per = 10, n = Math.min(per, m.items.length), top = (m.top = scrollTop(m.top || 0, m.i, m.items.length, per));
+      const w = Math.max(110, ...m.items.map(([s]) => HM.textWidth(s) + 26)), h = n * 11 + 22, x = 318 - w, y = Math.max(4, 132 - h);
       HM.panel(p, x, y, w, h); HM.text(p, m.title, x + 8, y + 5, 'x');
-      m.items.forEach(([s], k) => HM.text(p, s, x + 16, y + 17 + k * 11, k === m.i ? 'k' : 'x'));
-      p.stamp(['KK..', 'KwK.', 'KwwK', 'KwK.', 'KK..'], x + 6, y + 18 + m.i * 11);
+      m.items.slice(top, top + per).forEach(([s], k) => HM.text(p, s, x + 16, y + 17 + k * 11, k + top === m.i ? 'k' : 'x'));
+      p.stamp(['KK..', 'KwK.', 'KwwK', 'KwK.', 'KK..'], x + 6, y + 18 + (m.i - top) * 11);
+      scrollMarks(p, x + w - 14, y + 14, y + 17 + per * 11 - 2, top, m.items.length, per);
       const id = m.items[m.i][2], pv = m.items[m.i][3]; const t = id && (KIT[id] ? KIT[id].note : (E.itemInfo(id) || {}).note);
       if (pv) { const ls = pv.split(' | ').flatMap((l) => wrap(l, 300)).slice(0, 3); HM.panel(p, 4, 176 - 10 - ls.length * 9, 312, 10 + ls.length * 9); ls.forEach((l, k) => HM.text(p, l, 10, 176 - 5 - ls.length * 9 + k * 9, k ? 'x' : 'k')); } // a promotion's preview
       else if (t) { HM.panel(p, 4, 146, 312, 30); HM.text(p, t.length > 74 ? t.slice(0, 73) + '.' : t, 10, 153, 'k'); }
