@@ -4117,3 +4117,18 @@ These are checkpoints, not feature gates.
 - Complete rescues in Avel and the Lamps, replayed and checked legal (docs/evidence/, REFINEMENT_1.md).
 - The King's Star reviewed. Its curve came down from 0.8 to 0.6: 0.8 cut one company's wins from 23/30 to 9/30.
 - **playtest-6 frozen (Dec 16):** builds/playtest-6, from commit 4c4e832, with the same Avel start as playtest-5; its BASELINE.md has the battle-odds table. Checked: the Avel complete rescue replays exactly on the frozen bytes.
+
+## Act III environments: the studies approved (director, Dec 16)
+
+The director sent a concept sheet for the four Act III places as "ideas". Four studies were painted from it on the real grids, one gameplay screen each (experiments/art/tools/*_study.py, gitignored), and approved as the direction for building, with notes:
+- **The Square:** keep the paving readable; the night comes from grading, window glow, lamps and contrast, never from darkening the walkable floor.
+- **The cellars:** the older-foundation contrast (Mist stone past the old wall) should be visible but restrained: deeper, older stone, not a second palette that breaks the place in two.
+- **The Processional:** the kings stay on the road as stone figures on plinths, because they are units. The lane must stay instantly legible, and the ceremony must not obscure the tiles.
+- **The King's Star:** keep the play space, the star geometry and the beam distinct, and never let the beam overpower the units.
+
+The build order is cellars, Processional, Square, King's Star. Each is checked at game scale, against the Twin Fords, with three questions:
+1. Is the floor read immediately?
+2. Is structure told from decoration immediately?
+3. Does the place have one memorable identity in a screen?
+
+This is presentation refinement for playtest-7: no new geography and no new mechanics. The director approved from the written description and the concept, not from the painted sheet itself.
