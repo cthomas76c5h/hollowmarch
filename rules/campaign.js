@@ -504,7 +504,11 @@ export const CHAPTERS = [
     rules: { seize: 0, commander: true, economy: false, turnLimit: 12 },
     scenario: {
       foeGrowth: 6,
-      raze: 2, // the torch-bearers burn the halls they stop at from the second turn; a torched hall spreads the fire
+      // Refinement 1 (docs/REFINEMENT_1.md): from the fifth turn, not the second. At 2 the hands beside the library and the
+      // east hall burned both on turn 2, a turn before the fastest rider could reach either: a complete rescue was
+      // impossible. Calder lets the birch fire do the work first (it should look like it spread), and sends torches in only
+      // once his guides hold the gates (turn 4). The fire is the first clock now, the torches the second
+      raze: 5, // the torch-bearers burn the halls they stop at from the fifth turn; a torched hall spreads the fire
       timeWin: 'blue', // hold the ruins until the fire has burned out (the end of turn 12), or fell the Inquisitor
       fire: { turn: 2, at: avel.fire.line, burn: 2, dmg: 5, burnsOn: true, note: 'The Ashen Hand fire the birch behind the halls. It comes west a tile a turn: the old stone will not burn.' },
       reinforce: [
@@ -526,7 +530,7 @@ export const CHAPTERS = [
         { at: avel.places.southLamp.at, title: 'The south lamp-plinth', item: 'elixir', text: 'A College lamp on its plinth, cold. Somebody has trimmed its wick anyway. In the niche below: a flask, and a note: FOR WHOEVER COMES.' },
       ],
     },
-    goal: 'Carry out what the halls hold before they burn: stop a unit in a hall. The fire comes west a tile a turn; torch-bearers burn any hall they stand in. Tamsin can read the scorch lines on the old floor. Hold until the fire burns out (the end of turn 12), or fell Inquisitor Calder on the stair-house. Wren must live.',
+    goal: 'Carry out what the halls hold before they burn: stop a unit in a hall. The fire comes west a tile a turn; from the fifth turn, torch-bearers burn any hall they stand in. Tamsin can read the scorch lines on the old floor. Hold until the fire burns out (the end of turn 12), or fell Inquisitor Calder on the stair-house. Wren must live.',
     blue: [WREN2, GARRAN2, TAMSIN2, MAUD2, ANSEL2, CORLIS2, ROOK],
     red: [
       { ...who('calder'), items: ['thunder', 'tome', 'vulnerary'], boost: { hp: 8, mag: 3, skl: 3, res: 2 }, stay: true, boss: true, quote: 'Five stories of one fire. By tonight there will be none, and the crown\'s will be the only one anyone remembers.' },
@@ -585,7 +589,7 @@ export const CHAPTERS = [
         { at: avel.places.eastHall.hide, title: 'The south-east hall', item: 'elixir', cry: true, until: 6, lost: 'A torch goes into the south-east hall, and nobody comes out.', text: 'The College\'s old porter, with a lamp he never dared light. He gives you the oil for it.' },
       ],
     },
-    goal: 'Light the College\'s three lamps by stopping on each. Anyone can light the two on the plinths; only Merrin Lisle can light the great lamp over the stair-house door. When every lamp is lit, the charter\'s signal is up and the battle is won. Light them before dawn (the end of turn 14), or nobody will see the signal. The hunters come in pairs, from the west and, later, the east. Two people hide in the halls: reach the north-west hall by turn 5 and the south-east hall by turn 6. It is dark, and Merrin\'s lamp shows him to the enemy. Merrin and Wren must live.',
+    goal: 'Light the College\'s three lamps by stopping on each. Anyone can light the two on the plinths; only Merrin Lisle can light the great lamp over the stair-house door. When every lamp is lit, the charter\'s signal is up and the battle ends at once: reach anyone hiding first. Light them before dawn (the end of turn 14), or nobody will see the signal. The hunters come in pairs, from the west and, later, the east. Two people hide in the halls: reach the north-west hall by turn 5 and the south-east hall by turn 6. It is dark, and Merrin\'s lamp shows him to the enemy. Merrin and Wren must live.',
     blue: [WREN2, who('merrin', { items: ['tome', 'vulnerary'], boost: { hp: 12, mag: 2, def: 5, res: 3 }, level: 8, lamp: 2 }), GARRAN2, TAMSIN2, MAUD2, ANSEL2, CORLIS2, ROOK],
     red: [
       { cls: 'duelist', look: 'ashen' },

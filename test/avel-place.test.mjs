@@ -134,8 +134,8 @@ test('every objective and entrance can be reached from where the company stands,
 
 test('the fire keeps its clock: lit on turn 2, both east accounts six steps in, the cistern stops it', () => {
   const s = chapter('avel');
-  // the deadlines are the chapters' own, unchanged
-  assert.deepEqual({ turn: s.scenario.fire.turn, burn: s.scenario.fire.burn, dmg: s.scenario.fire.dmg, raze: s.scenario.raze, limit: s.rules.turnLimit }, { turn: 2, burn: 2, dmg: 5, raze: 2, limit: 12 });
+  // the deadlines are the chapters' own; the torches from turn 5 since the first refinement pass (docs/REFINEMENT_1.md: at 2, a complete rescue was impossible)
+  assert.deepEqual({ turn: s.scenario.fire.turn, burn: s.scenario.fire.burn, dmg: s.scenario.fire.dmg, raze: s.scenario.raze, limit: s.rules.turnLimit }, { turn: 2, burn: 2, dmg: 5, raze: 5, limit: 12 });
   assert.deepEqual(s.scenario.reinforce.map((r) => [r.tag, r.turn]), [['guides', 4], ['guides', 4], ['riders', 6]]);
   const l = chapter('lamps');
   assert.equal(l.rules.turnLimit, 14);
@@ -153,7 +153,7 @@ test('the fire keeps its clock: lit on turn 2, both east accounts six steps in, 
 });
 
 test('a torch never burns more than the fire line would: every reachable fire state is the old field\'s', () => {
-  // A torch-bearer lights a hall only where its account is (engine raze: a visit's tile), from turn 2; the fire is lit
+  // A torch-bearer lights a hall only where its account is (engine raze: a visit's tile), from turn 5; the fire is lit
   // on turn 2; anything more than 10 steps out cannot burn by the end of turn 12. On the field Avel was written for, no
   // torch fire reached another hall in that time; here, cistern open, the same holds, and cistern shut, a torch fire
   // reaches the other east hall no sooner than the fire line already does
