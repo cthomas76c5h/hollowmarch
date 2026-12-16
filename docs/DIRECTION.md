@@ -4132,3 +4132,34 @@ The build order is cellars, Processional, Square, King's Star. Each is checked a
 3. Does the place have one memorable identity in a screen?
 
 This is presentation refinement for playtest-7: no new geography and no new mechanics. The director approved from the written description and the concept, not from the painted sheet itself.
+
+### Act III environments: first pass approved, not finished (director, Dec 16, from the screenshots)
+
+The four implementations are approved as the **first presentation pass**; the commits stay. They are **not finished**: they sit below the Twin Fords standard.
+
+Director's scores:
+
+| Map | Score |
+|---|---|
+| Twin Fords | 8.5 |
+| What the Genealogist Kept | 5.5 |
+| The Processional | 6.5 |
+| The Square | 7 |
+| The King's Star | 6.5 |
+
+The diagnosis is that the Twin Fords feels like a place, while the Act III maps still feel like decorated tactical grids. They are missing what the concept sheet had: dimensionality (faces, tops, edges, shadows), material definition (stone, wood, fabric and metal unmistakably different) and composition (architecture framing the battlefield rather than occupying tiles). The floors are too regular.
+
+The backlog for the **integrated visual polish pass** is one shared refinement of the interior and urban artwork, not four redesigns. Geography, mechanics and compositions stay as they are. Its benchmark is the architectural depth of the GBA Fire Emblem interiors at low resolution.
+- **Shared:**
+  - subtle stone colour variation;
+  - worn masonry and chipped edges;
+  - contact shadows at every wall foot and object;
+  - occasional decorative detail;
+  - convincing vertical surfaces;
+  - irregularity that breaks the floor grid, as the Twin Fords' trees, banks and paths do.
+- **Genealogist:** shelves with visible wooden frames, stronger shadows and varied contents; a less overwhelming rectangular floor.
+- **Processional:** column depth, plinths, the folds in the fabric, and the road distinguished from the masonry around it.
+- **Square:** roof edges, façades, windows, awnings and contact shadows; buildings that feel like buildings, not obstacles.
+- **King's Star:** detailing on the stone rings, architectural borders, and the grandeur of the central structure.
+
+The art must not delay playtest-7. Continue with on-map combat, interface, audio and story refinement, and return to the environments in the integrated visual polish pass. The distinction to close is between functional pixel graphics and deliberately crafted pixel art.
