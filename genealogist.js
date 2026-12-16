@@ -1,14 +1,15 @@
 // What the Genealogist Kept: Act III, depth 2 (rules/campaign.js genealogist; the map rules/cemap.js, painted by
 // throne.js drawCellars). The royal cellars, with the charter halls folded in. The Chancellor's expedition has gone on
-// down; the Ashen Hand fire Hollin Crewe's archive behind it, and the fire comes west through the stacks a shelf a turn.
-// The design identity is preservation of evidence (docs/DIRECTION.md, "Act III: the descent"): each roll is on a clock,
-// and the desk at the far end ends the battle, so the player chooses between ending it and carrying more out.
+// down; Hollin Crewe's clerks stay to scrape his archive clean, coming through the one door in the old wall for the
+// rolls in the stacks (no fire: the director's ruling, docs/REFINEMENT_1.md). The design identity is preservation of
+// evidence (docs/DIRECTION.md, "Act III: the descent"): each roll is on the clerks' clock, and the desk at the far end
+// ends the battle, which stops them, so speed saves records.
 // What the company learned before changes it (docs/HISTORY.md, "knowledge unlocks actions"):
 //   - the Palace Guard's captain, won over in the Square: the Guard light the cellar lamps (no fog)
 //   - the Hollow Folk's trust (the forest way): the counters' water-road comes up under the old wall on turn 2
 //   - Edric's crowning, from the counters' gold knots or the light coin: Tamsin can talk Crewe round, and he gives
-//     up his drafts, so whatever burned of the rolls is kept anyway
-// On a win, the fire burns on to the old wall: whatever nobody carried out of the stacks burns. The stone vaults keep.
+//     up his drafts, so whatever was scraped of the rolls is kept anyway
+// On a win, whatever the clerks didn't scrape is the company's.
 //   - Merrin with the company: he knows Avel's shelf-marks, and can carry Avel's lower archive out of the charter halls
 // Every line after names only what the company carried out.
 import { lost } from './classic.js';
@@ -60,9 +61,9 @@ export function dress(ch, save) {
     goal += ' Tamsin can talk to Crewe: he knows Edric was crowned, and that somebody else knows it now.';
   }
   if (k.merrin) {
-    visits.push({ at: CE.AT.avel, title: AVEL, only: [MERRIN], until: 6, lost: 'The white coats carry Avel\'s shelves down the old stair after the expedition.',
+    visits.push({ at: CE.AT.avel, title: AVEL, only: [MERRIN], until: 6, barred: true, lost: 'The white coats carry Avel\'s shelves down the old stair after the expedition.',
       text: 'Avel\'s shelf-marks, on Avel\'s books, in a hall under the capital. Merrin takes the oldest and doesn\'t say anything.' });
-    intro.push(['merrin', 'Those are Avel\'s shelf-marks on that press. They were moved here before the fire. Before.']);
+    intro.push(['merrin', 'Those are Avel\'s shelf-marks on that press. They were moved here before Avel burned. Before.']);
     goal += ' Only Merrin can tell which of the charter halls\' books came from Avel.';
   }
   // a company that came early is lighter: a level for each region still to do, as at the Square
@@ -72,20 +73,19 @@ export function dress(ch, save) {
   return { ...ch, foeLevel, red, blue, intro, goal, scenario: { ...sc, fog, reinforce, visits, shifts } };
 }
 
-/** what the battle left (found.genealogist): what was carried out, what burned, and Crewe */
+/** what the battle left (found.genealogist): what was carried out, what the clerks destroyed, and Crewe */
 export function outcome(B, log, save) {
   const k = knowledge(save), carried = log.visits.map(([t]) => RECORDS[t]).filter(Boolean);
   const won = B.over === 'blue', talked = log.talked.includes(CREWE);
-  // the fire burns on to the old wall after the battle (the win says so): what is still in the stacks goes with it. Only
-  // what stands beyond its reach, in the stone vaults (no `lost`), is the company's for the taking once it has won. So
-  // ending it quickly costs whatever nobody carried out (ACT_III_REVIEW 7: the trade the design names, made real)
-  const left = Object.values(B.visits || {}).filter((v) => !v.lost).map((v) => v.title);
-  const burned = Object.entries(RECORDS).filter(([t, id]) => !carried.includes(id) && (!left.includes(t) || t === AVEL) && (t !== AVEL || k.merrin)).map(([, id]) => id);
+  // a win stops the clerks: whatever is still on its shelf (a scraped record's visit is gone from B.visits) is the
+  // company's. A loss keeps only what was carried out. Speed saves records (REFINEMENT_1: the trade flipped from fire)
+  const left = Object.values(B.visits || {}).map((v) => v.title);
+  const destroyed = Object.entries(RECORDS).filter(([t, id]) => !carried.includes(id) && (!won || !left.includes(t) || t === AVEL) && (t !== AVEL || k.merrin)).map(([, id]) => id);
   // Avel's shelves are the white coats' to carry off down the stair: only what Merrin took out is the company's
   const kept = [...carried, ...(won ? left.filter((t) => t !== AVEL).map((t) => RECORDS[t]).filter(Boolean) : [])];
-  if (talked) for (const id of burned) if (ROLLS.includes(id)) kept.push(id); // Crewe's drafts
+  if (talked) for (const id of destroyed) if (ROLLS.includes(id)) kept.push(id); // Crewe's drafts
   const crewe = B.units.find((u) => u.name === CREWE);
-  const res = { how: B.reason, turn: B.turn, by: Object.keys(k).filter((x) => k[x]), kept: [...new Set(kept)], burned: burned.filter((id) => !kept.includes(id)),
+  const res = { how: B.reason, turn: B.turn, by: Object.keys(k).filter((x) => k[x]), kept: [...new Set(kept)], destroyed: destroyed.filter((id) => !kept.includes(id)),
     crewe: talked ? 'talked' : crewe && crewe.dead ? 'fell' : 'fled', sword: log.visits.some(([t]) => t === 'A sword with no grip-wrap') || (won && left.includes('A sword with no grip-wrap')) };
   save.found = save.found || {}; save.found.genealogist = res;
   return res;
@@ -94,14 +94,14 @@ export function outcome(B, log, save) {
 /** after: what the company carried out of the cellars, and the stair going on down */
 export function afterLines(res, save) {
   const has = (id) => res.kept.includes(id), out = [];
-  if (res.crewe === 'talked') out.push(['crewe', 'A genealogist who burns his drafts is just a liar with good handwriting.']);
+  if (res.crewe === 'talked') out.push(['crewe', 'A genealogist who scrapes his drafts is just a liar with good handwriting.']);
   else if (res.crewe === 'fled') out.push([null, 'Crewe is gone down the old stair after the expedition, with his ink-case.']);
   if (has('edricroll')) out.push(['tamsin', 'Edric. Crowned, and asked. And he wouldn\'t sit.']);
   else if (has('scraped')) out.push(['tamsin', 'Scraped, and scraped again. Somebody was here, under the king\'s father.']);
   if (has('writehimout')) out.push(['garran', '"Write him out." I carried that man\'s letters for thirty years.']);
   if (has('physician')) out.push(['ansel', '"Entered as fever, as told." He died in the well-hall, then. Not in his bed.']);
   if (has('avelshelves')) out.push(['merrin', 'He emptied Avel\'s lower archive before he burned it. The fire was for the people.']);
-  if (!res.kept.length) out.push(['wren', 'Ash. They\'ll say there was never anything here.']);
+  if (!res.kept.length) out.push(['wren', 'Clean vellum. They\'ll say there was never anything here.']);
   for (const id of res.kept) { const n = note(save, id); if (n) out.push(n); }
   out.push([null, 'Past the charter halls the stair goes down into older stone. The carts can\'t follow.']);
   return out;

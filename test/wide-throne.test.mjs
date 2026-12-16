@@ -104,9 +104,9 @@ test('the royal cellars, expanded: the fire takes each roll on the turn it did',
   assert.equal(after.size, before.size, 'the same wood to burn, no more');
 });
 
-test('the royal cellars, expanded: the fire is moved with the rest of the chapter, onto the same shelves', () => {
+test('the royal cellars, expanded: every roll the clerks can scrape is still a shelf they can stand on', () => {
   const f = field(CELLARS, CE.ROWS), ch = CHAPTERS.find((c) => c.id === 'genealogist');
-  const lit = relocate(ch, f).scenario.fire.at;
-  assert.deepEqual(lit, CE.FIRE.map(([x, y]) => f.remap(x, y)), 'every shelf the fire starts on, carried over');
-  for (const [x, y] of lit) assert.equal(f.rows[y][x], 'f', `fire at ${x},${y}`);
+  const stacks = relocate(ch, f).scenario.visits.filter((v) => v.lost);
+  assert.equal(stacks.length, 3);
+  for (const { at: [x, y], title } of stacks) assert.equal(f.rows[y][x], 'v', `${title} at ${x},${y}`);
 });

@@ -353,7 +353,8 @@ export const CHAPTERS = [
       ['tamsin', 'Wren... look at her left hand.'],
       [null, 'A silver mark, the same as the one on Wren\'s.'],
       ['seraphine', 'Whatever you think you see, don\'t. Hold the vale if you can.'],
-      ['garran', 'We hold until the Star sets. Their mages draw on its light; when it goes down, they\'ll turn for home. Hold the villages, Wren. They\'ll pay for every soldier we can muster.'],
+      ['garran', 'We hold until the Star sets. Their mages draw on its light; when it goes down, they\'ll turn for home. Behind these walls, we can hold.'],
+      ['garran', 'The villages would pay for more soldiers. But every village is a long ride from the walls.'],
     ],
     win: [
       ['seraphine', 'Enough! Fall back! ...Wren. When the Star stands overhead, the Throne Below wakes, whether anyone sits in it or not. My father\'s Chancellor means to put me in it.'],
@@ -924,9 +925,10 @@ export const CHAPTERS = [
   },
   {
     // Act III, depth 2 (genealogist.js; docs/DIRECTION.md "Act III: the descent"): the royal cellars, with the charter
-    // halls folded in. The Chancellor's expedition has gone on down; the Ashen Hand fire Hollin Crewe's archive behind
-    // it. The fire comes west through the stacks a tile a turn: each roll in them is on a clock, and the desk at the far
-    // end ends it. Whatever the fire doesn't reach, the company keeps. What Act II taught changes it (genealogist.js dress).
+    // halls folded in. The Chancellor's expedition has gone on down; Hollin Crewe's clerks stay behind to scrape his
+    // archive clean (docs/REFINEMENT_1.md: the director's ruling, Dec 16, no second fire after Avel). Three clerks wait in
+    // the stacks, a shelf from the rolls, and go for them from the second turn: each roll is on their clock, and the
+    // desk at the far end ends it. Whatever they haven't scraped, the company keeps. What Act II taught changes it (genealogist.js dress).
     act: 3,
     id: 'genealogist',
     foeLevel: 17,
@@ -937,31 +939,32 @@ export const CHAPTERS = [
     rules: { seize: 1, commander: true, economy: false, turnLimit: 14 },
     scenario: {
       foeGrowth: 3, seizers: ['blue'], fog: true, waves: true,
-      fire: { turn: 1, at: CE.FIRE, burn: 2, dmg: 4, burnsOn: true, note: 'The white coats put torches to the east end of the stacks. It comes west through the wood a shelf a turn: the stone will not burn.' },
+      raze: 2, razeLook: ['clerk'], // only Crewe's clerks scrape the rolls; a clerk who reaches one ends it
+      shifts: [{ id: 'clerks', turn: 2, side: 'red', tiles: [], rouse: ['A clerk of the rolls'], note: 'Crewe\'s clerks open their knife-cases and go into the stacks.' }],
       reinforce: [
         { turn: 3, side: 'red', tag: 'expedition', at: CE.STAIR_DOWN, note: 'The Chancellor\'s men, back up the old stair.', units: [{ cls: 'duelist', look: 'veyr' }, { cls: 'rider', look: 'veyr' }] },
         { turn: 6, side: 'red', tag: 'hand', at: CE.STAIR_DOWN, note: 'More white coats up the stair.', units: [{ cls: 'reaver', look: 'ashen' }, { cls: 'arcanist', look: 'ashen' }] },
       ],
       visits: [
         { at: CE.AT.secondroll, title: 'The second roll', text: 'The same genealogy, copied fair a year later. Aldren\'s father has one son. Where Edric was, the calfskin is thin from scraping.',
-          lost: 'The second roll goes up with its shelf.' },
+          lost: 'A clerk scrapes the second roll clean.' },
         { at: CE.AT.firstroll, title: 'The first roll', item: 'elixir', text: 'A royal genealogy, forty years old. Two sons: EDRIC, the elder, and ALDREN. Beside Edric\'s name, in red: ASKED.',
-          lost: 'The first roll goes up with its shelf.' },
+          lost: 'A clerk scrapes the first roll clean.' },
         { at: CE.AT.letter, title: 'A letter in the king\'s hand', text: '"Hollin. Write him out. He was asked and would not sit. If they remember him, they will ask why." Signed, Aldren.',
-          lost: 'Aldren\'s letter goes up with its shelf.' },
+          lost: 'A clerk puts Aldren\'s letter in his brazier.' },
         { at: CE.AT.refusal, title: 'A sword with no grip-wrap', item: 'refusal', text: 'A king\'s sword, never carried. Its grip was never wrapped. Somebody hid it here rather than melt it down.' },
         { at: CE.AT.physician, title: 'The physician\'s day-book', item: 'vulnerary', text: 'The royal physician, twelve years ago: "Called to the well-hall at night. Nothing to be done. Entered as fever, as told."' },
       ],
     },
-    goal: 'The fire comes west through the stacks a shelf a turn: reach the rolls in them before it does. Take Crewe\'s desk at the far end, or fell him, to end it. Whatever the fire hasn\'t reached by then, the company keeps. The lamps are out.',
+    goal: 'Crewe\'s clerks are somewhere in the stacks, and from the second turn they go for the rolls with their knives: reach the rolls first, or stop the clerks. Take Crewe\'s desk at the far end, or fell him, to end it. Whatever the clerks haven\'t scraped by then, the company keeps. The lamps are out.',
     blue: [WREN2, GARRAN2, TAMSIN2, MAUD2, ANSEL2, CORLIS2, ROOK, SERA],
     red: [
       { cls: 'arcanist', name: 'Hollin Crewe, Royal Genealogist', look: 'thale', items: ['thunder', 'tome', 'elixir'], boost: { hp: 14, mag: 4, skl: 3, def: 4, res: 4 }, stay: true, rooted: true, boss: true, quote: 'I wrote every king of Avarre into the rolls. I can write a few more people out.' },
       { cls: 'duelist', look: 'ashen' },
       { cls: 'reaver', look: 'ashen' },
-      { cls: 'archer', look: 'ashen' },
-      { cls: 'warden', look: 'ashen' },
-      { cls: 'arcanist', look: 'ashen' },
+      { cls: 'arcanist', name: 'A clerk of the rolls', look: 'clerk', items: ['tome'], stay: true }, // in the north stacks
+      { cls: 'arcanist', name: 'A clerk of the rolls', look: 'clerk', items: ['tome'], stay: true }, // in the south stacks, by the second roll
+      { cls: 'arcanist', name: 'A clerk of the rolls', look: 'clerk', items: ['tome'], stay: true }, // in the south stacks, by the letter
       { cls: 'warden', look: 'veyr', items: ['lance', 'vulnerary'], boost: { hp: 4, def: 2 }, stay: true },
       { cls: 'duelist', look: 'veyr', stay: true },
       { cls: 'archer', look: 'veyr', stay: true },
@@ -971,17 +974,17 @@ export const CHAPTERS = [
     ],
     intro: [
       [null, 'Under the palace: wine, archives and the kingdom\'s paperwork, all of it in Avarran brick.'],
-      [null, 'The Chancellor\'s expedition went through at dusk and on down. It left white coats, and torches.'],
+      [null, 'The Chancellor\'s expedition went through at dusk and on down. It left white coats, and Crewe\'s clerks with their knives.'],
       ['tamsin', 'Hollin Crewe. Forty years keeping Avarre\'s royal genealogies. Every king, every marriage.'],
       ['crewe', 'And everyone who didn\'t matter. The Chancellor wants none of it left behind him. Nor do I.'],
       ['seraphine', 'Veyr keeps the same family tree, sister. Morvane showed me once, and laughed.'],
     ],
     win: [
-      [null, 'The fire burns down to the old wall and stops. The stone it was built against will not burn.'],
+      [null, 'The clerks put down their knives. Past the stacks, the old wall: older stone than anything Avarre built.'],
       [null, 'Where the brick meets it, masons long dead scratched a line in the mortar: WE DID NOT DIG THIS. WE FOUND IT.'],
     ],
     rewards: [],
-    lose: [[null, 'The archive burns to the old wall. Whatever Crewe kept, he keeps.'], [null, '(Try again: the fire takes the east end of the stacks first. Crewe\'s desk is at the far end of the halls.)']],
+    lose: [[null, 'The clerks scrape until morning. Whatever Crewe kept, he keeps.'], [null, '(Try again: the clerks wait in the stacks, a shelf from the rolls. Crewe\'s desk is at the far end of the halls.)']],
   },
   {
     // Act III, depth 4 (processional.js; docs/DIRECTION.md "Act III: the descent"): the imperial processional way. The

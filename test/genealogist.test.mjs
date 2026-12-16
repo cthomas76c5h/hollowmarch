@@ -1,5 +1,5 @@
-// Act III, depth 2: What the Genealogist Kept (genealogist.js). The archive burns west a shelf a turn; each roll is on
-// that clock; what the company learned before changes the cellars; and nobody names a record the company didn't keep.
+// Act III, depth 2: What the Genealogist Kept (genealogist.js). Crewe's clerks come through the old wall to scrape the
+// rolls; each roll is on their clock; what the company learned before changes the cellars; and nobody names a record the company didn't keep.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../rules/engine.js';
@@ -31,44 +31,46 @@ test('each thing the company knows opens its own way through the cellars', () =>
   assert.deepEqual(d.scenario.visits.find((v) => v.title === 'Avel\'s shelves').only, ['Master Merrin Lisle']);
 });
 
-test('the fire takes the stacks east to west: the second roll first, the letter last', () => {
-  const B = E.newBattle({ map: 'genealogist', blue: [{ name: 'Wren', cls: 'duelist', items: ['sword'] }], red: [{ cls: 'arcanist', items: ['tome'], stay: true }],
-    rules: { seize: 1, commander: true, economy: false, turnLimit: 14 }, scenario: { ...ch.scenario, reinforce: [] } });
-  const gone = {};
-  for (let k = 0; k < 20 && !B.over; k++) {
-    const ev = E.endPhase ? E.endPhase(B) : [];
-    for (const e of ev || []) if (e.type === 'lost') gone[e.title] = B.turn;
-  }
-  assert.ok(gone['The second roll'] < gone['The first roll'] && gone['The first roll'] < gone['A letter in the king\'s hand'], JSON.stringify(gone));
-  assert.equal(gone['The physician\'s day-book'], undefined, 'the old stone does not burn');
+test('the clerks scrape the rolls, and only the clerks: no fire, and the vaults and Avel\'s shelves are out of their reach', () => {
+  assert.equal(ch.scenario.fire, undefined);
+  assert.deepEqual(ch.scenario.razeLook, ['clerk']);
+  const clerks = ch.red.filter((u) => u.look === 'clerk');
+  assert.equal(clerks.length, 3);
+  const go = ch.scenario.shifts.find((sh) => sh.id === 'clerks');
+  assert.ok(clerks.every((u) => u.stay && go.rouse.includes(u.name)), 'they wait in the stacks until they are sent');
+  assert.equal(go.turn, ch.scenario.raze, 'and are sent when the scraping starts');
+  for (const i of ch.red.flatMap((u, k) => (u.look === 'clerk' ? [k] : []))) { const [x, y] = CE.DEPLOY.red[i]; assert.equal(CE.ROWS[y][x], 'f', 'in the stacks'); }
+  const d = G.dress(ch, base({ joined: { 'Master Merrin Lisle': 1 } }));
+  assert.equal(d.scenario.visits.find((v) => v.title === 'Avel\'s shelves').barred, true, 'Avel\'s shelves go with the white coats, not under a knife');
 });
 
-test('what the company keeps: carried, or left unburned at a win; Crewe talked round gives back the burned rolls', () => {
+test('what the company keeps: carried, or unscraped at a win; Crewe talked round gives back the scraped rolls', () => {
   const save = base({ record: {} });
   const B = { over: 'blue', reason: 'seize', turn: 6, units: [], visits: { 1: { title: 'The physician\'s day-book' } } };
   const log = { visits: [['The first roll', 'Wren']], talked: [] };
   const res = G.outcome(B, log, save);
   assert.deepEqual(res.kept.sort(), ['edricroll', 'physician']);
-  assert.deepEqual(res.burned.sort(), ['scraped', 'writehimout']);
+  assert.deepEqual(res.destroyed.sort(), ['scraped', 'writehimout']);
   const talked = G.outcome(B, { ...log, talked: ['Hollin Crewe, Royal Genealogist'] }, save);
   assert.deepEqual(talked.kept.sort(), ['edricroll', 'physician', 'scraped', 'writehimout']);
 });
 
-test('a quick win costs what nobody carried out: rolls still in the stacks burn on; the stone vaults keep', () => {
-  const save = base({ record: {} }), stack = (title) => ({ title, lost: `${title} goes up with its shelf.` });
+test('speed saves records: a quick win stops the clerks and keeps every roll still on its shelf; a loss keeps only what was carried', () => {
+  const save = base({ record: {} }), shelf = (title) => ({ title, lost: 'scraped' });
   const B = { over: 'blue', reason: 'commander', turn: 3, units: [],
-    visits: { 1: stack('The first roll'), 2: stack('A letter in the king\'s hand'), 3: { title: 'The physician\'s day-book' } } };
-  const fell = G.outcome(B, { visits: [['The second roll', 'Rook']], talked: [] }, save);
-  assert.deepEqual(fell.kept.sort(), ['physician', 'scraped'], 'only what was carried, and the vaults');
-  assert.deepEqual(fell.burned.sort(), ['edricroll', 'writehimout']);
-  const talked = G.outcome(B, { visits: [], talked: ['Hollin Crewe, Royal Genealogist'] }, save);
-  assert.deepEqual(talked.kept.sort(), ['edricroll', 'physician', 'scraped', 'writehimout'], 'Crewe\'s drafts: the reward for knowing Edric');
-  assert.ok(ch.scenario.visits.filter((v) => v.lost).every((v) => /roll|letter/.test(v.title)), 'only the stacks burn');
+    visits: { 1: shelf('The first roll'), 2: shelf('A letter in the king\'s hand'), 3: { title: 'The physician\'s day-book' } } };
+  const won = G.outcome(B, { visits: [['The second roll', 'Rook']], talked: [] }, save);
+  assert.deepEqual(won.kept.sort(), ['edricroll', 'physician', 'scraped', 'writehimout']);
+  assert.deepEqual(won.destroyed, []);
+  const lostB = { ...B, over: 'red', reason: 'commander' };
+  const lost = G.outcome(lostB, { visits: [['The second roll', 'Rook']], talked: [] }, save);
+  assert.deepEqual(lost.kept, ['scraped']);
+  assert.deepEqual(lost.destroyed.sort(), ['edricroll', 'physician', 'writehimout']);
 });
 
 test('nobody names a record the company did not keep', () => {
   const said = (kept) => JSON.stringify(G.afterLines({ kept, burned: [], crewe: 'fell' }, base()));
   const a = said(['physician']);
   assert.match(a, /well-hall/); assert.doesNotMatch(a, /Edric|Write him out|Avel/);
-  assert.match(said([]), /Ash/);
+  assert.match(said([]), /Clean vellum/);
 });

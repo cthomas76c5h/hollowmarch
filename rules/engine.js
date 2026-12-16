@@ -1827,6 +1827,18 @@ export function errandOf(B, u) {
 }
 /** who burns: every red unit, or only those whose look the scenario names (razeLook: raiders among an army that doesn't loot) */
 const razes = (B, u) => !(B.razeLook && B.razeLook.length) || B.razeLook.includes(u.look);
+/** where a named raider is headed (razeLook): the nearest place it may still burn, once the burning has begun. Raiders
+ *  named for it want little else; an army that merely loots (no razeLook) only burns what it passes */
+function raidOf(B, u) {
+  if (u.side !== 'red' || !B.raze || B.turn < B.raze || !(B.razeLook && B.razeLook.length) || !razes(B, u)) return null;
+  let best = null;
+  for (const k of [...Object.keys(B.visits || {}), ...Object.keys(B.homes || {})]) {
+    const i = +k, x = i % B.M.w, y = (i / B.M.w) | 0;
+    if (B.M.t[i] !== 'v' || (B.visits[i] && B.visits[i].barred)) continue;
+    if (!best || manhattan(x, y, u.x, u.y) < manhattan(best.x, best.y, u.x, u.y)) best = { x, y };
+  }
+  return best;
+}
 /** The place itself moves: tiles change (walls slide open). Occupied tiles are left alone. */
 function shift(B, sh) {
   if (sh.wet) B.wet = true; // the weather has turned: bows hit worse (WET_BOW)
@@ -2190,6 +2202,9 @@ function planUnit(B, u, P, foes, maps) {
   } else if ((B.escort && (u.tag === 'folk' || (u.carrying != null && B.units[u.carrying].tag === 'folk'))) || (B.ways && B.ways.some((wy) => !wy.open && wy.by === u.name)) || (B.winch && u.side === 'blue' && errandOf(B, u))) {
     // people being taken out go for the way out; whoever knows the ways goes to open the next one (errandOf)
     const to = errandOf(B, u); goal = to ? field(B, u, [to]) : field(B, u, foes);
+  } else if (!holding && raidOf(B, u)) {
+    // a raider named for it goes for the nearest thing it may still burn (razeLook), and fights what is in its way
+    goal = field(B, u, [raidOf(B, u)]);
   } else if (P.errands && errandOf(B, u)) {
     // a player's errand (the harness's stand-in for someone who read the goal): people who will come out only for
     // certain of the company are fetched by one of them, not the one leading

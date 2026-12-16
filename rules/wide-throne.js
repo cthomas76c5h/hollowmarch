@@ -76,7 +76,7 @@ export const CE_MOVES = {};
 export const CE_DEPLOY = {
   blue: [[1, 6], [2, 4], [2, 8], [1, 4], [1, 8], [4, 4], [4, 8], [2, 6], [5, 6], [1, 3], [1, 9], [5, 3]],
   // Crewe at his desk; the Ashen Hand in the archive aisles; the expedition's rearguard in the charter halls
-  red: [[23, 6], [10, 4], [11, 8], [12, 3], [12, 9], [13, 6], [15, 6], [16, 8], [18, 3], [18, 9], [9, 6], [20, 2]],
+  red: [[23, 6], [10, 4], [11, 8], [12, 2], [13, 11], [10, 10], [15, 6], [16, 8], [18, 3], [18, 9], [9, 6], [20, 2]], // 3-5: the clerks in the stacks
 };
 export const CE_KEEP = { blue: [1, 6], red: [23, 6] };
 export const CE_DESK = [23, 6];

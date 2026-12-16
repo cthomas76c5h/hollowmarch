@@ -61,3 +61,62 @@ Garran's job is guarding Merrin. That is the chapter's intended trade-off, worki
 **Open, narrative (P2):** saving the hiding people is remembered nowhere after the battle (charter.js `lampsOutcome`). A complete victory should change something afterwards.
 
 **Open, bots:** the cautious bot's fear of fog is a bot limitation, not evidence about the chapter. Only a human can tell whether the fog reads as too punishing.
+
+## P0: Crownfall, six of nine down
+
+**Finding: the losses come from riding out, not from the numbers.** Same save (mixed doctrine, seed 1), 12 seeds × 3 styles, company losses only.
+- **No stat lever moved it.** A smaller red war chest (600 or 300), a 12-turn limit, removing the late waves, a blunter Veyrian Blade, no enemy boosts, enemy level 4, the riders delayed to turn 7: 3.5–5.2 down per win every time.
+- **Holding the castle did.** With every unit told to keep its post: cautious 0.7 down per win (12/12 won), tactician 2.5 (11/12), aggressive 4.0 (8/12).
+- **Where they die:** Tobin in 33–34 of 36 runs and Maud in 27–30, at the bridge around [23,9], after riding out for the villages.
+
+The defence already rewards a formation. The chapter told the player to leave it: Garran's only advice was "Hold the villages, Wren."
+
+**Changed (text):** Garran now names both choices. The walls hold until the Star sets; the villages pay for soldiers, but each is a long ride from the walls. The player chooses the risk knowingly.
+
+**Changed (as a side effect of the Genealogist's clerks, below):** units a chapter names as raiders (`razeLook`) now head for the nearest thing they may burn, instead of joining the fight once nothing burnable is in reach. In Crownfall these are Vantry's horse, who were written to burn the farms ("only they burn, Veyr never does") and mostly didn't.
+
+| Crownfall, 12 seeds | Won | Down per win | Farms burned per run |
+|---|---|---|---|
+| Before: cautious / tactician / aggressive | 12 / 12 / 12 | 6.6 / 7.6 / 4.6 | 1.2 / 1.4 / 0.6 |
+| After | 12 / 12 / 11 | 4.2 / 4.8 / 3.2 | 2.5 / 3.3 / 0.6 |
+
+(The "down" here counts every fallen blue unit, so it reads higher than the 3.5–5.2 above.)
+
+The second problem is now a real one: the farms are in danger unless someone rides for them, and riding is the risk Garran names. Losses fall by about a third. Only a human can tell whether that is enough.
+
+## P1: What the Genealogist Kept, clerks instead of a fire
+
+**The ruling (director):** Crewe's clerks destroy the records deliberately; no second fire after Avel.
+
+**Before:**
+- The fire came west through the stacks from turn 1.
+- On a win, it burned on and took every record nobody had carried out, so ending the battle quickly cost records.
+- Bots lost 0.6–2.0 rolls per run to the fire, plus whatever the win burned.
+
+**Built:** existing mechanics only.
+- No fire.
+- Three of the white coats in the archive are now Crewe's clerks (arcanists, the clerk look). They wait in the stacks, a shelf from the rolls, holding their posts and striking whatever comes close.
+- On turn 2 a shift sends them (`rouse`, as Odo Brask's in the Smoke). Only they destroy records (`raze: 2`, `razeLook: ['clerk']`).
+- A win stops them: every record still on its shelf is kept. Speed now saves records, and the trade flips from "end it quickly, lose what's left" to "stop the clerks, or reach the rolls first".
+- In fog, the clerks hide in the stacks like anyone in a forest; the goal warns they are there.
+- Avel's shelves (Merrin's errand) are out of the clerks' reach (`barred`); the white coats still carry them off on turn 6.
+
+**The engine change:** one addition to the AI, `raidOf` (rules/engine.js). A raider named by `razeLook` makes for the nearest unburned place. Before it, a raider only burned what it could reach that turn, so clerks staged anywhere ignored the rolls and went for the company. This is the only behaviour change outside the chapter's own data. Its effect on Crownfall is above.
+
+**What was tried (10 seeds × 3 styles, the Genealogist save from an aggressive-3 campaign):**
+
+| Clerks | Rolls scraped per run, plain bots | With errand bots |
+|---|---|---|
+| In the charter halls, no raid goal | 0–0.1 | 0–0.4 |
+| At the stacks' east ends and the door, from turn 1 | 1.7–2.0 (unpreventable: a roll gone before the company can arrive) | – |
+| The same, from turn 2 or 3 | 0 (the company kills all three on turns 1–2) | 0–1.0 |
+| **Hidden in the stacks, sent on turn 2 (adopted)** | **cautious 1.0, tactician 0, aggressive 0** | **cautious 2.0, tactician 1.0, aggressive 1.0** |
+| In the stacks, sent on turn 3 | 0 | 0–0.3 |
+
+**What it plays like now (adopted):**
+- Won 9–10 of 10 in every style.
+- A company that goes into the stacks at once loses nothing.
+- A cautious one loses the second roll on turn 2.
+- Errand bots, which run for the rolls instead of the clerks, lose one or two.
+
+**Open:** the chapter is now easier than with the fire (9–10/10 won against 6–10/10). It is one of the three Act III chapters due a targeted enemy curve (below).
