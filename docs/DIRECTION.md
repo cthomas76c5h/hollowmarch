@@ -4446,3 +4446,14 @@ After those, a standalone cartographer's world map mockup for review. Then the i
 - The company is a red pennant on a pin.
 - Compass rose; a cartouche "The March and its roads".
 - The unknown is bare vellum: the chart stops where the company hasn't been. From the Twin Fords on the map is full, so this shows only in the opening.
+
+**Ruling (director, Dec 16): the live interface milestone is complete, and the next map treatment has been approved.**
+- Forecast, company, ledger, record journal and narration are approved, along with the data model and its test.
+- The record's kinds stay **documents / inscriptions / artifacts / testimony**.
+- The journal shows only what has been found: no deductions, no totals of what is missing, no interpretation.
+- The cartographer's map is approved as the direction for the next swap-in. It is reviewed design work, not part of this milestone in code.
+- Known limitations, accepted and not blocking:
+  - a few "found:" lines repeat what the entry already says;
+  - the map drops less important names where labels collide (e.g. "hidden valley" in the mid save);
+  - the map mockup is not yet active.
+- Next: exploration, and wiring in the world map.
