@@ -10,6 +10,7 @@ import { wrap } from './levelpanel.js';
 import { sfx } from './stage/audio.js';
 import { scrollTop, scrollMarks } from './muster.js';
 import { spriteOf } from './sprites.js';
+import { entries, drawJournal, KINDS } from './journal.js';
 
 const HM = window.HM;
 const STAT = E.STATS; // hp str mag skl / spd lck def res
@@ -50,11 +51,18 @@ export class CompanyView {
   // ------------------------------------------------------------------ input
   move(dx, dy) {
     if (this.talk) return;
+    if (this.journal) { // the record: up and down through the entries, left and right to the next kind's first
+      const J = this.journal, L = J.list; if (!L.length) return;
+      if (dy) J.i = (J.i + dy + L.length) % L.length;
+      else if (dx) { const kinds = KINDS.map(([k]) => k).filter((k) => L.some((e) => e.kind === k)), at = kinds.indexOf(L[J.i].kind), k = kinds[(at + dx + kinds.length) % kinds.length]; J.i = L.findIndex((e) => e.kind === k); }
+      return;
+    }
     if (this.menu) { const m = this.menu; m.i = (m.i + dy + m.items.length) % m.items.length; return; }
     this.i = (this.i + dy + this.rows.length) % this.rows.length;
   }
   confirm() {
     if (this.talk) { this.talk.confirm(); if (this.talk.done) { this.talk = null; this.refresh(); } return; }
+    if (this.journal) return;
     if (this.menu) { const m = this.menu; const it = m.items[m.i]; this.menu = null; it[1](); return; }
     const row = this.rows[this.i];
     if (row.kind === 'person') return this.personMenu(row.spec);
@@ -63,6 +71,7 @@ export class CompanyView {
   }
   cancel() {
     if (this.talk) { this.confirm(); return; }
+    if (this.journal) { this.journal = null; return; }
     if (this.menu) { this.menu = this.menu.back ? this.menu.back() : null; return; }
     this.done();
   }
@@ -115,9 +124,11 @@ export class CompanyView {
     const p = this.save.packs; if (!p.length) return;
     this.pick('the packs', p.map((it) => [this.label(it), () => this.read(it.id), it.id]), null);
   }
+  /** the record opens as the journal, at the latest thing found */
   recordMenu() {
-    const ids = Object.keys(this.save.record || {}); if (!ids.length) return;
-    this.pick('the record', ids.map((id) => [RECORD[id].name, () => this.read(id), id]), null);
+    const list = entries(this.save); if (!list.length) return;
+    const last = Object.keys(this.save.record || {}).filter((id) => RECORD[id]).pop();
+    this.journal = { list, i: Math.max(0, list.findIndex((e) => e.id === last)), top: 0 };
   }
   read(id) { const t = noteOf(id); if (t) this.talk = new Dialogue([[null, `${nameOf(id)}. ${t}`]], { dim: 0.2 }); }
   pick(title, items, back) { this.menu = { title, items: [...items, ['back', () => back && back()]], i: 0, back: back ? () => { back(); return this.menu; } : null }; }
@@ -184,10 +195,11 @@ export class CompanyView {
       if (art) { title = art.name; prose = `${cls.tier || !next ? '' : `(at rank: ${E.CLASSES[next].name.toLowerCase()}) `}${art.note}`; }
       else if (next && E.CLASSES[next].feat) { title = E.CLASSES[next].name; prose = `${cls.tier ? '' : '(at rank) '}${E.CLASSES[next].feat}${alt ? ` Or ${E.CLASSES[alt].name.toLowerCase()}: ${E.CLASSES[alt].feat}` : ''}`; }
       if (title) {
-        const tw = Wd(title) + 4, words = prose.split(' '), ls = []; let line = '', room = 192 - tw;
+        const tw = Wd(title) + 10, words = prose.split(' '), ls = []; let line = '', room = 192 - tw;
         for (const wd of words) { const t = line ? `${line} ${wd}` : wd; if (Wd(t) > room && line) { ls.push(line); line = wd; room = 192; } else line = t; }
         if (line) ls.push(line);
-        HM.rubric(p, title, X, 145);
+        // the name on a clay tab, ivory lettering: set apart from the prose that follows it
+        p.rect(X, 143, tw - 4, 11, 's'); p.hline(X, X + tw - 5, 143, 'r'); HM.text(p, title, X + 3, 145, 'w');
         const n = bl && !bondsUp ? 2 : 3; // the supports line takes the last row when it isn't in the header
         ls.slice(0, n).forEach((l, k) => { const last = k === n - 1 && ls.length > n; HM.text(p, last ? l.replace(/\S*$/, '...') : l, k ? X : X + tw, 145 + k * 9, 'k'); });
       }
@@ -199,12 +211,14 @@ export class CompanyView {
         let l = this.label(it); while (HM.textWidth(l) > 84 && l.length > 4) l = l.slice(0, -2) + '.'; HM.text(p, l, x + 11, y, 'k'); });
       if (this.save.packs.length > 12) HM.text(p, `and ${this.save.packs.length - 12} more`, X, 34 + 6 * 11, 'I');
       if (!this.save.packs.length) HM.text(p, 'nothing spare', X, 34, 'I');
-    } else {
+    } else { // the record: how much of each kind, and the latest found; z opens the journal
       HM.rubric(p, 'the record', X, 8, 192);
       HM.text(p, 'what the company has found', X, 20, 'I');
-      const ids = Object.keys(this.save.record || {}), more = ids.length > 11; // the latest found, and how many more (z to read them all)
-      ids.slice(-(more ? 10 : 11)).forEach((id, k) => HM.text(p, RECORD[id].name, X, 34 + k * 11, 'k'));
-      if (more) HM.text(p, `and ${ids.length - 10} more`, X, 34 + 10 * 11, 'I');
+      const list = entries(this.save);
+      KINDS.forEach(([k, label], j) => { const n = list.filter((e) => e.kind === k).length, y = 36 + j * 12; HM.icon(p, k, X, y - 1); HM.text(p, label, X + 12, y, n ? 'k' : 'I'); HM.text(p, `${n}`, X + 92 - Wd(`${n}`), y, n ? 'K' : 'I'); });
+      const last = Object.keys(this.save.record || {}).filter((id) => RECORD[id]).slice(-4).reverse();
+      if (last.length) { HM.divider(p, X, 312, 88); HM.text(p, 'lately', X, 94, 'I'); last.forEach((id, k) => HM.text(p, RECORD[id].name, X + 6, 106 + k * 10, 'k')); }
+      else HM.text(p, 'nothing yet', X, 94, 'I');
     }
     // the open menu, and a word about whatever it points at
     if (this.menu) {
@@ -219,6 +233,7 @@ export class CompanyView {
       if (pv) { const ls = pv.split(' | ').flatMap((l) => wrap(l, 300)).slice(0, 3); HM.panel(p, 4, 176 - 10 - ls.length * 9, 312, 10 + ls.length * 9); ls.forEach((l, k) => HM.text(p, l, 10, 176 - 5 - ls.length * 9 + k * 9, k ? 'x' : 'k')); } // a promotion's preview
       else if (t) { HM.panel(p, 4, 146, 312, 30); HM.text(p, t.length > 74 ? t.slice(0, 73) + '.' : t, 10, 153, 'k'); }
     }
+    if (this.journal) { this.journal.top = drawJournal(p, this.journal.list, this.journal.i, this.journal.top); }
     p.draw(c, 0, 0);
     if (this.talk) this.talk.draw(c, now);
   }

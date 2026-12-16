@@ -269,6 +269,11 @@
     horn: ['.........', 'KK.......', 'KYK......', 'KyYK...KK', '.KyYKKKYK', '..KyYYYyK', '...KKyyK.', '.....KK..', '.........'],
     relic: ['..KKKK...', '.KNNNNK..', 'KNUnnNNK.', 'KNnNNnNK.', 'KNnNNnNK.', 'KNNnnNNK.', '.KNNNnK..', '..KKKK...', '.........'],
     coin: ['..KKKK...', '.KYFFYK..', 'KYFyyFYK.', 'KYyFFyYK.', 'KYyFFyYK.', 'KYFyyFYK.', '.KYyyYK..', '..KKKK...', '.........'],
+    // the journal's kinds of evidence
+    document: ['.KKKKKK..', 'KwwwwwwK.', '.KVxxVK..', '.KVVVVK..', '.KVxxVK..', '.KVVVVK..', '.KVxVVK..', 'KwwwwwwK.', '.KKKKKK..'],
+    inscription: ['..KKKK...', '.KvVVvK..', 'KvVxxVvK.', 'KvVVVVvK.', 'KvxxxVvK.', 'KvVVVVvK.', 'KvxxVVvK.', 'KvvvvvvK.', 'KKKKKKKK.'],
+    artifact: ['....K....', '...KYK...', '..KK.KK..', '.KrRRrK..', 'KrRSRRrK.', 'KrRRRRrK.', 'KrRRRrrK.', '.KrrrrK..', '..KKKK...'],
+    testimony: ['.KKKKKK..', 'KwwwwwwK.', 'KwiwiiwK.', 'KwwwwwwK.', 'KwiiwiwK.', '.KwwwwK..', '..KwKK...', '..KK.....', '.........'],
     thing: ['...KK....', '..KrrK...', '.KRRRrK..', 'KRSRRRrK.', 'KRRRRRrK.', 'KRRRRrrK.', '.KrrrrK..', '..KKKK...', '.........'],
   };
   for (const [k, g] of Object.entries(HM.ICON)) HM.check(`icon ${k}`, g);

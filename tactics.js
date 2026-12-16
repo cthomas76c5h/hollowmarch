@@ -739,12 +739,17 @@ export class Tactics {
     const f = F.f, Wd = HM.textWidth;
     const lines = [[`kill ${Math.round(F.o.kill * 100)}%${F.o.die > 0 ? `   die ${Math.round(F.o.die * 100)}%` : ''}`, F.o.die > 0 ? 'R' : null], ...F.why.slice(0, 5)];
     // each column as wide as its own weapon (66 at the least), so one long name doesn't widen both
-    const half = (w, tri) => Math.max(66, (w.kind !== 'bare' ? 11 : 0) + Wd(w.name) + (tri ? 8 : 0) + 6), hL = half(F.w, F.tri), hR = half(F.tw, F.tri);
-    const PW = hL + hR + 10;
-    const P2 = Math.max(PW, ...lines.map(([l]) => Wd(l) + 22)), H1 = 96, H2 = 8 + lines.length * 10, H = H1 + 2 + H2;
+    const nil2 = (d) => d && d.dmg === 0 && d.n > 1, half = (w, tri, d) => Math.max(nil2(d) ? 78 : 66, (w.kind !== 'bare' ? 11 : 0) + Wd(w.name) + (tri ? 8 : 0) + 6), hL = half(F.w, F.tri, f.A), hR = half(F.tw, F.tri, f.D);
+    const PW = Math.min(312, hL + hR + 10);
+    const P2 = Math.min(312, Math.max(PW, ...lines.map(([l]) => Wd(l) + 22))), H1 = 96, H2 = 8 + lines.length * 10, H = H1 + 2 + H2;
     // the side that leaves both fighters in view; failing that, the side that covers less of them
     const over = (a0, a1) => Math.max(0, Math.min(a1, fx1) - Math.max(a0, fx0)), WW = Math.max(PW, P2);
-    const oL = over(4, 4 + WW + 2), oR = over(316 - WW - 2, 316), left = oL === oR ? mx >= 160 : oL < oR;
+    const key = `${t.id}:${this.pending}:${this.targets.weapon}`;
+    if (!this.fcSide || this.fcSide.key !== key) { const oL = over(4, 4 + WW + 2), oR = over(316 - WW - 2, 316); this.fcSide = { key, left: oL === oR ? mx >= 160 : oL < oR }; }
+    const left = this.fcSide.left, still = left ? over(4, 4 + WW + 2) : over(316 - WW - 2, 316);
+    // a fighter still under it: the camera glides just far enough to bring both out (where the field is wider than the
+    // screen; on a field that fits it, the side covering less of them is the best there is)
+    if (still > 0) { const dsx = left ? 4 + WW + 6 - fx0 : 316 - WW - 6 - fx1, V = this.view; [V.tx, V.ty] = V.bound(V.tx - dsx / V.tz, V.ty, V.tz); V.anchor = null; }
     const X = left ? 4 : 316 - PW, X2 = left ? 4 : 316 - P2, Y = my < 90 ? 176 - H : 4;
     const cL = X + 5 + (hL >> 1), cR = X + PW - 5 - (hR >> 1), cM = (cL + cR) >> 1;
     HM.panel(p, X, Y, PW, H1, { rule: false });
@@ -773,7 +778,10 @@ export class Tactics {
     HM.statBar(p, cL - 16, R0 + 9, 32, hpA, u.maxhp, 'T', false); HM.statBar(p, cR - 16, R0 + 9, 32, hpT, t.maxhp, 'R', false);
     const dmg = (side, c, y) => {
       if (!side) { num('-', c, y, 'I'); return; }
-      if (side.dmg === 0) { const s = 'no harm', w = Wd(s) + 6; p.rect(c - (w >> 1), y - 2, w, 11, 'D'); HM.text(p, s, c - (w >> 1) + 3, y, 'w'); return; }
+      if (side.dmg === 0) { // twice, it is still nothing, but it is still twice
+        const s = side.n > 1 ? 'no harm x2' : 'no harm', w = Wd(s) + 6, x0 = c - (w >> 1);
+        p.rect(x0, y - 2, w, 11, 'D'); HM.text(p, s, x0 + 3, y, 'w'); return;
+      }
       const s = `${side.dmg}`; num(s, c - (side.n > 1 ? 6 : 0), y);
       if (side.n > 1) HM.text(p, 'x2', c - 6 + (Wd(s) >> 1) + 3, y, 'u');
     };

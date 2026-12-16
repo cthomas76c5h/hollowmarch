@@ -4392,3 +4392,57 @@ Validated on a 13-person mid-campaign save:
 - a forecast with a weapon choice, a long weapon name and no counter.
 
 Still to do: the ledger, then the record (after the data decision); better icons; the world map as a cartographer's work.
+
+### The ledger, the record and the map (director, Dec 16)
+
+**Ruling.** Forecast, company and muster were approved and committed (e0d2ac2). Small refinements were allowed alongside the next work:
+- Keep "attacks twice" visible with "no harm".
+- A maximum-length forecast must not cover either fighter or leave the screen.
+- Separate the ability name from its description.
+- Keep the muster's marching formation. Ordering by role is optional and later.
+
+Then the ledger and the record, in that order. The record holds four kinds of evidence: **documents, inscriptions, artifacts, testimony**. These are kinds, not quest objectives.
+
+Each entry has a small explicit model: id, title, kind, the original text or a description, where it was found, and who it is from where that is known. Presentation is kept separate from acquisition. Ids, progression and saves are preserved.
+
+The record makes no deductions and shows no percentages, checklists or connecting explanations. Contradictions are allowed to stand. Keep the two pages, the illuminated initial, the rubbings and the restrained type.
+
+After those, a standalone cartographer's world map mockup for review. Then the interface milestone closes. Next: exploration, music, ancient history, campaign completion.
+
+**Built (uncommitted at writing):**
+
+- **Forecast** (tactics.js):
+  - Zero damage shows "no harm x2" white on a red box, so the second attack stays visible.
+  - Columns are sized to their own contents, and the panel is capped at 312 px.
+  - The side the panel sits on is chosen by overlap, once per target and weapon, so it doesn't flip while browsing.
+  - If the panel would still cover a fighter, the camera slides them clear. This only helps on fields wider than the screen; on a 20-wide field the side choice alone has to do it.
+- **Company:** the ability name sits on a clay tab, and the description stays in ink below it.
+- **Ledger** (shop.js): the quartermaster's ledger.
+  - Ruled columns: icon, ware, price.
+  - What can't be afforded has its name greyed and its price in red.
+  - Right page: the ware's figures, who can use it, the comparison, and the keeper's word set off by a rule.
+  - Repair kept.
+- **Narration** (dialogue.js): the band is now opaque, a solid strip with ink rules.
+- **Record data** (progress.js RECORD): each of the 48 entries is now `{ kind, where, by, [words], name, lore }`.
+  - Ids, names and lore are unchanged, and acquisition is still only the `note(save, id)` calls. There is no save change.
+  - `words` holds an inscription's own words exactly as the lore quotes them. Only these are drawn as a rubbing; no guessing from quotation marks.
+  - The two entries told by the company itself (`unbroken`, `stoodaside`) are testimony "by the company's own account".
+  - test/journal.test.mjs pins the ids, the kinds, the allowed fields, and that `words` appear in the lore.
+- **Journal** (journal.js, opened from the company's record row):
+  - The left page indexes entries by kind, in the order found.
+  - The right page shows the entry: kind and number, rubric title, a rubbing where an inscription has words, a drop capital, quotations in clay, and "found:" / "from:" at the foot.
+  - There are no totals of what is missing, only how many have been found.
+  - Known small flaw: for a few entries the foot repeats where the lore already says it was found. Left as is.
+- **Testing:** checked at 320×180 against a mid save (7 entries) and a late save (37 entries); every entry fits. 366 tests pass.
+
+**World map mockup** (experiments/ui-mockups/atlas.js, not wired in). It has the same signature and the same knowledge as `drawMap`, so adopting it is a drop-in.
+- Vellum inside an ink, gold and ink frame.
+- Water is a mist wash with inked shores.
+- Peaks are drawn as ranges; trees are in sage, darker in the old forest.
+- Roads are dotted in clay, and opened ways are in gold.
+- Places have a glyph by kind: a house for a village, crossed swords for a battle (red until fought, then clay), a ruin, a gate. Names sit in a vellum halo, placed where they don't cover another name.
+- Found secrets get only a lilac star; their names stay in the margin.
+- Region names are spaced capitals, placed only where there is room.
+- The company is a red pennant on a pin.
+- Compass rose; a cartouche "The March and its roads".
+- The unknown is bare vellum: the chart stops where the company hasn't been. From the Twin Fords on the map is full, so this shows only in the opening.

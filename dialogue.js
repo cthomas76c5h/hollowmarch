@@ -117,7 +117,8 @@ export class Dialogue {
     } else if (!pg.who) { // narration: centred, no window, ivory on the darkened scene, and on a dark band of its own, so
       // that it reads over anything, the ivory panels of the shop and the company included (the interface pass, Dec 16)
       ctx.fillStyle = HM.P.K; ctx.globalAlpha = 0.4; ctx.fillRect(0, 0, 320, 180);
-      ctx.globalAlpha = 0.72; ctx.fillRect(0, 70, 320, pg.lines.length * 13 + 14); ctx.globalAlpha = 1;
+      ctx.globalAlpha = 1; ctx.fillRect(0, 70, 320, pg.lines.length * 13 + 14); // solid: nothing shows through it (Dec 16, second pass)
+      ctx.fillStyle = HM.P.k; ctx.fillRect(0, 72, 320, 1); ctx.fillRect(0, 70 + pg.lines.length * 13 + 11, 320, 1);
       pg.lines.forEach((l, k) => { const s = l.slice(0, Math.max(0, shown)); shown -= l.length; HM.text(p, s, 160 - HM.textWidth(l) / 2, 78 + k * 13, 'V', 'K'); });
     } else {
       const c = CAST[pg.who], name = c ? c.name : pg.who, col = COL[c ? c.side : 'blue'];

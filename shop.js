@@ -5,7 +5,8 @@
 // always there and always dear: they are what the company looks at on the way out.
 import * as E from './rules/engine.js';
 import { Dialogue } from './dialogue.js';
-import { KIT, nameOf, stow, initKit, canWield } from './progress.js';
+import { KIT, nameOf, iconOf, stow, initKit, canWield } from './progress.js';
+import { scrollTop } from './muster.js';
 import { sfx } from './stage/audio.js';
 
 const HM = window.HM;
@@ -161,48 +162,59 @@ export class Shop {
     return who.length ? who.join(', ') : `nobody yet (${w.kind} ${w.rank || 'E'})`;
   }
   draw(c, now) {
-    const p = new HM.Pix(320, 180);
+    // the quartermaster's ledger (the interface's second pass, Dec 16): ruled columns, an icon for each ware, the price
+    // ruled off like an account book; the facing page is the ware itself, and what the keeper says of it
+    const p = new HM.Pix(320, 180), Wd = HM.textWidth;
     HM.panel(p, 0, 0, 320, 180);
-    HM.text(p, this.at ? this.at.title : 'the quartermaster', 10, 8, 'K');
-    // the purse: a gold pip and the count (a shadowed gold 0 reads as a 9 in this font, so the number is plain ink)
-    const coin = `${this.save.coin}`, cx = 310 - HM.textWidth(coin); HM.text(p, coin, cx, 8, 'K');
-    p.rect(cx - 9, 9, 5, 5, 'K'); p.rect(cx - 8, 10, 3, 3, 'Y'); p.set(cx - 8, 10, 'F');
-    ['buy', 'sell', 'repair'].forEach((t, k) => { const x = 10 + k * 40; HM.text(p, t, x, 22, this.tab === t ? 'K' : 'x'); if (this.tab === t) p.hline(x, x + HM.textWidth(t), 31, 'K'); });
-    p.vline(150, 20, 162, 'x');
+    HM.text(p, this.at ? this.at.title : 'the quartermaster', 10, 8, 's');
+    const coin = `${this.save.coin}`, cx = 310 - Wd(coin); HM.text(p, coin, cx, 8, 'K'); HM.icon(p, 'coin', cx - 12, 7);
+    p.hline(8, 312, 18, 'x'); p.hline(8, 312, 20, 'v');
+    ['buy', 'sell', 'repair'].forEach((t, k) => { const x = 10 + k * 40, on = this.tab === t; HM.text(p, t, x, 25, on ? 's' : 'I'); if (on) { p.hline(x - 1, x + Wd(t), 33, 's'); p.hline(x - 1, x + Wd(t), 34, 'r'); } });
+    const L = 6, R = 148, H0 = 38, per = 10;
+    p.hline(L, R, H0, 'x'); p.vline(L + 13, H0, 161, 'v'); p.vline(R - 30, H0, 161, 'v'); p.vline(152, 24, 162, 'v');
+    HM.text(p, this.tab === 'repair' ? 'worn' : 'ware', L + 17, H0 + 3, 'I'); HM.text(p, this.tab === 'buy' ? 'price' : this.tab === 'sell' ? 'pays' : 'cost', R - 27, H0 + 3, 'I');
+    p.hline(L, R, H0 + 12, 'x'); p.hline(L, R, 161, 'x');
     const rows = this.rows();
-    if (!rows.length) HM.text(p, this.tab === 'buy' ? 'the wall is bare' : this.tab === 'sell' ? 'nothing he will buy' : 'nothing worn to mend', 12, 40, 'v');
+    if (!rows.length) HM.text(p, this.tab === 'buy' ? 'the wall is bare' : this.tab === 'sell' ? 'nothing he will buy' : 'nothing worn to mend', L + 17, H0 + 16, 'I');
     const itemOf = (r) => (this.tab === 'buy' ? { id: r.id } : this.tab === 'sell' ? r[0] : r[1]); /* a row's item, whichever tab */
-    const top = Math.max(0, this.i - 10); // the wall is longer than the panel now: it scrolls with the choice
-    rows.slice(top, top + 11).forEach((r, k) => {
-      const y = 38 + k * 11, on = k + top === this.i, it = itemOf(r), id = it.id;
+    const top = (this.top = scrollTop(this.top || 0, this.i, rows.length, per)); // the wall is longer than the page: it scrolls with the choice
+    rows.slice(top, top + per).forEach((r, k) => {
+      const y = H0 + 16 + k * 10, on = k + top === this.i, it = itemOf(r), id = it.id;
       const price = this.tab === 'buy' ? r.price : this.tab === 'sell' ? sellPrice(it) : repairCost(it), dear = this.tab !== 'sell' && price > this.save.coin;
-      if (on) p.rect(6, y - 2, 140, 11, 'w');
+      if (on) HM.ribbon(p, L + 14, y - 2, R - L - 14); else p.hline(L + 14, R, y + 8, 'v');
+      HM.icon(p, iconOf(id), L + 3, y - 1);
       const uses = this.tab === 'sell' && it.uses != null ? ` ${it.uses}` : this.tab === 'repair' ? ` ${it.uses}/${E.fullUses(id)}` : '';
-      HM.text(p, nameOf(id) + uses, 10, y, dear ? 'v' : on ? 'K' : 'k');
-      HM.text(p, `${price}`, 144 - HM.textWidth(`${price}`), y, dear ? 'v' : 'x');
+      let name = nameOf(id) + uses; while (Wd(name) > R - L - 52 && name.length > 4) name = name.slice(0, -2) + '.';
+      HM.text(p, name, L + 17, y, on ? 'K' : dear ? 'I' : 'k');
+      HM.text(p, `${price}`, R - 3 - Wd(`${price}`), y, dear ? 'r' : 'K'); // what you can't afford, priced in clay
     });
-    // the detail: what it does, who could use it, and what Hob says about it
+    if (top > 0) HM.caret(p, L + 60, H0 + 13, true);
+    if (top + per < rows.length) HM.caret(p, L + 60, 163, false);
     const r = rows[this.i];
     if (r) {
       const id = itemOf(r).id, X = 158, w = E.WEAPONS[id], info = E.itemInfo(id) || KIT[id] || {};
-      HM.text(p, nameOf(id), X, 38, 'K');
+      HM.icon(p, iconOf(id), X, 37); HM.rubric(p, nameOf(id), X + 12, 38);
       if (w) {
-        HM.text(p, w.heal ? `${w.kind} ${w.rank || 'E'}   heals ${w.pow || 10}+` : `${w.kind} ${w.rank || 'E'}   might ${w.mt}   hit ${w.hit}`, X, 51, 'x');
-        if (!w.heal) HM.text(p, `crit ${w.crit}   wt ${w.wt || 0}   range ${w.rng[0] === w.rng[1] ? w.rng[0] : w.rng.join('-')}`, X, 62, 'x');
-      } else if (info.uses) HM.text(p, `${info.uses} use${info.uses > 1 ? 's' : ''}`, X, 51, 'x');
-      wrapText(p, info.note || '', X, 76, 150, 'k', 3);
+        HM.text(p, w.heal ? `${w.kind} ${w.rank || 'E'}   heals ${w.pow || 10}+` : `${w.kind} ${w.rank || 'E'}   might ${w.mt}   hit ${w.hit}`, X, 50, 'I');
+        if (!w.heal) HM.text(p, `crit ${w.crit}   wt ${w.wt || 0}   range ${w.rng[0] === w.rng[1] ? w.rng[0] : w.rng.join('-')}`, X, 60, 'I');
+      } else if (info.uses) HM.text(p, `${info.uses} use${info.uses > 1 ? 's' : ''}`, X, 50, 'I');
+      wrapText(p, info.note || '', X, 74, 150, 'k', 3);
       if (this.tab === 'repair') { // whose it is, and what mending buys
         const [who, it] = r, full = E.fullUses(id);
-        HM.text(p, 'held by:', X, 112, 'x'); HM.text(p, who ? who.split(' ').find((x) => !['Sir', 'Brother', 'Old', 'Sergeant', 'Dame', 'Master', 'Captain'].includes(x)) : 'the packs', X + 40, 112, 'k');
-        HM.text(p, `${it.uses} uses left of ${full}`, X, 124, 'x'); HM.text(p, `mended: ${full}, for ${repairCost(it)}`, X, 135, 'T');
-        HM.text(p, 'z  mend   left/right  tab   x  leave', 10, 168, 'x'); p.draw(c, 0, 0); if (this.talk) this.talk.draw(c, now); return;
+        HM.text(p, 'held by', X, 112, 'I'); HM.text(p, who ? who.split(' ').find((x) => !['Sir', 'Brother', 'Old', 'Sergeant', 'Dame', 'Master', 'Captain'].includes(x)) : 'the packs', X + 36, 112, 'k');
+        HM.text(p, `${it.uses} uses left of ${full}`, X, 124, 'I'); HM.text(p, `mended: ${full}, for ${repairCost(it)}`, X, 135, 'u');
+        HM.text(p, 'z  mend   left/right  tab   x  leave', 10, 168, 'I'); p.draw(c, 0, 0); if (this.talk) this.talk.draw(c, now); return;
       }
-      HM.text(p, 'for:', X, 112, 'x'); wrapText(p, this.users(id), X + 22, 112, 128, 'k', 2);
-      const cmp = this.compare(id); if (cmp) wrapText(p, cmp, X, 132, 150, 'T', 2);
+      HM.text(p, 'for', X, 108, 'I'); wrapText(p, this.users(id), X + 18, 108, 132, 'k', 2);
+      const cmp = this.compare(id); if (cmp) wrapText(p, cmp, X, 129, 150, 'u', 2);
       const cmpLines = cmp ? (HM.textWidth(cmp) > 150 ? 2 : 1) : 0; // the quote takes whatever room the comparison leaves
-      if (this.tab === 'buy') wrapText(p, `"${r.says}"`, X, [136, 145, 156][cmpLines], 150, 'v', [3, 2, 1][cmpLines]);
+      if (this.tab === 'buy') {
+        const n = [3, 2, 1][cmpLines], y0 = [131, 142, 152][cmpLines];
+        if (n >= 2) HM.divider(p, X, 310, y0 - 4);
+        wrapText(p, `"${r.says}"`, X, y0 + (n >= 2 ? 1 : 0), 150, 'r', n);
+      }
     }
-    HM.text(p, 'z  buy/sell   left/right  tab   x  leave', 10, 168, 'x');
+    HM.text(p, 'z  buy/sell   left/right  tab   x  leave', 10, 168, 'I');
     p.draw(c, 0, 0);
     if (this.talk) this.talk.draw(c, now);
   }
