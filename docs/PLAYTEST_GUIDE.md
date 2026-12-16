@@ -4,6 +4,31 @@
 
 The question is no longer whether Hollowmarch works. It is whether it is worth playing, minute to minute as well as hour to hour.
 
+## playtest-5: Avel and the Nine Lamps (Dec 16)
+
+**Launching.** In `builds/playtest-5/`, double-click `play.cmd`, or run `python play.py`. The browser opens on a start page:
+- **Start at Avel** puts the player on the road outside the College. They have a mid-game company of 16, mostly promoted, and Avel itself is unseen.
+- **New game** starts the whole march from Saltmere.
+
+The first line they see, "Act I is done…", is the march's ordinary resume line. Ignore it. Recording is always on, and BASELINE.md says what the build is and how its balance was measured.
+
+**The College, before the fire:**
+- How long do they stay in the hub? Whom do they talk to?
+- Do they find what changes the battle: Wenna's bar, Captain Tull, the truce, the cistern?
+- Do they care about the place before it burns? Note anything they say about it.
+
+**The race to the halls (Avel):**
+- Do they go for the accounts and the people, or hold and wait out the fire?
+- Did they think a full rescue was possible?
+- After the battle, ask them about what they lost. Did it feel like their choice, or like the game's?
+
+**The Nine Lamps:**
+- Do they light the lamps, or defend?
+- Do they try to save both hiding rooms?
+- If they couldn't, did they think anyone could?
+
+**Afterwards:** export the record (steps 8–9 below), as for every build.
+
 ## Who to recruit
 
 Five to eight people who have never seen Hollowmarch:

@@ -3878,3 +3878,66 @@ These are bot findings for the human playtest to confirm or overturn. Nothing ch
 - **A frozen build.** Builds are permanent, so cut one (`python -I tools/build_playtest.py playtest-5`) when the playtest is ready to start.
 - **Distribution beyond a local server.** Players still need `python -m http.server`.
 - **The old suspend record** still drops Infinity-free data only. It never held a setup, so it never had the problem.
+
+## From technically complete to crafted (director, Dec 16)
+
+Passing tests and finishing the campaign are no longer the measure. **The next milestone is the first 30–60 minutes of Hollowmarch that we would proudly show someone unfamiliar with the project.** Avel is that chapter: the player lives in the place, comes to care about it, fights to protect it, and lives with what happens. Once it is done, it is the production reference for the rest of the game.
+
+**Rulings:**
+1. **Freeze playtest-5 (done, Dec 16).**
+   - `builds/playtest-5/` holds the game at 7e5314d.
+   - `play.cmd` / `play.py` launch it; `playtest.html` offers New game and Start at Avel.
+   - Recording and replay are included, and balance is frozen.
+   - The commit, seeds, start save and measured balance are in docs/playtest-5/BASELINE.md. The Dec 16 battle-odds run matched Dec 15 exactly.
+   - Development does not wait on the playtest.
+2. **The living College before the burning one (item 5 before item 6).** The burning only matters if the player knew the College before it. Peace and catastrophe must be the same place:
+   - the same canonical geography, landmarks and people;
+   - two states of one place, not two levels.
+
+   | Peaceful Avel | Burning Avel |
+   |---|---|
+   | students debating manuscripts | abandoned books, scattered papers |
+   | scholars lecturing | scholars evacuating students |
+   | gardener tending the physic garden | the garden damaged |
+   | students studying under the trees | people sheltering behind walls |
+   | the bells marking the day | the bells ringing alarm |
+   | the library lit warm | smoke from its windows |
+3. **What victory means.** If the optimal military strategy abandons the people, the game teaches that compassion is foolish.
+
+   | Outcome | Intended experience |
+   |---|---|
+   | Complete rescue | difficult, but demonstrably achievable |
+   | Partial rescue | a meaningful victory, with consequences |
+   | Military victory without rescues | tactical success, narrative loss |
+   | Reckless rescue attempt | risk of defeat |
+   | Intelligent aggressive play | rewarded through positioning and initiative |
+
+   - Don't just weaken enemies. Investigate geography, timing, alternate routes, rescue mechanics and enemy priorities first.
+   - The Nine Lamps needs at least one achievable complete victory, unless its tragedy is an explicit narrative decision.
+4. **Three questions, not win rates:**
+   - **solvability:** does a legal sequence of actions secure every objective?
+   - **discoverability:** can a human find it, or something comparable?
+   - **enjoyability:** does carrying it out make interesting decisions?
+
+   The bots measure strategies; they cannot prove a perfect victory impossible. Build an objective-directed solver for these chapters. It need not play like a human, only establish what can be achieved.
+5. **The Avel acceptance gate** (it replaces the Dec 15 checklist as the measure):
+
+   | # | Criterion | Status |
+   |---|---|---|
+   | 1 | Canonical geography shared by exploration and battle | met |
+   | 2 | A distinctive, polished C2 environment | |
+   | 3 | Recognisable Wren and scholar artwork | |
+   | 4 | A living College with routines and discoverable stories | |
+   | 5 | A convincing change from peace to catastrophe | |
+   | 6 | Meaningful, achievable rescue objectives | |
+   | 7 | Exploration decisions carried into battle | |
+   | 8 | A human playtest and reproducible replay | |
+   | 9 | Cohesive music, ambience and sound | |
+   | 10 | A complete, uninterrupted gameplay demonstration | |
+6. **The rest of the campaign stays frozen.** Defer economy refactoring, save migrations, branch cleanup and wider campaign work unless they get in Avel's way.
+
+**Order of work (decided):**
+1. The living College (gate 4).
+2. The solver for Avel and the Nine Lamps (gate 6, with evidence).
+3. The rescue redesign through the map, judged by the solver and the bots against the playtest-5 baseline.
+4. Burning Avel as the same place (gate 5).
